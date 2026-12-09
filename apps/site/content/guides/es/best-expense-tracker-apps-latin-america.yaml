@@ -1,0 +1,259 @@
+title: "Las mejores apps para controlar gastos en Latinoamérica: Outlayr y otras siete, comparadas"
+lead: Outlayr es una app de código abierto para controlar gastos en iPhone y Android que lleva pesos y dólares juntos, cuenta cada compra con la tasa de ese día y pone cada cuota en su fecha, sin necesitar conexión a tu banco. Es nuestra, y es una de las ocho apps para controlar gastos en Latinoamérica que comparamos aquí, para México, Argentina y más, junto a Finy, Kesef, Mobills, Monefy, Money Manager, Spendee y Wallet by BudgetBakers. Las ocho son gratis para empezar.
+meta:
+    description: "Outlayr y otras siete apps para controlar gastos en México, Argentina y Latinoamérica: pesos y dólares, cuotas y precio. Outlayr es nuestra."
+    title: Apps para controlar gastos en Latinoamérica (2026) · Outlayr
+apps:
+    - facts:
+          - label: Precio
+            source: https://finyapp.io/
+            short: Gratis, con publicidad. Plus cuesta US$24.99 al año y Pro US$39.99 al año, y los usuarios nuevos reciben 14 días de Pro gratis
+            text: Gratis, con publicidad. Plus cuesta US$24.99 al año y Pro US$39.99 al año, y los usuarios nuevos reciben 14 días de Pro gratis
+          - label: Cómo registras
+            source: https://finyapp.io/
+            text: Con tu voz, una foto o el chat, desde el PDF de un estado de cuenta, o a mano sin conexión. Los pagos de Mercado Pago se sincronizan solos en Argentina, Brasil, México, Colombia, Chile, Perú y Uruguay
+          - label: Monedas
+            source: https://finyapp.io/
+            text: Más de 40, entre ellas USD, EUR, MXN, ARS y BRL
+          - label: Cuotas
+            source: https://apps.apple.com/ar/app/id6760370721
+            text: Muestra cuánto tienes comprometido en cuotas los próximos meses
+          - label: En español
+            source: https://apps.apple.com/ar/app/id6760370721
+            text: Su sitio y su descripción en el App Store están en español, y aparece en el App Store de Argentina y de México
+          - label: Funciona en
+            source: https://finyapp.io/
+            short: iPhone y Android
+            text: iPhone (iOS 15 o posterior) y Android (12 o posterior)
+          - label: Ten en cuenta
+            source: https://finyapp.io/
+            text: El plan gratis muestra publicidad e incluye 100 transacciones por mes, 10 consultas a la IA y 2 fotos o estados de cuenta
+      name: Finy
+      slug: finy
+      summary: Finy es una app de finanzas personales en español para iPhone y Android que registra gastos con tu voz, una foto o el chat, o desde el PDF de un estado de cuenta.
+    - facts:
+          - label: Precio
+            short: Gratis, con publicidad. Pro cuesta US$5 al mes, US$35 al año o US$100 en un solo pago
+            source: https://getkesef.app/funciones
+            text: Gratis para descargar y usar, con publicidad. Kesef Pro cuesta US$5 al mes o US$35 al año, con 14 días de prueba gratis en el plan anual, o US$100 en un solo pago
+          - label: Cómo registras
+            source: https://getkesef.app/funciones
+            text: A mano, sin límite de movimientos. La voz y las fotos del ticket tienen 3 usos gratis cada una, y Pro quita el límite y lee el estado de cuenta en PDF. Con Pro, los pagos de Mercado Pago entran solos en Argentina, Brasil, México, Colombia, Chile, Perú y Uruguay
+          - label: Monedas
+            source: https://getkesef.app/argentina
+            text: Más de 150, convertidas solas a tu moneda principal, gratis. En Argentina usa la cotización de DolarApp del momento en que cargas el gasto, y esa cotización queda fija
+          - label: Cuotas
+            source: https://getkesef.app/mexico
+            text: Registras la compra una vez con el total y el número de cuotas, y pone cada pago en su mes, con un aviso el día antes de cada vencimiento. En México tiene atajos de 3 a 24 meses sin intereses
+          - label: Efectivo
+            source: https://getkesef.app/funciones
+            text: "Cuentas para cada banco, billetera y efectivo, cada una en su moneda. El saldo lo escribes tú: no se conecta a esas cuentas"
+          - label: En español
+            source: https://apps.apple.com/ar/app/id6758053806
+            text: Sí, y aparece en el App Store de Argentina y de México
+          - label: Funciona en
+            short: iPhone y Android
+            source: https://apps.apple.com/mx/app/id6758053806
+            text: iPhone (iOS 15.1 o posterior) y Android
+          - label: Ten en cuenta
+            source: https://getkesef.app/mexico
+            text: Mercado Pago es la única cuenta que trae sola, y solo con Pro. Una compra en cuotas pagada con Mercado Pago entra como un solo movimiento por el total
+      name: Kesef
+      slug: kesef
+      summary: Kesef es una app para controlar gastos hecha en Argentina, para iPhone y Android, que registra una compra a mano, con tu voz o con una foto del ticket, y con Pro trae solos tus pagos de Mercado Pago.
+    - facts:
+          - label: Precio
+            source: https://apps.apple.com/mx/app/mobills-budget-planner/id921838244
+            text: Gratis, con algunas limitaciones. Premium es una suscripción que compras dentro de la app, con precio en la tienda
+          - label: Sigue
+            source: https://apps.apple.com/mx/app/mobills-budget-planner/id921838244
+            text: Cuentas, tarjetas de crédito con su límite y el monto a pagar, presupuestos y metas por categoría, y avisos de las cuentas por pagar
+          - label: En español
+            source: https://apps.apple.com/ar/app/id921838244
+            text: Sí, y aparece en el App Store de Argentina y de México
+          - label: Funciona en
+            source: https://www.mobills.com.br/
+            text: iPhone, Android, web
+          - label: Ten en cuenta
+            source: https://www.mobills.com.br/
+            text: Su sitio web está en portugués de Brasil
+      name: Mobills
+      slug: mobills
+      summary: Mobills es una app brasileña de finanzas personales para cuentas, tarjetas de crédito, presupuestos y metas, con su app en español.
+    - facts:
+          - label: Precio
+            source: https://www.monefy.com/
+            text: La app básica es gratis. Una mejora opcional agrega cuentas ilimitadas, movimientos recurrentes y filtros avanzados
+          - label: Monedas
+            source: https://www.monefy.com/help-center
+            text: Más de 150. Tú escribes cada tasa de cambio en los ajustes, y sin tasa cuenta 1 a 1
+          - label: Efectivo
+            source: https://www.monefy.com/help-center
+            text: Efectivo, tarjetas y bancos como cuentas separadas
+          - label: En español
+            source: https://apps.apple.com/ar/app/id1212024409
+            text: Sí, y aparece en el App Store de Argentina y de México
+          - label: Funciona en
+            source: https://www.monefy.com/
+            text: iPhone y Android, con sincronización por Google Drive o Dropbox
+          - label: Ten en cuenta
+            source: https://www.monefy.com/
+            text: Las cuentas ilimitadas y los movimientos recurrentes requieren la mejora de pago
+      name: Monefy
+      slug: monefy
+      summary: "{{rivals.monefy}}"
+    - facts:
+          - label: Precio
+            source: https://apps.apple.com/mx/app/id560481810
+            text: Gratis, con compras dentro de la app. Su servicio de sincronización de datos es una suscripción de US$2.49 al mes o US$19.99 al año
+          - label: Monedas
+            source: https://apps.apple.com/mx/app/id560481810
+            text: Varias a la vez, y puedes actualizar la tasa de cambio por internet
+          - label: Tarjetas de crédito
+            source: https://apps.apple.com/mx/app/id560481810
+            text: Tarjetas de crédito y débito. Con el día de pago, muestra el monto a pagar y el saldo restante
+          - label: En español
+            source: https://apps.apple.com/ar/app/id560481810
+            text: Sí, y aparece en el App Store de Argentina y de México
+          - label: Funciona en
+            source: https://www.realbyteapps.com/
+            text: iPhone, Android
+          - label: Ten en cuenta
+            source: https://apps.apple.com/mx/app/id560481810
+            text: "En el App Store en español aparece como Registro Contable: Gastos"
+      name: Money Manager
+      slug: money-manager
+      summary: Money Manager, de Realbyte, es una app de gastos y presupuesto para iPhone y Android con contabilidad de doble entrada.
+    - facts:
+          - label: Precio
+            short: Gratis para empezar, sin publicidad. Pro es opcional, y tu tienda de apps muestra su precio en tu país
+            text: Gratis para empezar, sin publicidad. Pro, que quita los límites del plan gratis y agrega la sincronización, es opcional. Tu tienda de apps muestra su precio en tu país
+          - label: Cómo registras
+            text: "{{fintonicRows.2.outlayr}}"
+          - label: Conexión bancaria
+            text: Opcional y solo para bancos de EE. UU. y Canadá, así que en Argentina y México registras con una frase, tu voz, un recibo o un CSV
+          - label: Monedas
+            text: "{{outlayr.currencies}}. Puedes escribir la tasa que te dieron"
+          - label: Cuotas
+            text: "Divide una compra en cuotas o meses sin intereses: lo que pagas hoy y cada pago con su fecha, con un aviso el día antes de cada vencimiento (apagado hasta que lo actives). Kueski Pay y Aplazo están en su lista de apps de cuotas. Outlayr lleva las cuotas; las sigues pagando en la otra app"
+          - label: Efectivo
+            text: Cuentas para efectivo, tarjetas, ahorros y deudas, en 2 monedas. Pro quita el límite
+          - label: Plan gratis
+            text: "{{outlayrFacts.6.text}}"
+          - label: En español
+            text: Sí, y aparece en el App Store de Argentina y de México
+          - label: Funciona en
+            text: "{{fintonicRows.5.outlayr}}"
+          - label: Ten en cuenta
+            text: "{{outlayrWatch}}"
+      name: Outlayr
+      slug: outlayr
+      summary: "Outlayr es una app de código abierto para controlar gastos en pesos, dólares y cuotas: escribes, dictas o escaneas una compra, y no necesita conectarse a tu banco."
+    - facts:
+          - label: Precio
+            source: https://www.spendee.com/pricing
+            short: Plan gratis. En EE. UU., Plus cuesta US$2.49 al mes o US$27.99 al año y Premium US$5.99 al mes o US$35.99 al año. El App Store también vende Premium en un solo pago. Los precios cambian según el país
+            text: Plan gratis. En EE. UU., Plus cuesta US$2.49 al mes o US$27.99 al año y Premium US$5.99 al mes o US$35.99 al año; puede haber una prueba gratis. Los precios van en moneda local y dependen de tu país y tu tienda. Su ficha del App Store también vende Premium en un solo pago
+          - label: Plan gratis
+            source: https://www.spendee.com/pricing
+            text: Registros a mano, respaldo y sincronización, una billetera de efectivo, un presupuesto total y exportación a CSV de los últimos 30, 90 o 365 días
+          - label: Monedas
+            source: https://help.spendee.com/article/231-how-to-setchange-the-currency-and-exchange-rate
+            text: Una moneda por billetera, con tu propia tasa de cambio por movimiento
+          - label: Efectivo
+            source: https://www.spendee.com/pricing
+            text: "Billeteras de efectivo: 1 en el plan gratis, ilimitadas en Plus y Premium"
+          - label: En español
+            source: https://apps.apple.com/ar/app/id635861140
+            text: Sí, y aparece en el App Store de Argentina y de México
+          - label: Funciona en
+            source: https://www.spendee.com/
+            text: iPhone, iPad, Android, web
+          - label: Ten en cuenta
+            source: https://help.spendee.com/article/231-how-to-setchange-the-currency-and-exchange-rate
+            text: La moneda de una billetera no se puede cambiar cuando ya tiene movimientos
+      name: Spendee
+      slug: spendee
+      summary: Spendee es una app de presupuesto con una billetera por moneda, billeteras de efectivo y billeteras compartidas en sus planes de pago.
+    - facts:
+          - label: Precio
+            source: https://budgetbakers.com/en/products/wallet/
+            text: Plan gratis para registrar a mano. Premium es una suscripción o un plan de pago único
+          - label: Cómo registras
+            source: https://budgetbakers.com/en/products/wallet/
+            text: A mano en el plan gratis. Sincronización bancaria en Premium, con más de 15.000 bancos del mundo en su lista. Importa archivos CSV, XLS u OFX
+          - label: Monedas
+            source: https://budgetbakers.com/en/products/wallet/
+            text: Varias, con tasas de cambio calculadas en tiempo real
+          - label: Efectivo
+            source: https://apps.apple.com/ar/app/id1032467659
+            text: Efectivo, tarjetas de crédito y débito, y deudas
+          - label: En español
+            source: https://apps.apple.com/ar/app/id1032467659
+            text: Sí, y aparece en el App Store de Argentina y de México
+          - label: Funciona en
+            source: https://budgetbakers.com/en/products/wallet/
+            text: iPhone, Android, web
+          - label: Ten en cuenta
+            source: https://budgetbakers.com/en/products/wallet/
+            text: La sincronización bancaria requiere Premium
+      name: Wallet by BudgetBakers
+      slug: wallet
+      summary: "{{rivals.wallet}}"
+facts:
+    - label: Finy
+      text: Ideal si registras con tu voz, una foto o el chat, y quieres que tus pagos de Mercado Pago se sincronicen solos
+    - label: Kesef
+      text: Ideal si pagas con Mercado Pago y quieres que esos pagos entren solos, con cada cuota en su mes
+    - label: Mobills
+      text: Ideal si quieres una app en español que lleve el límite y el monto a pagar de cada tarjeta de crédito junto con presupuestos y metas
+    - label: Monefy
+      text: Ideal si quieres registrar en dos toques y escribir tú la tasa de cambio
+    - label: Money Manager
+      text: Ideal si quieres tarjetas de crédito y débito con su día de pago, y varias monedas a la vez
+    - label: Outlayr
+      text: "Ideal si gastas en pesos y en dólares y pagas en cuotas: 165 monedas con la tasa de cada día, cada cuota en su fecha, sin conectar tu banco y de código abierto"
+    - label: Spendee
+      text: Ideal si quieres una billetera por moneda, con tu propia tasa por movimiento
+    - label: Wallet by BudgetBakers
+      text: Ideal si quieres tasas de cambio en tiempo real y sincronización bancaria en Premium
+faq:
+    - answer: Depende de cómo gastas. Finy registra con voz, foto o chat. Kesef trae los pagos de Mercado Pago con Pro. Mobills lleva los límites de tus tarjetas. Monefy registra en dos toques. Outlayr junta pesos, dólares y cuotas sin conectar tu banco. Las ocho son gratis para empezar.
+      question: ¿Cuál es la mejor app para controlar gastos en Argentina o México?
+    - answer: Outlayr convierte cada compra con la tasa de su día, entre 165 monedas. Kesef convierte más de 150 sola. Monefy tiene más de 150 y escribes cada tasa. Spendee da una moneda a cada billetera. Wallet by BudgetBakers convierte en tiempo real. Finy tiene más de 40.
+      question: ¿Qué app lleva pesos y dólares juntos?
+    - answer: Outlayr divide una compra en cuotas o meses sin intereses, cada pago con su fecha y un aviso opcional el día antes. Kesef también pone cada cuota en su mes. Finy muestra lo que tienes comprometido en cuotas. Las otras páginas que leímos no hablan de cuotas.
+      question: ¿Qué app lleva las cuotas o los meses sin intereses?
+    - answer: Monefy lleva el efectivo como una cuenta aparte, Spendee como billetera de efectivo, Wallet by BudgetBakers entre el dinero que registra, y Kesef y Outlayr como una cuenta en su propia moneda. Las páginas de Finy, Mobills y Money Manager que leímos no hablan de efectivo.
+      question: ¿Qué app sirve si pago en efectivo?
+    - answer: "Las ocho son gratis para empezar. Precios publicados en dólares: Finy Plus US$24.99 al año, Spendee Plus US$27.99 al año en EE. UU. y Kesef Pro US$35 al año. Para las demás, revisa tu tienda de apps en México."
+      question: ¿Cuánto cuesta una app para controlar gastos en México?
+    - answer: Estas ocho llevan los gastos de una persona o de un negocio que maneja su dueño. Una startup con tarjetas corporativas, aprobaciones y contabilidad por entidad necesita una plataforma de gastos corporativos. Si pagas con tarjetas personales en pesos y dólares, aquí hay apps que llevan ambos.
+      question: ¿Y para una startup o una empresa con varias razones sociales?
+    - answer: "Outlayr es gratis para empezar, sin publicidad. Outlayr Pro es opcional: quita los límites del plan gratis y agrega la sincronización. Tu tienda de apps muestra el precio de tu país, y la página de precios tiene los detalles."
+      question: ¿Cuánto cuesta Outlayr?
+    - answer: "{{rateFaq.answer}}"
+      question: "{{rateFaq.question}}"
+    - answer: Sí. Outlayr aparece en el App Store de Argentina y de México con descripción en español. Conectar un banco solo funciona en EE. UU. y Canadá, así que allí registras con una frase, tu voz, un recibo o un CSV. Tu tienda de apps muestra tu precio.
+      question: ¿Outlayr está disponible en Argentina y México?
+more:
+    - body:
+          - "Para deducir un gasto de tu negocio en México, el proveedor tiene que emitirte un CFDI, así que pídelo al pagar. Una app de gastos no lo reemplaza. Lo que hacen estas apps es la otra mitad: qué salió de la cuenta, en qué moneda y qué día, para que tu contador tenga el panorama completo."
+          - "Para una pyme en México, Mobills sirve si necesitas vigilar el límite de tus tarjetas de crédito, Outlayr si pagas en pesos y dólares y quieres cada compra contada a la tasa de ese día, y Finy si pagas con Mercado Pago y quieres que esos pagos se sincronicen solos. Revisa tres cosas antes de elegir: que acepte MXN, que exporte a CSV o Excel y que guarde la imagen del recibo."
+      id: small-business-mexico
+      title: Una app para controlar los gastos de una pyme en México
+picked:
+    - Cada app de esta lista tiene su descripción en español en el App Store de Argentina y de México, y cada una sirve para algo distinto, desde registrar en dos toques hasta gastar en pesos y en dólares o dividir una compra en cuotas. Van en orden alfabético, no por puesto.
+    - Cada dato de las otras apps se leyó en el sitio, el centro de ayuda o la ficha del App Store de esa app en la fecha que aparece bajo la tabla, y enlaza a la página de donde salió. Son los datos tal como los da cada app, no resultados de pruebas nuestras. Lo que una página no menciona se deja fuera, no se marca como faltante.
+    - Outlayr es nuestra. Recibe los mismos datos que las demás, incluido su propio punto de cuidado. Kesef la hace en Argentina Gonzalo Nahmías, con quien estamos en contacto.
+related:
+    - /guides/best-expense-tracker-apps-brazil
+    - /tools/installment-calculator
+    - /tools/dolar-hoy-bolivia
+sources: "{{listSources}}"
+takeaways:
+    - Outlayr lleva pesos y dólares con la tasa de cada día, entre 165 monedas, y pone cada cuota en su fecha. No necesita conectarse a tu banco y es de código abierto.
+    - "Ocho apps para controlar gastos en Argentina, México y el resto de Latinoamérica: Finy, Kesef, Mobills, Monefy, Money Manager, Outlayr, Spendee y Wallet by BudgetBakers."
+    - Las ocho son gratis para empezar y aparecen en el App Store de Argentina y de México con descripción en español.
+    - Finy y Kesef también llevan las cuotas y traen solos los pagos de Mercado Pago (Kesef, con Pro).
+    - "Elige según cómo gastas: Mobills para los límites de tus tarjetas, Monefy para dos toques, Spendee para una billetera por moneda y Outlayr para registrar con una frase, tu voz o un recibo."

@@ -1,0 +1,208 @@
+title: O melhor app de controle financeiro no Brasil
+lead: "Sete apps de controle financeiro para o Brasil, cada um melhor para uma necessidade: Meu Dinheiro, Minhas Economias, Mobills, Monefy, Organizze, Outlayr e Wallet by BudgetBakers. Cinco se conectam ao seu banco, alguns só em um plano pago; Monefy e Outlayr não. O Outlayr é nosso; os outros seis não."
+meta:
+    description: "Mobills, Organizze e mais 5 apps de controle financeiro: preço em reais, Open Finance, cartões e parcelas. O Outlayr é nosso."
+    title: Melhor app de controle financeiro (2026) · Outlayr
+apps:
+    - facts:
+          - label: Preço
+            source: https://meudinheiroweb.com.br/pessoal/planos/
+            text: O Básico é grátis por 12 meses, com até 100 lançamentos por mês. Pessoal, Plus e Família são pagos, e a página de planos não mostra os preços
+          - label: Conexão com o banco
+            source: https://www.meudinheiroweb.com.br/
+            text: Sincroniza suas movimentações bancárias pelo Open Finance
+          - label: Cartões de crédito
+            source: https://meudinheiroweb.com.br/pessoal/planos/
+            text: Controle de cartão de crédito a partir do plano Pessoal. O Básico não inclui
+          - label: Moedas
+            source: https://meudinheiroweb.com.br/pessoal/planos/
+            text: "Contas em outra moeda: 1 no Plus, 3 no Família"
+          - label: Funciona em
+            source: https://www.meudinheiroweb.com.br/
+            text: Web, com os apps de Android e iPhone em todos os planos
+          - label: Fique atento a
+            source: https://www.meudinheiroweb.com.br/
+            text: "Os planos não renovam sozinhos: você assina de novo para manter um, e o Básico só é grátis nos primeiros 12 meses"
+      name: Meu Dinheiro
+      slug: meu-dinheiro
+      summary: O Meu Dinheiro é um gestor financeiro brasileiro para a web, com apps de Android e iPhone, para finanças pessoais e da empresa.
+    - facts:
+          - label: Preço
+            source: https://apps.apple.com/br/app/minhas-economias/id520869873
+            text: Grátis, com compras no app. O Meu Clube Mensal custa R$ 24,90, e as outras opções do Meu Clube vão de R$ 119,00 a R$ 199,90
+          - label: Conexão com o banco
+            source: https://www.minhaseconomias.com.br/
+            text: Conecta contas e cartões pelo Open Finance, ou você cadastra à mão
+          - label: Orçamentos
+            source: https://www.minhaseconomias.com.br/
+            text: Limites de gastos com alertas, e objetivos que você acompanha no app
+          - label: Acompanha
+            source: https://www.minhaseconomias.com.br/
+            text: Categorias, subcategorias, tags, membros da família e regras automáticas
+          - label: Funciona em
+            source: https://www.minhaseconomias.com.br/
+            text: iPhone e Android
+          - label: Fique atento a
+            source: https://apps.apple.com/br/app/minhas-economias/id520869873
+            text: A App Store mostra os preços do Meu Clube sem dizer quanto tempo cada um dura
+      name: Minhas Economias
+      slug: minhas-economias
+      summary: O Minhas Economias é um app brasileiro de orçamento que conecta suas contas e cartões pelo Open Finance e define limites de gastos com alertas.
+    - facts:
+          - label: Preço
+            source: https://www.mobills.com.br/pricing/
+            text: O Mobills Premium custa R$ 99,90 por ano, menos de R$ 8,40 por mês, segundo o site
+          - label: Plano grátis
+            source: https://apps.apple.com/br/app/id921838244
+            text: Grátis para baixar, com compras no app. A página da loja não detalha os limites da versão grátis
+          - label: Conexão com o banco
+            source: https://apps.apple.com/br/app/id921838244
+            text: Integrações automáticas com os principais bancos, no Premium
+          - label: Cartões de crédito
+            source: https://www.mobills.com.br/pricing/
+            text: Todos os seus cartões de crédito em um só lugar, no Premium
+          - label: Orçamentos
+            source: https://www.mobills.com.br/
+            text: Orçamentos mensais e objetivos
+          - label: Funciona em
+            source: https://www.mobills.com.br/
+            text: iPhone e Android
+          - label: Fique atento a
+            source: https://apps.apple.com/br/app/id921838244
+            text: As integrações com bancos exigem o Premium
+      name: Mobills
+      slug: mobills
+      summary: O Mobills é um app brasileiro de finanças pessoais para contas, cartões de crédito, orçamentos e objetivos, com integrações bancárias no Premium.
+    - facts:
+          - label: Preço
+            source: https://apps.apple.com/br/app/id1212024409
+            text: Grátis, com compras no app. O Monefy Premium aparece por R$ 219,90 e R$ 299,90
+          - label: Como você registra
+            source: https://www.monefy.com/
+            text: À mão, qualquer compra em dois toques
+          - label: Moedas
+            source: https://www.monefy.com/
+            text: Mais de 150
+          - label: Em português
+            source: https://apps.apple.com/br/app/id1212024409
+            text: Sim, português e mais 15 idiomas
+          - label: Funciona em
+            source: https://www.monefy.com/
+            text: iPhone e Android, com sincronização pelo Google Drive ou Dropbox
+          - label: Fique atento a
+            source: https://www.monefy.com/
+            text: Contas ilimitadas e lançamentos recorrentes exigem a versão paga
+      name: Monefy
+      slug: monefy
+      summary: "{{rivals.monefy}}"
+    - facts:
+          - label: Preço
+            source: https://www.organizze.com.br/planos/
+            text: Manual R$ 39 por mês, ou 12x de R$ 29,90 cobrado anualmente. Conectado R$ 49 por mês ou 12x de R$ 39,90. Conectado Plus R$ 79 por mês ou 12x de R$ 69,90. O Manual tem 7 dias grátis
+          - label: Conexão com o banco
+            source: https://www.organizze.com.br/planos/
+            text: Conexão Bancária a partir do plano Conectado, com até 3 contas ou cartões conectados. O Conectado Plus permite 10, incluindo contas Pessoa Jurídica
+          - label: Cartões de crédito
+            source: https://apps.apple.com/br/app/id677699286
+            text: Contas fixas, despesas e faturas em um só lugar
+          - label: Parcelas
+            source: https://apps.apple.com/br/app/id677699286
+            text: Despesas fixas, parceladas e recorrentes
+          - label: Orçamentos
+            source: https://apps.apple.com/br/app/id677699286
+            text: Limites por categoria, acompanhados ao longo do mês
+          - label: Funciona em
+            source: https://www.organizze.com.br/
+            text: Celular e computador, pelo app e pelo navegador
+          - label: Fique atento a
+            source: https://www.organizze.com.br/planos/
+            text: "A página de planos não tem plano grátis: depois do teste de 7 dias, todos os planos são pagos, e a conexão bancária começa no Conectado"
+      name: Organizze
+      slug: organizze
+      summary: O Organizze é um app brasileiro de finanças pessoais para celular e navegador, com limites por categoria e conexão bancária via Open Finance nos planos Conectado.
+    - facts:
+          - label: Preço
+            text: Grátis. O Pro custa US$ 4,99 por mês, US$ 29,99 por ano nos Estados Unidos. O Pro + Banking custa US$ 9,99 por mês ou US$ 59,99 por ano nos EUA, e CAD 11,99 por mês ou CAD 69,99 por ano no Canadá. Os preços mudam conforme o país
+          - label: Como você registra
+            text: Uma frase, voz, escaneamento de recibos, importação de CSV
+          - label: Conexão com o banco
+            text: Não tem. Ele não se conecta a bancos brasileiros. No Android, pode lançar compras a partir das notificações dos apps que você ativar, como o do seu banco, até 30 por mês no plano grátis
+          - label: Parcelas
+            text: "Divide uma compra em parcelas: o que você paga agora e cada parcela na sua data, com um aviso no dia anterior ao vencimento"
+          - label: Moedas
+            text: "{{outlayr.currencies}}"
+          - label: Plano grátis
+            text: "{{outlayrFacts.6.text}}"
+          - label: Em português
+            text: Sim, além de inglês, espanhol, francês e alemão
+          - label: Funciona em
+            text: iPhone e Android
+          - label: Fique atento a
+            text: Não sincroniza com bancos brasileiros, então cada lançamento começa por você. Lançar por voz e escanear recibos exige uma conta ou o Pro, e conexão. Notificações de pagamento, notas de voz e recibos compartilham 30 por mês no plano grátis. O app web exige o Pro
+      name: Outlayr
+      slug: outlayr
+      summary: O Outlayr é um app de código aberto para controlar seus gastos, que você preenche com uma frase, com a voz ou com um recibo, grátis para começar.
+    - facts:
+          - label: Preço
+            source: https://apps.apple.com/br/app/id1032467659
+            text: Grátis, com compras no app. Premium a partir de R$ 31,90, e o Lifetime Premium custa R$ 279,90
+          - label: Conexão com o banco
+            source: https://apps.apple.com/br/app/id1032467659
+            text: No Premium, com 4.000 bancos participantes no mundo inteiro. A página da loja não diz quais são do Brasil
+          - label: Moedas
+            source: https://budgetbakers.com/en/products/wallet/
+            text: Várias, com cotações calculadas em tempo real
+          - label: Em português
+            source: https://apps.apple.com/br/app/id1032467659
+            text: Sim, português e mais 47 idiomas
+          - label: Funciona em
+            source: https://budgetbakers.com/en/products/wallet/
+            text: iPhone, Android, web
+          - label: Fique atento a
+            source: https://budgetbakers.com/en/products/wallet/
+            text: O plano grátis é para lançar à mão. A sincronização bancária exige o Premium
+      name: Wallet by BudgetBakers
+      slug: wallet
+      summary: O Wallet by BudgetBakers é um app de finanças com um plano grátis para lançar à mão e sincronização bancária no Premium.
+facts:
+    - label: Meu Dinheiro
+      text: Ideal se você prefere cuidar do dinheiro no navegador, com os apps do celular junto
+    - label: Minhas Economias
+      text: Ideal se você quer que contas e cartões entrem pelo Open Finance, com limites de gastos que avisam
+    - label: Mobills
+      text: Ideal se você quer todos os cartões, orçamentos e objetivos em um app brasileiro com preço anual
+    - label: Monefy
+      text: Ideal se você quer lançar em dois toques, de graça, sem conectar nada
+    - label: Organizze
+      text: Ideal se você paga pela conexão bancária e quer faturas e despesas parceladas no mesmo lugar
+    - label: Outlayr
+      text: Ideal se você prefere lançar com uma frase, a voz ou um recibo em vez de conectar o banco, ou gasta em reais e outras moedas
+    - label: Wallet by BudgetBakers
+      text: Ideal se você quer um plano grátis à mão e cotações em tempo real, no celular e na web
+faq:
+    - answer: "Depende de como você quer que os lançamentos entrem. Organizze, Minhas Economias, Meu Dinheiro e Mobills se conectam a bancos brasileiros pelo Open Finance ou por integrações próprias, Organizze e Mobills só em um plano pago. Monefy e Outlayr não se conectam a bancos brasileiros: o Monefy registra uma compra em dois toques, e o Outlayr com uma frase, a voz ou um recibo. O Wallet by BudgetBakers tem um plano grátis à mão e sincronização bancária no Premium. Todos estão em português."
+      question: Qual é o melhor app de controle financeiro?
+    - answer: O Organizze conecta pelo Open Finance a partir do plano Conectado, R$ 49 por mês, com até 3 contas ou cartões. Minhas Economias e Meu Dinheiro também sincronizam pelo Open Finance. O Mobills tem integrações automáticas com os principais bancos no Premium. O Wallet by BudgetBakers sincroniza no Premium, mas a página da loja não diz quais bancos brasileiros. Monefy e Outlayr não se conectam a bancos brasileiros.
+      question: Qual app se conecta ao meu banco pelo Open Finance?
+    - answer: O Monefy é grátis no básico. O Wallet by BudgetBakers tem um plano grátis para lançar à mão. O Básico do Meu Dinheiro é grátis por 12 meses, com até 100 lançamentos por mês. Minhas Economias e Mobills são grátis para baixar, com planos pagos dentro do app. O Outlayr tem um plano grátis com 4 contas e pessoas e 30 notificações de pagamento, notas de voz e recibos por mês. A página de planos do Organizze não tem plano grátis, só 7 dias grátis no Manual.
+      question: Qual app de controle de gastos é grátis?
+    - answer: "O Organizze registra despesas fixas, parceladas e recorrentes. O Outlayr divide uma compra em parcelas: o que você paga agora e cada parcela na sua data, com um aviso no dia anterior ao vencimento. As páginas dos outros cinco apps que lemos não descrevem compras parceladas."
+      question: Qual app controla compras parceladas?
+    - answer: Registrar gastos é grátis, assim como orçamentos, metas, assinaturas e widgets. O plano grátis inclui 30 notificações de pagamento, notas de voz e recibos por mês, 4 contas e pessoas, 2 orçamentos por categoria e contas em 2 moedas. O Outlayr Pro aumenta esses limites e adiciona a sincronização. Nos Estados Unidos, custa US$ 4,99 por mês, US$ 29,99 por ano. O Pro + Banking custa US$ 9,99 por mês ou US$ 59,99 por ano nos EUA, e CAD 11,99 por mês ou CAD 69,99 por ano no Canadá. Sua loja de apps mostra o preço do seu país.
+      question: Quanto custa o Outlayr?
+    - answer: Sim. O Outlayr é oferecido em 175 países e regiões, e o app está em português, inglês, espanhol, francês e alemão. Sua loja de apps mostra o preço do seu país.
+      question: O Outlayr está disponível no Brasil?
+picked:
+    - Cada app desta lista está em português e é vendido no Brasil, e cada um serve para uma coisa, da conexão bancária pelo Open Finance a lançar em dois toques sem conectar nada. Estão em ordem alfabética, não por posição.
+    - Cada dado dos outros apps foi lido no site, na página de planos ou na página da App Store brasileira desse app na data que aparece abaixo da tabela, e tem link para a página de onde saiu. Os preços estão em reais, como cada página mostra. São os dados como cada app os informa, não resultados de testes nossos. O que uma página não menciona fica de fora, não é marcado como ausente.
+    - O Outlayr é nosso. Ele tem os mesmos dados que os outros, incluindo a própria linha de Fique atento a.
+related:
+    - /guides/expense-tracker-template
+    - /tools/installment-calculator
+    - /tools/50-30-20-budget-calculator
+sources: Os dados dos outros apps têm link para a página onde foram lidos
+takeaways:
+    - Sete apps de controle financeiro para o Brasil. Cinco se conectam ao seu banco, alguns só em plano pago; Monefy e Outlayr não.
+    - O Organizze se conecta pelo Open Finance a partir do plano Conectado, R$ 49 por mês, com até 3 contas ou cartões.
+    - O plano grátis do Outlayr tem 4 contas e pessoas e 30 notificações de pagamento, notas de voz e recibos por mês.
+    - "Escolha pelo jeito como os lançamentos entram: Organizze, Minhas Economias, Meu Dinheiro ou Mobills pelo seu banco, Monefy em dois toques e Outlayr por frase, voz ou recibo."

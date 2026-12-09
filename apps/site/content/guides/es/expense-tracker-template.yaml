@@ -1,0 +1,94 @@
+title: Planilla de gastos en Excel, gratis (plantilla para descargar)
+lead: Una planilla de gastos (o plantilla de control de gastos, es lo mismo) es una hoja de cálculo donde anotás cada gasto y ella hace las sumas por vos. Esta es un libro de Excel gratis, con un resumen del mes, lo gastado contra un presupuesto por categoría y un gráfico, y también un CSV simple. La moneda la elegís vos, por ejemplo pesos argentinos (ARS). Los dos tienen las columnas que lee la importación de CSV de Outlayr, para cuando te cambies a la app.
+meta:
+    description: "Planilla de gastos en Excel gratis, y también en CSV: resumen del mes, gastado contra un presupuesto por categoría y un gráfico. Usala en pesos u otra moneda."
+    title: Planilla de gastos en Excel gratis (plantilla para descargar) · Outlayr
+downloads:
+    - href: /templates/plantilla-control-de-gastos.xlsx
+      label: Descargar para Excel (.xlsx)
+    - href: /templates/plantilla-control-de-gastos.csv
+      label: Descargar el CSV
+facts:
+    - label: Hojas
+      text: Movimientos, Resumen y Cómo importar, en un libro de Excel. El CSV es solo la hoja Movimientos
+    - label: Resumen
+      text: Ingresos, gastos y neto del mes y la moneda que elijas, lo gastado contra un presupuesto por categoría y un gráfico
+    - label: Columnas
+      text: Fecha, Nota, Monto, Moneda, Categoría y Tipo, con el nombre en inglés entre paréntesis
+    - label: Moneda
+      text: El código de tres letras, como ARS, MXN o USD. Va igual en la celda Moneda de Resumen y en cada fila. Los totales de una moneda no se mezclan con los de otra
+    - label: Abre en
+      text: Excel, Numbers y Google Sheets
+    - label: Fechas
+      text: Primero el año, como 2026-10-09. También sirven fechas como 09/10/2026
+    - label: Montos
+      text: Un número, con punto o coma para los decimales
+    - label: Tipo
+      text: Expense para un gasto, Income para un ingreso
+    - label: Importa
+      text: En Configuración, en Importar datos, como archivo CSV. Desde el libro, guardá antes la hoja Movimientos como CSV
+    - label: Planes
+      text: Las filas cuya categoría coincide por nombre con una de las tuyas se importan en cualquier plan. Outlayr Pro asigna el resto con IA, hasta 5,000 filas y 2 MB por archivo, y crea una categoría para cualquiera que siga sin coincidir
+    - label: Lo que no hace
+      text: No avisa vencimientos, no lee recibos y no se conecta a tu banco ni a Mercado Pago. Outlayr tampoco se conecta a Mercado Pago ni a bancos argentinos, pero anota con una frase, y dictar o escanear un recibo necesita cuenta o Pro y conexión
+faq:
+    - answer: Sí, tanto el libro de Excel como el CSV. Usalos en cualquier hoja de cálculo el tiempo que quieras. Importarlos a Outlayr también es gratis para cada fila cuya categoría coincide por nombre con una de las tuyas.
+      question: ¿La planilla de gastos es gratis?
+    - answer: "Sí. En Argentina se dice planilla; en otros países, plantilla u hoja de control de gastos. Este archivo es lo mismo para todos: un libro de Excel y un CSV donde anotás gastos e ingresos y la hoja hace las sumas."
+      question: ¿Es lo mismo una planilla de gastos que una plantilla?
+    - answer: Sí. Escribí ARS en la celda Moneda de la hoja Resumen y en la columna Moneda de cada fila. Los totales solo suman las filas de esa moneda, así que pesos y dólares no se mezclan. Borrá antes las filas de ejemplo.
+      question: ¿Puedo usar la planilla de gastos en pesos argentinos?
+    - answer: Sí, y también con Numbers. Outlayr lee un CSV con comas entre columnas. Si tu hoja de cálculo guarda con punto y coma, como pasa donde los decimales llevan coma, descargá el CSV desde Google Sheets, que usa comas.
+      question: ¿Funciona con Excel y Google Sheets?
+    - answer: No. Outlayr solo importa archivos CSV. Abrí la hoja Movimientos, guardala como CSV UTF-8, que Excel escribe solo para esa hoja, y después importá ese archivo.
+      question: ¿Puedo importar el archivo de Excel directamente?
+    - answer: No. Solo entran las filas de Movimientos. Volvé a poner tus presupuestos en Outlayr, en Saldos, en Categorías, donde además te muestra a dónde te lleva tu ritmo.
+      question: ¿Mis presupuestos también se importan?
+    - answer: "Aparece como omitida antes de guardar, con el motivo: una fecha o un monto ilegible, o sin categoría coincidente. Con Pro, una categoría que Outlayr aún no tiene se crea en su lugar. Las filas que parecen ya importadas también se marcan."
+      question: ¿Y si una fila no se puede leer?
+related:
+    - /guides/how-to-track-expenses
+    - /guides/budget-categories
+    - /guides/best-expense-tracker-apps-latin-america
+    - /tools/installment-calculator
+    - /guides/cuotas-o-contado
+    - /guides/app-para-controlar-gastos-argentina
+steps:
+    - text: "Borrá las filas de ejemplo y agregá una fila por cada gasto o ingreso. Dejá la fila de encabezados como está para que Outlayr encuentre cada columna. Para pesos argentinos, escribí ARS en la columna Moneda de cada fila y en la celda Moneda de la hoja Resumen. Ejemplo con cifras inventadas, en ARS, para un mes: ingresos de $1.200.000; gastos de Renta $450.000, Supermercado $210.000, Servicios $85.000, Transporte $60.000 y Restaurantes $70.000. Resumen mostraría $875.000 gastados y $325.000 de neto. Si pagás con efectivo, transferencia o Mercado Pago, anotá una fila por pago y escribí el medio en la columna Nota: la planilla no tiene una columna de cuenta."
+      title: Llenala
+    - text: Desde el libro de Excel, guardá solo la hoja Movimientos como CSV UTF-8. Dejá las comas entre columnas y guardá el archivo en Archivos o iCloud Drive en tu iPhone. En Android, guardalo en Descargas o en Google Drive. Si tu Excel usa punto y coma, descargá el CSV desde Google Sheets.
+      title: Guardala como CSV
+    - text: En Configuración, tocá Importar datos, luego Archivo CSV, y elegí el archivo. Revisá las filas y tocá Importar. Si pagás en cuotas, anotá la cuota de cada mes en su fecha, no la compra entera, y usá la [calculadora de cuotas](/tools/installment-calculator) para decidir antes de comprar.
+      title: Importala en Outlayr
+table:
+    caption: "La hoja Resumen con las filas de ejemplo, para octubre de 2026 en dólares: 1,500.00 de ingresos, 580.59 gastado y 919.41 neto. Salud, Restaurantes y Transporte quedan en 0.00 porque esas filas de ejemplo se pagaron en bolívares, pesos mexicanos y pesos colombianos. Escribí un presupuesto junto a cada categoría y Disponible se llena solo. Cambiá el mes o la moneda arriba de la hoja."
+    columns:
+        - Gastado
+    corner: Categoría
+    rows:
+        - cells:
+              - "450.00"
+          label: Renta
+        - cells:
+              - "85.40"
+          label: Supermercado
+        - cells:
+              - "0.00"
+          label: Salud
+        - cells:
+              - "38.20"
+          label: Servicios
+        - cells:
+              - "0.00"
+          label: Restaurantes
+        - cells:
+              - "6.99"
+          label: Entretenimiento
+        - cells:
+              - "0.00"
+          label: Transporte
+takeaways:
+    - Una planilla de gastos es una hoja de cálculo donde anotás cada gasto y ella hace las sumas por vos. Plantilla y planilla son lo mismo.
+    - Es un libro de Excel gratis con 3 hojas, Movimientos, Resumen y Cómo importar, que abre en Excel, Numbers y Google Sheets.
+    - "La moneda la cambiás arriba de la hoja Resumen: para pesos argentinos, escribí ARS en esa celda y en la columna Moneda de cada fila."
+    - Las filas cuya categoría coincide con una de las tuyas se importan a Outlayr en cualquier plan. Outlayr Pro empareja el resto con IA, hasta 5,000 filas y 2 MB por archivo.

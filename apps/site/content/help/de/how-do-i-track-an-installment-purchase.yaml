@@ -1,0 +1,28 @@
+title: Wie verfolge ich einen Ratenkauf bei Cashea oder Klarna?
+lead: Tippe auf +, wähle Auf Raten kaufen, nimm Cashea, Klarna oder deine App und gib Preis, Anzahlung und Zeitplan ein; Outlayr listet jede Rate mit ihrem Fälligkeitsdatum. Der Gratis-Plan verfolgt 2 Raten-Apps, und Pro hat kein Limit.
+meta:
+    description: "So verfolgst du einen Kauf bei Cashea, Klarna oder einer anderen Buy-now-pay-later-App in Outlayr: jede Rate, Erinnerungen, Verzugsgebühren und Importe."
+    title: Wie verfolge ich in Outlayr einen Kauf bei Cashea oder Klarna?
+faq:
+    - answer: Nein. Outlayr verfolgt, was du schuldest und wann, aber du zahlst wie gewohnt in der App von Cashea oder Klarna.
+      question: Kann ich meine Rate aus Outlayr bezahlen?
+    - answer: Der Gratis-Plan verfolgt 2 Raten-Apps, in jeder so viele Bestellungen, wie du willst. Outlayr Pro hat kein Limit.
+      question: Wie viele Raten-Apps verfolgt der Gratis-Plan?
+related:
+    - /guides/how-to-pay-cashea
+    - /tools/installment-calculator
+    - /countries/venezuela
+steps:
+    - id: iphone-android
+      items:
+          - Tippe auf + und wähle Auf Raten kaufen.
+          - Wähle die App. Outlayr listet die in deinem Land genutzten, etwa Cashea, Krece und Lysto in Venezuela oder Klarna und Afterpay in den USA. Wenn deine nicht dabei ist, nimm Andere.
+          - Gib den Preis ein, was du angezahlt hast, wie viele Raten, wie oft sie fällig werden und das erste Fälligkeitsdatum.
+          - Wenn du eine Rate in der App bezahlst, tippe sie in Outlayr an und tippe auf Zahlen. Wenn dir eine Verzugsgebühr berechnet wurde, tippe auf Verzugsgebühr hinzufügen.
+          - Für eine Erinnerung öffne Einstellungen › Benachrichtigungen › Raten und aktiviere Am Tag vorher erinnern. Sie ist aus, bis du das tust.
+      title: Auf iPhone und Android-Geräten
+more:
+    - body:
+          - Eine Bestellung, die du vor Outlayr begonnen hast, kann aus Screenshots ihres Zahlungsplans gelesen werden, bis zu 5 auf einmal. Jeder Import verbraucht einen der 30 Einträge im Monat des Gratis-Plans.
+      id: existing-orders
+      title: Eine Bestellung, die schon läuft

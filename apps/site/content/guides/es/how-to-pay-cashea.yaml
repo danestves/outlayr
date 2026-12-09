@@ -1,0 +1,82 @@
+title: "Cómo pagar Cashea: cuotas, métodos y atrasos"
+lead: Cashea cobra una inicial al comprar y el resto en cuotas sin intereses que vencen cada 14 días. Cada una la pagas desde la app de Cashea con Pago Móvil, transferencia o depósito, a la cuenta que te muestra la app, y luego la reportas con su número de referencia.
+meta:
+    description: "Cómo pagar una cuota de Cashea paso a paso: métodos de pago, reportar la referencia, adelantar cuotas y cuánto cuesta un atraso."
+    title: "Cómo pagar Cashea: cuotas, métodos de pago y atrasos"
+facts:
+    - label: Cómo pagas
+      source: https://intercom.help/cashea/es/articles/6198516-como-funciona-el-pago-inicial
+      text: Una inicial al comprar y luego cuotas iguales sin interés
+    - label: Vencimiento
+      source: https://intercom.help/cashea/es/articles/6602490-cuando-vence-mi-proxima-cuota
+      text: Cada 14 días desde el día de la compra
+    - label: Métodos
+      source: https://intercom.help/cashea/es/articles/8076020-metodos-de-pago
+      text: Pago Móvil, transferencia bancaria en bolívares, o depósito en bolívares o dólares
+    - label: Dónde
+      source: https://intercom.help/cashea/es/articles/8526831-como-pagar-por-la-app
+      text: Solo a la cuenta que te muestra la app para esa cuota
+    - label: Reporte
+      source: https://intercom.help/cashea/es/articles/15330725-como-puedo-reportar-el-pago-por-la-app
+      text: Ya pagué, luego la fecha, el monto, la referencia y el comprobante. Un Pago Móvil desde Banesco va como Transferencia
+    - label: Una compra por pago
+      source: https://intercom.help/cashea/es/articles/8526826-como-encuentro-los-datos-de-pago
+      text: Un pago no puede cubrir cuotas de compras diferentes
+    - label: Adelantar
+      source: https://intercom.help/cashea/es/articles/6602906-puedo-pagar-mis-cuotas-por-adelantado
+      text: Adelanta o abona parte, por la app, siempre que cada cuota esté completa en su vencimiento
+    - label: Número de cuotas
+      source: https://intercom.help/cashea/es/articles/6602447-puedo-elegir-el-numero-de-cuotas
+      text: Lo define el producto, no tú. La app te lo muestra
+    - label: Inicial
+      source: https://intercom.help/cashea/es/articles/6198516-como-funciona-el-pago-inicial
+      text: Desde 60% en el Nivel 1, menos a medida que subes de nivel
+    - label: Atraso
+      source: https://intercom.help/cashea/es/articles/8526833-atraso-y-periodo-de-gracia
+      text: 2 días de gracia, luego $4 por cada cuota vencida, y tu línea de compra queda bloqueada hasta que pagues
+faq:
+    - answer: En la app de Cashea. Toca Mis Compras o el calendario de abajo, elige la cuota en Próximos pagos o Pagar, y paga con uno de los métodos que te muestra la app, a la cuenta que te muestra. Después toca Ya pagué, escribe la fecha, el monto y el número de referencia, y sube una foto del comprobante.
+      question: ¿Cómo pago una cuota de Cashea?
+    - answer: Pago Móvil, transferencia bancaria en bolívares, o depósito en bolívares o dólares. Los métodos disponibles dependen de la tienda donde compraste. En una compra en tienda física, la inicial se paga en caja con lo que acepte la tienda.
+      question: ¿Qué métodos de pago acepta Cashea?
+    - answer: Sí. Puedes adelantar cuotas o abonar parte de una, siempre que la cuota completa esté pagada en su fecha de vencimiento. Los adelantos se hacen solo por la app.
+      question: ¿Puedo adelantar cuotas de Cashea?
+    - answer: Tienes 2 días adicionales sin cargo. Después, Cashea cobra $4 por cada cuota vencida y bloquea tu línea de compra hasta que te pongas al día. Atrasarte también te puede costar puntos y tu nivel.
+      question: ¿Qué pasa si pago tarde una cuota de Cashea?
+    - answer: "No. Hay una sola modalidad: una inicial y luego un plan de cuotas. Cuántas cuotas depende del producto, y la app te lo muestra antes de comprar."
+      question: ¿Puedo elegir en cuántas cuotas pago en Cashea?
+    - answer: "No. Outlayr no está afiliada a Cashea y no recibe pagos para ella. Lleva tus compras de Cashea junto al resto de tus gastos: la inicial, cada cuota, los recargos por atraso y un aviso el día antes de cada pago."
+      question: ¿Puedo pagar Cashea desde Outlayr?
+more:
+    - body:
+          - Después de pagar, toca Ya pagué y luego Sí, continuar. Si la app te pide los datos del pago, escribe el número desde donde pagaste, la fecha y los dígitos de la referencia, y sube el comprobante con Subir comprobante.
+          - En el comprobante de un depósito en efectivo, el número que reportas es el Serial y no la referencia. En un comprobante del Banco de Venezuela es el número de Operación. Un Pago Móvil desde una cuenta de Banesco se reporta como Transferencia.
+          - Un pago cubre cuotas de una sola compra. Para pagar dos compras, haz dos pagos.
+      id: report
+      title: Cómo reportar el pago
+    - body:
+          - Cashea dice que avisa los cambios en la cuenta de una tienda solo por la app, y que nadie de Cashea ni de sus tiendas te pedirá un pago por fuera de ella. Paga solo a la cuenta que aparece para esa cuota, y reporta a soporte de Cashea cualquier mensaje que te pida pagar en otro lado.
+      id: safe
+      title: Paga solo dentro de la app
+    - body:
+          - "Outlayr lleva las compras en cuotas de apps como Cashea: la inicial, cada cuota y los recargos por atraso, con un aviso el día antes de cada pago. Para una compra que ya va por la mitad, toma una captura de su plan de pagos y Outlayr llena cada cuota y lo que ya pagaste."
+          - El plan gratis permite 2 apps de cuotas, y cada captura de pantalla cuenta como una captura. Outlayr no está afiliada a Cashea, y el pago se sigue haciendo en la app de Cashea.
+      id: outlayr
+      title: Lleva el control de tus cuotas de Cashea
+plateAlt: "Una nevera de $600 comprada en cuotas: la inicial del 60%, $360, y la cuota 1 de $80 están pagadas, la cuota 2 de $80 vence el viernes 21 de noviembre y la cuota 3 el 5 de diciembre. Dos días de gracia, luego $4 por cuota."
+related:
+    - /tools/installment-calculator
+    - /tools/dolar-bcv-hoy
+    - /countries/venezuela
+steps:
+    - text: Toca Mis Compras o el calendario de abajo, y luego la cuota en Próximos pagos o Pagar.
+      title: Abre la cuota
+    - text: Usa Pago Móvil, transferencia o depósito, a los datos que te muestra la app. Revísalos antes de pagar.
+      title: Paga a la cuenta que aparece
+    - text: Toca Ya pagué, escribe la fecha, el monto y el número de referencia, y sube el comprobante.
+      title: Repórtalo
+takeaways:
+    - Cashea cobra una inicial al comprar y el resto en cuotas sin intereses que vencen cada 14 días.
+    - Cada una la pagas desde la app de Cashea con Pago Móvil, transferencia o depósito, solo a la cuenta que te muestra la app, y luego tocas Ya pagué.
+    - Después de 2 días de gracia, Cashea cobra $4 por cada cuota atrasada y bloquea tu línea de compra hasta que pagues.
+    - Outlayr lleva la inicial, cada cuota y cualquier recargo, con un aviso el día antes de cada una. No está afiliada a Cashea.

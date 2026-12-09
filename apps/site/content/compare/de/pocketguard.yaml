@@ -1,0 +1,59 @@
+title: Outlayr als Alternative zu PocketGuard
+lead: "{{outlayrLead}} PocketGuard ist eine kostenpflichtige Budget-App, die verknüpfte Bankkonten synchronisiert."
+meta:
+    description: PocketGuard ist eine kostenpflichtige Budget-App mit Banksync. Outlayr ist Open Source und du füllst es per Satz oder Beleg.
+    title: "PocketGuard-Alternative: Outlayr vs. PocketGuard"
+bestFor:
+    outlayr: Kostenlos starten, in mehr als einer Währung
+    rival: Verknüpfte Konten, mit einer Apple-Watch-App
+faq:
+    - answer: Ja, wenn du kostenlos starten willst, {{severalCurrencies}} oder {{sayOrScan}}. PocketGuard passt besser, wenn deine verknüpften Konten sich von selbst synchronisieren sollen oder du eine Apple-Watch-App brauchst.
+      question: Ist Outlayr eine gute Alternative zu PocketGuard?
+    - answer: Ja. Abos werden an ihrem Tag von selbst erfasst, „Demnächst“ zeigt, was sie im Monat kosten, und vor jeder Abbuchung kann eine Erinnerung kommen. Wie PocketGuard überlässt Outlayr das Kündigen dir.
+      question: Verfolgt Outlayr Abos wie PocketGuard?
+    - answer: "{{costFaq.answer}}"
+      question: Was kostet Outlayr?
+fit:
+    outlayr:
+        - kostenlos starten willst
+        - "{{severalCurrencies}}"
+        - "{{sayOrScan}}"
+    rival:
+        - "{{syncAccounts}}"
+        - sie mit einer Apple Watch nutzen willst
+moving:
+    - label: Export
+      source: https://web.archive.org/web/20261010222740/https://pocketguard.com/help/export-transactions/
+      text: Laut Hilfecenter von PocketGuard findest du „Export transactions“ unter „Transactions“ hinter dem Download-Symbol oder in der Seitenleiste, als Funktion von PocketGuard Plus. Die App schickt dir per E-Mail einen Link, der 24 Stunden gilt.
+    - label: Die Datei
+      source: https://web.archive.org/web/20261010222740/https://pocketguard.com/help/export-transactions/
+      text: Eine CSV-Datei mit dem Verlauf all deiner verknüpften Konten. PocketGuard führt seine Spalten nicht auf.
+    - label: In Outlayr
+      text: Importiere sie in den Einstellungen unter „Daten importieren“ als CSV-Datei und prüfe vor dem Import, ob Outlayr Datum, Betrag und Kategorie zugeordnet hat.
+    - label: Kommt nicht mit
+      text: Der Import von Outlayr hat kein Feld für Konten, Budgets oder wiederkehrende Rechnungen, richte also Abbuchungen, die sich wiederholen, in Outlayr neu ein.
+related:
+    - /guides/best-subscription-tracker-apps
+    - /compare/rocket-money
+    - /guides/subscription-tracker
+rival: PocketGuard
+rows:
+    - label: Preis
+      outlayr: "{{fintonicRows.1.outlayr}}"
+      rival: 12,99 $ im Monat, 74,99 $ im Jahr oder einmalig 149,99 $, nach einer 7-tägigen Testphase
+    - label: Einträge hinzufügen
+      outlayr: "{{fintonicRows.2.outlayr}}"
+      rival: Von verknüpften Konten synchronisiert, dazu Bargeldumsätze und Dateiimport
+    - label: Abos
+      outlayr: "{{outlayrSubscriptions}}"
+      rival: Aufgelistet. Du kündigst jedes einzeln beim Anbieter
+    - label: Läuft auf
+      outlayr: "{{fintonicRows.5.outlayr}}"
+      rival: Web, iPhone, Apple Watch, Android
+    - label: Lizenz
+      outlayr: Open Source, GPL-3.0
+      rival: Closed Source
+site: pocketguard.com
+source: https://pocketguard.com/pricing/
+summary: PocketGuard ist eine kostenpflichtige Budget-App, die verknüpfte Bankkonten synchronisiert.
+verdict: PocketGuard, wenn sich verknüpfte Konten von selbst synchronisieren sollen und du eine Apple-Watch-App willst; Outlayr, wenn du kostenlos starten willst, {{severalCurrencies}} oder einen Einkauf lieber sagst oder scannst.

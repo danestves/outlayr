@@ -1,0 +1,31 @@
+---
+import { isPublished, pageUrl } from "@outlayr/shared/i18n";
+
+import { AnswerHub } from "@/components/answer-hub";
+import Base from "@/layouts/base.astro";
+import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { hubTrail, itemList, ldJson, pageMeta } from "@/lib/seo";
+import { localeParams } from "@/lib/static-paths";
+
+export const getStaticPaths = () => localeParams("/tools").map((params) => ({ params }));
+
+const { locale } = useLocale();
+const { hub, pages } = useIntlayer("tools");
+const items = Object.entries(pages).map(([slug, page], index) => ({
+    kicker: String(index + 1).padStart(2, "0"),
+    name: page.title,
+    path: `/tools/${slug}` as const,
+    text: page.lead,
+}));
+const listed = Object.entries(pages).filter(([slug]) => isPublished(`/tools/${slug}`, locale));
+---
+
+<Base
+    meta={pageMeta(hub.meta.title, hub.meta.description, { kind: "tool", locale })}
+    scripts={[
+        ldJson(itemList(listed.map(([slug, page]) => ({ name: page.title, url: pageUrl(`/tools/${slug}`, locale) })))),
+        ldJson(hubTrail(locale, "tools")),
+    ]}
+>
+    <AnswerHub items={items} lead={hub.lead} title={hub.title} />
+</Base>

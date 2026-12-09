@@ -1,0 +1,35 @@
+---
+import { pageUrl } from "@outlayr/shared/i18n";
+
+import { AnswerHub } from "@/components/answer-hub";
+import Base from "@/layouts/base.astro";
+import { answerPages } from "@/lib/answers";
+import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { hubTrail, itemList, ldJson, pageMeta } from "@/lib/seo";
+import { localeParams } from "@/lib/static-paths";
+
+export const getStaticPaths = () => localeParams("/compare").map((params) => ({ params }));
+
+const { locale } = useLocale();
+const { compare } = useIntlayer("answers").hubs;
+const pages = await answerPages("compare", locale);
+---
+
+<Base
+    meta={pageMeta(compare.meta.title, compare.meta.description, { kind: "compare", locale })}
+    scripts={[
+        ldJson(itemList(pages.map(({ rival, slug }) => ({ name: rival, url: pageUrl(`/compare/${slug}`, locale) })))),
+        ldJson(hubTrail(locale, "compare")),
+    ]}
+>
+    <AnswerHub
+        items={pages.map(({ rival, site, slug, summary }) => ({
+            kicker: site,
+            name: rival,
+            path: `/compare/${slug}` as const,
+            text: summary,
+        }))}
+        lead={compare.lead}
+        title={compare.title}
+    />
+</Base>

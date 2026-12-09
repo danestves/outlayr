@@ -1,0 +1,82 @@
+title: Modèle de budget mensuel Excel, gratuit
+lead: Un modèle de budget est un tableau où vous notez chaque dépense et qui fait les totaux à votre place. Celui-ci est un tableau de budget Excel gratuit, avec un résumé mensuel, les dépenses face au budget de chaque catégorie et un graphique, et existe aussi en simple CSV. Les deux fichiers ont les colonnes que lit l'import CSV d'Outlayr, pour le jour où vous passerez à l'app.
+meta:
+    description: "Modèle Excel gratuit de budget mensuel : résumé par devise, dépenses face au budget par catégorie, graphique. Aussi en CSV."
+    title: Tableau de budget Excel gratuit, modèle mensuel · Outlayr
+downloads:
+    - href: /templates/modele-budget-mensuel.xlsx
+      label: Télécharger pour Excel (.xlsx)
+    - href: /templates/modele-budget-mensuel.csv
+      label: Télécharger le CSV
+facts:
+    - label: Feuilles
+      text: Opérations, Résumé et Comment importer, dans un classeur Excel. Le CSV reprend la seule feuille Opérations
+    - label: Résumé
+      text: Revenus, dépenses et solde du mois et de la devise de votre choix, les dépenses face au budget de chaque catégorie et un graphique
+    - label: Colonnes
+      text: Date, Libellé, Montant, Devise, Catégorie et Type, avec le nom anglais entre parenthèses quand il diffère
+    - label: S'ouvre dans
+      text: Excel, Numbers et Google Sheets
+    - label: Dates
+      text: L'année d'abord, comme 2026-10-09. Les dates comme 09/10/2026 fonctionnent aussi
+    - label: Montants
+      text: Un nombre, avec un point ou une virgule pour les décimales
+    - label: Type
+      text: Expense pour une dépense, Income pour un revenu
+    - label: Import
+      text: Dans Réglages, sous Importer des données, en fichier CSV. Depuis le classeur, enregistrez d'abord la feuille Opérations en CSV
+    - label: Formules
+      text: Les lignes dont la catégorie porte le même nom qu'une des vôtres s'importent avec toutes les formules. Outlayr Pro associe le reste avec l'IA, jusqu'à 5 000 lignes et 2 Mo par fichier, et crée une catégorie pour celles qui restent sans correspondance
+faq:
+    - answer: Oui, le classeur Excel comme le CSV. Utilisez-les dans n'importe quel tableur, aussi longtemps que vous voulez. L'import dans Outlayr est gratuit lui aussi pour chaque ligne dont la catégorie porte le même nom qu'une des vôtres. Outlayr Pro associe les autres noms de catégorie aux vôtres avec l'IA et crée une catégorie pour ceux qui restent sans correspondance.
+      question: Le modèle est-il gratuit ?
+    - answer: Oui, et avec Numbers. Outlayr lit un CSV avec des virgules entre les colonnes. Certains tableurs enregistrent les CSV avec des points-virgules dans les pays où les décimales s'écrivent avec une virgule, comme la France. Si c'est le cas du vôtre, téléchargez le CSV depuis Google Sheets, qui utilise des virgules.
+      question: Fonctionne-t-il avec Excel et Google Sheets ?
+    - answer: Non. Outlayr n'importe que des fichiers CSV. Ouvrez la feuille Opérations et enregistrez-la en CSV UTF-8, qu'Excel écrit pour cette seule feuille, puis importez ce fichier.
+      question: Puis-je importer directement le fichier Excel ?
+    - answer: Non. Seules les lignes d'Opérations sont importées. Recréez vos budgets dans Outlayr, dans Solde, sous Catégories, où l'app montre aussi où mène votre rythme.
+      question: Mes budgets sont-ils importés aussi ?
+    - answer: "Elle apparaît comme ignorée avant tout enregistrement, avec la raison : une date ou un montant illisible, ou aucune catégorie correspondante. Avec Pro, une catégorie qu'Outlayr n'a pas encore est créée à la place. Les lignes qui semblent déjà importées sont signalées aussi, pour que vous puissiez les écarter."
+      question: Et si une ligne est illisible ?
+related:
+    - /guides/mint-alternative
+    - /guides/how-to-track-expenses
+    - /guides/best-expense-tracker-apps-brazil
+steps:
+    - text: Supprimez les lignes d'exemple et ajoutez une ligne par dépense ou revenu. Gardez la ligne d'en-têtes telle quelle pour qu'Outlayr trouve chaque colonne.
+      title: Remplissez-le
+    - text: Depuis le classeur Excel, enregistrez seulement la feuille Opérations en CSV UTF-8. Gardez les virgules entre les colonnes et enregistrez le fichier dans Fichiers ou iCloud Drive sur votre iPhone. Sur Android, enregistrez-le dans Téléchargements ou Google Drive.
+      title: Enregistrez-le en CSV
+    - text: Dans Réglages, touchez Importer des données, puis Fichier CSV, et choisissez le fichier. Vérifiez les lignes et touchez Importer.
+      title: Importez-le dans Outlayr
+table:
+    caption: "La feuille Résumé avec les lignes d'exemple, pour octobre 2026 en euros : 2 400,00 de revenus, 1 087,99 de dépenses et 1 312,01 de solde. Restaurants reste à 0,00, car le dîner a été payé en dollars canadiens. Saisissez un budget à côté de chaque catégorie et Reste se remplit tout seul. Changez le mois ou la devise en haut de la feuille."
+    columns:
+        - Dépensé
+    corner: Catégorie
+    rows:
+        - cells:
+              - 850,00
+          label: Loyer
+        - cells:
+              - 96,40
+          label: Courses
+        - cells:
+              - 18,90
+          label: Santé
+        - cells:
+              - 64,20
+          label: Charges
+        - cells:
+              - 0,00
+          label: Restaurants
+        - cells:
+              - 13,49
+          label: Loisirs
+        - cells:
+              - 45,00
+          label: Transports
+takeaways:
+    - Un modèle de suivi des dépenses est un tableur où vous notez chaque dépense et qui fait les totaux pour vous.
+    - Celui-ci est un classeur Excel gratuit de 3 feuilles, Transactions, Summary et How to import, qui s'ouvre dans Excel, Numbers et Google Sheets.
+    - Les lignes dont la catégorie correspond à l'une des vôtres s'importent dans Outlayr avec toutes les offres. Outlayr Pro associe le reste par IA, jusqu'à 5 000 lignes et 2 Mo par fichier.

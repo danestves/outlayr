@@ -1,0 +1,58 @@
+title: Controla tus gastos en Argentina, en pesos y dólares
+lead: Outlayr es una app para controlar gastos en Argentina que junta pesos y dólares en un solo lugar. Registra cada compra en la moneda en que pagaste, usa la cotización que te dieron, y lee todos los totales en tu moneda principal.
+meta:
+    description: Controla tus gastos en Argentina en pesos y dólares. Usa el dólar blue, MEP o tarjeta y lleva tus cuotas. Gratis.
+    title: "App para controlar gastos en Argentina: pesos y dólares · Outlayr"
+country: Argentina
+facts:
+    - label: Monedas
+      text: Pesos y dólares juntos, 165 en total
+    - label: Cotización
+      text: La del día, o Mi tasa para blue, MEP o tarjeta
+    - label: Cuotas
+      text: Cuotas con tarjeta de crédito, con un aviso el día antes de cada una
+    - label: Cuentas
+      text: Galicia, Ualá, Mercado Pago y efectivo, cada una con su saldo
+    - label: Conexión al banco
+      text: Ninguna con bancos argentinos. Registras tú cada compra
+    - label: Precio
+      text: Gratis para empezar, de código abierto, en iPhone y Android
+faq:
+    - answer: Outlayr es una app de código abierto para iPhone y Android que registra cada compra en la moneda en que pagaste, pesos o dólares, y suma todo en tu moneda principal. La llenas con una frase, con tu voz o con un ticket, y es gratis para empezar.
+      question: ¿Qué app sirve para controlar gastos en pesos y dólares?
+    - answer: Sí. Elige Mi tasa y escribe la que te dieron, blue, MEP o la de la tarjeta. También puedes escribir lo que pagaste en las dos monedas, y Outlayr calcula la tasa a partir de los dos montos. La tasa queda guardada con el registro, así que lo que ya registraste no cambia cuando se mueve el dólar.
+      question: ¿Puedo usar el dólar blue o el MEP?
+    - answer: Sí. Registra la compra en la tarjeta, elige la cantidad de cuotas, y Outlayr acomoda cada pago junto al resto de tus gastos, con un aviso el día antes de cada vencimiento.
+      question: ¿Puedo llevar las compras en cuotas con tarjeta?
+    - answer: No. Outlayr no se conecta a bancos argentinos, y funciona sin cuenta. Dictar registros, escanear tickets y las sugerencias de comercios necesitan una cuenta o Pro, y sincronizar entre dispositivos necesita las dos cosas.
+      question: ¿Tengo que conectar mi banco o crear una cuenta?
+    - answer: Sí. Registrar en cualquier moneda, los presupuestos, las metas, las estadísticas y las suscripciones son gratis. El plan gratis permite cuentas en 2 monedas, y Outlayr Pro permite las que quieras.
+      question: ¿Es gratis?
+links:
+    - /tools/dolar-hoy-argentina
+    - /tools/installment-calculator
+    - /guides/multi-currency-expense-tracker
+    - /guides/best-expense-tracker-apps-latin-america
+sections:
+    - body:
+          - Registra cada compra en la moneda en que pagaste. Tu cuenta en pesos, tus ahorros en dólares y el efectivo llevan cada uno su propio saldo, y todos los totales, presupuestos y gráficos se leen en tu moneda principal, pesos o dólares.
+          - Comprar dólares con tus propios pesos es una transferencia entre tus cuentas, no un gasto.
+      id: two-currencies
+      title: Pesos y dólares en un solo registro
+    - body:
+          - Outlayr pone la cotización del día, y si te dieron otra, blue, MEP o la de la tarjeta, elige Mi tasa y escríbela. La tasa queda guardada con el registro, así que los totales del mes pasado no se mueven cuando salta el dólar.
+          - Para ver las cotizaciones del dólar de hoy y convertir un monto, usa la calculadora del dólar hoy.
+      id: rates
+      title: Blue, MEP o la cotización que te dieron
+    - body:
+          - Una compra en cuotas con la tarjeta se vuelve un pago cada mes. Outlayr deja cada cuota en su fecha, junto al resto de tus gastos, con un aviso el día antes de cada vencimiento.
+      id: installments
+      title: Cuotas con tarjeta
+    - body:
+          - Outlayr no se conecta a bancos argentinos, así que no se trae nada de tu cuenta. Tu registro se guarda en tu celular, y sin una cuenta ni Pro tus registros, montos y notas nunca salen de ahí.
+      id: privacy
+      title: Sin banco conectado y sin cuenta
+summary:
+    currencies: Pesos y dólares
+    installments: Cuotas con tarjeta
+    rates: Blue, MEP o la tuya

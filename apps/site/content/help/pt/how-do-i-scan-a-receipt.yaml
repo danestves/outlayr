@@ -1,0 +1,17 @@
+title: Como escaneio um recibo?
+lead: Toque em +, escolha Escanear um recibo e tire uma foto ou escolha uma da sua galeria; o Outlayr lê a loja, a data, o total, o imposto, a gorjeta e cada linha. O plano grátis inclui 30 leituras de recibo por mês, compartilhadas com notificações de pagamento e lançamentos por voz, e o Pro não tem limite mensal.
+meta:
+    description: Como escanear um recibo no Outlayr no iPhone e no Android, o que ele lê da foto e quantas leituras o plano grátis inclui.
+    title: Como escaneio um recibo no Outlayr?
+related:
+    - /guides/receipt-scanner
+    - /guides/how-to-track-expenses
+steps:
+    - id: iphone-android
+      items:
+          - Entre na conta ou compre o Pro. A leitura roda no servidor do Outlayr, então precisa de uma conta ou do Pro.
+          - Toque em + e escolha Escanear um recibo.
+          - Toque em Tirar foto, ou Galeria para usar uma foto que você já tem.
+          - O Outlayr preenche o estabelecimento, a data, a moeda, o total e os itens, e sugere uma categoria e uma conta.
+          - Toque em Salvar, ou em Editar para mudar algo antes. Terminar no formulário abre o lançamento completo.
+      title: No iPhone e no Android

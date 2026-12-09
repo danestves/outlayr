@@ -1,0 +1,62 @@
+title: ¿Cómo cancelo una suscripción de Google Play?
+lead: Abre Suscripciones en la app de Google Play, toca la suscripción y toca Cancelar suscripción. En una computadora, entra a play.google.com/store/account/subscriptions, haz clic en Administrar y luego en Cancelar suscripción.
+meta:
+    description: Cómo cancelar una suscripción de Google Play en celular, tablet o computadora, paso a paso, y qué pasa después de cancelar.
+    title: Cómo cancelar una suscripción de Google Play, paso a paso
+facts:
+    - label: Dónde
+      source: https://support.google.com/googleplay/answer/7018481
+      text: Suscripciones en la app de Google Play, o play.google.com/store/account/subscriptions
+    - label: Borrar la app
+      source: https://support.google.com/googleplay/answer/7018481
+      text: Desinstalar la app no cancela la suscripción
+    - label: Después de cancelar
+      source: https://support.google.com/googleplay/answer/7018481
+      text: Cancelar detiene la renovación, y sigue activa hasta el final del tiempo que ya pagaste. En un plan de pagos igual debes los pagos que quedan
+    - label: No aparece
+      source: https://support.google.com/googleplay/answer/7018481
+      text: Puede estar en otra cuenta de Google. Cambia de cuenta y vuelve a revisar
+faq:
+    - answer: No. Google dice que desinstalar la app no cancela tu suscripción. Cancélala en Suscripciones de Google Play.
+      question: ¿Desinstalar la app cancela una suscripción de Google Play?
+    - answer: "Hasta el final del período que pagaste. El ejemplo de Google: un plan anual comprado el 1 de enero y cancelado el 1 de julio sigue activo hasta el 31 de diciembre, y no se hace el siguiente cobro anual."
+      question: ¿Hasta cuándo tengo acceso después de cancelar?
+    - answer: Seguramente está en otra cuenta de Google, así que entra con la que tiene tus suscripciones. Si no está en ninguna, la app te cobra por otra vía, como su propia web.
+      question: ¿Por qué no veo mi suscripción en Google Play?
+    - answer: Algunas apps te dejan pausar los pagos, de una semana a tres meses, a partir del final del período actual. Abre la suscripción, toca Administrar y luego Pausar pagos.
+      question: ¿Puedo pausar una suscripción de Google Play en vez de cancelarla?
+    - answer: Como GOOGLE* seguido del nombre de la app, del desarrollador o del tipo de contenido, como GOOGLE*Books.
+      question: ¿Cómo aparece una suscripción de Google Play en mi estado de cuenta?
+more:
+    - body:
+          - 1. Abre la app de Google Play Store con la cuenta de Google que tiene la suscripción.
+          - 2. Toca tu foto de perfil, luego Pagos y suscripciones y luego Suscripciones.
+          - 3. Toca la suscripción que quieres cancelar.
+          - 4. Toca Cancelar suscripción y sigue las instrucciones.
+      id: android
+      title: En un celular o tablet Android
+    - body:
+          - 1. Entra a play.google.com/store/account/subscriptions.
+          - 2. Junto a la suscripción que quieres cancelar, haz clic en Administrar.
+          - 3. Haz clic en Cancelar suscripción.
+          - 4. Elige un motivo en la ventana y haz clic en Continuar.
+      id: computer
+      title: En una computadora
+    - body:
+          - Si no ves la opción, te la cobran en otro lado. Revisa primero todas tus cuentas de Google. Si no está en ninguna, le pagas a la app por otra vía, muchas veces en su propia web, o por Apple si también usas un iPhone.
+      id: elsewhere
+      title: Si no ves la opción
+    - body:
+          - Los cobros de Google Play aparecen como GOOGLE* seguido del nombre de la app, del desarrollador o del tipo de contenido, como GOOGLE*Books. Google dice que un cobro con otro formato no vino de Google Play.
+      id: statement
+      sources:
+          - https://support.google.com/googleplay/answer/2851610
+      title: Cómo aparece el cobro en tu estado de cuenta
+    - body:
+          - Registra la suscripción en Outlayr y activa un aviso antes del siguiente cobro, el mismo día o 1, 2, 3 o 7 días antes. No hace falta conectar el banco, y Outlayr no cancela nada por ti.
+      id: outlayr
+      title: Recibe un aviso antes del siguiente cobro
+related:
+    - /guides/subscription-tracker
+    - /tools/subscription-cost-calculator
+    - /guides/how-to-cancel-a-subscription

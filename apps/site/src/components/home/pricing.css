@@ -390,6 +390,14 @@ button.ld-receipt-line:hover {
     font-size: 0.75rem;
 }
 
+.ld-receipt-mark::before {
+    content: "▫";
+}
+
+[aria-pressed="true"] > .ld-receipt-mark::before {
+    content: "▪";
+}
+
 .ld-receipt-discount {
     margin-top: 10px;
     color: var(--color-income);

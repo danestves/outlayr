@@ -1,0 +1,19 @@
+costFaq.answer: Der Tracker ist kostenlos, mit Budgets, Zielen, Abos und Widgets. Der Gratis-Plan enthält 30 Zahlungsbenachrichtigungen, Spracheingaben und Belegscans im Monat, 4 Konten und Personen, 2 Kategorie-Budgets und Konten in 2 Währungen. Outlayr Pro hebt diese Grenzen an und bringt die Synchronisierung dazu. In den USA kostet es 4,99 $ im Monat, 29,99 $ im Jahr. Pro + Banking kostet in den USA 9,99 $ im Monat oder 59,99 $ im Jahr und in Kanada CAD 11,99 im Monat oder CAD 69,99 im Jahr. Dein App Store zeigt den Preis für dein Land.
+csvIntoOutlayr: Importiere sie in den Einstellungen unter „Daten importieren“ als CSV-Datei. Outlayr braucht eine Spalte für Datum, Betrag und Kategorie oder Beschreibung, mit Kommas zwischen den Spalten. Speichere also eine Datei mit Semikolons oder Tabs zuerst als CSV mit Kommas. Die Kategorie findet Outlayr an einer Kopfzeile mit dem Wort „Category“.
+dayRate: jeden Einkauf zum Kurs seines Tages umrechnen lassen willst
+fintonicRows.1.outlayr: Gratis. Pro kostet in den USA 4,99 $ im Monat, 29,99 $ im Jahr. Pro + Banking kostet in den USA 9,99 $ im Monat oder 59,99 $ im Jahr und in Kanada CAD 11,99 im Monat oder CAD 69,99 im Jahr. Die Preise unterscheiden sich je nach Land
+fintonicRows.2.outlayr: Ein Satz, Sprache, Belegscan, CSV-Import
+fintonicRows.3.outlayr: Tägliche Ausgaben, Budgets und Sparziele
+fintonicRows.5.outlayr: iPhone und Android, dazu das Web mit Pro
+needWeb: eine Web-App im Gratis-Plan willst
+outlayr.budgets: Ein Limit pro Kategorie oder pro Monat, mit dem Stand, wohin dein Tempo führt
+outlayr.currencies: 165, umgerechnet zum Kurs des Tages
+outlayrLead: Outlayr ist ein Open-Source-Ausgaben-Tracker, den du per Satz, Sprache oder Beleg füllst, zum Start kostenlos.
+outlayrSubscriptions: Werden an ihrem Tag von selbst erfasst, mit monatlichen Kosten und einer Erinnerung vor jeder Abbuchung
+productDefinition: "Outlayr ist der Ausgaben-Tracker, der dein Bankkonto nicht braucht: Erfasse per Satz, Sprache, Beleg oder Apple Pay, in jeder von 165 Währungen."
+rateFaq.answer: Der Kurs des Tages, an dem du eingekauft hast, sodass sich bereits erfasste Einträge nicht bewegen, wenn sich der Kurs ändert. Du kannst auch den Kurs eintippen, den du tatsächlich bekommen hast.
+rateFaq.question: Welchen Wechselkurs nutzt Outlayr?
+sayOrScan: einen Einkauf lieber sagst oder scannst, statt ein Formular auszufüllen
+severalCurrencies: in mehr als einer Währung ausgibst
+signLost: Beträge kommen positiv an, also füge eine Spalte „Type“ mit „Expense“ oder „Income“ hinzu, wenn deine Datei beides mischt.
+syncAccounts: willst, dass sich verknüpfte Konten von selbst synchronisieren

@@ -1,0 +1,22 @@
+title: Como funcionam os lembretes de assinatura?
+lead: Cada assinatura pode avisar você no dia da cobrança, ou 1, 2 ou 3 dias ou uma semana antes, no horário que você escolher para os lembretes. Depois a cobrança se registra sozinha no dia dela.
+meta:
+    description: "Como funcionam os lembretes de assinatura no Outlayr: quando chegam, como definir um por assinatura e como as cobranças se registram sozinhas."
+    title: Como funcionam os lembretes de assinatura no Outlayr?
+faq:
+    - answer: Não. As assinaturas e os lembretes fazem parte do plano grátis.
+      question: Os lembretes precisam do Pro?
+    - answer: O Outlayr registra a cobrança no dia dela quando você abre o app, então a assinatura conta no seu orçamento sem você digitar de novo.
+      question: O que acontece no dia da cobrança?
+related:
+    - /guides/subscription-tracker
+    - /guides/best-subscription-tracker-apps
+    - /tools/subscription-cost-calculator
+steps:
+    - id: iphone-android
+      items:
+          - "Toque em + e preencha a assinatura como um gasto, depois toque em repetir na frase e escolha com que frequência ela cobra: diário, semanal, mensal ou anual."
+          - Em Lembrete, escolha no dia, 1, 2 ou 3 dias antes, ou 1 semana antes.
+          - Toque em Adicionar assinatura.
+          - Para ativar ou desativar todos, abra Ajustes › Notificações › Cobranças de assinaturas › Me avise antes de uma cobrança. O lembrete chega no horário do seu lembrete diário.
+      title: No iPhone e no Android

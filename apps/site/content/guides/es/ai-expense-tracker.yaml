@@ -1,0 +1,104 @@
+title: Registra un gasto escribiendo o dictando una frase
+lead: Una app de gastos con IA convierte una compra que describes con tus palabras en un registro guardado. En Outlayr, la IA lee la frase que dictas, el recibo que fotografías y las notificaciones de pago que registra, y llena el monto, el comercio, la categoría, la cuenta, la fecha y la moneda. Al escribir, llenas la misma frase con toques en tu celular, sin necesidad de señal.
+meta:
+    description: Dicta una compra y la IA de Outlayr llena monto, comercio, categoría, cuenta, fecha y moneda. Escribirla funciona sin conexión.
+    title: "Control de gastos con IA: dicta una compra · Outlayr"
+facts:
+    - label: Llena
+      text: El monto, el comercio, la categoría, la cuenta, la fecha y la moneda
+    - label: Díctala
+      text: Con tus palabras, en inglés, español, portugués, francés o alemán, hasta 45 segundos por grabación
+    - label: Escríbela
+      text: Toca cada palabra subrayada de la frase. Funciona sin señal y sin cuenta
+    - label: Correcciones
+      text: Di lo que cambió y solo esa parte se actualiza
+    - label: Plan gratis
+      text: Escribir no tiene límite. 30 notificaciones de pago, notas de voz y recibos al mes, y Pro no tiene límite mensual
+    - label: Requiere
+      text: La voz y los recibos requieren una cuenta o Pro, y conexión. Escribir no requiere nada de eso
+faq:
+    - answer: Para la voz y los recibos, sí. La IA lee lo que dictas o el recibo que fotografías y llena el registro para que lo revises. Escribir es llenar una frase tocando cada palabra. Cuando permites las funciones de IA, Outlayr también puede sugerir una categoría para un comercio que no conoce, enviando el nombre del comercio pero nunca el monto, la fecha ni la cuenta.
+      question: ¿Outlayr es una app de gastos con IA?
+    - answer: "No. La frase que escribes es un formulario: tocas cada palabra para llenarla. Para registrar una compra con tus palabras, díctala, y el registro por voz llena la misma frase con lo que escucha."
+      question: ¿Puedo escribir una compra con mis propias palabras?
+    - answer: Inglés, español, portugués, francés y alemán. Puedes hablar en cualquiera, sin importar el idioma de la app.
+      question: ¿Qué idiomas entiende?
+    - answer: 30 notificaciones de pago, notas de voz y recibos al mes, y cada grabación es una. Outlayr Pro no tiene límite mensual. Escribir no tiene límite.
+      question: ¿Cuántos registros por voz son gratis?
+    - answer: Di lo que cambió, como “no, fue ayer” o “ponlo en supermercado”, y solo ese campo se actualiza. O toca Terminar en el formulario y edítalo a mano.
+      question: ¿Y si se equivoca en un campo?
+more:
+    - body:
+          - Estos ejemplos suponen un registro en dólares con cuentas llamadas Amex, Banesco, Zinli y Visa, y categorías llamadas Café, Salud, Freelance y Entretenimiento. Outlayr compara con los nombres que tú tengas.
+          - “Doce cincuenta en Starbucks ayer con la Amex” queda como 12.50 USD en Starbucks, en Café, con la Amex, con fecha de ayer. Si luego dices “No, fue hoy, y ponlo en supermercado”, solo cambian la fecha y la categoría.
+          - “Mil doscientos cincuenta bolívares en Farmatodo con Banesco” queda como 1,250.00 VES en Farmatodo, en Salud, con Banesco, con fecha de hoy, sumado en dólares con la tasa de ese día.
+          - “Me pagaron 1,450 de Upwork en Zinli el viernes pasado” queda como 1,450.00 USD recibidos de Upwork, en Freelance, en Zinli, con fecha del viernes pasado.
+          - “Netflix, 6.99 cada mes con la Visa” queda como 6.99 USD en Netflix, en Entretenimiento, con la Visa, con fecha de hoy y repitiéndose cada mes.
+      id: examples
+      title: Cuatro ejemplos
+    - body:
+          - Los registros que escribes se guardan primero en tu celular, así que una compra que anotas en un avión aparece en el Registro al momento. Una compra en otra moneda se convierte con la tasa más reciente que ya está guardada en tu celular para ese día o antes, y también puedes escribir la tasa que te dieron.
+          - El registro por voz y el escaneo de recibos necesitan conexión. Sin ella, te avisan que estás sin conexión y no se envía nada. Con Pro, la sincronización envía tus registros a tus otros dispositivos cuando vuelves a tener conexión.
+      id: offline
+      title: Qué pasa sin conexión
+    - body:
+          - Sin cuenta puedes escribir registros, armar presupuestos y suscripciones, importar un CSV emparejado por nombre de categoría y exportar tus datos. Dictar registros y escanear recibos requiere una cuenta o Pro, la asignación con IA al importar requiere Pro, y la sincronización requiere Pro y una cuenta.
+          - Antes de la primera grabación o del primer recibo, Outlayr te pregunta si puede enviar datos a sus proveedores de IA. Una grabación envía el audio, los nombres de tus cuentas y categorías, tu moneda, tu idioma y la fecha de hoy, y ni saldos ni registros anteriores.
+      id: account
+      title: Qué requiere una cuenta
+plateAlt: "Registro por voz de Outlayr: una frase dictada se convierte en $12.50 en Juan Valdez en Café, y una corrección dicha lo pasa a ayer."
+related:
+    - /guides/voice-expense-tracker
+    - /guides/receipt-scanner
+    - /guides/multi-currency-expense-tracker
+steps:
+    - text: Toca el botón +, luego Agregar una transacción para escribirla, o Dictar un registro para decirla.
+      title: Abre el formulario
+    - text: Para escribirla, toca cada palabra subrayada de la frase, como Gasté $12.50 en Blue Bottle para Café con Apple Card hoy. Para dictarla, describe la compra como se la contarías a un amigo.
+      title: Llena la frase
+    - text: Revisa cada palabra, di una corrección o toca la que no está bien, y guarda. Tus presupuestos se actualizan al momento.
+      title: Revisa y guarda
+table:
+    caption: Las categorías y las cuentas salen de tus propias listas. Una fecha dictada puede ir hasta un año atrás.
+    columns:
+        - Cuando lo dictas
+        - Cuando lo escribes
+    corner: Campo
+    rows:
+        - cells:
+              - El número que dices, como “doce cincuenta”
+              - El teclado numérico
+          label: Monto
+        - cells:
+              - "A dónde fue o de dónde vino el dinero: “en Starbucks”, “de Upwork”. Si no dices ninguno, una descripción corta de la compra"
+              - Escribes el nombre. Un comercio que ya registraste, o uno conocido, trae su categoría
+          label: Comercio
+        - cells:
+              - Palabras como “de café” o “en supermercado”, emparejadas con tus categorías. Nunca inventa una nueva
+              - La eliges entre tus categorías
+          label: Categoría
+        - cells:
+              - El nombre de una de tus cuentas, como “con la Amex”. Si no coincide con ninguna, queda para que la elijas
+              - La eliges entre tus cuentas
+          label: Cuenta
+        - cells:
+              - “ayer”, “el viernes pasado”, “esta mañana”. Si no dices nada, es hoy
+              - Hoy, ayer, un día de la última semana o el calendario
+          label: Fecha
+        - cells:
+              - Solo una moneda que nombres, como “euros”, “MXN” o “€”. Si no, tu moneda principal
+              - Toca el código junto al monto
+          label: Moneda
+        - cells:
+              - “me pagaron” o “un reembolso” registra un ingreso, y “pasé 500 de Ahorros a Corriente” registra una transferencia. Todo lo demás es un gasto
+              - Toca Gasté para cambiarlo a Recibí
+          label: Gasto o ingreso
+        - cells:
+              - “cada mes”, “cada semana”, “una suscripción”
+              - Toca repetir debajo de la frase
+          label: Se repite
+takeaways:
+    - Una app de gastos con IA convierte una compra que describes con tus palabras en un registro guardado.
+    - En Outlayr, la IA lee lo que dices o el recibo que fotografías y llena el monto, el comercio, la categoría, la cuenta, la fecha y la moneda para que los revises.
+    - Escribir no tiene límite y funciona sin conexión. Las notificaciones de pago, la voz y los recibos comparten 30 al mes en el plan gratis; Pro no tiene límite mensual.
+    - Habla en inglés, español, portugués, francés o alemán, hasta 45 segundos por clip, y di lo que cambió para corregir solo esa parte.

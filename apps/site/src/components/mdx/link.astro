@@ -1,0 +1,9 @@
+---
+import { useLocale } from "@/lib/intlayer";
+import { contentHref } from "@/lib/content-href";
+
+const { href = "", ...props } = Astro.props;
+const { locale } = useLocale();
+---
+
+<a {...props} href={contentHref(href, locale)}><slot /></a>

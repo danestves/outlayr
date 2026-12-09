@@ -1,0 +1,203 @@
+title: The best multi-currency budget apps in 2026
+lead: The best multi-currency budget app depends on who does the converting. Lunch Money, PocketSmith, Toshl Finance, Spendee, and Wallet convert for you and can link a bank. Monefy has you type each rate. Outlayr logs each purchase in any of 165 currencies at the rate from the day you paid, and linking a bank is optional. Outlayr is ours.
+meta:
+    description: "Seven multi-currency budget apps compared: how conversion works, bank link, and price, each detail sourced. Outlayr is ours."
+    title: Best Multi-Currency Budget Apps (2026)
+apps:
+    - facts:
+          - label: Best for
+            text: Logging spending in several currencies without linking a bank
+          - label: Currencies
+            text: 165, and you can log expenses in any of them on the free plan
+          - label: Conversion
+            text: Each entry converts at the rate from the day you paid, or one you type. Rates refresh every hour
+          - label: Bank link
+            text: "{{bestOf.outlayrBank}}"
+          - label: Price
+            text: "{{fintonicRows.1.outlayr}}"
+          - label: Runs on
+            text: "{{fintonicRows.5.outlayr}}"
+          - label: Watch out for
+            text: The free plan holds accounts in 2 currencies and shares 30 entries a month with voice entries and receipt scans. Nothing comes from your bank
+      name: Outlayr
+      slug: outlayr
+      summary: "Outlayr fits when you live, earn, or travel between currencies: each purchase keeps the currency you paid in and the rate from that day, or one you type, in any of 165 currencies and with no bank to link."
+    - facts:
+          - label: Best for
+            source: https://lunchmoney.app/features/
+            text: Budgeting on the web with bank imports added up in one home currency
+          - label: Currencies
+            source: https://support.lunchmoney.app/settings/multicurrency
+            text: Over 160
+          - label: Conversion
+            source: https://support.lunchmoney.app/settings/multicurrency
+            text: Rates are fetched daily, and each transaction uses the rate from its own date
+          - label: Bank link
+            source: https://support.lunchmoney.app/guides/automatic-imports
+            text: Optional, through Plaid, for banks in the US, Canada, and 17 European countries
+          - label: Price
+            source: https://lunchmoney.app/pricing
+            text: $10 a month, or $60 to $150 a year at a price you pick, after a 30-day trial
+          - label: Runs on
+            source: https://lunchmoney.app/features/
+            text: Web, with a companion app for iPhone and Android
+          - label: Watch out for
+            source: https://lunchmoney.app/pricing
+            text: No free plan after the trial, and the phone app is a companion to the web app
+      name: Lunch Money
+      slug: lunch-money
+      summary: Lunch Money is a paid budgeting web app that adds up accounts in over 160 currencies in your home currency.
+    - facts:
+          - label: Best for
+            source: https://monefy.com/
+            text: A simple phone tracker where you set each exchange rate yourself
+          - label: Currencies
+            source: https://monefy.com/faq/
+            text: 150+
+          - label: Conversion
+            source: https://monefy.com/faq/
+            text: You type each rate with the date it starts. With no rate, it converts 1 to 1
+          - label: Bank link
+            source: https://monefy.com/
+            text: No
+          - label: Price
+            source: https://monefy.com/
+            text: Free, with an optional Premium upgrade
+          - label: Runs on
+            source: https://monefy.com/
+            text: iPhone, Android
+          - label: Watch out for
+            source: https://monefy.com/faq/
+            text: "No automatic rates: you enter each one, and a missing rate counts 1 to 1"
+      name: Monefy
+      slug: monefy
+      summary: Monefy is a free phone expense tracker with 150+ currencies, where you enter the exchange rates yourself.
+    - facts:
+          - label: Best for
+            source: https://www.pocketsmith.com/tour/multi-currency/
+            text: Accounts and assets in several countries, with net worth in one base currency
+          - label: Currencies
+            source: https://www.pocketsmith.com/tour/multi-currency/
+            text: Many, plus Bitcoin, gold, and silver. No count stated
+          - label: Conversion
+            source: https://www.pocketsmith.com/features/
+            text: Automatic, at daily rates, into a base currency you choose
+          - label: Bank link
+            source: https://my.pocketsmith.com/plans
+            text: Optional. Foundation connects 6 banks from 1 country, and higher plans connect banks in every country
+          - label: Price
+            source: https://my.pocketsmith.com/plans
+            text: Free for 2 accounts. Foundation is $14.95 a month, or $9.99 a month billed yearly. Flourish and Fortune cost more
+          - label: Runs on
+            source: https://www.pocketsmith.com/mobile-app/
+            text: Web, with a companion app for iOS and Android
+          - label: Watch out for
+            source: https://my.pocketsmith.com/plans
+            text: The free plan holds 2 accounts, and Foundation connects banks from 1 country only
+      name: PocketSmith
+      slug: pocketsmith
+      summary: PocketSmith is a web budgeting and forecasting app that converts accounts in many currencies into a base currency at daily rates.
+    - facts:
+          - label: Best for
+            source: https://apps.apple.com/us/app/expense-budget-app-spendee/id635861140
+            text: Travelers who want a phone app with a wallet for each currency
+          - label: Currencies
+            source: https://www.spendee.com/help/currency-exchange-rate/
+            text: Several, one per wallet. No count stated
+          - label: Conversion
+            source: https://www.spendee.com/help/currency-exchange-rate/
+            text: Fills in the current rate when you add a transaction, and you can type your own
+          - label: Bank link
+            source: https://www.spendee.com/help/connect-bank-account/
+            text: Optional, on Premium, with over 9,000 banks
+          - label: Price
+            source: https://www.spendee.com/pricing
+            text: Free for one cash wallet. Plus is $3.99 a month or $27.99 a year, and Premium $7.99 a month or $44.99 a year
+          - label: Runs on
+            source: https://www.spendee.com/
+            text: Web, iPhone, iPad, Android
+          - label: Watch out for
+            source: https://www.spendee.com/help/currency-exchange-rate/
+            text: The free plan has one cash wallet, and a wallet's currency can't be changed later
+      name: Spendee
+      slug: spendee
+      summary: Spendee is a budget app for phones and the web where each wallet keeps its own currency.
+    - facts:
+          - label: Best for
+            source: https://toshl.com/currencies/
+            text: Many currencies, crypto included, with rates that refresh every hour
+          - label: Currencies
+            source: https://apps.apple.com/us/app/toshl-finance-best-budget/id921590251
+            text: Almost 200, including cryptocurrencies
+          - label: Conversion
+            source: https://toshl.com/currencies/
+            text: Rates refresh every hour, a past date uses that day's rate, and you can set your own
+          - label: Bank link
+            source: https://toshl.com/pricing/
+            text: Optional, on the Medici plan
+          - label: Price
+            source: https://apps.apple.com/us/app/toshl-finance-best-budget/id921590251
+            text: Free for 2 accounts. Pro is $2.99 a month or $19.99 a year, and Medici $4.99 a month or $39.99 a year in the US App Store
+          - label: Runs on
+            source: https://toshl.com/pricing/
+            text: Web, iPhone, Android
+          - label: Watch out for
+            source: https://toshl.com/pricing/
+            text: The free plan holds 2 accounts and 2 budgets, and bank sync needs Medici
+      name: Toshl Finance
+      slug: toshl
+      summary: Toshl Finance is a budget app for phones and the web with almost 200 currencies and hourly exchange rates.
+    - facts:
+          - label: Best for
+            source: https://apps.apple.com/us/app/wallet-daily-budget-profit/id1032467659
+            text: Bank sync across accounts in different currencies, with sharing for a family
+          - label: Currencies
+            source: https://budgetbakers.com/en/products/wallet/
+            text: Full multi-currency support. No count stated
+          - label: Conversion
+            source: https://help.budgetbakers.com/wallet/a/change-the-main-currency-9663226850706
+            text: Exchange rates are calculated automatically, and each record takes the currency of its account
+          - label: Bank link
+            source: https://budgetbakers.com/en/products/wallet/
+            text: Optional, on Premium, with over 15,000 institutions
+          - label: Price
+            source: https://apps.apple.com/us/app/wallet-daily-budget-profit/id1032467659
+            text: Free for manual tracking. Premium purchases in the US App Store run from $5.99 to $49.99, including Lifetime Premium at $49.99
+          - label: Runs on
+            source: https://budgetbakers.com/en/products/wallet/
+            text: Web, iPhone, Android
+          - label: Watch out for
+            source: https://help.budgetbakers.com/wallet/a/change-the-main-currency-9663226850706
+            text: The main currency can't be changed without deleting your data and starting over
+      name: Wallet
+      slug: wallet
+      summary: Wallet by BudgetBakers is a budget app for phones and the web that converts between currencies automatically, with bank sync on Premium.
+columns:
+    - Best for
+    - Currencies
+    - Conversion
+    - Bank link
+    - Price
+faq:
+    - answer: It depends on how you want rates and transactions handled. Lunch Money and PocketSmith convert bank imports into one home currency on the web. Toshl Finance has almost 200 currencies with hourly rates, and Wallet converts automatically with bank sync on Premium. Outlayr logs each purchase in any of 165 currencies at the rate from the day you paid, without linking a bank.
+      question: What is the best budget app for multiple currencies?
+    - answer: Yes. Outlayr lets you log expenses in any of its 165 currencies on the free plan, with accounts in 2 currencies. Monefy's core app is free with 150+ currencies, but you type each rate. Toshl Finance and PocketSmith are free for 2 accounts, Spendee for one wallet, and Wallet for manual tracking. Lunch Money has a 30-day trial and no free plan.
+      question: Is there a free multi-currency budget app?
+    - answer: No. Monefy never links a bank, and in Outlayr it's optional, with Pro + Banking for US and Canadian banks. In Lunch Money, PocketSmith, Spendee, Toshl Finance, and Wallet the bank link is optional, and in most of them it comes with a paid plan.
+      question: Do I have to link my bank to budget in several currencies?
+    - answer: Outlayr and Lunch Money use the rate from the date of each purchase, so entries you already logged don't move when the rate does, and Toshl Finance suggests the saved rate for a past date. Outlayr, Spendee, and Toshl Finance also let you type the rate you actually got. Monefy uses only the rates you enter.
+      question: Which exchange rate do these apps use?
+more:
+    - body:
+          - "Check three things. First, the rate: an app that converts at the rate from the day you paid keeps old entries steady, while one that converts at today's rate moves your past totals. Second, whether you can type the rate you actually got, which matters when a card or exchange house charges a different rate than the market. Third, whether each account keeps its own currency, so a dollar card and cash in euros stay apart."
+          - Then decide on the bank link. If your bank is supported and you want transactions imported, Lunch Money, PocketSmith, Wallet, Spendee, and Toshl Finance offer it, mostly on paid plans. If your banks aren't supported, or you'd rather not share access, an app that doesn't need one, like Outlayr or Monefy, works the same in any country.
+      id: how-to-choose
+      title: How to choose a multi-currency budget app
+picked:
+    - Each app here keeps money in more than one currency and adds it up in one main currency. They differ in where rates come from and whether they link a bank. Outlayr is ours, so it comes first; the rest are in alphabetical order, not ranked.
+    - Every detail about the other apps was read on that app's own site, help center, or store listing on the date below the table, and links to the page it came from. Where an app doesn't state a number, the table says so. These are the facts as each app states them, not results of our own testing.
+related:
+    - /guides/multi-currency-expense-tracker
+    - /compare/wallet
+    - /guides/how-much-do-budget-apps-cost
+sources: "{{listSources}}"

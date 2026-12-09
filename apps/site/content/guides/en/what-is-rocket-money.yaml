@@ -1,0 +1,115 @@
+title: What Is Rocket Money? An Honest Review (2026)
+lead: Rocket Money is a US personal finance app that links your bank accounts to find subscriptions, track spending, and set budgets, with paid plans whose team cancels subscriptions and negotiates bills for you. Here is what it does, what it costs, and the complaints worth knowing, each checked on rocketmoney.com, its help center, and review sites. Outlayr, which we make, is in the table for comparison.
+meta:
+    description: What Rocket Money does, what the free plan and Premium cost, the complaints about charges and cancelling, and how it compares.
+    title: What Is Rocket Money? An Honest Review (2026) · Outlayr
+facts:
+    - label: What it is
+      source: https://www.rocketmoney.com/
+      text: A US money app that links your bank accounts to find subscriptions, track spending, and set budgets
+    - label: Price
+      source: https://help.rocketmoney.com/en/articles/2217739-how-much-does-rocket-money-cost
+      text: Free plan. Premium is pay what you want, typically $7 to $14 a month, with 7 days free. Premium+ is $15 a month plus tax
+    - label: The catch
+      source: https://help.rocketmoney.com/en/articles/2667173-why-is-rocket-money-charging-me
+      text: Most of what it is known for is paid. Cancelling subscriptions for you is Premium, and since November 2, 2026 bill negotiation is Premium+ only
+    - label: Who it fits
+      source: https://www.rocketmoney.com/terms
+      text: Adults in the United States who are fine linking their banks. Its terms say the service is for US users only
+    - label: Bank linking
+      source: https://www.rocketmoney.com/security
+      text: Through Plaid, which handles the connection. Rocket Money says it never sees or stores your bank password, and works from a token Plaid receives once your bank verifies you
+    - label: Better Business Bureau
+      source: https://www.bbb.org/us/md/silver-spring/profile/billing-services/rocket-money-inc-0241-236043013
+      text: A+ rating, accredited since 2020, 204 complaints in the last three years, checked November 17, 2026
+    - label: Trustpilot
+      source: https://www.trustpilot.com/review/rocketmoney.com
+      text: 4.0 from 4,241 reviews, checked November 17, 2026
+faq:
+    - answer: "Its help center lists the usual reasons: the Premium price you chose, charged once the 7-day trial ends; Premium+ at $15 a month; or a success fee on a bill negotiation submitted before November 2, 2026, of 35% to 60% of the first year's savings. Lines that say Rocket Money Smart Savings are transfers into your own savings goal, not charges. If you don't recall an account, someone who shares that bank account may be paying for Premium."
+      question: Why is Rocket Money charging me?
+    - answer: In the app, open Settings, then Membership, then Manage Membership, slide the price to $0 a month, and tap Cancel Subscription. On the website, use Manage in the upper right. Cancelling Premium doesn't delete your Rocket Money account, and negotiations already in progress keep going.
+      question: How do I cancel Rocket Money Premium?
+    - answer: Yes, it is a real company and a real app. On November 17, 2026, its Better Business Bureau profile showed an A+ rating, accredited since 2020, with 204 complaints in the last three years. On Trustpilot it had 4.0 from 4,241 reviews. The negative reviews we read on both sites mention a negotiation fee charged before the savings could be checked and trouble cancelling.
+      question: Is Rocket Money legit?
+    - answer: The basic plan is. It tracks subscriptions, reviews your spending, reminds you of bills, and allows up to 2 category budgets. Unlimited budgets, manual transactions, net worth, credit reports, web access, and data export are Premium.
+      question: Is Rocket Money free?
+    - answer: No. Its terms say the service is intended only for users in the United States, and it links US bank accounts.
+      question: Does Rocket Money work outside the United States?
+    - answer: If you don't want to link a bank, live outside the United States, or spend in more than one currency, yes. Outlayr does not cancel subscriptions or negotiate bills for you; it shows what each subscription costs and can remind you before it charges.
+      question: Is Outlayr an alternative to Rocket Money?
+more:
+    - body:
+          - Rocket Money is a budgeting and subscription app for the United States that reads your linked bank and card accounts to show what you spend, which subscriptions you pay, and what bills are coming.
+          - You link accounts through Plaid, and transactions sync on their own. The free plan covers the basics. Premium, at a price you pick, adds unlimited budgets and a team that cancels subscriptions for you. Premium+, at $15 a month, adds Rowan, an AI assistant you text, and bill negotiation with no success fee.
+      id: what-is-rocket-money
+      title: What is Rocket Money?
+    - body:
+          - Subscriptions. It finds recurring charges in your linked accounts and lists them with their dates. With Premium, its team can cancel one for you, which it says takes 2 to 10 days.
+          - "Budgets and spending. It sorts transactions by category and tracks them against budgets: up to 2 category budgets on the free plan, unlimited with Premium. Manual transactions are a Premium feature."
+          - Bill negotiation. Its concierge asks providers to lower bills like internet or phone. Since November 2, 2026 it is only in Premium+, with no success fee. Before that, it charged 35% to 60% of the first year's savings.
+          - "Also in Premium: net worth, Experian credit reports, shared accounts, the web version, and data export. Smart Savings moves money into savings goals on its own."
+      id: features
+      title: Features
+    - body:
+          - The pricing is the part people misread. Premium is pay what you want on a sliding scale, typically $7 to $14 a month, and Rocket Money says the range can change. You pick the amount at sign-up, the first 7 days are free, and then that amount is charged. You can change it later in Settings, under Membership.
+          - The negative reviews we read on the Better Business Bureau and Trustpilot mention charges people did not expect, being asked for a negotiation fee before they could check the savings, and trouble cancelling or closing an account. It is a fair app if you read the plan before you start the trial.
+      id: cost
+      title: What it costs, and the complaints
+    - body:
+          - "{{bestOf.outlayr}}"
+          - "Rocket Money does the work for you if you are in the United States and willing to link your banks: entries arrive on their own, and its team cancels and negotiates. Outlayr links a bank only if you choose to: it logs Apple Pay taps on iPhone and purchase notifications on Android on its own, 30 a month on the free plan and unlimited with Pro, and you log the rest, in any country and any currency. The full comparison, with how to move your data, is on the Rocket Money alternative page."
+      id: outlayr
+      title: Rocket Money vs Outlayr
+related:
+    - /compare/rocket-money
+    - /guides/best-subscription-tracker-apps
+    - /guides/budget-app-without-bank-account
+table:
+    caption: Rocket Money plans and prices as listed on rocketmoney.com and its help center, checked November 17, 2026.
+    columns:
+        - Rocket Money free
+        - Rocket Money paid
+        - Outlayr
+    corner: Plan
+    rows:
+        - cells:
+              - $0
+              - "Premium: pay what you want, typically $7 to $14 a month, 7 days free. Premium+: $15 a month plus tax"
+              - "{{fintonicRows.1.outlayr}}"
+          label: Price
+        - cells:
+              - Links US bank accounts through Plaid
+              - Links US bank accounts through Plaid
+              - Optional, with Pro + Banking, for US and Canadian banks through Stripe
+          label: Bank linking
+        - cells:
+              - Synced from linked accounts
+              - Synced, plus manual transactions
+              - Sentence, voice, receipt, Apple Pay, or CSV import
+          label: How entries get in
+        - cells:
+              - Up to 2 category budgets
+              - Unlimited
+              - 2 category budgets plus one overall free. Unlimited with Pro
+          label: Budgets
+        - cells:
+              - Found and listed for you
+              - Its team cancels them for you
+              - Listed, with a reminder before each charge if you want one. You cancel them yourself
+          label: Subscriptions
+        - cells:
+              - No
+              - Premium+ only, no success fee
+              - No
+          label: Bill negotiation
+        - cells:
+              - The United States
+              - The United States
+              - 175 countries and regions, 165 currencies
+          label: Where it works
+        - cells:
+              - Seeing your US subscriptions and spending in one place
+              - Having a team cancel subscriptions and negotiate bills for you
+              - Tracking by hand with no bank link, anywhere, in any currency
+          label: Best for

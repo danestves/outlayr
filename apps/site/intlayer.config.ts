@@ -2,6 +2,8 @@ import { Locales } from "intlayer";
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
+    // Only the server holds dictionaries, and its hooks look them up by a key the optimizer cannot see.
+    build: { optimize: false },
     internationalization: {
         defaultLocale: Locales.ENGLISH,
         locales: [

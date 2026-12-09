@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { useIntlayer } from "react-intlayer";
 
 import { formatAmount, parseAmount, subscriptionCost } from "@/lib/calculators";
+import { useIntlayer } from "@/lib/intlayer";
 import { inputNumber } from "@/lib/money";
 
 import {
@@ -43,7 +43,7 @@ export function SubscriptionTool() {
         () =>
             EXAMPLES.map(({ every, price }, index) => ({
                 every,
-                name: page.examples[index]?.value ?? "",
+                name: page.examples[index] ?? "",
                 price: inputNumber(price, tag),
             })),
         { every: "month", name: "", price: "" }
@@ -52,14 +52,14 @@ export function SubscriptionTool() {
     const { monthly, total, yearly } = subscriptionCost(
         rows.map((row) => ({ amount: parseAmount(row.price, code), cadence: row.every }))
     );
-    const nameOf = (name: string) => name.trim() || page.fields.name.value;
+    const nameOf = (name: string) => name.trim() || page.fields.name;
     const ranked = rows
         .map((row, index) => ({ name: nameOf(row.name), id: row.id, yearly: yearly[index] ?? 0 }))
         .sort((a, b) => b.yearly - a.yearly);
 
     return (
         <ToolPanel
-            label={page.title.value}
+            label={page.title}
             answer={
                 total > 0
                     ? page.answer({
@@ -106,22 +106,22 @@ export function SubscriptionTool() {
                 {rows.map((row, index) => (
                     <li className={`grid items-center gap-x-4 gap-y-2 py-3 ${COLUMNS}`} key={row.id}>
                         <input
-                            aria-label={page.fields.name.value}
+                            aria-label={page.fields.name}
                             autoComplete="off"
                             className={`${BARE} max-md:col-span-3`}
                             onChange={(event) => update(row.id, { name: event.target.value })}
-                            placeholder={page.fields.name.value}
+                            placeholder={page.fields.name}
                             ref={focusRef(row.id)}
                             value={row.name}
                         />
                         <AmountInput
                             code={code}
-                            label={page.fields.price.value}
+                            label={page.fields.price}
                             onChange={(price) => update(row.id, { price })}
                             value={row.price}
                         />
                         <Choice
-                            label={labels.every.value}
+                            label={labels.every}
                             onChange={(every) => update(row.id, { every })}
                             options={cadences}
                             value={row.every}
@@ -129,10 +129,7 @@ export function SubscriptionTool() {
                         <span className="text-muted hidden text-right font-mono md:block">
                             {formatAmount(yearly[index] ?? 0, code, tag)}
                         </span>
-                        <RemoveButton
-                            label={`${labels.remove.value} ${nameOf(row.name)}`}
-                            onRemove={() => remove(row.id)}
-                        />
+                        <RemoveButton label={`${labels.remove} ${nameOf(row.name)}`} onRemove={() => remove(row.id)} />
                     </li>
                 ))}
             </RowList>

@@ -1,0 +1,22 @@
+title: How do subscription reminders work?
+lead: Each subscription can remind you on the day of the charge, or 1, 2 or 3 days or a week before, at the time you choose for reminders. The charge then logs itself on its day.
+meta:
+    description: "How subscription reminders work in Outlayr: when they arrive, how to set one per subscription, and how charges log themselves."
+    title: How do subscription reminders work in Outlayr?
+faq:
+    - answer: No. Subscriptions and their reminders are part of the free plan.
+      question: Do reminders need Pro?
+    - answer: Outlayr logs the charge on its day when you open the app, so the subscription counts in your budget without typing it again.
+      question: What happens on the charge day?
+related:
+    - /guides/subscription-tracker
+    - /guides/best-subscription-tracker-apps
+    - /tools/subscription-cost-calculator
+steps:
+    - id: iphone-android
+      items:
+          - "Tap + and fill in the subscription as an expense, then tap repeat in the sentence and pick how often it charges: daily, weekly, monthly or yearly."
+          - Under Remind Me, pick on the day, 1, 2 or 3 days before, or 1 week before.
+          - Tap Add Subscription.
+          - To turn all of them on or off, open Settings › Notifications › Subscription charges › Warn me before a charge. The reminder arrives at your daily reminder time.
+      title: On iPhone and Android

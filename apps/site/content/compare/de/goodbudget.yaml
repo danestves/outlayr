@@ -1,0 +1,67 @@
+title: Outlayr als Alternative zu Goodbudget
+lead: "{{outlayrLead}} Goodbudget ist eine Umschlag-Budget-App für das Web, Android und iPhone, mit Gratis-Plan und Banksynchronisierung für US-Banken in Premium."
+meta:
+    description: "Outlayr vs. Goodbudget: Umschläge oder Limits mit Tempo, Währungen, Gratis-Pläne und Preis. Auf der Website geprüft, Oktober 2026."
+    title: "Goodbudget-Alternative: Outlayr vs. Goodbudget"
+bestFor:
+    outlayr: Mehr als eine Währung, mit dem ganzen Verlauf im Gratis-Plan
+    rival: Umschlag-Budgets im Web und auf beiden Handys
+faq:
+    - answer: Ja, wenn du {{severalCurrencies}}, deinen ganzen Verlauf im Gratis-Plan willst oder {{sayOrScan}}. Goodbudget passt besser, wenn du mit Umschlägen budgetierst, eine Web-App im Gratis-Plan brauchst oder US-Bankkonten in Premium synchronisieren willst.
+      question: Ist Outlayr eine gute Alternative zu Goodbudget?
+    - answer: Nicht unter diesem Namen. Du setzt ein Limit pro Kategorie oder eines für den Monat, für einen Tag, eine Woche, einen Monat oder ein Jahr. Schalte „Rest übertragen“ ein, dann wird das, was du nicht ausgibst, zur nächsten Periode addiert, ähnlich wie Bargeld im Umschlag, und was du zu viel ausgibst, wird von der nächsten abgezogen.
+      question: Hat Outlayr Umschläge?
+    - answer: Ja. Jeder Einkauf behält seine Währung, aus 165, und die Summen werden zum Kurs des Tages, an dem du eingekauft hast, in deine Hauptwährung umgerechnet. Goodbudget zeigt weder in der App noch im Web Währungssymbole an.
+      question: Zeigt Outlayr Währungen an?
+    - answer: "{{costFaq.answer}}"
+      question: Was kostet Outlayr?
+fit:
+    outlayr:
+        - "{{severalCurrencies}}"
+        - deinen ganzen Verlauf im Gratis-Plan willst
+        - "{{sayOrScan}}"
+    rival:
+        - mit Umschlägen budgetierst
+        - "{{needWeb}}"
+        - willst, dass sich US-Bankkonten von selbst synchronisieren
+moving:
+    - label: Export
+      text: Wie Goodbudget deinen Verlauf exportiert, gehörte nicht zu dem, was wir geprüft haben, deshalb gibt es hier keine Export-Schritte. Wenn du deine Goodbudget-Umsätze als CSV-Datei hast, steht in den Zeilen unten, was Outlayr damit macht.
+    - label: Die Datei
+      source: https://goodbudget.com/help/budgeting-with-goodbudget/5/
+      text: Goodbudget zeigt keine Währungssymbole, also füge eine Spalte „Currency“ mit Codes wie USD oder MXN hinzu, wenn du mehr als eine Währung verfolgst. Zeilen ohne Währung landen in deiner Hauptwährung.
+    - label: In Outlayr
+      text: "{{csvIntoOutlayr}} Stehen deine Umschlagnamen unter einer anderen Kopfzeile, benenne sie in „Category“ um. {{signLost}}"
+    - label: Kommt nicht mit
+      text: Konten und Umschlagbeträge. Setze deine Limits in „Kontostände“ unter Kategorien neu und schalte „Rest übertragen“ ein, um zu behalten, was du nicht ausgibst.
+related:
+    - /guides/best-budget-apps
+    - /guides/ynab-alternatives
+    - /guides/budget-planner
+rival: Goodbudget
+rows:
+    - label: Preis
+      outlayr: "{{fintonicRows.1.outlayr}}"
+      rival: Gratis-Plan. Premium kostet 10 $ im Monat oder 80 $ im Jahr
+    - label: Gratis-Plan
+      outlayr: 4 Konten und Personen, 2 Kategorie-Budgets plus eines für den Monat, 30 Zahlungsbenachrichtigungen, Spracheingaben und Belegscans im Monat und Konten in 2 Währungen
+      rival: 10 Umschläge plus 10 Jahres- oder Ziel-Umschläge, 1 Konto, 2 Geräte und 1 Jahr Verlauf
+    - label: Budgets
+      outlayr: "{{outlayr.budgets}}"
+      rival: Umschläge
+    - label: Einträge hinzufügen
+      outlayr: "{{fintonicRows.2.outlayr}}"
+      rival: Von Hand oder per QFX-, OFX- und CSV-Dateien. Banksynchronisierung für US-Banken in Premium
+    - label: Währungen
+      outlayr: "{{outlayr.currencies}}"
+      rival: Überhaupt keine Währungssymbole
+    - label: Läuft auf
+      outlayr: "{{fintonicRows.5.outlayr}}"
+      rival: Web, Android, iPhone
+    - label: Lizenz
+      outlayr: Open Source, GPL-3.0
+      rival: Keine Open-Source-Lizenz angegeben
+site: goodbudget.com
+source: https://goodbudget.com/help/billing/subscribe-to-goodbudget/
+summary: Goodbudget ist eine Umschlag-Budget-App für das Web, Android und iPhone, mit Gratis-Plan und Banksynchronisierung für US-Banken in Premium.
+verdict: Goodbudget, wenn du mit Umschlägen budgetierst oder {{needWeb}}; Outlayr, wenn du {{severalCurrencies}}, deinen ganzen Verlauf kostenlos willst oder einen Einkauf lieber sagst oder scannst.

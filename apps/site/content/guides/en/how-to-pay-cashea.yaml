@@ -1,0 +1,82 @@
+title: "How to pay Cashea: installments, methods, and late fees"
+lead: Cashea charges an upfront payment when you buy and the rest in installments with no interest, due every 14 days. You pay each one in the Cashea app with Pago Móvil, a transfer, or a deposit, to the account the app shows, and then report it with its reference number.
+meta:
+    description: "How to pay a Cashea installment step by step: payment methods, reporting the reference, paying early, and late payment costs."
+    title: "How to Pay Cashea: Installments, Methods, and Late Fees"
+facts:
+    - label: How you pay
+      source: https://intercom.help/cashea/es/articles/6198516-como-funciona-el-pago-inicial
+      text: An upfront payment when you buy, then equal installments with no interest
+    - label: Due
+      source: https://intercom.help/cashea/es/articles/6602490-cuando-vence-mi-proxima-cuota
+      text: Every 14 days from the day you bought
+    - label: Methods
+      source: https://intercom.help/cashea/es/articles/8076020-metodos-de-pago
+      text: Pago Móvil, a bank transfer in bolívares, or a deposit in bolívares or dollars
+    - label: Where
+      source: https://intercom.help/cashea/es/articles/8526831-como-pagar-por-la-app
+      text: Only to the account the app shows for that installment
+    - label: Reporting
+      source: https://intercom.help/cashea/es/articles/15330725-como-puedo-reportar-el-pago-por-la-app
+      text: Ya pagué, then the date, amount, reference, and receipt. A Pago Móvil from Banesco counts as Transferencia
+    - label: One purchase per payment
+      source: https://intercom.help/cashea/es/articles/8526826-como-encuentro-los-datos-de-pago
+      text: One payment can't cover installments from different purchases
+    - label: Paying early
+      source: https://intercom.help/cashea/es/articles/6602906-puedo-pagar-mis-cuotas-por-adelantado
+      text: Pay early or in part, in the app, as long as each installment is whole by its due date
+    - label: Number of installments
+      source: https://intercom.help/cashea/es/articles/6602447-puedo-elegir-el-numero-de-cuotas
+      text: Set by the product, not by you. The app shows it
+    - label: Upfront payment
+      source: https://intercom.help/cashea/es/articles/6198516-como-funciona-el-pago-inicial
+      text: From 60% at Level 1, lower as your level rises
+    - label: Late
+      source: https://intercom.help/cashea/es/articles/8526833-atraso-y-periodo-de-gracia
+      text: 2 days of grace, then $4 per late installment, and your purchase line is blocked until you pay
+faq:
+    - answer: In the Cashea app. Tap Mis Compras or the calendar under it, pick the installment under Próximos pagos or Pagar, and pay with one of the methods the app shows, to the account it shows. Then tap Ya pagué, enter the date, the amount, and the reference number, and upload a photo of the receipt.
+      question: How do I pay a Cashea installment?
+    - answer: Pago Móvil, a bank transfer in bolívares, or a deposit in bolívares or dollars. The methods available depend on the store you bought from. For an in-store purchase, the upfront payment is made at the register with whatever the store accepts.
+      question: What payment methods does Cashea take?
+    - answer: Yes. You can pay installments early, or pay part of one, as long as the whole installment is paid by its due date. Early payments are made only in the app.
+      question: Can I pay Cashea installments early?
+    - answer: You have 2 extra days with no charge. After that, Cashea charges $4 for each late installment and blocks your purchase line until you catch up. Being late can also cost you points and your level.
+      question: What happens if I pay Cashea late?
+    - answer: "No. There is one plan: an upfront payment and then installments. How many installments depends on the product, and the app shows it before you buy."
+      question: Can I choose how many Cashea installments to pay?
+    - answer: "No. Outlayr is not affiliated with Cashea and does not take payments for it. It keeps track of your Cashea purchases next to the rest of your spending: the upfront payment, each installment, any late fee, and a reminder the day before each one is due."
+      question: Can I pay Cashea from Outlayr?
+more:
+    - body:
+          - After you pay, tap Ya pagué and then Sí, continuar. If the app asks for the payment details, enter the number you paid from, the date, and the reference digits, then upload the receipt with Subir comprobante.
+          - On a cash deposit receipt from the bank, the number to report is the Serial, not the reference. On a Banco de Venezuela receipt it is the Operación number. A Pago Móvil sent from a Banesco account is reported as Transferencia.
+          - One payment covers installments from one purchase only. To pay two purchases, make two payments.
+      id: report
+      title: Reporting the payment
+    - body:
+          - Cashea says it announces changes to a store's account only in the app, and that no one from Cashea or its stores will ask you for a payment outside it. Pay only to the account shown for that installment, and report any message asking you to pay somewhere else to Cashea's support.
+      id: safe
+      title: Pay only inside the app
+    - body:
+          - "Outlayr tracks purchases in installments from buy now, pay later apps such as Cashea: the upfront payment, each installment, and any late fees, with a reminder the day before each one is due. For an order already in progress, take a screenshot of its payment plan and Outlayr fills in each payment and what is already paid."
+          - The free plan holds 2 installment apps, and each screenshot counts as one capture. Outlayr is not affiliated with Cashea, and paying still happens in the Cashea app.
+      id: outlayr
+      title: Keep track of your Cashea installments
+plateAlt: "A $600 fridge bought in installments: a 60% upfront payment of $360 and installment 1 of $80 are paid, installment 2 of $80 is due Friday 21 November, and installment 3 is due 5 December. Two days of grace, then $4 per installment."
+related:
+    - /tools/installment-calculator
+    - /tools/dolar-bcv-hoy
+    - /countries/venezuela
+steps:
+    - text: Tap Mis Compras or the calendar under it, then the installment under Próximos pagos or Pagar.
+      title: Open the installment
+    - text: Use Pago Móvil, a transfer, or a deposit, to the account details the app shows. Check them before you pay.
+      title: Pay to the account shown
+    - text: Tap Ya pagué, enter the date, amount, and reference number, and upload the receipt.
+      title: Report it
+takeaways:
+    - Cashea charges an upfront payment when you buy and the rest in installments with no interest, due every 14 days.
+    - Pay each one in the Cashea app with Pago Móvil, a transfer, or a deposit, only to the account the app shows, then tap Ya pagué.
+    - After 2 days of grace, Cashea charges $4 per late installment and blocks your purchase line until you pay.
+    - Outlayr tracks the upfront payment, each installment, and any late fee, with a reminder the day before each one. It is not affiliated with Cashea.

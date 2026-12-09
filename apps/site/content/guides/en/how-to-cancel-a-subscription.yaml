@@ -1,0 +1,69 @@
+title: How do I cancel a subscription?
+lead: "Cancel it with whoever bills you: in Subscriptions in your Apple settings for App Store charges, in Subscriptions in Google Play for Google Play charges, or in your account settings on the service's website if you pay it there."
+meta:
+    description: How to cancel a subscription on iPhone, iPad, Mac, Android, or the web, step by step, and how to tell who bills you.
+    title: How to Cancel a Subscription on iPhone, Android, or the Web
+facts:
+    - label: Where
+      source: https://support.apple.com/en-us/118428
+      text: "With whoever bills you: Apple, Google Play, or the service itself"
+    - label: Deleting the app
+      source: https://support.apple.com/en-us/101550
+      text: Does not cancel the subscription
+    - label: After you cancel
+      source: https://support.google.com/googleplay/answer/7018481
+      text: Google Play keeps it active until the end of the time you already paid for
+    - label: Free trials
+      source: https://support.apple.com/en-us/118428
+      text: Apple says to cancel at least 24 hours before the trial ends
+faq:
+    - answer: No. Deleting an app does not cancel its subscription on iPhone, iPad, Mac, or Android. Apple and Google both say so. Cancel it in Subscriptions, or on the service's website if you pay it there.
+      question: Does deleting the app cancel the subscription?
+    - answer: Look at who bills you. A receipt from Apple or a charge from apple.com/bill means Apple. A charge that starts with GOOGLE* means Google; if it's also in your Google Play order history, it's Google Play. If not, check your other Google accounts first; if the receipt names another Google service, such as YouTube, cancel it there. Anything else is most likely billed by the service itself, so cancel on its website.
+      question: How do I know where I'm paying for a subscription?
+    - answer: On Apple, if there is no Cancel button or you see an expiration message in red, the subscription is already canceled. If it is not listed at all, it is billed by another account, a family member, or another company.
+      question: Why can't I find the Cancel button?
+    - answer: Usually no. Canceling stops the renewal, and on Google Play you keep access until the end of the period you paid for. If you bought it with a Google Play payment plan, you still owe the remaining payments on that plan. Refunds depend on who billed you and their policy.
+      question: Do I get my money back when I cancel?
+    - answer: No. Outlayr does not cancel subscriptions. It shows what each one costs and when it charges next, and can remind you before the charge so you cancel in time.
+      question: Can Outlayr cancel a subscription for me?
+more:
+    - body:
+          - 1. Open Settings and tap your name.
+          - 2. Tap Subscriptions.
+          - 3. Tap the subscription.
+          - 4. Tap Cancel Subscription. You may need to scroll down to find it.
+      id: iphone
+      title: On iPhone or iPad
+    - body:
+          - 1. Open the Google Play Store app, tap your profile picture, then Payments & subscriptions, then Subscriptions.
+          - 2. Tap the subscription you want to cancel.
+          - 3. Tap Cancel subscription and follow the instructions.
+      id: android
+      title: On Android
+    - body:
+          - 1. Sign in on the service's website, the one that charges your card.
+          - 2. Open your account settings and look for Billing, Plan, Subscription, or Membership.
+          - 3. Choose cancel and confirm until the page shows an end date. Keep the confirmation email.
+      id: web
+      title: On the service's website
+    - body:
+          - "If you don't see the option, it's billed elsewhere. Apple suggests searching your email for a receipt from Apple and checking which Apple Account it names: a family member's subscription can only be canceled by them. Google says a missing subscription may be on another Google Account. With no receipt from either, the service bills you directly."
+      id: elsewhere
+      title: If you don't see the option
+    - body:
+          - Apple charges show as apple.com/bill, and can be for apps, subscriptions, music, movies, and more. Sign in at reportaproblem.apple.com to see what each one was for.
+          - Google Play charges show as GOOGLE* followed by the app's name, its developer's name, or the kind of content, such as GOOGLE*Books. Google says a charge in any other format did not come from Google Play.
+      id: statement
+      sources:
+          - https://support.apple.com/en-us/120164
+          - https://support.google.com/googleplay/answer/2851610
+      title: How the charge shows on your statement
+    - body:
+          - Log the subscription in Outlayr and turn on a reminder before the next charge, on the day or 1, 2, 3, or 7 days before. No bank link needed, and Outlayr does not cancel anything for you.
+      id: outlayr
+      title: Get a reminder before the next charge
+related:
+    - /guides/subscription-tracker
+    - /tools/subscription-cost-calculator
+    - /guides/cancel-app-store-subscription

@@ -1,0 +1,197 @@
+title: La mejor app de gastos de código abierto, según lo que necesitas
+lead: "Cuatro apps de gastos de código abierto cuyo código actual cualquiera puede leer, cada una mejor para algo distinto: Actual Budget, Firefly III, Flow y Outlayr. Cashew también aparece porque su repositorio público tiene licencia GPL-3.0, pero el código de su app actual ya no es público. Outlayr es nuestra; las demás no."
+meta:
+    description: Actual Budget, Firefly III, Flow y Outlayr comparadas por licencia, última versión y plataformas, y por qué Cashew ya no es de código abierto. Outlayr es nuestra.
+    title: Apps de control de gastos de código abierto y gratis (2026)
+apps:
+    - facts:
+          - label: Precio
+            source: https://actualbudget.org/
+            text: Gratis. Alojar su servidor de sincronización en PikaPods es de pago
+          - label: Cómo registras
+            source: https://actualbudget.org/docs/transactions/importing/
+            text: A mano, o archivos CSV, QIF, OFX, QFX o CAMT
+          - label: Sincronización bancaria
+            source: https://actualbudget.org/docs/advanced/bank-sync/
+            text: Con un servidor propio y tus propias claves de API, con Enable Banking en Europa, SimpleFIN en Norteamérica, Akahu en Nueva Zelanda o Pluggy.ai en Brasil
+          - label: Monedas
+            source: https://actualbudget.org/docs/budgeting/multi-currency/
+            text: Una por presupuesto. Otras monedas con una regla experimental que las convierte
+          - label: Funciona en
+            source: https://actualbudget.org/download
+            text: Windows, macOS, Linux
+          - label: En el celular
+            source: https://actualbudget.org/docs/faq/
+            text: Una app web que instalas en la pantalla de inicio, o una app oficial para iOS en beta en TestFlight. Todavía no hay app oficial para Android
+          - label: Licencia
+            source: https://github.com/actualbudget/actual/blob/master/LICENSE.txt
+            text: MIT
+          - label: Última versión
+            source: https://github.com/actualbudget/actual/releases/tag/v26.11.0
+            text: v26.11.0, 2 de noviembre de 2026
+          - label: Ten en cuenta
+            source: https://actualbudget.org/docs/install/
+            text: Tus dispositivos solo se sincronizan con un servidor que manejas o alquilas
+      name: Actual Budget
+      slug: actual
+      summary: Actual Budget es una app de presupuesto por sobres que guarda tus datos primero en tu equipo, para Windows, macOS, Linux y la web, gratis y de código abierto con licencia MIT.
+    - facts:
+          - label: Precio
+            source: https://apps.apple.com/us/app/cashew-expense-budget-tracker/id6463662930
+            text: Gratis. Cashew Pro cuesta US$1.49 al mes, US$11.99 al año o US$19.99 en un solo pago en el App Store de EE. UU.
+          - label: Cómo registras
+            source: https://github.com/jameskokoska/Cashew
+            text: A mano, importando un CSV o una hoja de Google Sheets, o con enlaces que llenan un movimiento por ti
+          - label: Monedas
+            source: https://github.com/jameskokoska/Cashew
+            text: Varias, con tasas de conversión actualizadas
+          - label: Funciona en
+            source: https://github.com/jameskokoska/Cashew
+            text: iPhone, Android, web
+          - label: Licencia
+            source: https://github.com/jameskokoska/Cashew/issues/725#issuecomment-4362504635
+            text: GPL-3.0 para el repositorio público, no para la app actual. En mayo de 2026 su creador escribió que, por ahora, el código de producción no será público, y que no es una decisión para siempre
+          - label: Última versión
+            source: https://apps.apple.com/us/app/cashew-expense-budget-tracker/id6463662930
+            text: 5.10 en el App Store, 22 de octubre de 2026
+          - label: Código público
+            source: https://github.com/jameskokoska/Cashew/commits/main/
+            text: Llega hasta la versión 5.4.3, con el último cambio de código el 9 de octubre de 2024. Los commits posteriores solo editan el README
+          - label: Ten en cuenta
+            source: https://github.com/jameskokoska/Cashew/issues/725#issuecomment-4364354802
+            text: No puedes leer el código de la app que instalas, aunque su creador dice que su política de privacidad y el manejo de datos no cambiaron. Algunas funciones están en Cashew Pro, una mejora de pago
+      name: Cashew
+      slug: cashew
+      summary: Cashew es una app de gastos y presupuesto para iPhone, Android y la web, gratis con un Pro opcional. Su código anterior es público con licencia GPL-3.0, pero el de la app actual no.
+    - facts:
+          - label: Precio
+            source: https://github.com/firefly-iii/firefly-iii
+            text: Gratis si lo alojas tú. Alojamiento de pago en servicios como LumaDock o PikaPods
+          - label: Cómo registras
+            source: https://github.com/firefly-iii/data-importer
+            text: A mano, o con el Data Importer para archivos CSV y CAMT y datos bancarios de proveedores externos, algunos de pago
+          - label: Monedas
+            source: https://github.com/firefly-iii/firefly-iii
+            text: Cualquier moneda que quieras
+          - label: Funciona en
+            source: https://github.com/firefly-iii/firefly-iii
+            text: Una app web en tu propio servidor, con Docker
+          - label: En el celular
+            source: https://docs.firefly-iii.org/references/firefly-iii/third-parties/apps/
+            text: Con apps hechas por terceros, como Abacus o Waterfly III
+          - label: Licencia
+            source: https://github.com/firefly-iii/firefly-iii/blob/main/LICENSE
+            text: AGPL-3.0
+          - label: Última versión
+            source: https://github.com/firefly-iii/firefly-iii/releases/tag/v6.7.9
+            text: v6.7.9, 11 de octubre de 2026
+          - label: Ten en cuenta
+            source: https://github.com/firefly-iii/firefly-iii
+            text: La usas en tu propio servidor con Docker, o pagas un alojamiento, y las apps para celular las hacen terceros
+      name: Firefly III
+      slug: firefly-iii
+      summary: Firefly III es un gestor de finanzas personales que alojas tú mismo, con presupuestos, reglas y movimientos recurrentes, gratis y de código abierto con licencia AGPL-3.0.
+    - facts:
+          - label: Precio
+            source: https://flow.gege.mn/
+            text: Gratis, con donaciones opcionales
+          - label: Cómo registras
+            source: https://flow.gege.mn/
+            text: A mano, Atajos de iOS, movimientos recurrentes o recibos leídos por Eny, un servicio aparte
+          - label: Monedas
+            source: https://github.com/flow-mn/flow
+            text: Todas las que quieras, cripto incluidas. Las tasas necesitan conexión
+          - label: Funciona en
+            source: https://github.com/flow-mn/flow
+            text: iPhone y Android, en beta
+          - label: Licencia
+            source: https://github.com/flow-mn/flow/blob/develop/LICENSE
+            text: GPL-3.0
+          - label: Última versión
+            source: https://github.com/flow-mn/flow/releases/tag/0.26.0
+            text: 0.26.0, 18 de octubre de 2026. El App Store muestra la misma versión que el código
+          - label: Ten en cuenta
+            source: https://github.com/flow-mn/flow
+            text: Las apps para celular están en beta, y las tasas de cambio necesitan conexión
+      name: Flow
+      slug: flow
+      summary: Flow es una app gratis para controlar gastos en iPhone y Android que funciona sin conexión y sin analíticas, de código abierto con licencia GPL-3.0.
+    - facts:
+          - label: Precio
+            source: https://apps.apple.com/us/app/subscription-tracker-outlayr/id6801652978
+            text: "{{fintonicRows.1.outlayr}}"
+          - label: Cómo registras
+            text: "{{fintonicRows.2.outlayr}}"
+          - label: Monedas
+            source: https://github.com/danestves/outlayr/blob/main/packages/money/src/catalog.generated.ts
+            text: "{{outlayr.currencies}}"
+          - label: Funciona en
+            text: "{{fintonicRows.5.outlayr}}"
+          - label: Licencia
+            source: https://github.com/danestves/outlayr#license
+            text: App GPL-3.0, servidor AGPL-3.0
+          - label: Última versión
+            source: https://apps.apple.com/us/app/subscription-tracker-outlayr/id6801652978
+            text: 1.11.0 en el App Store, 5 de noviembre de 2026. El repositorio no tiene versiones etiquetadas, así que no puedes vincular una versión de la tienda con un commit
+          - label: Fuera del código
+            source: https://github.com/danestves/outlayr#without-a-hugeicons-pro-license
+            text: Los íconos vienen de Hugeicons Pro, un paquete de pago. Sin licencia, una compilación usa íconos gratis, con un círculo punteado para los que falten, y la revisión de tipos y algunas pruebas siguen necesitando los paquetes de pago
+          - label: Servidor propio
+            source: https://github.com/danestves/outlayr#getting-started
+            text: El repositorio documenta un servidor local para desarrollo, no una guía para alojarlo, y las apps de las tiendas solo se conectan a los servidores de Outlayr. Una compilación sin servidor no tiene inicio de sesión, sincronización, tasas de cambio ni IA. Si quieres tu propio servidor, elige Actual Budget o Firefly III
+          - label: Qué sale del celular
+            source: https://tryoutlayr.com/es/privacy
+            text: Sin una cuenta ni Pro, tus registros, montos y notas se quedan en el celular. Las analíticas de uso y los reportes de fallas van a PostHog, activos por defecto fuera del EEE y el Reino Unido, nunca con montos, comercios, notas ni nombres. Puedes apagarlos
+          - label: Importación
+            source: https://tryoutlayr.com/es/privacy#importación-de-csv
+            text: Los archivos CSV se leen en el celular. Con Pro y el autocompletado, hasta 200 descripciones que no reconoce van a Anthropic cada vez, sin las series de cuatro dígitos o más. Los estados de cuenta en PDF, también con Pro, se suben, se leen y se borran. No lee OFX ni QIF, que Actual Budget sí lee
+          - label: Números públicos
+            source: https://tryoutlayr.com/es/open
+            text: Personas, registros e ingresos, actualizados a diario, cada uno enlazado al código que lo cuenta
+          - label: Ten en cuenta
+            text: Dictar y escanear recibos pasa por los servidores de Outlayr, con Anthropic y ElevenLabs, y requiere una cuenta o Pro. Escribir funciona sin conexión, pero las tasas de cambio nuevas necesitan conexión
+      name: Outlayr
+      slug: outlayr
+      summary: "Outlayr encaja cuando quieres código abierto sin montar un servidor: la instalas en tu iPhone o Android y registras en bolívares, pesos, euros o dólares con la tasa de cada día."
+facts:
+    - label: Actual Budget
+      text: Ideal si quieres presupuestar por sobres en la computadora, con sincronización bancaria desde tu propio servidor en Norteamérica, Europa, Nueva Zelanda o Brasil
+    - label: Cashew
+      text: Ideal si quieres una sola app en iPhone, Android y la web, con importación de CSV y Google Sheets, y no necesitas leer su código actual
+    - label: Firefly III
+      text: Ideal si quieres usarla en tu propio servidor, en cualquier moneda, con reglas y una API
+    - label: Flow
+      text: Ideal si quieres una app gratis para el celular que funcione sin conexión y sin analíticas
+    - label: Outlayr
+      text: "Ideal si quieres código abierto en el celular, sin servidor propio: registras con una frase, tu voz o un recibo, en 165 monedas, con cuotas y sin conectar tu banco"
+faq:
+    - answer: Depende de dónde quieras usarla. Flow es una app para el celular que funciona sin conexión. Actual Budget funciona en Windows, macOS, Linux y la web, con presupuesto por sobres. Firefly III funciona en tu propio servidor. Outlayr registra con una frase, tu voz o un recibo en iPhone y Android. Las cuatro publican el código de su versión actual y son gratis para empezar. Cashew también es gratis, pero el código de su app actual ya no es público.
+      question: ¿Cuál es la mejor app de gastos de código abierto?
+    - answer: Flow y Outlayr están en el App Store con código público. Actual Budget tiene una app oficial para iOS en beta en TestFlight, o una app web que instalas en la pantalla de inicio. Firefly III funciona con apps hechas por terceros. Cashew también está en el App Store, pero el código de su app actual no es público.
+      question: ¿Qué app de gastos de código abierto funciona en iPhone?
+    - answer: Solo en parte. Su repositorio público sigue con licencia GPL-3.0, pero el código llega hasta la versión 5.4.3, con su último cambio el 9 de octubre de 2024, mientras que el App Store tiene la 5.10. En mayo de 2026 su creador dijo que, por ahora, el código de producción no será público, y que no es una decisión para siempre.
+      question: ¿Cashew sigue siendo de código abierto?
+    - answer: Sí. El código de la app y de su servidor es público en GitHub, en github.com/danestves/outlayr. La app usa la licencia GPL-3.0 y el servidor, AGPL-3.0.
+      question: ¿Outlayr es de código abierto?
+    - answer: "{{costFaq.answer}}"
+      question: ¿Cuánto cuesta Outlayr?
+picked:
+    - Cuatro apps de esta lista publican el código de su versión actual con una licencia de código abierto, y cada una sirve para algo distinto, desde una app para el celular que funciona sin conexión hasta un servidor que manejas tú. Las filas de Cashew explican por qué es la excepción. Van en orden alfabético, no por puesto.
+    - En la fecha que aparece bajo la tabla, leímos la licencia, la última versión y el historial de commits de cada app en GitHub, comparamos la versión del código con la del App Store cuando la app está ahí, y leímos su documentación y su sitio. Cada fila enlaza a la página de donde salió, para que puedas repetir la revisión. Son los datos tal como los publica cada app, no resultados de pruebas nuestras.
+    - Outlayr es nuestra. Tiene los mismos datos que las demás, además de lo que no es abierto y lo que sale del celular, cada uno enlazado al código o la política que lo respalda.
+reading:
+    after: . Cubre GnuCash, HomeBank, Money Manager Ex y Sure, que esta página deja fuera.
+    before: "Para un programa de escritorio, o una herramienta de presupuesto que alojas tú, lee "
+    href: https://freeinsteadof.com/blog/open-source-budgeting-app
+    label: Enlace de partner
+    link: la guía de apps de presupuesto de código abierto de Free Instead Of
+    title: Otras lecturas
+related:
+    - /guides/best-expense-tracker-apps
+    - /compare/wallet
+    - /compare/spendee
+sources: "{{listSources}}"
+takeaways:
+    - "Cuatro apps de gastos de código abierto cuyo código actual cualquiera puede leer: Actual Budget, Firefly III, Flow y Outlayr."
+    - El repositorio público de Cashew tiene licencia GPL-3.0, pero el código de su app actual ya no es público.
+    - "Elige según dónde funciona: Flow sin conexión en el celular, Actual Budget en la computadora y la web, Firefly III en tu propio servidor y Outlayr en tu celular con una frase, tu voz o un recibo."

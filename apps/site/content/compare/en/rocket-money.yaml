@@ -1,0 +1,65 @@
+title: Outlayr as a Rocket Money alternative
+lead: "{{outlayrLead}} {{rivals.rocketMoney}}"
+meta:
+    description: Rocket Money is a US subscription and budget app that cancels subscriptions in Premium. Outlayr is an open source alternative.
+    title: "Rocket Money Alternative: Outlayr vs Rocket Money"
+bestFor:
+    outlayr: Living outside the US, or spending in more than one currency
+    rival: Cancelling subscriptions and negotiating bills in the US
+faq:
+    - answer: It is if you want to start free, live outside the United States, or spend in more than one currency. Rocket Money fits better if you want linked accounts to sync on their own, or want its team to cancel subscriptions for you.
+      question: Is Outlayr a good Rocket Money alternative?
+    - answer: No. Outlayr shows what each subscription costs and when it charges next, and can remind you before the charge, so you cancel with the service yourself. At Rocket Money, cancellation by its team is a Premium feature.
+      question: Does Outlayr cancel subscriptions like Rocket Money?
+    - answer: Yes. Outlayr is offered in 175 countries and regions, with 165 currencies, in English, Spanish, Portuguese, French, and German. Rocket Money is available in the United States, with U.S. banks.
+      question: Does Outlayr work outside the United States?
+    - answer: "{{costFaq.answer}}"
+      question: How much does Outlayr cost?
+fit:
+    outlayr:
+        - Want to start free
+        - "{{outsideUs}}"
+        - "{{severalCurrencies}}"
+    rival:
+        - "{{syncAccounts}}"
+        - Want someone to cancel subscriptions for you
+        - Want help negotiating your bills
+moving:
+    - label: Export
+      source: https://help.rocketmoney.com/en/articles/10296106-exporting-transactions
+      text: In the app, open Transactions, tap the menu in the upper right, then CSV Download, pick your filters, and tap Export. On the web, open Transactions and choose Export.
+    - label: The file
+      source: https://help.rocketmoney.com/en/articles/10296106-exporting-transactions
+      text: A CSV, sent as a download link by email. Export is a Premium feature, and the file opens only on a computer, not on a phone.
+    - label: Into Outlayr
+      text: Save the file to Google Drive or iCloud Drive from your computer, then import it in Settings, under Import data, as a CSV file. Rocket Money doesn't list its columns, so check that Outlayr picked the date, the amount, and the category before you import.
+    - label: Doesn't come across
+      text: Outlayr's import has no field for accounts, tags, split lines, or budgets. Subscriptions come in as one-off entries, so set each one to repeat in Outlayr.
+related:
+    - /guides/best-subscription-tracker-apps
+    - /compare/pocketguard
+    - /guides/subscription-tracker
+rival: Rocket Money
+rows:
+    - label: Price
+      outlayr: "{{fintonicRows.1.outlayr}}"
+      rival: Free plan. Premium is pay what you want, typically $7 to $14 a month. Premium+ is $15 a month
+    - label: Adding entries
+      outlayr: "{{fintonicRows.2.outlayr}}"
+      rival: Synced from linked accounts. Manual transactions are a Premium feature
+    - label: Subscriptions
+      outlayr: "{{outlayrSubscriptions}}"
+      rival: Found in linked accounts. Cancellation by its team is a Premium feature
+    - label: Available in
+      outlayr: 175 countries and regions, 165 currencies
+      rival: The United States, with U.S. banks
+    - label: Runs on
+      outlayr: "{{fintonicRows.5.outlayr}}"
+      rival: iPhone, Android. Web is a Premium feature
+    - label: License
+      outlayr: Open source, GPL-3.0
+      rival: Closed source
+site: rocketmoney.com
+source: https://www.rocketmoney.com/learn/personal-finance/how-much-does-rocket-money-cost
+summary: "{{rivals.rocketMoney}}"
+verdict: Rocket Money if you live in the US and want linked accounts, subscriptions cancelled for you, and help negotiating bills; Outlayr if you live outside the US or spend in more than one currency.

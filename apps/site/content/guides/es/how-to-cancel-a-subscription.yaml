@@ -1,0 +1,69 @@
+title: ¿Cómo cancelo una suscripción?
+lead: "Cancélala con quien te cobra: en Suscripciones dentro de la configuración de Apple si te cobra el App Store, en Suscripciones de Google Play si te cobra Google Play, o en la configuración de tu cuenta en la web del servicio si pagas ahí."
+meta:
+    description: Cancela una suscripción en iPhone, iPad, Mac, Android o la web, paso a paso según Apple y Google, y averigua quién te cobra.
+    title: Cómo cancelar una suscripción en iPhone, Android o la web
+facts:
+    - label: Dónde
+      source: https://support.apple.com/en-us/118428
+      text: "Con quien te cobra: Apple, Google Play o el propio servicio"
+    - label: Borrar la app
+      source: https://support.apple.com/en-us/101550
+      text: No cancela la suscripción
+    - label: Después de cancelar
+      source: https://support.google.com/googleplay/answer/7018481
+      text: Google Play la mantiene activa hasta el final del tiempo que ya pagaste
+    - label: Pruebas gratis
+      source: https://support.apple.com/en-us/118428
+      text: Apple pide cancelar al menos 24 horas antes de que termine la prueba
+faq:
+    - answer: No. Borrar una app no cancela su suscripción en iPhone, iPad, Mac ni Android. Apple y Google lo dicen así. Cancélala en Suscripciones, o en la web del servicio si pagas ahí.
+      question: ¿Borrar la app cancela la suscripción?
+    - answer: Fíjate en quién te cobra. Un recibo de Apple o un cobro de apple.com/bill es Apple. Un cobro que empieza con GOOGLE* es de Google; si también aparece en tu historial de pedidos de Google Play, es Google Play. Si no, revisa primero tus otras cuentas de Google; si el recibo nombra otro servicio de Google, como YouTube, cancélalo ahí. Cualquier otro muy probablemente lo cobra el servicio, así que cancela en su web.
+      question: ¿Cómo sé dónde estoy pagando una suscripción?
+    - answer: En Apple, si no hay botón de Cancelar o ves un mensaje de vencimiento en rojo, la suscripción ya está cancelada. Si no aparece en la lista, la cobra otra cuenta, un familiar u otra empresa.
+      question: ¿Por qué no encuentro el botón de Cancelar?
+    - answer: Por lo general no. Cancelar detiene la renovación, y en Google Play conservas el acceso hasta el final del período que pagaste. Si la compraste con un plan de pagos de Google Play, igual debes los pagos que quedan de ese plan. Los reembolsos dependen de quién te cobró y de su política.
+      question: ¿Me devuelven el dinero si cancelo?
+    - answer: No. Outlayr no cancela suscripciones. Te muestra cuánto cuesta cada una y cuándo vuelve a cobrar, y puede avisarte antes del cobro para que la canceles a tiempo.
+      question: ¿Outlayr puede cancelar una suscripción por mí?
+more:
+    - body:
+          - 1. Abre Configuración (o Ajustes) y toca tu nombre.
+          - 2. Toca Suscripciones.
+          - 3. Toca la suscripción.
+          - 4. Toca Cancelar suscripción. Quizás tengas que bajar para encontrarlo.
+      id: iphone
+      title: En iPhone o iPad
+    - body:
+          - 1. Abre la app de Google Play Store, toca tu foto de perfil, luego Pagos y suscripciones y luego Suscripciones.
+          - 2. Toca la suscripción que quieres cancelar.
+          - 3. Toca Cancelar suscripción y sigue las instrucciones.
+      id: android
+      title: En Android
+    - body:
+          - 1. Inicia sesión en la web del servicio, la que le cobra a tu tarjeta.
+          - 2. Abre la configuración de tu cuenta y busca Facturación, Plan, Suscripción o Membresía.
+          - 3. Elige cancelar y confirma hasta que la página muestre una fecha de fin. Guarda el correo de confirmación.
+      id: web
+      title: En la web del servicio
+    - body:
+          - "Si no ves la opción, te la cobran en otro lado. Apple sugiere buscar en tu correo un recibo de Apple y ver qué cuenta de Apple aparece: la suscripción de un familiar solo la puede cancelar esa persona. Google dice que una suscripción que no aparece puede estar en otra cuenta de Google. Si no hay recibo de ninguno, te cobra el servicio directamente."
+      id: elsewhere
+      title: Si no ves la opción
+    - body:
+          - Los cobros de Apple aparecen como apple.com/bill, y pueden ser de apps, suscripciones, música, películas y más. Inicia sesión en reportaproblem.apple.com para ver de qué es cada uno.
+          - Los cobros de Google Play aparecen como GOOGLE* seguido del nombre de la app, del desarrollador o del tipo de contenido, como GOOGLE*Books. Google dice que un cobro con otro formato no vino de Google Play.
+      id: statement
+      sources:
+          - https://support.apple.com/en-us/120164
+          - https://support.google.com/googleplay/answer/2851610
+      title: Cómo aparece el cobro en tu estado de cuenta
+    - body:
+          - Registra la suscripción en Outlayr y activa un aviso antes del siguiente cobro, el mismo día o 1, 2, 3 o 7 días antes. No hace falta conectar el banco, y Outlayr no cancela nada por ti.
+      id: outlayr
+      title: Recibe un aviso antes del siguiente cobro
+related:
+    - /guides/subscription-tracker
+    - /tools/subscription-cost-calculator
+    - /guides/cancel-app-store-subscription

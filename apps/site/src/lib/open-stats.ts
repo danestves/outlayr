@@ -1,4 +1,3 @@
-import { createServerFn } from "@tanstack/react-start";
 import { ConvexHttpClient } from "convex/browser";
 import { makeFunctionReference } from "convex/server";
 
@@ -23,7 +22,7 @@ export interface OpenStats {
 
 const latest = makeFunctionReference<"query", Record<string, never>, OpenStats | null>("openStats:latest");
 
-export const getOpenStats = createServerFn({ method: "GET" }).handler(async () => {
+export async function getOpenStats() {
     const url = ENV.VITE_CONVEX_URL;
     if (!url) {
         return null;
@@ -36,13 +35,13 @@ export const getOpenStats = createServerFn({ method: "GET" }).handler(async () =
         }
         throw error;
     }
-});
+}
 
 const PROOF_TIMEOUT_MS = 1500;
 
 const MONTH_LENGTH = "yyyy-mm".length;
 
-export const getHomeStats = createServerFn({ method: "GET" }).handler(async () => {
+export async function getHomeStats() {
     const url = ENV.VITE_CONVEX_URL;
     if (!url) {
         return null;
@@ -64,4 +63,6 @@ export const getHomeStats = createServerFn({ method: "GET" }).handler(async () =
     } finally {
         clearTimeout(timer);
     }
-});
+}
+
+export type HomeStats = Awaited<ReturnType<typeof getHomeStats>>;

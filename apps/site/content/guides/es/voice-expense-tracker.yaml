@@ -1,0 +1,46 @@
+title: Dicta un gasto y Outlayr lo registra
+lead: Dicta una compra en una frase y Outlayr llena el monto, el comercio, la categoría, la fecha y la cuenta que nombres. Revísala, corrige lo que haga falta diciéndolo de nuevo y guárdala.
+meta:
+    description: Dicta una compra en una frase y Outlayr llena el monto, el comercio, la categoría, la fecha y la cuenta. Corrige diciéndolo de nuevo.
+    title: "Registra gastos por voz: dicta lo que gastaste · Outlayr"
+facts:
+    - label: Llena
+      text: El monto, el comercio, la categoría, la cuenta, la fecha y la moneda
+    - label: Correcciones
+      text: Di lo que cambió y solo esa parte se actualiza
+    - label: También
+      text: Ingresos, transferencias entre tus cuentas y suscripciones que se repiten
+    - label: Idiomas
+      text: Inglés, español, portugués, francés y alemán, según el idioma de la app
+    - label: Plan gratis
+      text: 30 notificaciones de pago, notas de voz y recibos al mes. Cada grabación es una
+    - label: Pro
+      text: Capturas sin límite
+    - label: Requiere
+      text: Una cuenta o Pro, y conexión
+faq:
+    - answer: Sí. Dicta una compra en una frase y Outlayr llena el registro para que lo revises y lo guardes. Si algo no está bien, di lo que cambió, por ejemplo que fue ayer.
+      question: ¿Puedo registrar gastos por voz en Outlayr?
+    - answer: Sí, hasta un límite. El plan gratis incluye 30 notificaciones de pago, notas de voz y recibos al mes, y cada grabación que dictas es una. Outlayr Pro no tiene límite mensual.
+      question: ¿Registrar por voz es gratis?
+    - answer: Inglés, español, portugués, francés y alemán. Puedes hablar en cualquiera, sin importar el idioma de la app.
+      question: ¿Qué idiomas entiende el registro por voz?
+    - answer: No. Para dictar un registro necesitas una cuenta o Pro, y conexión. Escribir un registro funciona sin señal.
+      question: ¿El registro por voz funciona sin conexión?
+plateAlt: "Registro por voz de Outlayr: una frase dictada se convierte en $12.50 en Juan Valdez en Café, y una corrección dicha lo pasa a ayer."
+related:
+    - /guides/receipt-scanner
+    - /guides/ai-expense-tracker
+    - /guides/apple-pay-expense-tracker
+steps:
+    - text: Toca el botón +, luego Dictar un registro.
+      title: Abre el registro por voz
+    - text: Di el monto y dónde, por ejemplo 12.50 de café en Juan Valdez con mi tarjeta Nu.
+      title: Dicta la compra
+    - text: Di una corrección si algo no está bien y toca Guardar, o Terminar en el formulario para editarlo a mano.
+      title: Revisa y guarda
+takeaways:
+    - Di una compra en una frase y Outlayr llena el monto, el comercio, la categoría, la fecha y la cuenta que nombres.
+    - Habla en inglés, español, portugués, francés o alemán, sin importar el idioma de la app.
+    - El plan gratis incluye 30 notificaciones de pago, notas de voz y recibos al mes. Outlayr Pro no tiene límite mensual.
+    - Dictar un registro requiere una cuenta o Pro, y conexión. Escribir funciona sin señal.

@@ -1,0 +1,67 @@
+title: Convierte un recibo en un gasto
+lead: Toma una foto de un recibo y Outlayr lee la tienda, la fecha, el total y cada línea, y llena el registro para que lo guardes.
+meta:
+    description: Toma una foto de un recibo y Outlayr lee la tienda, la fecha, el total y cada línea, y llena el registro para que lo guardes.
+    title: "Escáner de recibos: de la foto al gasto · Outlayr"
+facts:
+    - label: Lee
+      text: La tienda, la fecha, el total y cada línea
+    - label: Desde
+      text: La cámara o una foto de tu galería
+    - label: Revisión
+      text: El registro vuelve lleno para que lo revises y lo guardes
+    - label: Plan gratis
+      text: 30 notificaciones de pago, notas de voz y recibos al mes
+    - label: Pro
+      text: Capturas sin límite y respaldo de las fotos de tus recibos
+    - label: Requiere
+      text: Una cuenta o Pro, y conexión
+faq:
+    - answer: Toma una foto del recibo o elige una de tu galería. Outlayr lee la tienda, la fecha, el total y cada línea, y llena el registro para que lo guardes. Para escanear necesitas una cuenta o Pro, y cada escaneo cuenta para las 30 al mes del plan gratis.
+      question: ¿Cómo funciona el escaneo de recibos?
+    - answer: Sí, hasta un límite. El plan gratis incluye 30 notificaciones de pago, notas de voz y recibos al mes. Outlayr Pro no tiene límite mensual.
+      question: ¿Escanear recibos es gratis?
+    - answer: No. Para escanear un recibo necesitas conexión. Escribir un registro funciona sin señal.
+      question: ¿El escaneo de recibos funciona sin conexión?
+    - answer: La foto que escaneas la lee Claude, de Anthropic, y no se guarda después del escaneo. Con Outlayr Pro, el respaldo de fotos guarda la foto junto a su registro con la sincronización.
+      question: ¿Outlayr guarda las fotos de mis recibos?
+    - answer: Sí. Deja los nombres de la tienda y de los productos como están impresos, sin traducirlos, y lee la moneda del código impreso, o del símbolo y tu región. El registro se convierte con la tasa de la fecha del recibo.
+      question: ¿Puede leer recibos en otros idiomas y monedas?
+more:
+    - body:
+          - El escáner de recibos de Outlayr lee el nombre de la tienda como lo escribe la marca, la fecha de la compra y el total que pagaste con impuestos, propina y descuentos. También lee hasta 60 líneas con su cantidad y su precio, las líneas de subtotal, impuesto y propina, y cómo pagaste, por ejemplo Visa •••• 4242, cuando el recibo las imprime.
+          - Elige una de tus propias categorías según la tienda y lo que compraste. Si la línea de pago nombra una tarjeta que aparece en el nombre de una de tus cuentas, el registro va a esa cuenta. La moneda sale del código impreso en el recibo, o del símbolo y tu región cuando solo hay un símbolo. Un recibo de devolución vuelve como dinero que entra, no como una compra.
+      id: reads
+      title: Qué lee un escaneo
+    - body:
+          - Nada se guarda hasta que lo revisas. La revisión muestra el monto, la tienda, la categoría, la fecha, cómo pagaste y cada línea leída del recibo. Toca Guardar, o Terminar en el formulario para cambiar algo a mano, y Escanear otro si tienes una pila de recibos por pasar.
+          - Si la foto no tiene un recibo o no se puede leer, Outlayr te lo dice, y puedes intentarlo de nuevo o elegir otra foto. Un recibo en otra moneda se convierte con la tasa de su fecha, como cualquier otro registro.
+      id: review
+      title: Revísalo antes de guardar
+    - body:
+          - "Para escanear necesitas una cuenta o Pro, conexión y aceptar que la foto se envíe a un proveedor de IA. La foto la lee Claude, de Anthropic, y no se guarda después del escaneo. Cada escaneo cuenta como una captura: 30 cada 30 días en el plan gratis, compartidas con el registro por voz, y sin límite mensual con Outlayr Pro, que además respalda la foto del recibo si inicias sesión y activas la sincronización."
+          - Escribir funciona sin señal, así que cuando estés sin conexión puedes escribir la compra en una frase y escanear el siguiente recibo después.
+      id: needs
+      title: Qué necesita un escaneo
+    - body:
+          - Además de los recibos de tiendas, el escáner lee facturas y cuentas, como el recibo de la luz o la cuenta de un restaurante con la propina escrita. Un menú, un producto o la foto de una pantalla no son un recibo, y Outlayr te dice que no encontró uno en vez de adivinar.
+          - Una fecha impresa se lee contra la de hoy, así que un año de dos dígitos es el más reciente y un recibo nunca queda con fecha futura. ¿Escaneas una pila con prisa? Si envías muchos en poco tiempo, Outlayr te pide un momento antes del siguiente.
+      id: what-counts
+      title: Recibos, facturas y cuentas
+plateAlt: "Un recibo de Farmatodo convertido en un registro: tienda, fecha, total y categoría, y luego guardado en el Registro."
+related:
+    - /guides/voice-expense-tracker
+    - /guides/ai-expense-tracker
+    - /guides/budget-planner
+steps:
+    - text: Toma una foto o elige una de tu galería.
+      title: Toca Escanear un recibo
+    - text: La tienda, la fecha y el total vuelven llenos.
+      title: Revisa el registro
+    - text: Llega al Registro y tus presupuestos se actualizan.
+      title: Guarda
+takeaways:
+    - Toma una foto de un recibo y Outlayr lee la tienda, la fecha, el total y cada línea, y llena el registro para que lo guardes.
+    - Lee hasta 60 líneas con su cantidad y su precio, y deja los nombres de la tienda y de los productos como están impresos.
+    - El plan gratis incluye 30 notificaciones de pago, notas de voz y recibos al mes. Outlayr Pro no tiene límite mensual.
+    - Escanear requiere una cuenta o Pro, y conexión. La foto la lee Claude, de Anthropic, y no la guarda. Con Outlayr Pro y la sincronización activa, el respaldo de fotos la guarda junto a su registro.

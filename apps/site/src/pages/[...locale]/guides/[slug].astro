@@ -1,0 +1,107 @@
+---
+import { render } from "astro:content";
+import { LANGUAGES, pageUrl } from "@outlayr/shared/i18n";
+
+import { plateCast } from "@/components/app-ui/cast";
+import DocGuide from "@/components/answers/doc-guide.astro";
+import { Guide } from "@/components/answers/guide";
+import { screenPlate } from "@/components/answers/plates";
+import MdxLink from "@/components/mdx/link.astro";
+import MdxTable from "@/components/mdx/table.astro";
+import Answer from "@/layouts/answer.astro";
+import { answerPage, answerPages, answerParams, guideDocs, pageLinks } from "@/lib/answers";
+import { hasKey } from "@/lib/has-key";
+import { useLocale } from "@/lib/intlayer";
+import { screenImages } from "@/lib/screens";
+import { answerTrail, article, branded, faqPage, itemList, ldJson, pageMeta, webPage } from "@/lib/seo";
+import { GUIDES_PUBLISHED, guideUpdated, revised } from "@/lib/site";
+
+export const getStaticPaths = () => answerParams("guides");
+
+const PLATE_SIZES = "(min-width: 64rem) 304px, min(100vw - 3.5rem, 368px)";
+
+const { locale } = useLocale();
+const { slug } = Astro.params;
+const path = `/guides/${slug}`;
+const url = pageUrl(path, locale);
+const docs = await guideDocs(locale);
+const doc = docs.find((guide) => guide.slug === slug);
+const rendered = doc ? await render(doc.entry) : null;
+const Content = rendered?.Content;
+const guide = doc ? null : await answerPage("guides", slug, locale);
+const plate = screenPlate(slug);
+const screens = guide && plate ? await screenImages(plate, locale, PLATE_SIZES) : null;
+const compared = await answerPages("compare", locale);
+const updated = doc ? new Date(`${doc.updated}T00:00:00Z`) : revised(path, locale, guideUpdated(slug));
+const page = doc
+    ? { metaTitle: undefined, ...doc.entry.data }
+    : guide && { description: guide.meta.description, metaTitle: guide.meta.title, ...guide };
+if (!page) {
+    return new Response(null, { status: 404 });
+}
+const published = hasKey(GUIDES_PUBLISHED, slug) ? GUIDES_PUBLISHED[slug] : updated;
+---
+
+<Answer
+    links={screens
+        ? (["light", "dark"] as const).map((theme) => ({
+              as: "image",
+              fetchPriority: "high" as const,
+              href: screens[theme].src,
+              imageSizes: screens[theme].sizes,
+              imageSrcSet: screens[theme].srcSet,
+              media: `(prefers-color-scheme: ${theme})`,
+              rel: "preload",
+              type: "image/webp",
+          }))
+        : []}
+    meta={pageMeta(page.metaTitle ?? branded(page.title), page.description, { kind: "guide", locale })}
+    scripts={[
+        ldJson(
+            article(locale, path, {
+                dateModified: updated,
+                datePublished: doc ? new Date(`${doc.entry.data.date}T00:00:00Z`) : published,
+                description: page.description,
+                headline: page.title,
+            })
+        ),
+        ...(page.faq.length > 0 ? [ldJson(faqPage(page.faq, LANGUAGES[locale].lang))] : []),
+        ldJson(answerTrail(locale, "guides", slug, page.title)),
+        ...(guide?.apps
+            ? [
+                  ldJson({
+                      ...itemList(guide.apps.map((app) => ({ name: app.name, url: `${url}#${app.slug}` }))),
+                      "@id": `${url}#list`,
+                  }),
+                  ldJson(
+                      webPage(locale, path, {
+                          "@id": url,
+                          dateModified: updated.toISOString().slice(0, 10),
+                          mainEntity: { "@id": `${url}#list` },
+                          name: guide.meta.title,
+                      })
+                  ),
+              ]
+            : []),
+    ]}
+>
+    {
+        doc && Content ? (
+            <DocGuide cards={await pageLinks(page.related, locale)} doc={doc.entry.data} updated={updated}>
+                <Content components={{ a: MdxLink, table: MdxTable }} />
+            </DocGuide>
+        ) : null
+    }
+    {
+        guide ? (
+            <Guide
+                cards={await pageLinks(page.related, locale)}
+                cast={plateCast(locale)}
+                compared={new Map(compared.map((rival) => [rival.slug, rival.title]))}
+                guide={guide}
+                screens={screens}
+                updated={updated}
+            />
+        ) : null
+    }
+</Answer>

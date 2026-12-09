@@ -1,0 +1,67 @@
+title: Outlayr as a Goodbudget alternative
+lead: "{{outlayrLead}} {{goodbudget.summary}}"
+meta:
+    description: "Outlayr vs Goodbudget: envelopes or category limits with a pace, currencies, free plans, and price. Checked on its site, October 2026."
+    title: "Goodbudget Alternative: Outlayr vs Goodbudget"
+bestFor:
+    outlayr: More than one currency, with all your history on the free plan
+    rival: Envelope budgeting on the web and both phones
+faq:
+    - answer: It is if you spend in more than one currency, want all your history on the free plan, or would rather say or scan a purchase than fill in a form. Goodbudget fits better if you budget with envelopes, need a web app on the free plan, or want US bank accounts to sync in Premium.
+      question: Is Outlayr a good Goodbudget alternative?
+    - answer: Not by that name. You set a limit per category, or one for the month, for a day, a week, a month, or a year. Turn on carry-over and what you do not spend is added to the next period, much like cash left in an envelope, and what you overspend comes off the next one.
+      question: Does Outlayr have envelopes?
+    - answer: Yes. Each purchase keeps its currency, from 165, and totals convert to your main currency at the rate from the day of each purchase. Goodbudget shows no currency symbols in the app or on the web.
+      question: Does Outlayr show currencies?
+    - answer: "{{costFaq.answer}}"
+      question: How much does Outlayr cost?
+fit:
+    outlayr:
+        - "{{severalCurrencies}}"
+        - Want all your history on the free plan
+        - "{{sayOrScan}}"
+    rival:
+        - Budget with envelopes
+        - "{{needWeb}}"
+        - Want US bank accounts to sync on their own
+moving:
+    - label: Export
+      text: How Goodbudget exports your history was not part of what we checked, so there are no export steps here. If you have your Goodbudget transactions as a CSV, the rows below say what Outlayr does with it.
+    - label: The file
+      source: https://goodbudget.com/help/budgeting-with-goodbudget/5/
+      text: Goodbudget shows no currency symbols, so add a Currency column with codes like USD or MXN if you track more than one. Rows without one land in your main currency.
+    - label: Into Outlayr
+      text: "{{csvIntoOutlayr}} If your envelope names sit under another header, rename it to Category. {{signLost}}"
+    - label: Doesn't come across
+      text: Accounts and envelope amounts. Set your limits again in Balances, under Categories, and turn on carry-over to keep what you do not spend.
+related:
+    - /guides/best-budget-apps
+    - /guides/ynab-alternatives
+    - /guides/budget-planner
+rival: Goodbudget
+rows:
+    - label: Price
+      outlayr: "{{fintonicRows.1.outlayr}}"
+      rival: "{{goodbudget.facts.1.text}}"
+    - label: Free plan
+      outlayr: "{{outlayrFacts.6.text}}"
+      rival: "{{goodbudget.facts.2.text}}"
+    - label: Budgets
+      outlayr: "{{outlayr.budgets}}"
+      rival: Envelopes
+    - label: Adding entries
+      outlayr: "{{fintonicRows.2.outlayr}}"
+      rival: "{{goodbudget.facts.4.text}}"
+    - label: Currencies
+      outlayr: "{{outlayr.currencies}}"
+      rival: No currency symbols at all
+    - label: Runs on
+      outlayr: "{{fintonicRows.5.outlayr}}"
+      rival: Web, Android, iPhone
+    - label: License
+      outlayr: Open source, GPL-3.0
+      rival: No open source license stated
+site: goodbudget.com
+source: https://goodbudget.com/help/billing/subscribe-to-goodbudget/
+summary: "{{goodbudget.summary}}"
+verdict: Goodbudget if you budget with envelopes or want a web app on the free plan; Outlayr if you spend in more than one currency, want all your history free, or would rather say or scan a purchase.

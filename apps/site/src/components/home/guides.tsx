@@ -1,10 +1,8 @@
 import "./pricing.css";
 import { isPublished } from "@outlayr/shared/i18n";
-import { Link } from "@tanstack/react-router";
-import { getPrefix } from "intlayer";
-import { useIntlayer, useLocale } from "react-intlayer";
 
 import { LocalizedLink } from "@/components/localized-link";
+import { useIntlayer, useLocale } from "@/lib/intlayer";
 
 const PICKS = [
     "best-expense-tracker-apps",
@@ -41,16 +39,12 @@ export function Guides() {
                 <ul data-reveal="group">
                     {picks.map((slug, index) => (
                         <li className="ld-guide-row ld-r" key={slug} style={{ "--i": Math.min(index, STAGGER_CAP) }}>
-                            <Link
-                                className="ld-guide"
-                                params={{ locale: getPrefix(locale).localePrefix, slug }}
-                                to="/{-$locale}/guides/$slug"
-                            >
+                            <LocalizedLink className="ld-guide" to={`/guides/${slug}`}>
                                 <span>{answerLinks.guides[slug]}</span>
                                 <span aria-hidden="true" className="ld-guide-arrow">
                                     →
                                 </span>
-                            </Link>
+                            </LocalizedLink>
                         </li>
                     ))}
                 </ul>

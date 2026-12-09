@@ -181,6 +181,22 @@
     transition: transform 700ms var(--ease-fluid);
 }
 
+[data-picked="accounts"] .op-rise {
+    --p: var(--accounts);
+}
+
+[data-picked="countries"] .op-rise {
+    --p: var(--countries);
+}
+
+[data-picked="entries"] .op-rise {
+    --p: var(--entries);
+}
+
+[data-picked="people"] .op-rise {
+    --p: var(--people);
+}
+
 .op-value {
     display: grid;
     height: 32px;

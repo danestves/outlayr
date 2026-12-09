@@ -1,0 +1,54 @@
+title: Controla tus gastos en Colombia, de Nequi a Addi
+lead: Outlayr es una app para controlar gastos en Colombia que junta Bancolombia, Nequi, Daviplata y el efectivo en un solo lugar. Registra cada compra en segundos, lleva tus cuotas de Addi y de la tarjeta, y ve a dónde se va tu plata cada mes.
+meta:
+    description: Controla tus gastos en Colombia con Bancolombia, Nequi y Daviplata. Lleva tus cuotas de Addi y la tarjeta en una sola app. Gratis.
+    title: "App para controlar gastos en Colombia: Nequi, Bancolombia y Addi · Outlayr"
+country: Colombia
+facts:
+    - label: Cuentas
+      text: Bancolombia, Nequi, Daviplata, Davivienda y efectivo, cada una con su saldo
+    - label: Cuotas
+      text: Tarjetas de crédito, Addi y Sistecrédito, con un aviso el día antes de cada pago
+    - label: Monedas
+      text: Pesos y dólares juntos, 165 en total
+    - label: Conexión al banco
+      text: Ninguna con bancos colombianos. Registras tú cada compra
+    - label: Cuenta
+      text: No hace falta para registrar y presupuestar
+    - label: Precio
+      text: Gratis para empezar, de código abierto, en iPhone y Android
+faq:
+    - answer: Outlayr es una app de código abierto para iPhone y Android que junta Bancolombia, Nequi, Daviplata y el efectivo en un solo registro. La llenas con una frase, con tu voz o con un recibo, y es gratis para empezar.
+      question: ¿Qué app sirve para controlar gastos en Colombia?
+    - answer: "Sí. Outlayr lleva las compras en cuotas de Addi y Sistecrédito: cada pago en su fecha y lo que ya pagaste, con un aviso el día antes de cada pago. Outlayr no está afiliada a ninguna de las dos, y el pago se sigue haciendo en sus apps."
+      question: ¿Puedo llevar mis cuotas de Addi o Sistecrédito?
+    - answer: Registra la transferencia en la cuenta de Nequi o Daviplata de donde salió. Pasar plata de Bancolombia a Nequi es una transferencia entre tus propias cuentas, así que no cuenta como gasto.
+      question: ¿Cómo registro los pagos de Nequi y Daviplata?
+    - answer: No. Outlayr no se conecta a bancos colombianos, y funciona sin cuenta. Dictar registros, escanear recibos y las sugerencias de comercios necesitan una cuenta o Pro, y sincronizar entre dispositivos necesita las dos cosas.
+      question: ¿Tengo que conectar mi banco o crear una cuenta?
+    - answer: Sí. Registrar en cualquier moneda, los presupuestos, las metas, las estadísticas y las suscripciones son gratis. El plan gratis permite 2 apps de cuotas, y Outlayr Pro permite las que quieras.
+      question: ¿Es gratis?
+links:
+    - /tools/installment-calculator
+    - /guides/expense-tracker-template
+    - /guides/best-expense-tracker-apps-latin-america
+    - /guides/budget-app-without-bank-account
+sections:
+    - body:
+          - Bancolombia, Nequi, Daviplata y tu efectivo llevan cada uno su propio saldo. Escribe una frase como "almuerzo 18.000 con Nequi", dila en voz alta o escanea el recibo, y el registro cae en la cuenta y la categoría correctas.
+          - Pasar plata entre tus propias cuentas es una transferencia, no un gasto, así que nada cuenta dos veces.
+      id: accounts
+      title: Nequi, Daviplata, bancos y efectivo
+    - body:
+          - Addi, Sistecrédito y las cuotas de la tarjeta agregan pagos que es fácil perder de vista. Outlayr deja cada pago en su fecha, junto al resto de tus gastos, con un aviso el día antes.
+          - Para una compra que ya va por la mitad, toma una captura de su plan de pagos y Outlayr llena cada cuota y lo que ya pagaste. El plan gratis permite 2 apps de cuotas.
+      id: installments
+      title: Addi, Sistecrédito y cuotas con tarjeta
+    - body:
+          - Outlayr no se conecta a bancos colombianos, así que no se trae nada de tu cuenta. Tu registro se guarda en tu celular, y sin una cuenta ni Pro tus registros, montos y notas nunca salen de él.
+      id: privacy
+      title: Sin banco conectado y sin cuenta
+summary:
+    currencies: Pesos
+    installments: Addi, Sistecrédito, tarjetas
+    rates: La del día o la tuya

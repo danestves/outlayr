@@ -1,0 +1,59 @@
+title: Outlayr como alternativa a Copilot
+lead: "{{outlayrLead}} {{rivals.copilot}}"
+meta:
+    description: Copilot es una app de pago para Apple y la web que sincroniza tus cuentas. Outlayr es de código abierto y gratis para empezar.
+    title: "Alternativa a Copilot Money: Outlayr vs Copilot"
+bestFor:
+    outlayr: Empezar gratis fuera de EE. UU. y registrar con una frase, tu voz o un recibo
+    rival: Cuentas vinculadas en EE. UU., en Mac, iPad o la web
+faq:
+    - answer: Sí, si quieres empezar gratis, vives fuera de Estados Unidos o prefieres dictar o escanear una compra en vez de llenar un formulario. Copilot te conviene más si quieres que tus cuentas vinculadas se sincronicen solas, o si lo usas en una Mac o un iPad.
+      question: ¿Outlayr es una buena alternativa a Copilot?
+    - answer: Sí, 165, convertidas a tu moneda principal con la tasa del día de cada compra. Copilot solo admite dólares estadounidenses.
+      question: ¿Outlayr admite monedas además del dólar estadounidense?
+    - answer: "{{costFaq.answer}}"
+      question: ¿Cuánto cuesta Outlayr?
+fit:
+    outlayr:
+        - Quieres empezar gratis
+        - "{{outsideUs}}"
+        - "{{sayOrScan}}"
+    rival:
+        - "{{syncAccounts}}"
+        - Usas una Mac o un iPad tanto como tu celular
+moving:
+    - label: Exportar
+      source: https://help.copilot.money/en/articles/5944414-exporting-your-transaction-data
+      text: En iPhone, abre Settings, baja hasta Account, toca Export your transactions y guarda el CSV en Archivos. En una Mac, un iPad o la web, exporta desde la pestaña Transactions, todos o los que filtres.
+    - label: El archivo
+      source: https://help.copilot.money/en/articles/5944414-exporting-your-transaction-data
+      text: Un CSV con la fecha, el nombre, el monto, la categoría y su categoría principal, el tipo de movimiento, la cuenta, las notas y si cada movimiento estaba excluido.
+    - label: En Outlayr
+      text: Impórtalo en Configuración, en Importar datos, como archivo CSV. Pasan la fecha, el nombre, la categoría y el monto. Borra primero las filas excluidas, porque Outlayr importa todas, y revisa las columnas que eligió Outlayr antes de importar.
+    - label: Lo que no pasa
+      text: Las categorías principales, las cuentas, el estado pendiente y los vínculos con cobros recurrentes.
+related:
+    - /guides/ynab-alternatives
+    - /compare/monarch
+    - /compare/everydollar
+rival: Copilot
+rows:
+    - label: Precio
+      outlayr: "{{fintonicRows.1.outlayr}}"
+      rival: US$95 al año, después de una prueba gratis de 1 mes. Sin plan gratis
+    - label: Cómo registras
+      outlayr: "{{fintonicRows.2.outlayr}}"
+      rival: Sincronizados desde cuentas vinculadas
+    - label: Monedas
+      outlayr: "{{outlayr.currencies}}"
+      rival: Solo dólares estadounidenses
+    - label: Funciona en
+      outlayr: "{{fintonicRows.5.outlayr}}"
+      rival: iPhone, iPad, Mac, web
+    - label: Licencia
+      outlayr: Código abierto, GPL-3.0
+      rival: Código cerrado
+site: copilot.money
+source: https://www.copilot.money/faq
+summary: "{{rivals.copilot}}"
+verdict: Copilot si vives en Estados Unidos, usas una Mac o un iPad tanto como el celular y quieres cuentas vinculadas; Outlayr si quieres empezar gratis, vives fuera de Estados Unidos o prefieres dictar o escanear una compra.

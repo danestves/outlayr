@@ -6,15 +6,15 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { APP_URL, SUPPORT_EMAIL } from "@outlayr/shared/urls";
 import { getLocalizedUrl } from "intlayer";
 import type { ReactNode } from "react";
-import { useIntlayer, useLocale } from "react-intlayer";
 
-import { ConsentSwitch } from "@/components/consent-switch";
+import { ConsentSwitch } from "@/components/consent-banner";
 import { LanguageSwitch } from "@/components/language-switch";
 import { LocalizedLink } from "@/components/localized-link";
 import type { LocalizedTo } from "@/components/localized-link";
 import { LogoMark } from "@/components/logo-mark";
 import { NoboriMark } from "@/components/nobori-mark";
 import { ThemeSwitch } from "@/components/theme-switch";
+import { useIntlayer, useLocale } from "@/lib/intlayer";
 import { COMPANY, COMPANY_URL, INSTAGRAM_URL, LINKEDIN_URL, SOURCE_URL, TIKTOK_URL, X_URL } from "@/lib/site";
 
 import "./home/close.css";
@@ -75,7 +75,7 @@ function Column({ links, step, title }: { links: FootLink[]; step: number; title
     );
 }
 
-export function SiteFooter() {
+export function SiteFooter({ path }: { path: string }) {
     const { answerLinks, footer, nav } = useIntlayer("site");
     const { locale } = useLocale();
     const product: FootLink[] = [
@@ -157,7 +157,7 @@ export function SiteFooter() {
                             ))}
                         </ul>
                     </div>
-                    <nav aria-label={footer.nav.value} className="ld-foot-cols">
+                    <nav aria-label={footer.nav} className="ld-foot-cols">
                         <Column links={product} step={1} title={footer.product} />
                         <Column links={resources} step={2} title={footer.resources} />
                         <Column links={compare} step={3} title={footer.compare} />
@@ -175,7 +175,7 @@ export function SiteFooter() {
                             </a>
                         </p>
                         <div className="ld-foot-controls">
-                            <LanguageSwitch />
+                            <LanguageSwitch path={path} />
                             <ThemeSwitch />
                             <ConsentSwitch />
                         </div>

@@ -1,0 +1,72 @@
+actual.facts.1.text: Free. Syncing between devices needs a server you run or rent, such as PikaPods or Fly.io
+actual.facts.3.text: By hand, QIF, OFX, QFX, CAMT.053, and CSV files, importers for YNAB4 and nYNAB, and bank sync through its server
+actual.facts.4.text: One. It does not support multiple currencies, and an experimental rule converts at a fixed rate you type
+actual.facts.5.text: Windows, Mac, Linux, and the browser through a server
+actual.facts.6.text: A web page you install, which works offline
+actual.facts.7.text: Devices do not sync until you run or rent a server, and its homepage still lists GoCardless bank sync, which is closed to new accounts
+actual.summary: Actual Budget is a free, local-first envelope budgeting app for Windows, Mac, Linux, and the browser, open source under the MIT license.
+bestOf.outlayr: "Outlayr is the expense tracker that doesn't need your bank: log by sentence, voice, receipt or Apple Pay, in any of 165 currencies."
+bestOf.outlayrBank: Optional, with Pro + Banking, for banks in the US and Canada
+budgetsScreenAlt: "Outlayr Budgets screen: $1,018.59 left this month, a spending curve projected past the limit, and the note that on this pace the period ends $319 short."
+costFaq.answer: The tracker is free, with budgets, goals, subscriptions, and widgets. The free plan includes 30 payment notifications, voice entries and receipt scans a month, 4 accounts and people, 2 category budgets, and accounts in 2 currencies. Outlayr Pro raises those limits and adds sync. In the United States it is $4.99 a month, $29.99 a year. Pro + Banking is $9.99 a month or $59.99 a year in the US, and CAD 11.99 a month or CAD 69.99 a year in Canada. Your app store shows the price for your country.
+csvIntoOutlayr: Import it in Settings, under Import data, as a CSV file. Outlayr needs a date, an amount, and a category or description column, with commas between columns, so save a file with semicolons or tabs as a comma CSV first. It finds the category by a header that says Category.
+dayRate: Want each purchase converted at the rate from its day
+everydollarFacts.1.text: Free version. Premium is $17.99 a month or $79.99 a year, after a 14-day trial
+everydollarFacts.3.text: By hand. Bank connect pulls transactions in Premium. No file import
+everydollarFacts.4.text: Mobile app and Premium in the US only. Elsewhere, a free budget on EveryDollar.com
+fintonicRows.1.outlayr: Free. Pro is $4.99 a month, $29.99 a year in the US. Pro + Banking is $9.99 a month or $59.99 a year in the US, and CAD 11.99 a month or CAD 69.99 a year in Canada. Prices vary by country
+fintonicRows.2.outlayr: One sentence, voice, receipt scan, CSV import
+fintonicRows.3.outlayr: Daily spending, budgets, and savings goals
+fintonicRows.5.outlayr: iPhone and Android, plus the web with Pro
+goodbudget.facts.1.text: Free plan. Premium is $10 a month or $80 a year
+goodbudget.facts.2.text: 10 envelopes plus 10 annual or goal envelopes, 1 account, 2 devices, and 1 year of history
+goodbudget.facts.4.text: By hand, or QFX, OFX, and CSV files. Bank sync for US banks in Premium
+goodbudget.facts.5.text: No currency symbols in the app or on the web
+goodbudget.facts.7.text: The free plan keeps 1 year of history, 20 envelopes, and 1 account
+goodbudget.summary: Goodbudget is an envelope budgeting app for the web, Android, and iPhone, with a free plan and bank sync for US banks in Premium.
+listPickedFacts: Every detail about the other apps was read on that app's own site or help center on the date below the table, and links to the page it came from. These are the facts as each app states them, not results of our own testing.
+listPickedOurs: Outlayr is ours. It gets the same facts as the others, including its own Watch out for row.
+listSources: Each detail about the other apps links to the page it was read on
+monarch.facts.1.text: $14.99 a month or $99.99 a year, after a 7-day trial. Plus is $199.99 a year
+monarch.facts.2.text: Synced from more than 13,000 banks and institutions, manual accounts, or CSV import on the web
+monarch.facts.3.text: Everything shows in dollars, with no conversion
+monarch.facts.4.text: Web, iPhone, iPad, Android, in the US and Canada
+monarch.facts.5.text: "Accounts in different currencies add up as if they were one: 10,000 CAD and 10,000 USD show as $20,000"
+monarch.summary: Monarch is a paid money dashboard that syncs linked accounts in the United States and Canada.
+needWeb: Want a web app on the free plan
+outlayr.budgets: A limit per category or per month, with where the pace ends
+outlayr.currencies: 165, converted at the rate of the day
+outlayrFacts.6.text: 4 accounts and people, 2 category budgets plus one for the month, 30 payment notifications, voice entries and receipt scans a month, and accounts in 2 currencies
+outlayrLead: Outlayr is an open source expense tracker you fill in by sentence, voice, or receipt, free to start.
+outlayrSubscriptions: Log themselves on their day, with a monthly cost and a reminder before each charge
+outlayrWatch: Voice entry and receipt scans need an account or Pro, and a connection. Payment notifications, voice entries and receipt scans share 30 entries a month on the free plan. The web app needs Pro
+outsideUs: Live outside the United States
+pocketguard.facts.1.text: $12.99 a month, $74.99 a year, or $149.99 once, after a 7-day trial
+pocketguard.facts.2.text: Zero-based, envelopes, or by category
+pocketguard.facts.3.text: Synced from linked accounts in the US and Canada, cash transactions, or CSV import
+pocketguard.facts.4.text: Web, iPhone, Apple Watch, Android
+pocketguard.facts.5.text: Its pricing page shows no free plan, and its site says it is not available in some regions
+pocketguard.summary: PocketGuard is a paid budget app that syncs linked bank accounts.
+rateFaq.answer: The rate from the day of each purchase, so entries you already logged do not move when the rate does. You can also type the rate you actually got.
+rateFaq.question: Which exchange rate does Outlayr use?
+rivals.copilot: Copilot is a paid money app for Apple devices and the web that syncs linked accounts.
+rivals.everydollar: EveryDollar is a budget app from Ramsey Solutions whose mobile app is sold in the United States, with bank connections in its paid version.
+rivals.monefy: Monefy is an expense tracker for iPhone and Android that records a purchase in two taps, free at its core, with an optional paid upgrade.
+rivals.rocketMoney: Rocket Money is a subscription and budget app for the United States that syncs linked accounts and cancels subscriptions as a Premium feature.
+rivals.spendee: Spendee is a budget app with cash wallets in several currencies and bank sync in its Premium plan.
+rivals.wallet: Wallet by BudgetBakers is a money app with a free tier for tracking by hand and bank sync in Premium.
+rivals.ynab: YNAB is a paid budgeting method built on bank imports.
+sayOrScan: Would rather say or scan a purchase than fill in a form
+severalCurrencies: Spend in more than one currency
+signLost: Amounts come in positive, so add a Type column with Expense or Income if your file mixes both.
+spendee.facts.1.text: Free Basic plan with 1 cash wallet and 1 budget. Plus $3.99 a month or $27.99 a year, Premium $7.99 a month or $44.99 a year, after a 7-day trial. Prices vary by country
+spendee.facts.2.text: By hand, bank sync in Premium, or CSV and XLS files on the web, into cash wallets
+spendee.facts.3.text: A currency per wallet, with your own exchange rate per transaction. A wallet's currency locks once it has transactions
+spendee.facts.4.text: iPhone, Android, web. Budgets are on the phone only for now
+spendee.facts.5.text: The free plan exports only the last 365 days, and export works on the phone only
+syncAccounts: Want linked accounts to sync on their own
+ynab.facts.1.text: $14.99 a month or $109 a year, after a 34-day trial. Students get 365 days free
+ynab.facts.2.text: You decide what your money is for before you spend it
+ynab.facts.3.text: By hand, Direct Import from select US, Canadian, UK, and EU banks, or CSV files
+ynab.facts.5.text: iPhone, Android, web, Apple Watch
+ynab.facts.6.text: No free plan after the trial, and export is web only, without targets or category notes

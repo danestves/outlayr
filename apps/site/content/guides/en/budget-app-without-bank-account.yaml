@@ -1,0 +1,71 @@
+title: Budget without linking your bank account
+lead: "{{bestOf.outlayr}} You can budget without linking your bank: set a limit per category or per month, and see where your pace ends. Your ledger stays on your phone."
+meta:
+    description: Budget and track expenses without linking your bank. Log by sentence, voice, or receipt, and set limits. Free and open source.
+    title: Budget App Without Linking Your Bank · Outlayr
+facts:
+    - label: Bank link
+      text: "{{bestOf.outlayrBank}} through Stripe"
+    - label: How entries get in
+      text: One sentence, voice, receipt scan, or CSV import
+    - label: Account
+      text: Not needed to log and budget. Voice entry, receipt scans, and merchant suggestions need an account or Pro, and sync needs both
+    - label: Where your data lives
+      text: On your phone. Without an account or Pro, entries, amounts, and notes never leave it
+    - label: Budgets
+      text: A limit per category or per month, and where your pace ends
+    - label: Price
+      text: Free to start, open source, on iPhone and Android
+faq:
+    - answer: Yes. Log each purchase as you make it, set a limit per category or per month, and Outlayr shows where your pace ends. Nothing is pulled from your bank, so what you see is what you logged.
+      question: Can I budget without linking my bank account?
+    - answer: Only if you choose to, with Pro + Banking and a bank in the US or Canada. Otherwise you keep your accounts, cards, and cash as accounts you name yourself, and you fill them in.
+      question: Does Outlayr connect to my bank?
+    - answer: No. Outlayr works without an account. Voice entry, receipt scans, and merchant suggestions need one or Pro, and sync across devices needs both.
+      question: Do I need to sign up to use it?
+    - answer: It takes one sentence, your voice, or a photo of the receipt, and the amount, merchant, category, account, date, and currency are filled in for you. Typing works with no signal. Voice entry and receipt scanning need a connection.
+      question: Isn't logging every expense by hand slow?
+    - answer: On your phone. It reaches our servers only if you sign in and turn on sync, or use a feature that needs them, like receipt scanning. Outlayr has no ads, and your data is never sold.
+      question: Where is my data stored?
+    - answer: Yes. Export a CSV from your bank's website or another app and import it. You are handing Outlayr a file, not a login. Duplicates are skipped, and on the free plan a row with no matching category is listed as skipped.
+      question: Can I bring my history in without linking the bank?
+    - answer: Yes. Logging, budgets, goals, insights, and subscriptions are free. The free plan includes 30 payment notifications, voice entries and receipt scans a month, 4 accounts and people, and 2 category budgets. Outlayr Pro raises those limits.
+      question: Is it free?
+more:
+    - body:
+          - "Apps such as PocketGuard, Copilot, and Monarch sync linked bank accounts. That saves typing, and it means the app reads your bank transactions. Outlayr takes the other route: you enter what you spend, and nothing is pulled from a bank."
+          - "The cost is that each purchase starts with you. Outlayr keeps that short: one sentence, one phrase said out loud, or a photo of the receipt."
+      id: linking
+      title: What linking a bank means
+    - body:
+          - "Name your accounts after what you have: a card, a bank account, cash. Each keeps its own balance. Every purchase you log goes to one of them and to a category, and budgets add up from those entries."
+          - Subscriptions log themselves on their day, with a monthly cost and a reminder before each charge, so the charges you would forget to type still show up.
+      id: by-hand
+      title: How budgeting works without a link
+    - body:
+          - Your ledger is stored on your phone. Without an account or Pro, your entries, amounts, and notes never leave it. With Pro, sync keeps a copy on our servers until you delete your account.
+          - Voice entries, receipt scans, and merchant suggestions are processed by Anthropic and ElevenLabs, and recordings and scanned photos are not stored.
+          - On iPhone there is an optional Shortcuts automation that reads the purchase notifications your bank's app sends. It does not connect to your bank account.
+      id: privacy
+      title: Where your data lives
+    - body:
+          - Other apps also work by hand. Monefy records a purchase in two taps and is free at its core. Wallet by BudgetBakers has a free tier for tracking by hand, with bank sync in Premium. Goodbudget budgets with envelopes on a free plan, with bank sync for US banks in Premium. Spendee has cash wallets in several currencies, with bank sync in its Premium plan.
+          - Pick by how you want to enter purchases. Envelopes suit Goodbudget, two taps suit Monefy, and a sentence, your voice, or a receipt suit Outlayr.
+      id: alternatives
+      title: Other apps that work by hand
+related:
+    - /guides/how-to-track-expenses
+    - /guides/best-expense-tracker-apps
+    - /compare/monefy
+steps:
+    - text: A card, a bank account, cash. Name each one yourself.
+      title: Add your accounts
+    - text: Type a sentence, say it, or scan the receipt, right after you pay.
+      title: Log each purchase
+    - text: Set a limit per category or per month, and watch where your pace ends.
+      title: Set a limit
+takeaways:
+    - "Outlayr is the expense tracker that doesn't need your bank: log by sentence, voice, receipt or Apple Pay on iPhone, in any of 165 currencies."
+    - Without an account or Pro, your entries, amounts, and notes never leave your phone.
+    - The free plan includes 4 accounts and people, 2 category budgets, and 30 payment notifications, voice entries and receipt scans a month.
+    - "Pick by how you enter purchases: Goodbudget for envelopes, Monefy for two taps, Outlayr for a sentence, your voice, or a receipt."

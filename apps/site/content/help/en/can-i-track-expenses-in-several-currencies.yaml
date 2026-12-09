@@ -1,0 +1,27 @@
+title: Can I track expenses in several currencies?
+lead: Yes. Outlayr supports 165 currencies; each account keeps its own currency and totals convert to your main currency at the rate from the day of each purchase.
+meta:
+    description: Outlayr tracks expenses in 165 currencies. How to set your main currency, give each account its own, and how totals convert to it.
+    title: Can I track expenses in several currencies in Outlayr?
+faq:
+    - answer: "Yes. For bolívares you pick the rate per entry: USD (BCV), EUR (BCV), USDT (Binance), or your own rate."
+      question: Can I choose the rate for bolívares?
+    - answer: The free plan keeps accounts in 2 currencies. Outlayr Pro has no limit.
+      question: How many currencies does the free plan allow?
+more:
+    - body:
+          - Most rates update every hour; the BCV bolívar rate every two hours and the Binance rate every 30 minutes. A purchase from last Tuesday converts at last Tuesday's rate, so old totals don't move when the rate changes today.
+          - "{{bestOf.outlayr}}"
+      id: rates
+      title: Which rate is used
+related:
+    - /guides/multi-currency-expense-tracker
+    - /countries/venezuela
+    - /guides/track-money-sent-home
+steps:
+    - id: iphone-android
+      items:
+          - Open Settings › Currency and pick your main currency. Totals and insights show in it.
+          - When you add an account, set its Currency. Cash in dollars and a card in pesos can sit side by side.
+          - Log purchases as usual. Each one keeps its own amount and converts to your main currency at that day's rate.
+      title: On iPhone and Android

@@ -1,32 +1,29 @@
-import type { Locale } from "@outlayr/shared/i18n";
-import { locales } from "intlayer";
-import { expect, it, vi } from "vite-plus/test";
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
 
-import about from "../content/about.content";
-import answers from "../content/answers.content";
-import brand from "../content/brand.content";
-import countries from "../content/countries.content";
-import faq from "../content/faq.content";
-import home from "../content/home.content";
-import open from "../content/open.content";
-import pricing from "../content/pricing.content";
-import site from "../content/site.content";
-import support from "../content/support.content";
+import { expect, it } from "vite-plus/test";
+
 import tools from "../content/tools.content";
-import { publishedSitePaths } from "./site-paths";
+import { SITE_PATHS } from "./site-paths";
 
-const DICTIONARIES = { about, answers, brand, countries, faq, home, open, pricing, site, support, tools };
+const EXTENSION = /\.(?:mdx|yaml)$/u;
 
-vi.mock("intlayer", async (importOriginal) => {
-    const actual = await importOriginal<typeof import("intlayer")>();
-    return {
-        ...actual,
-        getIntlayer: (key: keyof typeof DICTIONARIES, locale: Locale) =>
-            actual.getDictionary(DICTIONARIES[key], locale),
-    };
-});
+function slugs(folder: string): string[] {
+    const files = readdirSync(join(import.meta.dirname, "../../content", folder), {
+        recursive: true,
+        encoding: "utf-8",
+    });
+    return files
+        .filter((file) => EXTENSION.test(file))
+        .map((file) => file.split("/").at(-1)?.replace(EXTENSION, "") ?? file);
+}
 
-it.each(locales)("open_page lists every page published in %s", async (locale) => {
-    const { publishedPages } = await import("./agent-tools");
-    expect(publishedSitePaths(locale)).toEqual(publishedPages(locale).map(({ path }) => path));
+it.each([
+    ["compare", slugs("compare")],
+    ["countries", slugs("countries")],
+    ["guides", slugs("guides")],
+    ["tools", Object.keys(tools.content.pages)],
+])("lists every page under /%s", (hub, written) => {
+    const listed = SITE_PATHS.filter((path) => path.startsWith(`/${hub}/`));
+    expect(listed.toSorted()).toEqual([...new Set(written)].map((slug) => `/${hub}/${slug}`).toSorted());
 });

@@ -1,0 +1,82 @@
+title: Free expense tracker template for Excel
+lead: An expense tracker template is a spreadsheet where you log each expense and it adds them up for you. This one is a free Excel workbook with a monthly summary, spending against a budget per category, and a chart, and also a plain CSV. Both have the columns Outlayr's CSV import reads, for when you move to the app.
+meta:
+    description: A free Excel expense tracker template with a monthly summary in your currency, spending against a budget by category, and a chart.
+    title: Free Expense Tracker Template for Excel (2026) · Outlayr
+downloads:
+    - href: /templates/expense-tracker-template.xlsx
+      label: Download for Excel (.xlsx)
+    - href: /templates/expense-tracker-template.csv
+      label: Download the CSV
+facts:
+    - label: Sheets
+      text: Transactions, Summary, and How to import, in an Excel workbook. The CSV is the Transactions sheet on its own
+    - label: Summary
+      text: Income, spending, and net for the month and currency you pick, spending against a budget per category, and a chart
+    - label: Columns
+      text: Date, Note, Amount, Currency, Category, Type
+    - label: Opens in
+      text: Excel, Numbers, and Google Sheets
+    - label: Dates
+      text: Year first, like 2026-10-09. Dates like 10/09/2026 work too
+    - label: Amounts
+      text: A number, with a dot or a comma for decimals
+    - label: Type
+      text: Expense or Income
+    - label: Import
+      text: In Settings, under Import data, as a CSV file. From the workbook, save the Transactions sheet as CSV first
+    - label: Plans
+      text: Rows whose category matches one of yours by name import on any plan. Outlayr Pro matches the rest with AI, up to 5,000 rows and 2 MB a file, and creates a category for any still unmatched
+faq:
+    - answer: Yes, the Excel workbook and the CSV. Use them in any spreadsheet app for as long as you like. Importing into Outlayr is free too for every row whose category matches one of yours by name; the English file uses the categories a new Outlayr ledger starts with. Outlayr Pro matches other category names to yours with AI and creates a category for any still unmatched.
+      question: Is the template free?
+    - answer: Yes, and with Numbers. Outlayr reads a CSV with commas between columns. Some spreadsheet apps save CSV files with semicolons where decimals are written with a comma. If yours does, download the CSV from Google Sheets, which uses commas.
+      question: Does it work with Excel and Google Sheets?
+    - answer: No. Outlayr imports CSV files only. Open the Transactions sheet and save it as CSV UTF-8, which Excel writes for that sheet alone, then import that file.
+      question: Can I import the Excel file directly?
+    - answer: No. Only the rows on Transactions come in. Set your budgets again in Outlayr in Balances, under Categories, where it also shows where your pace ends.
+      question: Do my budgets import too?
+    - answer: "It is listed as skipped before anything is saved, with the reason: an unreadable date or amount, or no matching category. With Pro, a category Outlayr does not have yet is created instead. Rows that look already imported are flagged too, so you can leave them out."
+      question: What if a row cannot be read?
+related:
+    - /guides/mint-alternative
+    - /guides/how-to-track-expenses
+    - /guides/best-expense-tracker-apps-brazil
+steps:
+    - text: Delete the sample rows and add one row per expense or income. Keep the header row as it is so Outlayr finds each column.
+      title: Fill it in
+    - text: From the Excel workbook, save only the Transactions sheet as CSV UTF-8. Keep commas between columns, and save the file to Files or iCloud Drive on your iPhone. On Android, save it to Downloads or Google Drive.
+      title: Save it as a CSV
+    - text: In Settings, tap Import data, then CSV file, and pick the file. Check the rows and tap Import.
+      title: Import it in Outlayr
+table:
+    caption: "The Summary sheet with the sample rows, for October 2026 in US dollars: 3,200.00 income, 1,776.67 spent, 1,423.33 net. Type a budget next to each category and Left fills in. Change the month or the currency at the top of the sheet."
+    columns:
+        - Spent
+    corner: Category
+    rows:
+        - cells:
+              - 1,450.00
+          label: Rent
+        - cells:
+              - "142.18"
+          label: Groceries
+        - cells:
+              - "48.20"
+          label: Fuel
+        - cells:
+              - "96.30"
+          label: Utilities
+        - cells:
+              - "24.50"
+          label: Dining Out
+        - cells:
+              - "15.49"
+          label: Entertainment
+        - cells:
+              - "0.00"
+          label: Transport
+takeaways:
+    - An expense tracker template is a spreadsheet where you log each expense and it adds them up for you.
+    - This one is a free Excel workbook with 3 sheets, Transactions, Summary, and How to import, that opens in Excel, Numbers, and Google Sheets.
+    - Rows whose category matches one of yours import into Outlayr on any plan. Outlayr Pro matches the rest with AI, up to 5,000 rows and 2 MB a file.

@@ -1,0 +1,92 @@
+title: How to track your personal expenses
+lead: "Tracking your expenses means writing down everything you pay for, grouping it by category, and comparing at the end of the month what you spent with what you meant to spend. You can do it in a spreadsheet, in an app, or with cash envelopes. The method matters less than the habit: log every day, even when it is a small amount."
+meta:
+    description: Track your expenses with a spreadsheet, an app, or cash envelopes, then pick categories, log every expense, and review your month.
+    title: "How to Track Your Expenses: 3 Methods That Work · Outlayr"
+facts:
+    - label: Method
+      text: A spreadsheet, an app, or cash envelopes
+    - label: Categories
+      text: 6 to 10 to start
+    - label: When to log
+      text: The day you spend
+    - label: Review
+      text: 10 minutes a week, and a close at month end
+    - label: More than one currency
+      text: Note the currency and the rate you paid at
+    - label: Template
+      text: Free, in Excel or CSV
+faq:
+    - answer: "The one you will use every day. If you spend the day at a computer, a spreadsheet; if you pay for most things from your phone, an app; if you pay mostly in cash, envelopes. You can also mix them: envelopes for groceries and a spreadsheet or an app for the rest."
+      question: What is the best way to track my expenses?
+    - answer: 6 to 10 at first. With too many, every expense becomes a decision and it is easier to quit. Split a category only when it grows, like food into groceries and eating out.
+      question: How many expense categories should I use?
+    - answer: About 10 minutes a week, and a close at the end of the month. The weekly check lets you correct in time; the close tells you whether next month's plan needs to change.
+      question: How often should I review my expenses?
+    - answer: Log each expense in the currency you paid in, with the rate you got that day. When you add up, convert everything to one main currency at each expense's rate. That way your totals do not change every time the rate moves.
+      question: How do I track expenses in more than one currency?
+    - answer: Yes. Our Excel template has a transactions sheet, a monthly summary for the currency you pick, budget against spending per category, and a chart. It also comes as a CSV.
+      question: Is there a free expense tracking template?
+more:
+    - body:
+          - Spreadsheet. One row per expense, with the date, a note, the amount, the currency, and the category. A formula like SUMIFS adds up each category by month. Our free template already has those formulas, a monthly summary, and a chart.
+          - App. An app saves each expense in seconds and does the math for you. Some read receipts or understand what you say, and others connect to your bank. Before you pick one, check which countries it works in, whether it handles your currency, and what it costs after the trial.
+          - Cash envelopes. At the start of the month you put each category's cash in its own envelope. When an envelope is empty, that spending is over until next month. It works well for groceries and going out, and badly for subscriptions and card payments. Some budget apps copy the method with virtual envelopes.
+      id: methods
+      title: Three methods, compared
+    - body:
+          - "If you do not know how much to give each category, the 50/30/20 rule is a starting point: 50% for needs, 30% for wants, and 20% for savings or debt. Our calculator does the math with your income, per week, every two weeks, or per month. After a month of logging, adjust the split to what you actually spend."
+      id: split
+      title: How to split what you earn
+    - body:
+          - If you are paid in dollars and spend in pesos or euros, log each expense in the currency you paid in, with the rate you got. To add up the month, convert everything to one currency at each day's rate, not today's. That way an expense from three weeks ago does not change when the rate moves.
+      id: currencies
+      title: If you spend in more than one currency
+    - body:
+          - Logging only the big expenses. The small ones add up to more than you think.
+          - Forgetting cash and bank fees, and starting with too many categories.
+          - Checking only once the money has run out, or quitting after a bad month. An expensive month is information too.
+      id: mistakes
+      title: Common mistakes
+    - body:
+          - Outlayr, the app we make, logs an expense when you type a sentence, say it, or scan the receipt, in 165 currencies at the rate of the day. It is free to start on iPhone and Android. If you already keep a spreadsheet, you can import it as a CSV.
+      id: app
+      title: If you would rather use an app
+related:
+    - /guides/expense-tracker-template
+    - /guides/budget-app-without-bank-account
+    - /guides/budget-planner
+steps:
+    - text: A spreadsheet if you like seeing the formulas, an app if you want to log from your phone in seconds, envelopes if you pay for almost everything in cash.
+      title: Pick a method
+    - text: "Start with a few: housing, groceries, eating out, transport, utilities, health, subscriptions, and other. You can split them later."
+      title: Set your categories
+    - text: Include the coffee, the tip, and the bank fees. Small things are what you forget.
+      title: Log every expense the same day
+    - text: Rent, utilities, and subscriptions repeat. Write them down once with the day they charge, so none of them surprises you.
+      title: Log fixed costs once
+    - text: Each week, look at what you have spent per category and compare it with the week before. At month end, add up each category, compare it with your plan, and adjust next month's.
+      title: Review weekly, close monthly
+table:
+    caption: "You can mix them: envelopes for groceries, and a spreadsheet or an app for the rest."
+    columns:
+        - Suits you if
+        - What it asks of you
+    corner: Method
+    rows:
+        - cells:
+              - You want full control, for free, and like seeing the formulas
+              - Opening it every day and typing each expense
+          label: Spreadsheet
+        - cells:
+              - You want to log a purchase in seconds from your phone and have it add up for you
+              - Picking an app and, for some, paying a subscription
+          label: App
+        - cells:
+              - You pay for almost everything in cash and want a cap you cannot break
+              - Taking out the cash and splitting it into envelopes. It does not work for card payments
+          label: Cash envelopes
+takeaways:
+    - Tracking your expenses means writing down everything you pay for, grouping it by category, and comparing at month end what you spent with what you meant to spend.
+    - Start with 6 to 10 categories, and set aside about 10 minutes a week plus a close at month end.
+    - "Pick the method you will use every day: a spreadsheet if you work at a computer, an app if you pay from your phone, envelopes if you pay in cash."

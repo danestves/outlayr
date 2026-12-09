@@ -1,6 +1,7 @@
-import { allGuideCards, allPosts } from "content-collections";
+import { getCollection } from "astro:content";
 import { getIntlayer } from "intlayer";
 
+import { answerSlugs, guideDocs } from "./answers";
 import { hasKey } from "./has-key";
 import { postDay } from "./posts";
 import { RATE_MARKETS } from "./rates";
@@ -8,6 +9,7 @@ import type { RateSlug } from "./rates";
 import {
     CALCULATORS_UPDATED,
     COUNTRIES_UPDATED,
+    GUIDES_PUBLISHED,
     HELP_UPDATED,
     PAGES_UPDATED,
     compareUpdated,
@@ -18,33 +20,38 @@ import {
 
 type SitePage = [path: string, updated: Date | null];
 
-export function sitePages(rateDays: ReadonlyMap<RateSlug, Date | null>): SitePage[] {
-    const { compare, guides } = getIntlayer("answers");
-    const { pages: countries } = getIntlayer("countries");
+export async function sitePages(rateDays: ReadonlyMap<RateSlug, Date | null>): Promise<SitePage[]> {
     const { pages: tools } = getIntlayer("tools");
-    const { articles } = getIntlayer("help");
-    const rivals = Object.keys(compare).map((slug): [string, Date] => [
+    const [compare, countries, guides, articles, docs, entries] = await Promise.all([
+        answerSlugs("compare"),
+        answerSlugs("countries"),
+        answerSlugs("guides"),
+        answerSlugs("help"),
+        guideDocs(),
+        getCollection("posts"),
+    ]);
+    const rivals = compare.map((slug): [string, Date] => [
         `/compare/${slug}`,
         lastRevised(`/compare/${slug}`, compareUpdated(slug)),
     ]);
-    // A guide's newest language decides its date, whether a dictionary entry or a document wrote it.
-    const guideDays = new Map(
-        Object.keys(guides).map((slug) => [`/guides/${slug}`, lastRevised(`/guides/${slug}`, guideUpdated(slug))])
-    );
-    for (const card of allGuideCards) {
-        const path = `/guides/${card.slug}`;
-        const day = new Date(`${card.updated}T00:00:00Z`);
-        const known = guideDays.get(path);
-        guideDays.set(path, known && known > day ? known : day);
-    }
-    const answers = [...guideDays.entries()];
-    const countryPages = Object.keys(countries).map((slug): [string, Date] => [
-        `/countries/${slug}`,
-        COUNTRIES_UPDATED,
-    ]);
+    // A guide's newest language decides its date.
+    const answers = guides.map((slug): [string, Date] => {
+        const path = `/guides/${slug}`;
+        const days = docs.filter((doc) => doc.slug === slug).map((doc) => postDay(doc.updated).getTime());
+        if (hasKey(GUIDES_PUBLISHED, slug)) {
+            days.push(lastRevised(path, guideUpdated(slug)).getTime());
+        }
+        return [path, new Date(Math.max(...days))];
+    });
+    const countryPages = countries.map((slug): [string, Date] => [`/countries/${slug}`, COUNTRIES_UPDATED]);
     // Keyed by path, so a post in five languages is one sitemap entry with its alternates.
     const posts = [
-        ...new Map(allPosts.map((post) => [`/blog/${post.slug}`, postDay(post.published ?? post.date)])).entries(),
+        ...new Map(
+            entries.map(({ data, id }) => [
+                `/blog/${id.slice(id.indexOf("/") + 1)}`,
+                postDay(data.published ?? data.date),
+            ])
+        ).entries(),
     ];
     return [
         ["/", PAGES_UPDATED["/"]],
@@ -65,7 +72,7 @@ export function sitePages(rateDays: ReadonlyMap<RateSlug, Date | null>): SitePag
         ["/blog", posts.length > 0 ? new Date(Math.max(...posts.map(([, updated]) => updated.getTime()))) : null],
         ...answers,
         ...countryPages,
-        ...Object.keys(articles).map((slug): [string, Date] => [`/help/${slug}`, HELP_UPDATED]),
+        ...articles.map((slug): [string, Date] => [`/help/${slug}`, HELP_UPDATED]),
         ...posts,
         // Rate pages change every business day; the feed's own date is what gets them recrawled.
         ...Object.keys(tools).map((slug): SitePage => [

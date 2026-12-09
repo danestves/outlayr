@@ -74,7 +74,7 @@ If you re-enable any of these, run `vp run -r --no-cache test` and `vp run -r --
 | `apps/native/src/app/**` | `unicorn/filename-case` | An expo-router dynamic segment is named for the param it binds: `[subcategoryId].tsx` is `params.subcategoryId`. |
 | `apps/native/src/widgets/**` | `unicorn/consistent-function-scoping` | A widget body is stringified and evaluated in the extension's bare `JSContext`, so a hoisted helper paints a `ReferenceError` on the tile. `outlayr/widget-module-scope` enforces the inverse rule. |
 | `apps/site/src/components/app-ui/canvas.tsx` | `jsx-a11y/prefer-tag-over-role` | A replica is one image to a screen reader, so its root is `role="img"` with a label. An `<img>` cannot hold the markup that draws it. |
-| `apps/site/src/components/home/replica.tsx` | `react/no-danger` | An empty `dangerouslySetInnerHTML` with `suppressHydrationWarning` is how a component tells the renderer to keep the server's markup. The string is a constant, so nothing is injected. See `site-app-replicas.md`. |
+| `apps/site/src/**/*.astro` | `react-hooks/rules-of-hooks` | `useIntlayer` and `useLocale` are plain functions there: they read the locale of the page being rendered, and an Astro page is not a component the rule knows. |
 | `packages/money/src/uuid5.ts`, `domain/confetti.ts` | `no-bitwise` | RFC 4122 defines the version and variant bits in bitwise terms. |
 | `data/budgets.ts` | `oxc/no-barrel-file` | The data layer's public surface. Every consumer imports from `@/data/budgets`, not from the core; splitting it is its own change. |
 | `apps/native/src/**` | `no-restricted-imports` | Keeps `useLiveQuery` and `expo-haptics` behind their wrappers; `data/live-query.ts` and `lib/use-haptics.ts` are the two modules that may import them. Also bans the two `@hugeicons-pro/core-*-rounded` barrels: Metro does not tree-shake, and the barrels were 19MB of a 29MB bundle. Import an icon by path, `@hugeicons-pro/core-stroke-rounded/Cancel01Icon`. |
@@ -156,17 +156,16 @@ suite, and both stay on in `src/`.
 
 ## React Compiler
 
-`apps/native` ships through the React Compiler (`experiments.reactCompiler` in `app.config.ts`; babel-preset-expo adds the plugin when Metro's caller sets `supportsReactCompiler`). `apps/app` and `apps/site` do not run it: `@vitejs/plugin-react` there has no compiler plugin.
+`apps/native` ships through the React Compiler (`experiments.reactCompiler` in `app.config.ts`; babel-preset-expo adds the plugin when Metro's caller sets `supportsReactCompiler`). `apps/app` and `apps/site` do not run it: `@vitejs/plugin-react` in the first has no compiler plugin, and the second renders with Preact.
 
 The compiler rules (`REACT_COMPILER_RULES` in `vite.config.ts`) are **errors**. `react/exhaustive-deps` stays `warn`, with no findings. `react/todo`, syntax the compiler cannot lower yet, is an error in `apps/native/src` only, the one tree that runs it. No source file disables a `react/*` rule: code the compiler would skip is restructured, and `react/rule-suppression` reports any disable that comes back.
 
-The last five findings were `exhaustive-effect-dependencies`: a dependency the effect never reads, used as a trigger. Each was removed without changing when anything runs:
+The last findings were `exhaustive-effect-dependencies`: a dependency the effect never reads, used as a trigger. Each was removed without changing when anything runs:
 
 - `sentence-value.tsx`: the rule moved into `SentenceRule`, keyed by the fact's identity, so a new fact remounts it and its mount effect draws it.
 - `lib/posthog.ts`: `useScreenTracking` depends on the screen only; `Analytics` renders it keyed by `usePathname()`, so a new path still records a screen.
 - `screens/paywall`: `failed` is derived, `failedAttempt === attempt`, so the effect records which attempt failed and a retry clears it by moving `attempt`.
 - `lib/ledger-adoption.tsx`: `??=` was the only path to `db`, and the compiler cannot lower `??=`, so `db` looked unused. It is an explicit `if` now.
-- `apps/site` demo `sentence-form.tsx`: `idle` and the `touches` counter are one `number | null`, null while idle.
 
 oxlint's compiler rules are a port and do not see every bailout: `??=`, `||=` and value blocks (`?.`, `??`) inside `try`/`catch` pass lint and still make the real compiler skip the component, which then ships unmemoized. `vp run --filter @outlayr/native test:compiler` compiles every `src` file with the app's own `babel.config.js` and Metro's release caller, and fails on any bailout. The compiler is slow, so this runs in CI on native changes and not in `vp run test`.
 

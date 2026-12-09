@@ -1,0 +1,28 @@
+title: ¿Cómo registro una compra en cuotas de Cashea o Klarna?
+lead: Toca +, elige Comprar en cuotas, escoge Cashea, Klarna o tu app, y escribe el precio, la inicial y el calendario; Outlayr muestra cada cuota con su fecha. El plan gratis sigue 2 apps de cuotas, y Pro no tiene límite.
+meta:
+    description: "Cómo registrar una compra en Cashea, Klarna u otra app de cuotas en Outlayr: cada cuota, avisos, recargos e importar una orden."
+    title: ¿Cómo registro una compra en Cashea o Klarna en Outlayr?
+faq:
+    - answer: No. Outlayr sigue lo que debes y cuándo, pero pagas en la app de Cashea o Klarna como siempre.
+      question: ¿Puedo pagar mi cuota desde Outlayr?
+    - answer: El plan gratis sigue 2 apps de cuotas, con todas las órdenes que quieras en cada una. Outlayr Pro no tiene límite.
+      question: ¿Cuántas apps de cuotas sigue el plan gratis?
+related:
+    - /guides/how-to-pay-cashea
+    - /tools/installment-calculator
+    - /countries/venezuela
+steps:
+    - id: iphone-android
+      items:
+          - Toca + y elige Comprar en cuotas.
+          - Escoge la app. Outlayr muestra las de tu país, como Cashea, Krece y Lysto en Venezuela, o Klarna y Afterpay en Estados Unidos. Si la tuya no está, usa Otra.
+          - Escribe el precio, lo que pagaste de inicial, cuántas cuotas, cada cuánto vencen y la primera fecha.
+          - Cuando pagues una cuota en la app, tócala en Outlayr y toca Pagar. Si te cobraron un recargo, toca Agregar recargo.
+          - Para que te avise, abre Configuración › Notificaciones › Cuotas y activa Avísame el día antes. Está apagado hasta que lo actives.
+      title: En iPhone y Android
+more:
+    - body:
+          - Una orden que empezaste antes de Outlayr se puede leer desde capturas de su plan de pagos, hasta 5 a la vez. Cada importación usa uno de los 30 registros al mes del plan gratis.
+      id: existing-orders
+      title: Una orden que ya va por la mitad

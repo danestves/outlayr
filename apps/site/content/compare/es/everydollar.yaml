@@ -1,0 +1,60 @@
+title: Outlayr como alternativa a EveryDollar
+lead: "{{outlayrLead}} {{rivals.everydollar}}"
+meta:
+    description: EveryDollar es una app de presupuesto de Ramsey para EE. UU. Outlayr es una alternativa de código abierto y gratis, con 165 monedas.
+    title: "Alternativa a EveryDollar: Outlayr vs EveryDollar"
+bestFor:
+    outlayr: Vivir fuera de EE. UU. o gastar en más de una moneda
+    rival: Un presupuesto base cero en EE. UU.
+faq:
+    - answer: Sí, si vives fuera de Estados Unidos, gastas en más de una moneda o prefieres dictar o escanear una compra en vez de llenar un formulario. EveryDollar te conviene más si quieres que los movimientos lleguen desde tu banco, o si también haces tu presupuesto en la computadora.
+      question: ¿Outlayr es una buena alternativa a EveryDollar?
+    - answer: Sí. Outlayr se ofrece en 175 países y regiones, Canadá incluido, con 165 monedas. La app móvil y Premium de EveryDollar solo están disponibles en Estados Unidos; en otros países puedes armar un presupuesto gratis en EveryDollar.com.
+      question: ¿Outlayr funciona en Canadá y fuera de Estados Unidos?
+    - answer: "{{costFaq.answer}}"
+      question: ¿Cuánto cuesta Outlayr?
+fit:
+    outlayr:
+        - "{{outsideUs}}"
+        - Gastas en más de una moneda
+        - "{{sayOrScan}}"
+    rival:
+        - Quieres que los movimientos lleguen desde tu banco
+        - También quieres hacer tu presupuesto en la computadora
+        - Vives en Estados Unidos
+moving:
+    - label: Exportar
+      source: https://everydollar.help.ramseysolutions.com/hc/en-us/articles/360040571391-Export-Tracked-Transactions
+      text: Inicia sesión en EveryDollar.com, baja hasta el final del presupuesto, elige Download CSV y escoge los movimientos registrados del mes. Cambia el mes en el menú de arriba a la izquierda y repite con cada mes.
+    - label: El archivo
+      source: https://everydollar.help.ramseysolutions.com/hc/en-us/articles/360040571391-Export-Tracked-Transactions
+      text: Un CSV por mes, solo en la web y con Premium. Tiene el grupo y la partida del presupuesto, el tipo, la fecha, el comercio, la cuenta, el monto y la nota de cada movimiento registrado.
+    - label: En Outlayr
+      text: Importa el archivo de cada mes en Configuración, en Importar datos, como archivo CSV. Outlayr encuentra la fecha, el comercio y el monto; elige a mano la columna de la partida como categoría, porque su nombre no dice categoría.
+    - label: Lo que no pasa
+      text: Los grupos del presupuesto, las cuentas, los movimientos sin registrar y lo que planeaste para cada partida. Un año de historial son 12 archivos.
+related:
+    - /guides/best-budget-apps
+    - /compare/ynab
+    - /compare/copilot
+rival: EveryDollar
+rows:
+    - label: Precio
+      outlayr: "{{fintonicRows.1.outlayr}}"
+      rival: "{{everydollarFacts.1.text}}"
+    - label: Cómo registras
+      outlayr: "{{fintonicRows.2.outlayr}}"
+      rival: A mano. Conexión al banco en Premium
+    - label: Disponible en
+      outlayr: 175 países y regiones
+      rival: App móvil y Premium solo en Estados Unidos. En otros países, un presupuesto gratis en EveryDollar.com
+    - label: Funciona en
+      outlayr: "{{fintonicRows.5.outlayr}}"
+      rival: "{{everydollarFacts.5.text}}"
+    - label: Licencia
+      outlayr: Código abierto, GPL-3.0
+      rival: Código cerrado
+site: ramseysolutions.com
+source: https://www.ramseysolutions.com/money/everydollar
+summary: "{{rivals.everydollar}}"
+verdict: EveryDollar si vives en Estados Unidos y quieres un presupuesto base cero, con conexión al banco en la versión de pago; Outlayr si vives en otro país, gastas en más de una moneda o prefieres dictar o escanear una compra.

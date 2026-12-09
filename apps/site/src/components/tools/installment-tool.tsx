@@ -1,8 +1,8 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { useIntlayer } from "react-intlayer";
 
 import { formatAmount, installmentCost, parseAmount, parsePercent } from "@/lib/calculators";
+import { useIntlayer } from "@/lib/intlayer";
 import { formatPercent } from "@/lib/money";
 
 import {
@@ -114,7 +114,7 @@ export function InstallmentTool() {
 
     return (
         <ToolPanel
-            label={page.title.value}
+            label={page.title}
             answer={answer}
             preview={
                 <AppCard

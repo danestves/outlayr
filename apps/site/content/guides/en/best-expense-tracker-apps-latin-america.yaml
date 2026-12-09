@@ -1,0 +1,259 @@
+title: "The best expense tracker apps in Latin America: Outlayr and seven others, compared"
+lead: Outlayr is an open source expense tracker for iPhone and Android that keeps pesos and dollars together, counts each purchase at that day's rate, and puts every cuota on its own date, with no bank connection needed. It is ours, and one of eight expense tracker apps in Latin America compared here, for Mexico, Argentina, and beyond, next to Finy, Kesef, Mobills, Monefy, Money Manager, Spendee, and Wallet by BudgetBakers. All eight are free to start.
+meta:
+    description: "Outlayr and seven more expense trackers for Mexico, Argentina, and Latin America: pesos and dollars, cuotas, cash, and price. Outlayr is ours."
+    title: Best Expense Tracker Apps in Latin America (2026) · Outlayr
+apps:
+    - facts:
+          - label: Price
+            source: https://finyapp.io/
+            short: Free, with ads. Plus is $24.99 a year and Pro $39.99 a year, and new users get 14 days of Pro free
+            text: Free, with ads. Plus is $24.99 a year and Pro $39.99 a year, and new users get 14 days of Pro free, no card
+          - label: Adding entries
+            source: https://finyapp.io/
+            text: By voice, photo, or chat, from a bank statement PDF, or by hand without a connection. Mercado Pago payments sync on their own in Argentina, Brazil, Mexico, Colombia, Chile, Peru, and Uruguay
+          - label: Currencies
+            source: https://finyapp.io/
+            text: 40+, including USD, EUR, MXN, ARS, and BRL
+          - label: Installments
+            source: https://apps.apple.com/ar/app/id6760370721
+            text: Shows how much you have committed in cuotas over the coming months
+          - label: In Spanish
+            source: https://apps.apple.com/ar/app/id6760370721
+            text: Its site and App Store description are in Spanish, and it is listed in the Argentina and Mexico App Stores
+          - label: Runs on
+            source: https://finyapp.io/
+            short: iPhone and Android
+            text: iPhone (iOS 15 or later) and Android (12 or later)
+          - label: Watch out for
+            source: https://finyapp.io/
+            text: The free plan shows ads and includes 100 transactions a month, 10 AI queries, and 2 photos or bank statements
+      name: Finy
+      slug: finy
+      summary: Finy is a personal finance app in Spanish for iPhone and Android that logs expenses by voice, photo, or chat, or from a bank statement PDF you upload.
+    - facts:
+          - label: Price
+            short: Free, with ads. Pro is US$5 a month, US$35 a year, or US$100 as a single payment
+            source: https://getkesef.app/funciones
+            text: Free to download and use, with ads. Kesef Pro is US$5 a month or US$35 a year, with a 14-day free trial on the yearly plan, or US$100 as a single payment
+          - label: Adding entries
+            source: https://getkesef.app/funciones
+            text: By hand, with no limit on entries. Voice and receipt photos have 3 free uses each, and Pro removes the limit and reads a card statement PDF. With Pro, Mercado Pago payments come in on their own in Argentina, Brazil, Mexico, Colombia, Chile, Peru, and Uruguay
+          - label: Currencies
+            source: https://getkesef.app/argentina
+            text: 150+, converted to your main currency automatically, free. In Argentina it uses the DolarApp rate at the moment you log the expense, and that rate stays fixed
+          - label: Installments
+            source: https://getkesef.app/mexico
+            text: You enter the purchase once with the total and the number of cuotas, and it puts each payment in its month, with a reminder the day before each is due. In Mexico it has shortcuts for 3 to 24 meses sin intereses
+          - label: Cash
+            source: https://getkesef.app/funciones
+            text: Accounts for each bank, wallet, and cash, each in its own currency. You type the balance; it does not connect to those accounts
+          - label: In Spanish
+            source: https://apps.apple.com/ar/app/id6758053806
+            text: Yes, and it is listed in the Argentina and Mexico App Stores
+          - label: Runs on
+            short: iPhone and Android
+            source: https://apps.apple.com/mx/app/id6758053806
+            text: iPhone (iOS 15.1 or later) and Android
+          - label: Watch out for
+            source: https://getkesef.app/mexico
+            text: Mercado Pago is the only account it brings in on its own, and only with Pro. A purchase in cuotas paid with Mercado Pago arrives as one movement for the total
+      name: Kesef
+      slug: kesef
+      summary: Kesef is an expense tracker made in Argentina for iPhone and Android that logs a purchase by hand, by voice, or from a photo of the receipt, and brings in Mercado Pago payments with Pro.
+    - facts:
+          - label: Price
+            source: https://apps.apple.com/mx/app/mobills-budget-planner/id921838244
+            text: Free, with some limits. Premium is a subscription bought inside the app, priced in the store
+          - label: Tracks
+            source: https://apps.apple.com/mx/app/mobills-budget-planner/id921838244
+            text: Accounts, credit cards with their limit and amount due, budgets and goals by category, and alerts for bills to pay
+          - label: In Spanish
+            source: https://apps.apple.com/ar/app/id921838244
+            text: Yes, and it is listed in the Argentina and Mexico App Stores
+          - label: Runs on
+            source: https://www.mobills.com.br/
+            text: iPhone, Android, web
+          - label: Watch out for
+            source: https://www.mobills.com.br/
+            text: Its website is in Brazilian Portuguese
+      name: Mobills
+      slug: mobills
+      summary: Mobills is a Brazilian personal finance app for accounts, credit cards, budgets, and goals, with its app in Spanish.
+    - facts:
+          - label: Price
+            source: https://www.monefy.com/
+            text: Free core app. An optional upgrade adds unlimited accounts, recurring transactions, and advanced filters
+          - label: Currencies
+            source: https://www.monefy.com/help-center
+            text: 150+. You type each exchange rate in the settings, and with no rate set it counts 1 to 1
+          - label: Cash
+            source: https://www.monefy.com/help-center
+            text: Cash, cards, and banks as separate accounts
+          - label: In Spanish
+            source: https://apps.apple.com/ar/app/id1212024409
+            text: Yes, and it is listed in the Argentina and Mexico App Stores
+          - label: Runs on
+            source: https://www.monefy.com/
+            text: iPhone and Android, synced through Google Drive or Dropbox
+          - label: Watch out for
+            source: https://www.monefy.com/
+            text: Unlimited accounts and recurring transactions need the paid upgrade
+      name: Monefy
+      slug: monefy
+      summary: "{{rivals.monefy}}"
+    - facts:
+          - label: Price
+            source: https://apps.apple.com/mx/app/id560481810
+            text: Free, with in-app purchases. Its Data Sync Service is a subscription at $2.49 a month or $19.99 a year
+          - label: Currencies
+            source: https://apps.apple.com/mx/app/id560481810
+            text: Several at once, and you can update the exchange rate over the internet
+          - label: Credit cards
+            source: https://apps.apple.com/mx/app/id560481810
+            text: Credit and debit cards. Enter the payment day and it shows the payment amount and the balance left
+          - label: In Spanish
+            source: https://apps.apple.com/ar/app/id560481810
+            text: Yes, and it is listed in the Argentina and Mexico App Stores
+          - label: Runs on
+            source: https://www.realbyteapps.com/
+            text: iPhone, Android
+          - label: Watch out for
+            source: https://apps.apple.com/mx/app/id560481810
+            text: "In the App Store in Spanish it is listed as Registro Contable: Gastos"
+      name: Money Manager
+      slug: money-manager
+      summary: Money Manager, from Realbyte, is an expense and budget app for iPhone and Android with double-entry bookkeeping.
+    - facts:
+          - label: Price
+            short: Free to start, with no ads. Pro is optional, and your app store shows its price for your country
+            text: Free to start, with no ads. Pro, which lifts the free plan's limits and adds sync, is optional. Your app store shows its price for your country
+          - label: Adding entries
+            text: "{{fintonicRows.2.outlayr}}"
+          - label: Bank connection
+            text: Optional and for banks in the US and Canada only, so in Argentina and Mexico you log by sentence, voice, receipt, or CSV
+          - label: Currencies
+            text: "{{outlayr.currencies}}. You can type the rate you got"
+          - label: Installments
+            text: "Splits a purchase into cuotas or meses sin intereses: what you pay now, then each payment on its own date, with a reminder the day before each is due (off until you turn it on). Kueski Pay and Aplazo are in its list of installment apps. Outlayr tracks the cuotas; you still pay them in the other app"
+          - label: Cash
+            text: Accounts for cash, cards, savings, and debts, in 2 currencies. Pro lifts the limit
+          - label: Free plan
+            text: "{{outlayrFacts.6.text}}"
+          - label: In Spanish
+            text: Yes, and it is listed in the Argentina and Mexico App Stores
+          - label: Runs on
+            text: "{{fintonicRows.5.outlayr}}"
+          - label: Watch out for
+            text: "{{outlayrWatch}}"
+      name: Outlayr
+      slug: outlayr
+      summary: "Outlayr is an open source expense tracker for pesos, dollars, and cuotas: you type, say, or scan a purchase, and it needs no bank connection."
+    - facts:
+          - label: Price
+            source: https://www.spendee.com/pricing
+            short: Free plan. In the US, Plus is $2.49 a month or $27.99 a year and Premium $5.99 a month or $35.99 a year. The App Store also sells Premium as a single payment. Prices vary by country
+            text: Free plan. In the US, Plus is $2.49 a month or $27.99 a year and Premium $5.99 a month or $35.99 a year; a free trial may be offered. Prices are in local currency and depend on your country and store. Its App Store listing also sells Premium as a single in-app payment
+          - label: Free plan
+            source: https://www.spendee.com/pricing
+            text: Manual entries, backup and sync, one cash wallet, a total budget, and a CSV export of the last 30, 90, or 365 days
+          - label: Currencies
+            source: https://help.spendee.com/article/231-how-to-setchange-the-currency-and-exchange-rate
+            text: A currency per wallet, with your own exchange rate per transaction
+          - label: Cash
+            source: https://www.spendee.com/pricing
+            text: "Cash wallets: 1 on the free plan, unlimited on Plus and Premium"
+          - label: In Spanish
+            source: https://apps.apple.com/ar/app/id635861140
+            text: Yes, and it is listed in the Argentina and Mexico App Stores
+          - label: Runs on
+            source: https://www.spendee.com/
+            text: iPhone, iPad, Android, web
+          - label: Watch out for
+            source: https://help.spendee.com/article/231-how-to-setchange-the-currency-and-exchange-rate
+            text: A wallet's currency cannot change once it has transactions
+      name: Spendee
+      slug: spendee
+      summary: Spendee is a budget app with a wallet for each currency, cash wallets, and shared wallets in its paid plans.
+    - facts:
+          - label: Price
+            source: https://budgetbakers.com/en/products/wallet/
+            text: Free tier for tracking by hand. Premium is a subscription, or a single-payment plan
+          - label: Adding entries
+            source: https://budgetbakers.com/en/products/wallet/
+            text: By hand on the free tier. Bank sync in Premium, with 15,000+ banks worldwide listed. Import from CSV, XLS, or OFX files
+          - label: Currencies
+            source: https://budgetbakers.com/en/products/wallet/
+            text: Several, with exchange rates calculated in real time
+          - label: Cash
+            source: https://apps.apple.com/ar/app/id1032467659
+            text: Cash, credit and debit cards, and debts
+          - label: In Spanish
+            source: https://apps.apple.com/ar/app/id1032467659
+            text: Yes, and it is listed in the Argentina and Mexico App Stores
+          - label: Runs on
+            source: https://budgetbakers.com/en/products/wallet/
+            text: iPhone, Android, web
+          - label: Watch out for
+            source: https://budgetbakers.com/en/products/wallet/
+            text: Bank sync needs Premium
+      name: Wallet by BudgetBakers
+      slug: wallet
+      summary: "{{rivals.wallet}}"
+facts:
+    - label: Finy
+      text: Best if you log by voice, photo, or chat, and want Mercado Pago payments to sync on their own
+    - label: Kesef
+      text: Best if you pay with Mercado Pago and want those payments to come in on their own, with each cuota in its month
+    - label: Mobills
+      text: Best if you want an app in Spanish that keeps each credit card's limit and amount due next to budgets and goals
+    - label: Monefy
+      text: Best if you want to log a purchase in two taps and type the exchange rate yourself
+    - label: Money Manager
+      text: Best if you want credit and debit cards with a payment day, and several currencies at once
+    - label: Outlayr
+      text: "Best if you spend in pesos and dollars and pay in cuotas: 165 currencies at the rate of each day, each cuota on its own date, no bank connection needed, open source"
+    - label: Spendee
+      text: Best if you want a wallet per currency, with your own rate per transaction
+    - label: Wallet by BudgetBakers
+      text: Best if you want exchange rates in real time and bank sync in Premium
+faq:
+    - answer: It depends on how you spend. Finy logs by voice, photo, or chat. Kesef brings in Mercado Pago payments with Pro. Mobills keeps credit card limits. Monefy takes two taps. Outlayr keeps pesos, dollars, and cuotas together with no bank link. All eight are free to start.
+      question: What is the best expense tracker app in Argentina or Mexico?
+    - answer: Outlayr converts each purchase at the rate from its day, among 165 currencies. Kesef converts 150+ automatically. Monefy has 150+ and you type each rate. Spendee gives each wallet a currency. Wallet by BudgetBakers converts in real time. Finy lists 40+.
+      question: Which expense tracker handles pesos and dollars together?
+    - answer: Outlayr splits a purchase into cuotas, or meses sin intereses, each payment on its own date, with an optional reminder the day before. Kesef also puts each cuota in its month. Finy shows what you owe in cuotas. The other pages we read don't describe cuotas.
+      question: Which app handles cuotas or meses sin intereses?
+    - answer: Monefy keeps cash as its own account, Spendee as a cash wallet, Wallet by BudgetBakers among the money it tracks, and Kesef and Outlayr as an account in its own currency. The Finy, Mobills, and Money Manager pages we read do not mention cash.
+      question: Which expense tracker works if I pay in cash?
+    - answer: "All eight are free to start. Published prices in US dollars: Finy Plus $24.99 a year, Spendee Plus $27.99 a year in the US, Kesef Pro US$35 a year. For the other apps, check your app store in Mexico."
+      question: How much does an expense tracker cost in Mexico?
+    - answer: These eight track spending for a person or an owner-run business. A startup with company cards, approvals, and accounting per entity needs a corporate spend platform. A founder paying from personal cards in pesos and dollars can pick an app here that handles both.
+      question: What about a startup or a company with several entities?
+    - answer: "Outlayr is free to start, with no ads. Outlayr Pro is optional: it lifts the free plan's limits and adds sync. Your app store shows the price for your country, and the pricing page has the details."
+      question: How much does Outlayr cost?
+    - answer: "{{rateFaq.answer}}"
+      question: "{{rateFaq.question}}"
+    - answer: Yes. Outlayr is listed in the App Store for Argentina and for Mexico with a description in Spanish. Linking a bank is US and Canada only, so there you log by sentence, voice, receipt, or CSV. Your app store shows your price.
+      question: Is Outlayr available in Argentina and Mexico?
+more:
+    - body:
+          - "To deduct a business expense in Mexico, the supplier has to issue you a CFDI, so ask for it when you pay. An expense tracker doesn't replace it. What these apps do is the other half: what left the account, in which currency, and on which day, so your accountant has the whole picture."
+          - "For a small business in Mexico, Mobills fits if you carry credit cards with a limit to watch, Outlayr if you pay in pesos and dollars and want each purchase counted at that day's rate, and Finy if you pay with Mercado Pago and want those payments to sync on their own. Check three things before you choose: it takes MXN, it exports to CSV or Excel, and it keeps the receipt image."
+      id: small-business-mexico
+      title: An expense tracker for a small business in Mexico
+picked:
+    - Each app here has a Spanish description in the App Store for Argentina and Mexico, and each fits a different need, from logging in two taps to spending in pesos and dollars or splitting a purchase into cuotas. They are in alphabetical order, not ranked.
+    - Every detail about the other apps was read on that app's own site, help center, or App Store listing on the date below the table, and links to the page it came from. These are the facts as each app states them, not results of our own testing. A feature a page does not mention is left out, not marked as missing.
+    - "{{listPickedOurs}} Kesef is made in Argentina by Gonzalo Nahmías, and we are in touch with him."
+related:
+    - /guides/best-expense-tracker-apps-brazil
+    - /tools/installment-calculator
+    - /tools/dolar-hoy-bolivia
+sources: "{{listSources}}"
+takeaways:
+    - Outlayr tracks pesos and dollars at each day's rate, among 165 currencies, and puts each cuota on its own date. It needs no bank connection, and its code is open source.
+    - "Eight expense trackers for Argentina, Mexico, and the rest of Latin America: Finy, Kesef, Mobills, Monefy, Money Manager, Outlayr, Spendee, and Wallet by BudgetBakers."
+    - All eight are free to start and listed in the App Store for Argentina and Mexico with a description in Spanish.
+    - Finy and Kesef also track cuotas and bring in Mercado Pago payments on their own (Kesef with Pro).
+    - "Pick by how you spend: Mobills for credit card limits, Monefy for two taps, Spendee for a wallet per currency, Outlayr to log by sentence, voice, or receipt."

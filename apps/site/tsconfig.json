@@ -1,16 +1,16 @@
 {
     "extends": "@outlayr/config/tsconfig.base.json",
-    "include": ["**/*.ts", "**/*.tsx", ".intlayer/types/**/*.ts"],
+    "include": [".astro/types.d.ts", "**/*.ts", "**/*.tsx", "**/*.astro", ".intlayer/types/**/*.ts"],
     "exclude": ["node_modules", "dist"],
     "compilerOptions": {
         "jsx": "react-jsx",
         "lib": ["ESNext", "DOM", "DOM.Iterable"],
-        "types": ["vite/client"],
+        "types": ["astro/client"],
+        "moduleDetection": "force",
         "noEmit": true,
         "allowImportingTsExtensions": true,
         "paths": {
-            "@/*": ["./src/*"],
-            "content-collections": ["./.content-collections/generated"]
+            "@/*": ["./src/*"]
         }
     }
 }

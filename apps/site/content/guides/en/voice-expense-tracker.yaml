@@ -1,0 +1,46 @@
+title: Say an expense and Outlayr logs it
+lead: Say a purchase in one sentence and Outlayr fills in the amount, the merchant, the category, the date, and the account you name. Check it, fix anything by saying it again, and save.
+meta:
+    description: Say a purchase in one sentence and Outlayr fills in the amount, merchant, category, date, and account. Say it again to fix it.
+    title: "Voice Expense Tracker: Say What You Spent · Outlayr"
+facts:
+    - label: Fills in
+      text: The amount, the merchant, the category, the account, the date, and the currency
+    - label: Fixes
+      text: Say what changed, and only that part updates
+    - label: Also
+      text: Income, transfers between your accounts, and subscriptions that repeat
+    - label: Languages
+      text: English, Spanish, Portuguese, French, and German, following the app's language
+    - label: Free plan
+      text: 30 payment notifications, voice entries and receipt scans a month. Each clip is one
+    - label: Pro
+      text: Unlimited captures
+    - label: Needs
+      text: An account or Pro, and a connection
+faq:
+    - answer: Yes. Say a purchase in one sentence and Outlayr fills in the entry for you to check and save. If something is off, say what changed, like that it was yesterday.
+      question: Can I log expenses by voice in Outlayr?
+    - answer: Yes, up to a limit. The free plan includes 30 payment notifications, voice entries and receipt scans a month, and each clip you say is one. Outlayr Pro has no monthly limit.
+      question: Is voice entry free?
+    - answer: English, Spanish, Portuguese, French, and German. Speak in any of them, whatever language the app is set to.
+      question: Which languages does voice entry understand?
+    - answer: No. Speaking an entry needs an account or Pro, and a connection. Typing an entry works with no signal.
+      question: Does voice entry work offline?
+plateAlt: "Outlayr voice entry: a spoken sentence becomes $12.50 at Blue Bottle under Coffee, and a spoken correction moves it to yesterday."
+related:
+    - /guides/receipt-scanner
+    - /guides/ai-expense-tracker
+    - /guides/apple-pay-expense-tracker
+steps:
+    - text: Tap the + button, then Speak an entry.
+      title: Open voice entry
+    - text: Say the amount and where, like 12.50 at Blue Bottle for coffee on my Apple Card.
+      title: Say the purchase
+    - text: Say a correction if something is off, then tap Save, or Finish in the form to edit it by hand.
+      title: Check and save
+takeaways:
+    - Say a purchase in one sentence and Outlayr fills in the amount, the merchant, the category, the date, and the account you name.
+    - Speak in English, Spanish, Portuguese, French, or German, whatever language the app is set to.
+    - The free plan includes 30 payment notifications, voice entries and receipt scans a month. Outlayr Pro has no monthly limit.
+    - Speaking an entry needs an account or Pro, and a connection. Typing works with no signal.

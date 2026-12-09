@@ -1,0 +1,201 @@
+title: La meilleure application de budget en France, au Québec et en Belgique
+lead: "Sept applications de budget pour la France, le Québec et la Belgique, chacune meilleure pour un besoin : Bankin', Finary, Linxo, Monefy, Outlayr, Wallet by BudgetBakers et YNAB. Bankin' et Linxo synchronisent les comptes des banques françaises ; Monefy et Outlayr ne se connectent pas aux banques françaises et fonctionnent donc partout. Outlayr est la nôtre ; les six autres non."
+meta:
+    description: "7 applis de budget comparées en France, au Québec et en Belgique : prix, synchro bancaire, offre gratuite. Outlayr est la nôtre."
+    title: Meilleure application de gestion de budget 2026 · Outlayr
+apps:
+    - facts:
+          - label: Prix
+            source: https://apps.apple.com/fr/app/bankin-g%C3%A9rer-son-budget/id447040033
+            text: "Gratuit, avec achats intégrés. Bankin' Plus : 4,99 € par mois ou 39,99 € par an. Bankin' Pro : 19,99 € par mois ou 99,99 € par an"
+          - label: Synchronisation bancaire
+            source: https://apps.apple.com/fr/app/bankin-g%C3%A9rer-son-budget/id447040033
+            text: "Plus de 350 banques dans 4 pays : France, Royaume-Uni, Espagne et Allemagne"
+          - label: Budgets
+            source: https://apps.apple.com/fr/app/bankin-g%C3%A9rer-son-budget/id447040033
+            text: Un budget par catégorie de dépenses, une prévision du solde de fin de mois et des alertes avant un découvert
+          - label: Au Québec
+            source: https://apps.apple.com/ca/app/bankin-budget-et-comptes/id447040033?l=fr
+            text: Présente dans l'App Store canadien, mais l'éditeur répond dans les avis qu'il ne prend pas en charge les banques canadiennes
+          - label: Fonctionne sur
+            source: https://bankin.com/
+            text: iPhone, Android, web
+          - label: Points d'attention
+            source: https://bankin.com/fr/pluspro.html
+            text: Les catégories personnalisées et l'historique du budget figurent dans Plus et Pro
+      name: Bankin'
+      slug: bankin
+      summary: Bankin' est une app française de budget qui synchronise et catégorise vos comptes bancaires, avec les abonnements Plus et Pro.
+    - facts:
+          - label: Prix
+            source: https://finary.com/fr/pricing
+            text: "Offre gratuite. Lite : 54,99 € par an, Plus : 149,99 € par an, Pro : 349,99 € par an"
+          - label: Suit
+            source: https://finary.com/fr
+            text: Tout votre patrimoine, depuis plus de 20 000 banques, courtiers et plateformes crypto dans le monde
+          - label: Synchronisation bancaire
+            source: https://finary.com/fr/pricing
+            text: 2 synchronisations bancaires en offre gratuite, illimitées en Lite, Plus et Pro
+          - label: Budgets
+            source: https://finary.com/fr/pricing
+            text: Gestion du budget en Plus et Pro uniquement
+          - label: Fonctionne sur
+            source: https://finary.com/fr
+            text: Web, iPhone, Android
+          - label: Points d'attention
+            source: https://finary.com/fr/pricing
+            text: Ni l'offre gratuite ni Lite n'incluent la gestion du budget, qui commence donc à 149,99 € par an
+      name: Finary
+      slug: finary
+      summary: Finary est une app française de suivi de patrimoine qui réunit comptes bancaires, placements et crypto, avec la gestion du budget dans son offre Plus.
+    - facts:
+          - label: Prix
+            source: https://apps.apple.com/FR/app/id440509306
+            text: "Gratuit, avec achats intégrés. Linxo Premium : 5,99 € pour 1 mois ou 47,99 € pour 1 an"
+          - label: Synchronisation bancaire
+            source: https://apps.apple.com/FR/app/id440509306
+            text: Près de 320 banques et types de comptes, dont Crédit Agricole, Société Générale, BNP Paribas, LCL, Boursorama, Revolut et N26
+          - label: Suit
+            source: https://apps.apple.com/FR/app/id440509306
+            text: Catégories automatiques, graphiques, alertes de salaire et de frais bancaires, et comptes d'épargne comme le PEA ou l'assurance vie
+          - label: Fonctionne sur
+            source: https://www.linxo.com/
+            text: iPhone, Android, web
+          - label: Points d'attention
+            source: https://apps.apple.com/FR/app/id440509306
+            text: La prévision du solde sur 30 jours et l'historique de recherche illimité demandent Premium
+      name: Linxo
+      slug: linxo
+      summary: Linxo est une app française de budget qui réunit vos comptes bancaires au même endroit et classe vos dépenses, gratuite avec une option Premium.
+    - facts:
+          - label: Prix
+            source: https://apps.apple.com/fr/app/id1212024409
+            text: Gratuit, avec achats intégrés. Monefy Premium est affiché à 42,99 € et 69,99 €
+          - label: Saisie des opérations
+            source: https://www.monefy.com/
+            text: À la main, chaque achat en deux touches
+          - label: Devises
+            source: https://www.monefy.com/
+            text: Plus de 150
+          - label: En français
+            source: https://apps.apple.com/fr/app/id1212024409
+            text: Oui, français et 15 autres langues
+          - label: Fonctionne sur
+            source: https://www.monefy.com/
+            text: iPhone et Android, synchronisés par Google Drive ou Dropbox
+          - label: Points d'attention
+            source: https://www.monefy.com/
+            text: Les comptes illimités et les opérations récurrentes demandent la version payante
+      name: Monefy
+      slug: monefy
+      summary: Monefy est une app de suivi des dépenses pour iPhone et Android qui enregistre un achat en deux touches, gratuite pour l'essentiel, avec une version payante en option.
+    - facts:
+          - label: Prix
+            text: Gratuit. Pro coûte 4,99 $US par mois, 29,99 $US par an aux États-Unis. Pro + Banking coûte 9,99 $US par mois ou 59,99 $US par an aux États-Unis, et CAD 11,99 par mois ou CAD 69,99 par an au Canada. Les prix varient selon le pays
+          - label: Saisie des opérations
+            text: Une phrase, la voix, le scan de tickets, l'import CSV
+          - label: Synchronisation bancaire
+            text: Aucune en France ni en Belgique. Avec Pro, Outlayr lie les banques canadiennes via Stripe. Sur Android, il peut enregistrer les achats à partir des notifications des apps que vous activez, comme celle de votre banque, jusqu'à 30 par mois en formule gratuite
+          - label: Devises
+            text: "{{outlayr.currencies}}"
+          - label: Au Québec
+            text: Fonctionne de la même façon, avec les banques canadiennes à lier avec Pro + Banking, et l'app est proposée dans 175 pays et régions, dont le Canada
+          - label: En français
+            text: Oui, ainsi qu'en anglais, espagnol et portugais
+          - label: Offre gratuite
+            text: "{{outlayrFacts.6.text}}"
+          - label: Fonctionne sur
+            text: iPhone et Android
+          - label: Points d'attention
+            text: Pas de synchronisation avec les banques françaises ou belges, donc chaque opération part de vous. La saisie vocale et le scan de tickets demandent un compte ou Pro, et une connexion. Les notifications de paiement, les saisies vocales et les scans de tickets partagent 30 par mois dans la formule gratuite. La version Web demande Pro
+      name: Outlayr
+      slug: outlayr
+      summary: Outlayr est une app open source de suivi des dépenses que vous remplissez par une phrase, à la voix ou avec un ticket, gratuite pour commencer.
+    - facts:
+          - label: Prix
+            source: https://apps.apple.com/fr/app/id1032467659
+            text: Gratuit, avec achats intégrés. Premium à partir de 5,99 €, et Lifetime Premium à 49,99 €
+          - label: Synchronisation bancaire
+            source: https://apps.apple.com/fr/app/id1032467659
+            text: En Premium, avec 4 000 banques participantes dans le monde
+          - label: Devises
+            source: https://budgetbakers.com/en/products/wallet/
+            text: Plusieurs, avec des taux de change calculés en temps réel
+          - label: En français
+            source: https://apps.apple.com/fr/app/id1032467659
+            text: Oui, français et 47 autres langues
+          - label: Fonctionne sur
+            source: https://budgetbakers.com/en/products/wallet/
+            text: iPhone, Android, web
+          - label: Points d'attention
+            source: https://budgetbakers.com/en/products/wallet/
+            text: L'offre gratuite sert à saisir à la main. La synchronisation bancaire demande Premium
+      name: Wallet by BudgetBakers
+      slug: wallet
+      summary: Wallet by BudgetBakers est une app de finances avec une offre gratuite pour saisir à la main et la synchronisation bancaire en Premium.
+    - facts:
+          - label: Prix
+            source: https://apps.apple.com/fr/app/ynab/id1010865877
+            text: Gratuit 30 jours, puis un abonnement mensuel ou annuel, affiché à 15,49 € et 119,00 € dans l'App Store français
+          - label: Type de budget
+            source: https://www.ynab.com/
+            text: "{{ynab.facts.2.text}}"
+          - label: Synchronisation bancaire
+            source: https://www.ynab.com/pricing
+            text: Import direct depuis certaines banques des États-Unis, du Canada, du Royaume-Uni et de l'UE, et import de fichiers pour les autres
+          - label: Au Québec
+            source: https://www.ynab.com/pricing
+            text: Son import direct couvre certaines banques canadiennes
+          - label: En français
+            source: https://apps.apple.com/fr/app/ynab/id1010865877
+            text: Non, l'app est uniquement en anglais
+          - label: Fonctionne sur
+            source: https://www.ynab.com/
+            text: iPhone, Android, web, Apple Watch
+          - label: Points d'attention
+            source: https://www.ynab.com/pricing
+            text: Pas d'offre gratuite après l'essai, et l'import direct ne couvre que certaines banques de l'UE
+      name: YNAB
+      slug: ynab
+      summary: YNAB est une méthode de budget payante fondée sur l'import bancaire, en anglais, avec un import direct depuis certaines banques du Canada et de l'UE.
+facts:
+    - label: Bankin'
+      text: Idéal si vos banques sont en France, au Royaume-Uni, en Espagne ou en Allemagne et que vous voulez un budget par catégorie à partir d'elles
+    - label: Finary
+      text: Idéal si vous suivez surtout votre épargne et vos placements, le budget venant ensuite
+    - label: Linxo
+      text: Idéal si vous voulez vos comptes de banques françaises classés par catégorie, gratuitement
+    - label: Monefy
+      text: Idéal si vous voulez saisir en deux touches, gratuitement, sans rien connecter
+    - label: Outlayr
+      text: Idéal si vous préférez saisir par une phrase, à la voix ou avec un ticket plutôt que connecter une banque, où que vous viviez, ou si vous {{severalCurrencies}}
+    - label: Wallet by BudgetBakers
+      text: Idéal si vous voulez une offre gratuite à la main, des taux de change en temps réel et la synchronisation bancaire en Premium
+    - label: YNAB
+      text: Idéal si vous lisez l'anglais, vivez au Québec et voulez une méthode de budget stricte avec import de banques canadiennes
+faq:
+    - answer: "Tout dépend de l'endroit où se trouve votre banque et de la façon dont vous voulez saisir. En France, Bankin' et Linxo synchronisent vos comptes et classent vos dépenses, tous deux gratuits avec des options payantes. Finary convient mieux au patrimoine qu'au budget. Monefy et Outlayr ne se connectent pas aux banques françaises : Monefy enregistre un achat en deux touches, Outlayr par une phrase, à la voix ou avec un ticket. Wallet by BudgetBakers a une offre gratuite à la main. YNAB est une méthode payante en anglais."
+      question: Quelle est la meilleure application de gestion de budget ?
+    - answer: Linxo et Bankin' sont gratuits, avec Premium à 5,99 € par mois chez Linxo et Plus à 4,99 € par mois chez Bankin'. Monefy est gratuit pour l'essentiel. Wallet by BudgetBakers a une offre gratuite à la main. Finary est gratuit, mais la gestion du budget demande Plus. Outlayr a une formule gratuite avec 4 comptes et personnes et 30 notifications de paiement, saisies vocales et scans de tickets par mois. YNAB est gratuit 30 jours, puis payant.
+      question: Quelle appli budget gratuite choisir ?
+    - answer: Bankin' se connecte aux banques de France, du Royaume-Uni, d'Espagne et d'Allemagne, et son éditeur indique ne pas prendre en charge les banques canadiennes. La fiche de Linxo cite des banques comme Crédit Agricole, BNP Paribas, Revolut et N26, et aucune banque canadienne. L'import direct de YNAB couvre certaines banques canadiennes, en anglais. Wallet by BudgetBakers et Finary annoncent des banques dans le monde entier sans citer le Canada. Monefy et Outlayr ne se connectent à aucune banque et fonctionnent donc de la même façon au Québec, tous deux en français.
+      question: Quelle application budget utiliser au Québec ?
+    - answer: Bankin' annonce plus de 350 banques en France, au Royaume-Uni, en Espagne et en Allemagne ; la Belgique ne fait pas partie de ses 4 pays. Linxo annonce près de 320 banques et types de comptes. Finary synchronise 2 comptes gratuitement et sans limite dans ses offres payantes. Wallet by BudgetBakers synchronise en Premium. YNAB importe directement depuis certaines banques de l'UE. Outlayr ne lie que des banques américaines et canadiennes, avec Pro + Banking ; sur Android, il peut enregistrer les achats à partir des notifications de l'app de votre banque.
+      question: Quelle application budget se connecte à ma banque ?
+    - answer: La saisie, les budgets, les objectifs, les abonnements et les widgets sont gratuits. La formule gratuite comprend 30 notifications de paiement, saisies vocales et scans de tickets par mois, 4 comptes et personnes, 2 budgets par catégorie et des comptes dans 2 devises. Outlayr Pro relève ces limites et ajoute la synchronisation. Aux États-Unis, il coûte 4,99 $US par mois, 29,99 $US par an. Votre boutique d'apps affiche le prix de votre pays.
+      question: Combien coûte Outlayr ?
+    - answer: Oui. Outlayr est proposé dans 175 pays et régions, dont le Canada, et l'app est en français, anglais, espagnol, portugais et allemand. Votre boutique d'apps affiche le prix de votre pays.
+      question: Outlayr est-il disponible en France, au Québec et en Belgique ?
+picked:
+    - Chaque app de cette liste est vendue en France, et chacune répond à un besoin différent, de la synchronisation des comptes de banques françaises à la saisie en deux touches sans rien connecter. Pour le Québec et la Belgique, les lignes bancaires indiquent les pays que couvre la connexion de chaque app. Elles sont classées par ordre alphabétique, pas par rang.
+    - Chaque information sur les autres apps a été lue sur le site, la page de tarifs ou la fiche App Store de l'app à la date indiquée sous le tableau, avec un lien vers la page d'origine. Les prix sont en euros, tels que chaque page les affiche. Ce sont les informations données par chaque app, pas des résultats de nos propres tests. Ce qu'une page ne mentionne pas est laissé de côté, pas marqué comme absent.
+    - "{{listPickedOurs}}"
+related:
+    - /guides/expense-tracker-template
+    - /tools/50-30-20-budget-calculator
+    - /guides/best-budget-apps-canada
+sources: Les informations sur les autres apps renvoient à la page où elles ont été lues
+takeaways:
+    - "Sept applications de budget pour la France, le Québec et la Belgique : Bankin', Finary, Linxo, Monefy, Outlayr, Wallet by BudgetBakers et YNAB."
+    - Linxo et Bankin' sont gratuits, avec Premium à 5,99 € par mois chez Linxo et Plus à 4,99 € par mois chez Bankin'.
+    - "Choisissez selon votre banque : Bankin' ou Linxo pour les banques françaises, Finary pour le patrimoine, Monefy pour deux touches, et Outlayr, qui ne se connecte pas aux banques françaises, pour une phrase, la voix ou un reçu."

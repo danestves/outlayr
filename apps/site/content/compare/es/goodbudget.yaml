@@ -1,0 +1,67 @@
+title: Outlayr como alternativa a Goodbudget
+lead: "{{outlayrLead}} {{goodbudget.summary}}"
+meta:
+    description: "Outlayr vs Goodbudget: sobres o límites con ritmo, monedas, planes gratis y precio. Revisado en su sitio, octubre de 2026."
+    title: "Alternativa a Goodbudget: Outlayr vs Goodbudget"
+bestFor:
+    outlayr: Más de una moneda, con todo tu historial en el plan gratis
+    rival: Presupuesto por sobres en la web y en los dos celulares
+faq:
+    - answer: Sí, si gastas en más de una moneda, quieres todo tu historial en el plan gratis o prefieres dictar o escanear una compra en vez de llenar un formulario. Goodbudget te conviene más si presupuestas con sobres, necesitas una app web en el plan gratis o quieres que tus cuentas de bancos de EE. UU. se sincronicen en Premium.
+      question: ¿Outlayr es una buena alternativa a Goodbudget?
+    - answer: No con ese nombre. Pones un límite por categoría, o uno para el mes, por día, semana, mes o año. Activa Acumular lo que sobre y lo que no gastes se suma al período siguiente, como el efectivo que queda en un sobre, y lo que te pases se resta del siguiente.
+      question: ¿Outlayr tiene sobres?
+    - answer: Sí. Cada compra conserva su moneda, entre 165, y los totales se convierten a tu moneda principal con la tasa del día de cada compra. Goodbudget no muestra símbolos de moneda en la app ni en la web.
+      question: ¿Outlayr muestra monedas?
+    - answer: "{{costFaq.answer}}"
+      question: ¿Cuánto cuesta Outlayr?
+fit:
+    outlayr:
+        - Gastas en más de una moneda
+        - Quieres todo tu historial en el plan gratis
+        - "{{sayOrScan}}"
+    rival:
+        - Presupuestas con sobres
+        - "{{needWeb}}"
+        - Quieres que tus cuentas de bancos de EE. UU. se sincronicen solas
+moving:
+    - label: Exportar
+      text: Cómo exporta Goodbudget tu historial no fue parte de lo que revisamos, así que aquí no hay pasos para exportar. Si tienes tus movimientos de Goodbudget en un CSV, las filas de abajo dicen qué hace Outlayr con él.
+    - label: El archivo
+      source: https://goodbudget.com/help/budgeting-with-goodbudget/5/
+      text: Goodbudget no muestra símbolos de moneda, así que agrega una columna Currency con códigos como USD o MXN si llevas más de una. Las filas sin ella entran en tu moneda principal.
+    - label: En Outlayr
+      text: "{{csvIntoOutlayr}} Si tus nombres de sobres están bajo otro encabezado, cámbialo a Category. {{signLost}}"
+    - label: Lo que no pasa
+      text: Las cuentas y los montos de los sobres. Vuelve a poner tus límites en Saldos, en Categorías, y activa Acumular lo que sobre para conservar lo que no gastes.
+related:
+    - /guides/best-budget-apps
+    - /guides/ynab-alternatives
+    - /guides/budget-planner
+rival: Goodbudget
+rows:
+    - label: Precio
+      outlayr: "{{fintonicRows.1.outlayr}}"
+      rival: "{{goodbudget.facts.1.text}}"
+    - label: Plan gratis
+      outlayr: "{{outlayrFacts.6.text}}"
+      rival: "{{goodbudget.facts.2.text}}"
+    - label: Presupuestos
+      outlayr: "{{outlayr.budgets}}"
+      rival: Sobres
+    - label: Cómo registras
+      outlayr: "{{fintonicRows.2.outlayr}}"
+      rival: "{{goodbudget.facts.4.text}}"
+    - label: Monedas
+      outlayr: "{{outlayr.currencies}}"
+      rival: No usa símbolos de moneda
+    - label: Funciona en
+      outlayr: "{{fintonicRows.5.outlayr}}"
+      rival: Web, Android, iPhone
+    - label: Licencia
+      outlayr: Código abierto, GPL-3.0
+      rival: No indica una licencia de código abierto
+site: goodbudget.com
+source: https://goodbudget.com/help/billing/subscribe-to-goodbudget/
+summary: "{{goodbudget.summary}}"
+verdict: Goodbudget si presupuestas con sobres o quieres una app web en el plan gratis; Outlayr si gastas en más de una moneda, quieres todo tu historial gratis o prefieres dictar o escanear una compra.

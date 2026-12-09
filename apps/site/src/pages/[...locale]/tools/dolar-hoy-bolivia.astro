@@ -1,0 +1,15 @@
+---
+import { isPublished } from "@outlayr/shared/i18n";
+
+import Tool from "@/components/tools/tool.astro";
+import { useLocale } from "@/lib/intlayer";
+
+export const prerender = false;
+
+const { locale } = useLocale();
+if (!isPublished("/tools/dolar-hoy-bolivia", locale)) {
+    return new Response(null, { status: 404 });
+}
+---
+
+<Tool slug="dolar-hoy-bolivia" />

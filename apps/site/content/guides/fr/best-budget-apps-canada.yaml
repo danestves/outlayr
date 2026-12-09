@@ -1,0 +1,225 @@
+title: Les meilleures applications de budget au Canada, avec ou sans votre banque
+lead: "Sept applications de budget qui fonctionnent au Canada, chacune meilleure pour une façon différente de faire un budget : Actual Budget, Goodbudget, Monarch Money, Outlayr, PocketGuard, Spendee et YNAB. La plupart facturent en dollars américains et connectent les banques canadiennes de façon inégale, alors chacune indique ce qu'elle coûte et si elle fonctionne sans vos identifiants bancaires. Outlayr est la nôtre ; les six autres non."
+meta:
+    description: "Sept applications de budget au Canada : prix, offre gratuite et identifiants bancaires ou non. Budget en CAD, novembre 2026."
+    title: Meilleures applications de budget au Canada (2026) · Outlayr
+apps:
+    - facts:
+          - label: Prix
+            source: https://actualbudget.org/docs/install/
+            text: Gratuit. Pour synchroniser vos appareils, il faut un serveur que vous hébergez ou louez, comme PikaPods ou Fly.io
+          - label: Type de budget
+            source: https://actualbudget.org/
+            text: Enveloppes
+          - label: Saisie des opérations
+            source: https://actualbudget.org/
+            text: À la main, fichiers QIF, OFX, QFX, CAMT.053 et CSV, importateurs pour YNAB4 et nYNAB, et synchronisation bancaire par son serveur
+          - label: Devises
+            source: https://actualbudget.org/docs/budgeting/multi-currency/
+            text: Une seule. Il ne gère pas plusieurs devises, et une règle expérimentale convertit à un taux fixe que vous saisissez
+          - label: Fonctionne sur
+            source: https://actualbudget.org/docs/install/
+            text: Windows, Mac, Linux et le navigateur, par un serveur
+          - label: Sur téléphone
+            source: https://actualbudget.org/docs/install/
+            text: Une page Web que vous installez et qui fonctionne hors ligne
+          - label: Points d'attention
+            source: https://actualbudget.org/docs/advanced/bank-sync/
+            text: Les appareils ne se synchronisent pas tant que vous n'hébergez ou ne louez pas un serveur, et sa page d'accueil annonce encore la synchronisation GoCardless, fermée aux nouveaux comptes
+          - label: Au Canada
+            source: https://actualbudget.org/docs/advanced/bank-sync/
+            text: Synchronisation bancaire par SimpleFIN Bridge, qui couvre les banques d'Amérique du Nord, à configurer sur votre propre serveur
+      name: Actual Budget
+      slug: actual
+      summary: Actual Budget est une application gratuite de budget par enveloppes qui garde vos données d'abord sur votre appareil, pour Windows, Mac, Linux et le navigateur, open source sous licence MIT.
+    - facts:
+          - label: Prix
+            source: https://goodbudget.com/blog/2024/08/changes-to-goodbudgets-plan-offerings/
+            text: Offre gratuite. Premium coûte 10 $ US par mois ou 80 $ US par an
+          - label: Offre gratuite
+            source: https://goodbudget.com/help/billing/subscribe-to-goodbudget/
+            text: "{{goodbudget.facts.2.text}}"
+          - label: Type de budget
+            source: https://goodbudget.com/help/billing/subscribe-to-goodbudget/
+            text: Enveloppes
+          - label: Saisie des opérations
+            source: https://goodbudget.com/help/using-accounts/import/
+            text: "{{goodbudget.facts.4.text}}"
+          - label: Devises
+            source: https://goodbudget.com/help/budgeting-with-goodbudget/5/
+            text: Aucun symbole de devise dans l'application ni sur le Web
+          - label: Fonctionne sur
+            source: https://goodbudget.com/help/mobile-apps/
+            text: Web, Android, iPhone
+          - label: Points d'attention
+            source: https://goodbudget.com/help/billing/subscribe-to-goodbudget/
+            text: L'offre gratuite garde 1 an d'historique, 20 enveloppes et 1 compte
+          - label: Au Canada
+            source: https://goodbudget.com/help/using-accounts/import/
+            text: La synchronisation vise les banques américaines, donc les comptes canadiens s'ajoutent à la main ou à partir d'un fichier QFX, OFX ou CSV
+      name: Goodbudget
+      slug: goodbudget
+      summary: "{{goodbudget.summary}}"
+    - facts:
+          - label: Prix
+            source: https://www.monarch.com/pricing
+            text: 14,99 $ US par mois ou 99,99 $ US par an, après un essai de 7 jours. Plus coûte 199,99 $ US par an
+          - label: Saisie des opérations
+            source: https://help.monarch.com/hc/en-us/articles/4409682789908-Importing-Transactions-Manually
+            text: Synchronisation avec plus de 13 000 banques et institutions, comptes manuels ou import CSV sur le Web
+          - label: Devises
+            source: https://help.monarch.com/hc/en-us/articles/360048393552-International-Accounts-and-Currency
+            text: Tout s'affiche en dollars, sans conversion
+          - label: Fonctionne sur
+            source: https://www.monarch.com/download
+            text: Web, iPhone, iPad, Android, aux États-Unis et au Canada
+          - label: Points d'attention
+            source: https://help.monarch.com/hc/en-us/articles/360048393552-International-Accounts-and-Currency
+            text: "Les comptes en devises différentes s'additionnent comme s'il n'y en avait qu'une : 10 000 CAD et 10 000 USD donnent 20 000 $"
+          - label: Au Canada
+            source: https://www.monarch.com/canada
+            text: Offert, facturé en dollars américains, avec un essai de 7 jours pour vérifier que vos banques se connectent
+      name: Monarch Money
+      slug: monarch
+      summary: "{{monarch.summary}}"
+    - facts:
+          - label: Prix
+            text: "{{fintonicRows.1.outlayr}}"
+          - label: Type de budget
+            text: "{{outlayr.budgets}}"
+          - label: Saisie des opérations
+            text: "{{fintonicRows.2.outlayr}}"
+          - label: Devises
+            text: "{{outlayr.currencies}}"
+          - label: Fonctionne sur
+            text: "{{fintonicRows.5.outlayr}}"
+          - label: Offre gratuite
+            text: "{{outlayrFacts.6.text}}"
+          - label: Au Canada
+            text: Choisissez le CAD comme devise principale. Les opérations se saisissent au clavier, à la voix, par scan, par import du CSV de votre banque ou, avec Pro + Banking, depuis une banque liée via Stripe
+          - label: Points d'attention
+            text: La saisie vocale et le scan de reçus demandent un compte ou Pro, et une connexion Internet, avec 30 notifications de paiement, saisies vocales et scans de tickets par mois en formule gratuite. La version Web demande Pro
+      name: Outlayr
+      slug: outlayr
+      summary: "{{outlayrLead}}"
+    - facts:
+          - label: Prix
+            source: https://pocketguard.com/pricing/
+            text: 12,99 $ US par mois, 74,99 $ US par an ou 149,99 $ US en un seul paiement, après un essai de 7 jours
+          - label: Type de budget
+            source: https://pocketguard.com/pricing/
+            text: Base zéro, enveloppes ou par catégorie
+          - label: Saisie des opérations
+            source: https://pocketguard.com/help/pocketguard-plus-overview/
+            text: Synchronisation des comptes liés aux États-Unis et au Canada, opérations en espèces ou import CSV
+          - label: Fonctionne sur
+            source: https://pocketguard.com/pricing/
+            text: "{{pocketguard.facts.4.text}}"
+          - label: Points d'attention
+            source: https://pocketguard.com/pricing/
+            text: Sa page de tarifs n'affiche aucune offre gratuite, et son site indique que l'application n'est pas offerte dans certaines régions
+          - label: Au Canada
+            source: https://pocketguard.com/help/what-countries-does-pocketguard-support/
+            text: Prend en charge les comptes bancaires et les cartes du Canada
+      name: PocketGuard
+      slug: pocketguard
+      summary: "{{pocketguard.summary}}"
+    - facts:
+          - label: Prix
+            source: https://www.spendee.com/pricing
+            text: Offre Basic gratuite avec 1 portefeuille d'espèces et 1 budget. Plus à 1,99 $ US par mois ou 14,99 $ US par an, Premium à 5,99 $ US par mois ou 35,99 $ US par an, après un essai de 7 jours. Les prix varient selon le pays
+          - label: Saisie des opérations
+            source: https://help.spendee.com/article/209-data-import
+            text: À la main, synchronisation bancaire dans Premium, ou fichiers CSV et XLS sur le Web, dans des portefeuilles d'espèces
+          - label: Devises
+            source: https://help.spendee.com/article/231-how-to-setchange-the-currency-and-exchange-rate
+            text: Une devise par portefeuille, avec votre propre taux de change par opération. La devise d'un portefeuille est verrouillée dès qu'il contient des opérations
+          - label: Fonctionne sur
+            source: https://www.spendee.com/pricing
+            text: iPhone, Android, Web. Pour l'instant, les budgets sont seulement sur le téléphone
+          - label: Points d'attention
+            source: https://help.spendee.com/article/137-export-transactions
+            text: L'offre gratuite n'exporte que les 365 derniers jours, et l'export ne fonctionne que sur le téléphone
+          - label: Au Canada
+            source: https://help.spendee.com/article/231-how-to-setchange-the-currency-and-exchange-rate
+            text: Un portefeuille peut être en CAD. La synchronisation bancaire fait partie de Premium, alors vérifiez d'abord que votre banque est sur sa liste
+      name: Spendee
+      slug: spendee
+      summary: "{{rivals.spendee}}"
+    - facts:
+          - label: Prix
+            source: https://www.ynab.com/pricing
+            text: 14,99 $ US par mois ou 109 $ US par an, après un essai de 34 jours. Les étudiants ont 365 jours gratuits
+          - label: Type de budget
+            source: https://www.ynab.com/
+            text: "{{ynab.facts.2.text}}"
+          - label: Saisie des opérations
+            source: https://www.ynab.com/whats-new/file-based-import-elevated
+            text: À la main, Direct Import depuis certaines banques des États-Unis, du Canada, du Royaume-Uni et de l'UE, ou fichiers CSV
+          - label: Devises
+            source: https://www.ynab.com/pricing
+            text: Une par plan
+          - label: Fonctionne sur
+            source: https://www.ynab.com/pricing
+            text: iPhone, Android, Web, Apple Watch
+          - label: Points d'attention
+            source: https://support.ynab.com/en_us/how-to-export-plan-data-Sy_CouWA9
+            text: Aucune offre gratuite après l'essai, et l'export se fait seulement sur le Web, sans les cibles ni les notes de catégorie
+          - label: Au Canada
+            source: https://www.ynab.com/pricing
+            text: Prix en dollars américains. Direct Import couvre certaines banques canadiennes
+      name: YNAB
+      slug: ynab
+      summary: "{{rivals.ynab}}"
+facts:
+    - label: Actual Budget
+      text: Idéal si vous voulez un budget par enveloppes gratuit sur ordinateur et pouvez faire tourner un serveur pour la synchronisation bancaire
+    - label: Goodbudget
+      text: Idéal si vous voulez des enveloppes sur le Web, sur iPhone et sur Android, en commençant gratuitement, sans lier de banque
+    - label: Monarch Money
+      text: Idéal si vous voulez vos budgets à côté de votre valeur nette à partir de comptes canadiens liés, et pouvez payer en dollars américains
+    - label: Outlayr
+      text: Idéal si vous voulez faire votre budget en CAD sans connexion bancaire, en notant un achat en une phrase
+    - label: PocketGuard
+      text: Idéal si vous voulez un budget à base zéro, par enveloppes ou par catégorie à partir de comptes canadiens liés
+    - label: Spendee
+      text: Idéal si vous voulez commencer gratuitement avec un portefeuille en CAD et d'autres devises à côté
+    - label: YNAB
+      text: Idéal si vous voulez décider à quoi sert chaque dollar avant de le dépenser, et que payer en dollars américains ne vous dérange pas
+faq:
+    - answer: Celle qui correspond à votre façon de faire un budget et à votre choix de lier ou non une banque. Pour un budget sans connexion bancaire, Goodbudget et Outlayr commencent gratuitement, et Actual Budget est gratuit sur ordinateur. Pour lier des comptes canadiens, Monarch et PocketGuard les synchronisent, et YNAB importe depuis certaines banques canadiennes.
+      question: Quelle est la meilleure application de budget au Canada ?
+    - answer: Actual Budget est un logiciel gratuit, avec un serveur nécessaire pour synchroniser. L'offre gratuite de Goodbudget comprend 20 enveloppes, 1 compte et 1 an d'historique. Spendee Basic comprend 1 portefeuille et 1 budget. L'offre gratuite d'Outlayr comprend 2 budgets par catégorie plus un pour le mois, et 4 comptes et personnes. Monarch, PocketGuard et YNAB sont payants après un essai.
+      question: Existe-t-il une application de budget gratuite au Canada ?
+    - answer: Oui. Goodbudget, Outlayr, Spendee et YNAB fonctionnent à la main ou avec un fichier exporté par votre banque, et Actual Budget aussi sans son serveur. Monarch accepte aussi les comptes manuels. Aucune n'a besoin de vos identifiants RBC, TD, Banque Scotia, BMO ou CIBC pour faire votre budget.
+      question: Puis-je utiliser une application de budget sans lier ma banque ?
+    - answer: Copilot ne synchronise que les institutions financières américaines, et Rocket Money fonctionne avec les banques américaines. EveryDollar ne vend son application mobile et son Premium qu'aux États-Unis. C'est pourquoi aucune d'elles n'est dans cette liste.
+      question: Copilot, Rocket Money et EveryDollar fonctionnent-elles au Canada ?
+    - answer: "{{costFaq.answer}}"
+      question: Combien coûte Outlayr ?
+more:
+    - body:
+          - Lier une banque importe les opérations toutes seules, par une connexion tierce qui doit prendre en charge votre banque. Monarch demande aux Canadiens d'utiliser son essai de 7 jours pour vérifier que leurs institutions se connectent bien. Si votre banque n'est pas couverte, une application liée n'a plus grand-chose à montrer.
+          - Sans lien, vous notez vous-même vos achats ou importez le CSV que votre banque vous laisse télécharger depuis ses services en ligne. Cela prend une minute par jour, fonctionne avec toute banque ou caisse, et aucune application ne garde votre mot de passe bancaire.
+      id: bank-or-not
+      title: Lier votre banque, ou non
+    - body:
+          - Monarch, PocketGuard et YNAB affichent leurs prix en dollars américains, donc ce que vous payez au Canada varie avec le taux de change et les frais de transaction en devise étrangère de votre carte. Quand une offre est vendue par l'App Store ou Google Play, la boutique facture en CAD.
+          - Monarch additionne les comptes en devises différentes comme s'il n'y en avait qu'une, donc un compte en dollars américains à côté d'un compte en CAD donne des totaux trompeurs. Outlayr et Spendee gardent chaque compte dans sa propre devise.
+      id: cad
+      title: Payer et faire son budget en CAD
+picked:
+    - Chaque application de cette liste planifie ce que vous allez dépenser, convient à quelqu'un qui vit au Canada et correspond à une façon différente de faire un budget. Copilot, EveryDollar et Rocket Money sont exclues parce qu'elles sont conçues pour les États-Unis. Elles sont classées par ordre alphabétique, pas par rang.
+    - Chaque information sur les autres applications a été lue sur le site ou le centre d'aide de l'application à la date indiquée sous le tableau, avec un lien vers la page d'origine. Ce sont les informations telles que chaque application les donne, pas des résultats de nos propres tests.
+    - "{{listPickedOurs}}"
+plateAlt: "Un budget de novembre en dollars canadiens sans banque liée : il reste 1 284,60 $, Épicerie 412 $ sur 600 $, Transport 128 $ sur 156 $, Restos dépassé à 171 $ sur 150 $."
+related:
+    - /guides/best-budget-apps
+    - /guides/best-budget-apps-france
+    - /compare/monarch
+sources: Les informations sur les autres applications renvoient à la page où elles ont été lues
+takeaways:
+    - "Sept applications de budget qui fonctionnent au Canada, vérifiées en novembre 2026 : Actual Budget, Goodbudget, Monarch Money, Outlayr, PocketGuard, Spendee et YNAB."
+    - Monarch, PocketGuard et YNAB affichent leurs prix en dollars américains, donc ce que vous payez au Canada suit le taux de change.
+    - L'offre gratuite de Goodbudget compte 20 enveloppes, 1 compte et 1 an d'historique. Celle d'Outlayr compte 2 budgets par catégorie plus un pour le mois, et 4 comptes et personnes.
+    - Sans identifiants bancaires, Goodbudget et Outlayr démarrent gratuitement et Actual Budget est gratuit sur ordinateur. Pour lier des comptes canadiens, Monarch et PocketGuard les synchronisent et YNAB importe depuis certaines banques canadiennes.

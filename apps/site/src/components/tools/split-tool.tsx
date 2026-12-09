@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { useIntlayer } from "react-intlayer";
 
 import { formatAmount, parseAmount, settleUp } from "@/lib/calculators";
+import { useIntlayer } from "@/lib/intlayer";
 
 import {
     AmountInput,
@@ -35,18 +35,18 @@ export function SplitTool() {
     const { home, tag } = useToolLocale();
     const [code, setCode] = useState<string>(home);
     const { add, focusRef, remove, rows, update } = useRows<{ name: string; paid: string }>(
-        () => page.examples.map((name, index) => ({ name: name.value, paid: PAID[index] ?? "" })),
+        () => page.examples.map((name, index) => ({ name, paid: PAID[index] ?? "" })),
         { name: "", paid: "" }
     );
 
     const paid = rows.map((row) => parseAmount(row.paid, code));
     const { share, total, transfers } = settleUp(paid);
-    const nameOf = (index: number) => rows[index]?.name.trim() || `${page.fields.name.value} ${index + 1}`;
+    const nameOf = (index: number) => rows[index]?.name.trim() || `${page.fields.name} ${index + 1}`;
 
     return (
         <>
             <ToolPanel
-                label={page.title.value}
+                label={page.title}
                 answer={page.answer({
                     count: String(rows.length),
                     share: <Figure code={code} minor={Math.round(total / Math.max(1, rows.length))} />,
@@ -72,17 +72,17 @@ export function SplitTool() {
                         return (
                             <li className={`grid items-center gap-x-4 py-3 ${COLUMNS}`} key={row.id}>
                                 <input
-                                    aria-label={page.fields.name.value}
+                                    aria-label={page.fields.name}
                                     autoComplete="off"
                                     className={BARE}
                                     onChange={(event) => update(row.id, { name: event.target.value })}
-                                    placeholder={`${page.fields.name.value} ${index + 1}`}
+                                    placeholder={`${page.fields.name} ${index + 1}`}
                                     ref={focusRef(row.id)}
                                     value={row.name}
                                 />
                                 <AmountInput
                                     code={code}
-                                    label={page.fields.paid.value}
+                                    label={page.fields.paid}
                                     onChange={(value) => update(row.id, { paid: value })}
                                     value={row.paid}
                                 />
@@ -92,7 +92,7 @@ export function SplitTool() {
                                 </span>
                                 <RemoveButton
                                     disabled={rows.length <= MIN_PEOPLE}
-                                    label={`${labels.remove.value} ${nameOf(index)}`}
+                                    label={`${labels.remove} ${nameOf(index)}`}
                                     onRemove={() => remove(row.id)}
                                 />
                             </li>

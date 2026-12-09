@@ -1,0 +1,66 @@
+title: Controla tus gastos en cualquier moneda, en casa o de viaje
+lead: Outlayr registra cada compra en cualquiera de 165 monedas, de dólares y pesos a bolívares, y convierte tus presupuestos y totales a tu moneda principal con la tasa del día en que pagaste. Funciona igual de viaje y en casa con más de una moneda.
+meta:
+    description: Registra cada compra en cualquiera de 165 monedas y lee tus presupuestos en tu moneda principal con la tasa del día en que pagaste.
+    title: Controla gastos en varias monedas y de viaje · Outlayr
+facts:
+    - label: Monedas
+      text: 165, del dólar estadounidense al bolívar venezolano
+    - label: Tasa
+      text: La del día de la compra, o una que escribas
+    - label: Cuentas
+      text: Cada una tiene su propia moneda y su saldo
+    - label: Transferencias
+      text: Mueve dinero entre monedas sin que cuente como gasto
+    - label: Totales
+      text: Los presupuestos y las estadísticas se leen en tu moneda principal
+    - label: Plan gratis
+      text: Registra en cualquier moneda. Cuentas en 2 monedas, más con Pro
+faq:
+    - answer: Sí. Registra cada compra en la moneda en que pagaste, dólares o bolívares, y Outlayr suma todo en tu moneda principal. Una compra en bolívares se convierte con la tasa del Banco Central de Venezuela (BCV) de ese día, o con la que escribas. Cambiar dólares a bolívares entre tus propias cuentas es una transferencia, no un gasto.
+      question: ¿Puedo llevar mis gastos en dólares y en bolívares en la misma app?
+    - answer: Sí. Para una compra en bolívares puedes elegir USD (BCV) o EUR (BCV), las tasas que publica el Banco Central de Venezuela y que Outlayr toma de Cotizave. Si pagaste a otra tasa, elige Mi tasa y escríbela. La tasa se queda con el registro, así que lo que ya registraste no cambia cuando la tasa se mueve.
+      question: ¿Outlayr usa la tasa del BCV?
+    - answer: La tasa del día de la compra, de Open Exchange Rates, o para los bolívares la tasa del BCV que publica Cotizave. Los registros que ya hiciste no cambian cuando la tasa se mueve. Puedes escribir tu propia tasa cuando la que te dieron fue distinta.
+      question: "{{rateFaq.question}}"
+    - answer: Sí. Una tarjeta en dólares, una cuenta de banco en bolívares y efectivo en euros tienen cada uno su propio saldo, y una transferencia entre ellos no cuenta como gasto. El plan gratis permite cuentas en 2 monedas. Outlayr Pro permite las que quieras.
+      question: ¿Cada cuenta puede tener su propia moneda?
+    - answer: 165. Puedes registrar una compra en cualquiera de ellas con el plan gratis.
+      question: ¿Cuántas monedas admite Outlayr?
+more:
+    - body:
+          - Outlayr es una app para controlar gastos en varias monedas que guarda la tasa que usó junto a cada registro. Las tasas de sus 165 monedas vienen de Open Exchange Rates y se actualizan cada hora. Las tasas del Banco Central de Venezuela (BCV) para el dólar y el euro vienen de Cotizave.
+          - Cada tasa muestra qué tan reciente es, por ejemplo Hoy, 09:05 para una de hoy, o De hace 3 días cuando la más nueva es anterior al día del registro. Si todavía no hay tasa para ese día, Outlayr te lo dice, y el registro suma en dólares cuando tenga una.
+      id: rates
+      title: De dónde salen las tasas
+    - body:
+          - Cuando registras una compra en otra moneda, la frase también muestra cuánto es en dólares y con qué tasa, por ejemplo US$21.70 a la tasa oficial. Es la tasa del día de la compra, y se queda con el registro, así que lo que ya registraste no cambia cuando se mueve el mercado.
+          - Para usar otra tasa, toca la tasa en la frase y elige otra, o elige Mi tasa y escribe la que te dieron. Outlayr te muestra la última tasa que escribiste para que la uses de nuevo. También puedes tocar el monto en dólares y escribir lo que pagaste en dólares, y Outlayr calcula la tasa a partir de los dos montos.
+      id: your-rate
+      title: La tasa del día, o la que te dieron
+    - body:
+          - Para una compra en bolívares, Outlayr te ofrece USD (BCV) y EUR (BCV), las dos de las tasas que publica el banco central, y Mi tasa para la que de verdad pagaste.
+          - Si una tienda puso el precio en dólares y te cobró en bolívares, registra el monto en bolívares, toca el monto en dólares y escribe el precio en dólares; la tasa sale de los dos. Cambiar dólares a bolívares entre tus propias cuentas es una transferencia, no un gasto.
+      id: bolivares
+      title: "Dólares y bolívares en Venezuela: la tasa del BCV o la que pagaste"
+    - body:
+          - De viaje, registra cada compra en la moneda del recibo, y todos los totales se siguen leyendo en tu moneda principal. Cada cuenta tiene su propia moneda y su saldo, así que una tarjeta en dólares y el efectivo en euros quedan separados. Puedes registrar en cualquiera de las 165 monedas con cualquier plan; el plan gratis permite cuentas en 2 monedas, y Outlayr Pro en las que necesites.
+          - ¿Dividen gastos entre amigos? La calculadora para dividir gastos te dice quién le paga a quién, una vez que acuerden una moneda y una tasa.
+      id: travel
+      title: De viaje
+related:
+    - /countries/venezuela
+    - /compare/spendee
+    - /guides/track-money-sent-home
+steps:
+    - text: Todos los totales, presupuestos y gráficos se leen en ella.
+      title: Elige tu moneda principal
+    - text: Toca la moneda en la frase y elige la del recibo.
+      title: Registra en la moneda en que pagaste
+    - text: Cada registro se convierte con la tasa de su propio día.
+      title: Lee un solo total
+takeaways:
+    - Outlayr registra cada compra en cualquiera de 165 monedas y convierte tus presupuestos y totales a tu moneda principal con la tasa del día en que pagaste.
+    - Las tasas vienen de Open Exchange Rates y se actualizan cada hora. Para bolívares puedes elegir la tasa del BCV, o escribir la tasa que te dieron en cualquier moneda.
+    - Los registros que ya hiciste no cambian cuando se mueve la tasa.
+    - El plan gratis permite cuentas en 2 monedas. Outlayr Pro permite las que quieras.

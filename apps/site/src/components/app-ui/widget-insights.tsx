@@ -1,4 +1,4 @@
-import { getIntlayer } from "intlayer";
+import { copyFor } from "@/lib/intlayer";
 
 import type { WidgetPalette } from "../../../../native/src/widgets/palette";
 import { WIDGET_PALETTE } from "../../../../native/src/widgets/palette";
@@ -141,7 +141,7 @@ export function InsightsWidgetView({ at, family, view }: InsightsViewArgs) {
 }
 
 export function insightsWidgetLabel(view: InsightsViewProps, locale: CanvasProps["locale"]): string {
-    return interpolate(getIntlayer("appUi", locale).labels.insightsWidget, {
+    return interpolate(copyFor("appUi", locale).labels.insightsWidget, {
         income: view.income,
         net: view.netPositive ? view.net : `−${view.net}`,
         range: view.rangeLabel,

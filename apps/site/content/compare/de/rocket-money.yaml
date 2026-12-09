@@ -1,0 +1,65 @@
+title: Outlayr als Alternative zu Rocket Money
+lead: "{{outlayrLead}} Rocket Money ist eine Abo- und Budget-App für die USA, die verknüpfte Konten synchronisiert und Abos als Premium-Funktion kündigt."
+meta:
+    description: Rocket Money ist eine US-App für Abos und Budget, die in Premium Abos kündigt. Outlayr ist eine Open-Source-Alternative.
+    title: "Rocket-Money-Alternative: Outlayr vs. Rocket Money"
+bestFor:
+    outlayr: Ein Leben außerhalb der USA oder Ausgaben in mehr als einer Währung
+    rival: Abos kündigen und Rechnungen verhandeln lassen, in den USA
+faq:
+    - answer: Ja, wenn du kostenlos starten willst, außerhalb der USA lebst oder {{severalCurrencies}}. Rocket Money passt besser, wenn deine verknüpften Konten sich von selbst synchronisieren sollen oder das Team von Rocket Money Abos für dich kündigen soll.
+      question: Ist Outlayr eine gute Alternative zu Rocket Money?
+    - answer: Nein. Outlayr zeigt, was jedes Abo kostet und wann es als Nächstes abbucht, und kann dich vor der Abbuchung erinnern, du kündigst also selbst beim Anbieter. Bei Rocket Money ist die Kündigung durch das Team eine Premium-Funktion.
+      question: Kündigt Outlayr Abos wie Rocket Money?
+    - answer: Ja. Outlayr gibt es in 175 Ländern und Regionen, mit 165 Währungen, auf Englisch, Spanisch, Portugiesisch, Französisch und Deutsch. Rocket Money gibt es in den USA, mit US-Banken.
+      question: Funktioniert Outlayr außerhalb der USA?
+    - answer: "{{costFaq.answer}}"
+      question: Was kostet Outlayr?
+fit:
+    outlayr:
+        - kostenlos starten willst
+        - außerhalb der USA lebst
+        - "{{severalCurrencies}}"
+    rival:
+        - "{{syncAccounts}}"
+        - willst, dass jemand Abos für dich kündigt
+        - Hilfe beim Verhandeln deiner Rechnungen willst
+moving:
+    - label: Export
+      source: https://help.rocketmoney.com/en/articles/10296106-exporting-transactions
+      text: Öffne in der App „Transactions“, tippe oben rechts auf das Menü, dann auf „CSV Download“, wähle deine Filter und tippe auf „Export“. Im Web öffnest du „Transactions“ und wählst „Export“.
+    - label: Die Datei
+      source: https://help.rocketmoney.com/en/articles/10296106-exporting-transactions
+      text: Eine CSV-Datei, per E-Mail als Download-Link geschickt. Der Export ist eine Premium-Funktion, und die Datei lässt sich nur auf einem Computer öffnen, nicht auf dem Handy.
+    - label: In Outlayr
+      text: Sichere die Datei von deinem Computer aus in Google Drive oder iCloud Drive und importiere sie dann in den Einstellungen unter „Daten importieren“ als CSV-Datei. Rocket Money führt seine Spalten nicht auf, prüfe also vor dem Import, ob Outlayr Datum, Betrag und Kategorie zugeordnet hat.
+    - label: Kommt nicht mit
+      text: Der Import von Outlayr hat kein Feld für Konten, Tags, Aufteilungszeilen oder Budgets. Abos kommen als einmalige Einträge an, stelle also jedes in Outlayr auf Wiederholung.
+related:
+    - /guides/best-subscription-tracker-apps
+    - /compare/pocketguard
+    - /guides/subscription-tracker
+rival: Rocket Money
+rows:
+    - label: Preis
+      outlayr: "{{fintonicRows.1.outlayr}}"
+      rival: Gratis-Plan. Bei Premium zahlst du, was du willst, meist 7 bis 14 $ im Monat. Premium+ kostet 15 $ im Monat
+    - label: Einträge hinzufügen
+      outlayr: "{{fintonicRows.2.outlayr}}"
+      rival: Von verknüpften Konten synchronisiert. Manuelle Umsätze sind eine Premium-Funktion
+    - label: Abos
+      outlayr: "{{outlayrSubscriptions}}"
+      rival: In verknüpften Konten gefunden. Die Kündigung durch das Team ist eine Premium-Funktion
+    - label: Verfügbar für
+      outlayr: 175 Länder und Regionen, 165 Währungen
+      rival: Die USA, mit US-Banken
+    - label: Läuft auf
+      outlayr: "{{fintonicRows.5.outlayr}}"
+      rival: iPhone, Android. Web ist eine Premium-Funktion
+    - label: Lizenz
+      outlayr: Open Source, GPL-3.0
+      rival: Closed Source
+site: rocketmoney.com
+source: https://www.rocketmoney.com/learn/personal-finance/how-much-does-rocket-money-cost
+summary: Rocket Money ist eine Abo- und Budget-App für die USA, die verknüpfte Konten synchronisiert und Abos als Premium-Funktion kündigt.
+verdict: Rocket Money, wenn du in den USA lebst und verknüpfte Konten, Abos, die für dich gekündigt werden, und Hilfe beim Verhandeln von Rechnungen willst; Outlayr, wenn du außerhalb der USA lebst oder {{severalCurrencies}}.

@@ -1,12 +1,9 @@
 /node_modules
 /dist
-/.output
-/.tanstack
-/.nitro
 .env*
 !.env.schema
 *.local
 *.tsbuildinfo
 /.intlayer
-/.content-collections
 /src/env.ts
+/.astro

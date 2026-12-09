@@ -1,0 +1,34 @@
+title: How does Apple Pay logging work?
+lead: A Shortcuts automation logs each Apple Pay purchase in Outlayr with its amount, merchant and card the moment you pay. On the free plan, payment notifications, voice entries and receipt scans share 30 entries a month; Pro has no limit.
+meta:
+    description: How Outlayr logs Apple Pay purchases with a Shortcuts automation, how to set it up, and the free plan's 30 entries a month.
+    title: How does Apple Pay logging work in Outlayr?
+faq:
+    - answer: No. Apple Pay logging comes from a Shortcuts automation, so it needs an iPhone. On Android, Outlayr reads Google Wallet and payment notifications instead.
+      question: Does Apple Pay logging work on Android?
+    - answer: No. The automation hands Outlayr only the amount, the merchant and the card from Wallet.
+      question: Does Outlayr see my bank account?
+more:
+    - body:
+          - Apple Pay purchases, payment notifications on iPhone, and notifications and messages on Android all count toward the same 30 entries a month on the free plan, along with voice entries and receipt scans. The month follows your phone's calendar.
+          - Income doesn't count, and neither does a notification that matches an entry you already logged. Past 30, Outlayr holds new ones instead of logging them. Outlayr Pro has no limit.
+      id: free-plan
+      title: What counts toward the 30
+related:
+    - /guides/apple-pay-expense-tracker
+    - /guides/budget-app-without-bank-account
+steps:
+    - id: iphone
+      items:
+          - In Outlayr, open Settings › Integrations › Apple Pay.
+          - On iOS 27, tap Get the shortcut and add it. In the Shortcuts app, open Library › Automation and turn on Outlayr - Apple Pay.
+          - "On iOS 26 or earlier, build it in Shortcuts: Automation, then +, choose Wallet (Transaction on iOS 18), pick your cards and turn on Run Immediately."
+          - Still on iOS 26 or earlier, add Outlayr's Log a Wallet Transaction action and fill Amount, Merchant and Card from the Shortcut Input.
+          - Pay with Apple Pay. The purchase shows up in Outlayr, filed under the account linked to that card.
+      title: On iPhone
+    - id: android
+      items:
+          - Android has no Apple Pay. Open Settings › Integrations › Google Wallet and banks.
+          - Tap Allow notification access and turn Outlayr on in Android's settings.
+          - Under Log from, turn on your bank's app. Google Wallet starts on. Under Messages, turn on your bank's sender if it texts you.
+      title: On Android

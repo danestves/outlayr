@@ -5,10 +5,6 @@
 @import "@outlayr/shared/tokens.css";
 @source "../../../packages/shared/src";
 @source not "./components/app-ui";
-@source "../node_modules/panelui-web/dist/components/button/index.js";
-@source "../node_modules/panelui-web/dist/components/table/index.js";
-@source "../node_modules/panelui-web/dist/components/dialog/index.js";
-@source "../node_modules/panelui-web/dist/components/sheet/index.js";
 
 @layer base {
     html {
@@ -1052,6 +1048,92 @@ html:has(.app-shell) {
     }
 }
 
+html:has(dialog:modal) {
+    overflow: hidden;
+}
+
+.modal {
+    border-width: 1px;
+    opacity: 0;
+    transition:
+        opacity 200ms ease-out,
+        scale 200ms ease-out,
+        translate 450ms cubic-bezier(0.32, 0.72, 0, 1),
+        display 450ms allow-discrete,
+        overlay 450ms allow-discrete;
+}
+
+.modal::backdrop {
+    background: rgb(0 0 0 / 0.28);
+    opacity: 0;
+    transition:
+        opacity 300ms ease-out,
+        display 450ms allow-discrete,
+        overlay 450ms allow-discrete;
+}
+
+:root[data-theme="dark"] .modal::backdrop {
+    background: rgb(0 0 0 / 0.5);
+}
+
+.modal[open],
+.modal[open]::backdrop {
+    opacity: 1;
+}
+
+.modal-box {
+    width: calc(100% - 2rem);
+    max-width: 27.5rem;
+    margin: auto;
+    scale: 0.95;
+    text-align: center;
+}
+
+.modal-box[open] {
+    scale: 1;
+}
+
+.modal-sheet {
+    width: auto;
+    max-width: none;
+    max-height: calc(100dvh - 1.5rem);
+    margin: auto 0.5rem calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    inset: 0;
+    opacity: 1;
+    translate: 0 calc(100% + 1rem);
+}
+
+.modal-sheet[open] {
+    translate: none;
+}
+
+@starting-style {
+    .modal[open]::backdrop,
+    .modal-box[open] {
+        opacity: 0;
+    }
+
+    .modal-box[open] {
+        scale: 0.95;
+    }
+
+    .modal-sheet[open] {
+        translate: 0 calc(100% + 1rem);
+    }
+}
+
+@media (width < 640px) {
+    .modal-box {
+        margin-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .modal-sheet {
+        translate: none;
+    }
+}
+
 .get-app {
     padding: 40px;
     border-radius: 32px;
@@ -1079,13 +1161,13 @@ html:has(.app-shell) {
 }
 
 .get-app-close,
-.site-menu [data-slot="sheet-close"] {
+.site-menu-close {
     background: color-mix(in oklab, var(--color-foreground) 6%, transparent);
     color: var(--color-muted);
 }
 
 .get-app-close:hover,
-.site-menu [data-slot="sheet-close"]:hover {
+.site-menu-close:hover {
     background: color-mix(in oklab, var(--color-foreground) 10%, transparent);
     color: var(--color-foreground);
 }
@@ -1094,6 +1176,10 @@ html:has(.app-shell) {
     position: absolute;
     top: 16px;
     right: 16px;
+}
+
+.get-app-close,
+.site-menu-close {
     display: grid;
     width: 2.25rem;
     height: 2.25rem;
@@ -1102,12 +1188,14 @@ html:has(.app-shell) {
     cursor: pointer;
 }
 
-.get-app-close svg {
+.get-app-close svg,
+.site-menu-close svg {
     width: 1rem;
     height: 1rem;
 }
 
-.get-app-close:focus-visible {
+.get-app-close:focus-visible,
+.site-menu-close:focus-visible {
     outline: 2px solid var(--color-tint);
     outline-offset: 2px;
 }
@@ -1286,7 +1374,7 @@ html:has(.app-shell) {
 }
 
 /* The banner covers the bottom of the screen on phones, so the menu button moves below the header. */
-body:has([data-consent-banner]) .site-fab {
+body:has([data-consent="banner"]:not([hidden])) .site-fab {
     top: calc(env(safe-area-inset-top, 0px) + 64px);
     bottom: auto;
 }

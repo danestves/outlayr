@@ -164,6 +164,6 @@ const purchaseCommand = createRuntimeCommand(appRuntime, {
 
 `apps/site` has no runtime, registry or atoms: it has no services, only edges.
 
-- A handler TanStack Start or Nitro requires to return a `Response` or a promise is an `Effect.fn` program run with `Effect.runPromise` at that edge (`server.ts`, `routes/a2a.ts`, `routes/mcp.ts`). A body read is `readJsonBody`, which fails with `RequestBodyError`.
-- Browser-only work started from React (`startAnalytics`) is an `Effect.fn` run with `Effect.runFork` from the one effect that owns it.
-- A DOM subscription is a shared helper, not an effect per component: `useSyncExternalStore` for stores (`@outlayr/shared/theme`, `lib/reduced-motion.ts`), a ref callback that returns its cleanup for an observer on the element itself (`lib/in-view.ts`, `lib/motion.ts`), `useScrollSpy` for elements found by id, `useTimeout` for a delay.
+- An endpoint that must return a `Response` or a promise is an `Effect.fn` program run with `Effect.runPromise` at that edge (`pages/a2a.ts`). A body read is `readJsonBody`, which fails with `RequestBodyError`.
+- Browser-only work (`startAnalytics`) is an `Effect.fn` run with `Effect.runFork` from the script that starts it.
+- A page's behavior is a script under `src/scripts` over the HTML the server sent. Only a widget that holds state is a Preact island.

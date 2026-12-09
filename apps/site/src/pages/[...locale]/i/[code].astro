@@ -1,0 +1,34 @@
+---
+import { formatReferralCode, normalizeReferralCode } from "@outlayr/money/contract";
+
+import { CopyCode } from "@/components/invite/copy";
+import { InviteInfo } from "@/components/invite/invite";
+import { Page } from "@/components/page";
+import Base from "@/layouts/base.astro";
+import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { pageMeta } from "@/lib/seo";
+
+export const prerender = false;
+
+const { locale } = useLocale();
+const { code: label, copied, copy, lead, meta, title } = useIntlayer("invite");
+const code = normalizeReferralCode(Astro.params.code ?? "");
+if (code === null) {
+    return new Response(null, { status: 404 });
+}
+---
+
+<Base meta={[...pageMeta(meta.title, meta.description, { kind: "page", locale }), { content: "noindex", name: "robots" }]}>
+    <Page lead={lead} title={title}>
+        <section class="border-border mt-16 max-w-[680px] border-y py-8 delay-300" data-reveal>
+            <p class="text-muted font-mono text-xs">{label}</p>
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-4">
+                <p class="font-mono text-5xl font-medium tracking-tight tabular-nums md:text-6xl" data-invite-code>
+                    {formatReferralCode(code)}
+                </p>
+                <CopyCode client:load code={code} copied={copied} copy={copy} />
+            </div>
+        </section>
+        <InviteInfo code={code} />
+    </Page>
+</Base>

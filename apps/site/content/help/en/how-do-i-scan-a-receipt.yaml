@@ -1,0 +1,17 @@
+title: How do I scan a receipt?
+lead: Tap +, choose Scan a receipt, then take a photo or pick one from your library; Outlayr reads the store, date, total, tax, tip and every line. The free plan includes 30 receipt scans a month, shared with payment notifications and voice entries, and Pro has no monthly limit.
+meta:
+    description: How to scan a receipt in Outlayr on iPhone and Android, what it reads from the photo, and how many scans the free plan includes.
+    title: How do I scan a receipt in Outlayr?
+related:
+    - /guides/receipt-scanner
+    - /guides/how-to-track-expenses
+steps:
+    - id: iphone-android
+      items:
+          - Sign in or buy Pro. Scanning runs on Outlayr's server, so it needs an account or Pro.
+          - Tap + and choose Scan a receipt.
+          - Tap Take a photo, or Library to use a picture you already have.
+          - Outlayr fills in the merchant, date, currency, total and line items, and suggests a category and account.
+          - Tap Save, or Edit to change something first. Finish in the form opens the full entry.
+      title: On iPhone and Android

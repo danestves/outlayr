@@ -1,0 +1,39 @@
+---
+import { pageUrl } from "@outlayr/shared/i18n";
+
+import { AnswerHub } from "@/components/answer-hub";
+import Base from "@/layouts/base.astro";
+import { answerPages, guideCards } from "@/lib/answers";
+import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { hubTrail, itemList, ldJson, pageMeta } from "@/lib/seo";
+import { localeParams } from "@/lib/static-paths";
+
+export const getStaticPaths = () => localeParams("/guides").map((params) => ({ params }));
+
+const { locale } = useLocale();
+const { guides } = useIntlayer("answers").hubs;
+const [cards, countries] = await Promise.all([guideCards(locale), answerPages("countries", locale)]);
+const pages = [
+    ...cards.map((card) => ({ ...card, path: `/guides/${card.slug}` as const })),
+    ...countries.map((page) => ({ ...page, path: `/countries/${page.slug}` as const })),
+];
+---
+
+<Base
+    meta={pageMeta(guides.meta.title, guides.lead, { kind: "guide", locale })}
+    scripts={[
+        ldJson(itemList(pages.map(({ path, title }) => ({ name: title, url: pageUrl(path, locale) })))),
+        ldJson(hubTrail(locale, "guides")),
+    ]}
+>
+    <AnswerHub
+        items={pages.map(({ lead, path, title }, index) => ({
+            kicker: String(index + 1).padStart(2, "0"),
+            name: title,
+            path,
+            text: lead,
+        }))}
+        lead={guides.lead}
+        title={guides.title}
+    />
+</Base>

@@ -1,0 +1,87 @@
+title: La regla 50/30/20, con un ejemplo con números
+lead: "La regla 50/30/20 es una regla de presupuesto que reparte tu sueldo neto en tres partes: 50% para necesidades, 30% para gustos y 20% para ahorrar y pagar deudas. Aquí tienes qué va en cada parte, un ejemplo en dólares y en pesos, y cómo armarla en Outlayr."
+meta:
+    description: La regla 50/30/20 reparte el sueldo neto en 50% necesidades, 30% gustos y 20% ahorro. Qué va en cada parte y un ejemplo con números.
+    title: "Qué es la regla 50/30/20: un ejemplo con números · Outlayr"
+facts:
+    - label: Necesidades
+      text: "50%: renta, supermercado, servicios, transporte, seguros, pagos mínimos de deudas"
+    - label: Gustos
+      text: "30%: comer fuera, streaming, compras, viajes"
+    - label: Ahorro y deudas
+      text: "20%: fondo de emergencia, retiro, pagar deudas más rápido"
+    - label: Se calcula sobre
+      text: El sueldo neto, después de impuestos y descuentos
+    - label: De dónde viene
+      text: All Your Worth (2005), de Elizabeth Warren y Amelia Warren Tyagi
+    - label: Calculadora
+      text: Gratis, para sueldo semanal, quincenal, mensual o anual
+faq:
+    - answer: De cada 100 que te llegan, gasta hasta 50 en lo que tienes que pagar, hasta 30 en lo que eliges, y guarda al menos 20 para ahorro o para pagar deudas más rápido.
+      question: ¿Qué es la regla 50/30/20 en pocas palabras?
+    - answer: "Sobre el sueldo neto: lo que te llega a la cuenta después de impuestos y descuentos. Si tu empresa te descuenta un aporte para el retiro, puedes contarlo dentro del 20%."
+      question: ¿La regla 50/30/20 se calcula sobre el sueldo bruto o el neto?
+    - answer: Los pagos mínimos son necesidades. Lo que pagues por encima del mínimo cuenta como ahorro, porque baja lo que debes.
+      question: ¿Dónde van los pagos de deudas?
+    - answer: Con una renta alta, muchas veces no al principio. Úsala como punto de partida, o prueba 60/20/20 o 70/20/10, y ajusta después de un mes de registros. Lo que más importa es que el ahorro reciba su parte antes que los gustos.
+      question: ¿La regla 50/30/20 es realista?
+    - answer: No como plantilla. La armas con un presupuesto general para necesidades y gustos, presupuestos por categoría para los gustos que quieras vigilar y una meta de ahorro para el 20%.
+      question: ¿Outlayr tiene un presupuesto 50/30/20?
+more:
+    - body:
+          - La regla 50/30/20 es una forma de presupuestar que le da la mitad de tu sueldo neto a las necesidades, 30% a los gustos y 20% al ahorro y las deudas.
+          - "La propusieron Elizabeth Warren y su hija, Amelia Warren Tyagi, en su libro de 2005 All Your Worth: The Ultimate Lifetime Money Plan. Es un reparto para empezar, no una ley: te dice cuánto espacio tiene cada parte antes de que tengas un mes de números reales."
+      id: what-is-the-50-30-20-rule
+      title: ¿Qué es la regla 50/30/20?
+    - body:
+          - "Las necesidades son las cuentas que tienes que pagar para vivir y trabajar: renta, supermercado, servicios, transporte, seguros y el pago mínimo de cada deuda."
+          - Los gustos son lo que podrías recortar sin una penalidad, como comer fuera, streaming, compras y viajes. El ahorro es lo que apartas, más lo que pagues de una deuda por encima del mínimo.
+      id: parts
+      title: Necesidades, gustos y ahorro
+    - body:
+          - Toma US$3,000 al mes después de impuestos. Las necesidades reciben hasta US$1,500, los gustos hasta US$900, y US$600 van al ahorro o las deudas. Con MX$20,000, el mismo reparto da MX$10,000, MX$6,000 y MX$4,000.
+          - Ahora digamos que la renta sola es de US$1,100. Con el supermercado en US$300, los servicios en US$120 y el transporte en US$90, las necesidades llegan a US$1,610, US$110 de más. Saca esos US$110 de los gustos, que quedan en US$790, y deja los US$600 del ahorro como están.
+      id: example
+      title: Un ejemplo con números
+    - body:
+          - Si la renta se lleva casi todo tu sueldo, las necesidades pueden pasar del 50%. Un reparto 60/20/20 o 70/20/10 es un comienzo más honesto, y la calculadora también los hace.
+          - Si tu ingreso cambia de un mes a otro, arma el reparto con un mes bajo y trata lo que pase de ahí como ahorro extra.
+      id: when-it-does-not-fit
+      title: Cuando el 50/30/20 no encaja
+    - body:
+          - "Outlayr es la app para controlar tus gastos que no necesita tu banco: registra con una frase, tu voz, un recibo o Apple Pay, en cualquiera de 165 monedas."
+          - 1. Calcula tus tres montos con la calculadora 50/30/20.
+          - "2. En Saldos, en Categorías, pon un presupuesto general para necesidades y gustos juntos: el 80% de tu sueldo neto."
+          - 3. Agrega presupuestos por categoría para los gustos donde más se te va el dinero, como Restaurantes o Entretenimiento. El plan gratis incluye 2 presupuestos por categoría; Outlayr Pro no tiene límite.
+          - 4. Para el 20%, crea una meta de ahorro en Saldos. Una meta tiene un monto, una cuenta y una fecha, y te dice cuánto te cuesta al mes.
+          - 5. Si te pagan el 15, pon que tu mes empiece el 15 en Configuración, en Períodos de tiempo, para que los presupuestos corran de un día de pago al siguiente.
+      id: outlayr
+      title: Cómo hacerlo en Outlayr
+plateAlt: "{{budgetsScreenAlt}}"
+related:
+    - /tools/50-30-20-budget-calculator
+    - /guides/budget-categories
+    - /guides/budget-planner
+table:
+    caption: Calculado sobre el sueldo neto, después de impuestos. ¿Te pagan cada dos semanas? Multiplica un pago por 26 y divide entre 12 para tener el mes.
+    columns:
+        - Porcentaje
+        - Con US$3,000 al mes
+        - Con MX$20,000 al mes
+    corner: Parte
+    rows:
+        - cells:
+              - 50%
+              - US$1,500
+              - MX$10,000
+          label: Necesidades
+        - cells:
+              - 30%
+              - US$900
+              - MX$6,000
+          label: Gustos
+        - cells:
+              - 20%
+              - US$600
+              - MX$4,000
+          label: Ahorro y deudas

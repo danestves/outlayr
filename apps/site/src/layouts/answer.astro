@@ -1,0 +1,14 @@
+---
+import type { ComponentProps } from "astro/types";
+
+import Base from "./base.astro";
+
+type Props = ComponentProps<typeof Base>;
+---
+
+<Base {...Astro.props}>
+    <slot />
+    <script>
+        import "@/scripts/contents";
+    </script>
+</Base>

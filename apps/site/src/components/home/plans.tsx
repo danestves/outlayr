@@ -1,15 +1,14 @@
 import "./pricing.css";
 import { offerPrice } from "@outlayr/money/pro-catalog";
 import { LANGUAGES } from "@outlayr/shared/i18n";
-import { useLoaderData } from "@tanstack/react-router";
-import { useState } from "react";
-import { useIntlayer, useLocale } from "react-intlayer";
 
 import { GetAppButton } from "@/components/get-app";
 import { LocalizedLink } from "@/components/localized-link";
+import { useIntlayer, useLocale } from "@/lib/intlayer";
 import { formatLocalPrice, localCountry, pricedRegion } from "@/lib/pro-prices";
 
-type Cadence = "month" | "year";
+const CADENCES = ["year", "month"] as const;
+type Cadence = (typeof CADENCES)[number];
 
 const REGIONAL_A = 127_462;
 const LATIN_A = "A".codePointAt(0) ?? 65;
@@ -20,15 +19,12 @@ function flagFor(country: string) {
         .join("");
 }
 
-export function Plans() {
+export function Plans({ now, visitor }: { now: Date; visitor: string | null }) {
     const { limits, plansCopy } = useIntlayer("home");
     const { pricing: copy } = useIntlayer("landingPricing");
     const { more } = useIntlayer("pricing");
     const { getApp } = useIntlayer("site");
     const { locale } = useLocale();
-    const visitor = useLoaderData({ from: "__root__" });
-    const [cadence, setCadence] = useState<Cadence>("year");
-    const [now] = useState(() => new Date());
     const region = pricedRegion(visitor);
     const country = localCountry(visitor);
     const name = country
@@ -40,17 +36,13 @@ export function Plans() {
     const annualText = formatLocalPrice(annual.amount, annual.currency, locale, country);
     const perMonth = formatLocalPrice(annual.amount / 12, annual.currency, locale, country);
     const save = Math.round((1 - annual.amount / (monthly.amount * 12)) * 100);
-    const total = cadence === "year" ? perMonth : monthlyText;
-    const bankingOffer =
-        cadence === "year"
-            ? offerPrice(region, "pro_banking_annual", "store")
-            : offerPrice(region, "pro_banking_monthly", "store");
-    const bankingPerMonth = formatLocalPrice(
-        cadence === "year" ? bankingOffer.amount / 12 : bankingOffer.amount,
-        bankingOffer.currency,
-        locale,
-        country
-    );
+    const banking = offerPrice(region, "pro_banking_monthly", "store");
+    const bankingYear = offerPrice(region, "pro_banking_annual", "store");
+    const totals: Record<Cadence, string> = { month: monthlyText, year: perMonth };
+    const bankingPrices: Record<Cadence, string> = {
+        month: formatLocalPrice(banking.amount, banking.currency, locale, country),
+        year: formatLocalPrice(bankingYear.amount / 12, bankingYear.currency, locale, country),
+    };
     const bankingAvailable = country === "US" || country === "CA";
     const today = new Intl.DateTimeFormat(LANGUAGES[locale].date, {
         day: "numeric",
@@ -58,7 +50,8 @@ export function Plans() {
         year: "numeric",
     }).format(now);
     const day = `${String(now.getUTCMonth() + 1).padStart(2, "0")}${String(now.getUTCDate()).padStart(2, "0")}`;
-    const receiptDigits = `${now.getUTCFullYear()} ${day} ${total.replaceAll(/\D/g, "").padEnd(4, "0")}`;
+    const receiptDigits = (total: string) =>
+        `${now.getUTCFullYear()} ${day} ${total.replaceAll(/\D/g, "").padEnd(4, "0")}`;
 
     return (
         <section aria-labelledby="pricing-title" className="ld-sec ld-receipt" data-tone="soft" id="pricing">
@@ -71,13 +64,16 @@ export function Plans() {
                         </h2>
                         <p className="ld-receipt-copy ld-r" style={{ "--i": "2" }}>
                             {copy.freeLine({
-                                accounts: limits[1]?.free.value ?? "",
-                                budgets: limits[2]?.free.value ?? "",
-                                captures: limits[0]?.free.value ?? "",
+                                accounts: limits[1]?.free ?? "",
+                                budgets: limits[2]?.free ?? "",
+                                captures: limits[0]?.free ?? "",
                             })}
                         </p>
                         <div className="ld-r" style={{ "--i": "3" }}>
-                            <GetAppButton className="ld-receipt-cta" placement="plan_pro">
+                            <GetAppButton
+                                className="ld-receipt-cta bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 text-sm font-medium"
+                                placement="plan_pro"
+                            >
                                 {getApp.title}
                             </GetAppButton>
                         </div>
@@ -91,19 +87,27 @@ export function Plans() {
                                 copy.localNote
                             )}
                         </p>
-                        {bankingAvailable ? (
-                            <p className="ld-receipt-banking ld-r" style={{ "--i": "5" }}>
-                                {copy.bankingLine({ price: bankingPerMonth })}
-                            </p>
-                        ) : null}
+                        {bankingAvailable
+                            ? CADENCES.map((cadence) => (
+                                  <p
+                                      className="ld-receipt-banking ld-r"
+                                      data-cadence={cadence}
+                                      hidden={cadence !== "year"}
+                                      key={cadence}
+                                      style={{ "--i": "5" }}
+                                  >
+                                      {copy.bankingLine({ price: bankingPrices[cadence] })}
+                                  </p>
+                              ))
+                            : null}
                     </div>
 
                     <div className="ld-receipt-paper ld-r" style={{ "--i": "2" }}>
                         <div className="ld-receipt-brand">
                             <span>{copy.eyebrow}</span>
-                            <span suppressHydrationWarning>{now.getUTCFullYear()}</span>
+                            <span>{now.getUTCFullYear()}</span>
                         </div>
-                        <p className="ld-receipt-place" suppressHydrationWarning>
+                        <p className="ld-receipt-place">
                             {country && name ? (
                                 <>
                                     <span aria-hidden="true">{flagFor(country)}</span> {name} · {today}
@@ -115,7 +119,7 @@ export function Plans() {
                         <div className="ld-receipt-rule" />
                         <ul className="ld-receipt-items">
                             {limits.map((limit) => (
-                                <li className="ld-receipt-line" key={limit.label.value}>
+                                <li className="ld-receipt-line" key={limit.label}>
                                     <span>{limit.label}</span>
                                     <span aria-hidden="true" className="ld-receipt-dots" />
                                     <span className="ld-receipt-val">{limit.pro}</span>
@@ -126,58 +130,65 @@ export function Plans() {
                         <fieldset className="ld-receipt-switch">
                             <legend className="sr-only">{copy.cadence}</legend>
                             <button
-                                aria-pressed={cadence === "month"}
+                                aria-pressed={false}
                                 className="ld-receipt-line"
-                                onClick={() => setCadence("month")}
+                                data-pick-cadence="month"
                                 type="button"
                             >
-                                <span aria-hidden="true" className="ld-receipt-mark">
-                                    {cadence === "month" ? "▪" : "▫"}
-                                </span>
+                                <span aria-hidden="true" className="ld-receipt-mark" />
                                 <span>{copy.monthly}</span>
                                 <span aria-hidden="true" className="ld-receipt-dots" />
                                 <span className="ld-receipt-val">{monthlyText}</span>
                             </button>
                             <button
-                                aria-pressed={cadence === "year"}
+                                aria-pressed={true}
                                 className="ld-receipt-line"
-                                onClick={() => setCadence("year")}
+                                data-pick-cadence="year"
                                 type="button"
                             >
-                                <span aria-hidden="true" className="ld-receipt-mark">
-                                    {cadence === "year" ? "▪" : "▫"}
-                                </span>
+                                <span aria-hidden="true" className="ld-receipt-mark" />
                                 <span>{copy.annual}</span>
                                 <span aria-hidden="true" className="ld-receipt-dots" />
                                 <span className="ld-receipt-val">{annualText}</span>
                             </button>
                         </fieldset>
-                        {cadence === "year" ? (
-                            <div className="ld-receipt-line ld-receipt-discount">
-                                <span>{copy.discount}</span>
-                                <span aria-hidden="true" className="ld-receipt-dots" />
-                                <span className="ld-receipt-val">{copy.save({ n: save })}</span>
-                            </div>
-                        ) : null}
+                        <div className="ld-receipt-line ld-receipt-discount" data-cadence="year">
+                            <span>{copy.discount}</span>
+                            <span aria-hidden="true" className="ld-receipt-dots" />
+                            <span className="ld-receipt-val">{copy.save({ n: save })}</span>
+                        </div>
                         <div className="ld-receipt-total">
                             <span>{copy.total}</span>
-                            <span className="ld-receipt-total-value" key={`${cadence}-${total}`}>
-                                {total}
-                            </span>
+                            {CADENCES.map((cadence) => (
+                                <span
+                                    className="ld-receipt-total-value"
+                                    data-cadence={cadence}
+                                    hidden={cadence !== "year"}
+                                    key={cadence}
+                                >
+                                    {totals[cadence]}
+                                </span>
+                            ))}
                         </div>
-                        {cadence === "year" ? (
-                            <p className="ld-receipt-annual">
-                                {annualText} {copy.perYearUnit}
-                            </p>
-                        ) : null}
+                        <p className="ld-receipt-annual" data-cadence="year">
+                            {annualText} {copy.perYearUnit}
+                        </p>
                         <div className="ld-receipt-rule" />
                         <p className="ld-receipt-footer">
                             {country && name ? copy.receiptFooter({ country: name }) : copy.receiptFallback}
                         </p>
                         <div aria-hidden="true" className="ld-receipt-barcode" />
-                        <p aria-hidden="true" className="ld-receipt-digits" suppressHydrationWarning>
-                            {receiptDigits}
-                        </p>
+                        {CADENCES.map((cadence) => (
+                            <p
+                                aria-hidden="true"
+                                className="ld-receipt-digits"
+                                data-cadence={cadence}
+                                hidden={cadence !== "year"}
+                                key={cadence}
+                            >
+                                {receiptDigits(totals[cadence])}
+                            </p>
+                        ))}
                     </div>
                 </div>
                 <p className="ld-receipt-note">

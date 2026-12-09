@@ -1,0 +1,63 @@
+title: Arma tu presupuesto y ve a dónde te lleva este ritmo
+lead: Outlayr pone un presupuesto por categoría o uno para todo el mes, acumula lo que no gastaste y te dice a dónde te lleva tu ritmo antes de que termine el mes.
+meta:
+    description: Outlayr pone un presupuesto por categoría o para todo el mes, acumula lo que no gastaste y te dice a dónde te lleva tu ritmo.
+    title: "App de presupuesto mensual: límites y ritmo · Outlayr"
+facts:
+    - label: Límites
+      text: Uno por categoría, o un presupuesto general
+    - label: Períodos
+      text: Un día, una semana, un mes o un año
+    - label: Acumular
+      text: Lo que no gastas se suma al siguiente período, y lo que te pasas se resta
+    - label: Ritmo
+      text: Cuánto te va a faltar a este ritmo, o el día en que se acabó el dinero
+    - label: Inicio del mes
+      text: Cualquier día del mes, como el día de pago
+    - label: Plan gratis
+      text: 2 presupuestos por categoría. Sin límite con Pro
+faq:
+    - answer: Sí. Pon un límite por categoría o uno para todo el mes, y Outlayr te muestra lo que queda y a dónde te lleva tu ritmo mientras registras.
+      question: ¿Outlayr sirve para armar un presupuesto mensual?
+    - answer: Sí. En Configuración, en Períodos de tiempo, elige el día en que empieza tu mes. Los presupuestos y las estadísticas corren desde ese día, así que el mes puede empezar el día de pago.
+      question: ¿Mi mes de presupuesto puede empezar el día de pago?
+    - answer: Activa la opción de acumular en un presupuesto y lo que no gastes se suma al siguiente período. Si te pasas, la diferencia se resta del siguiente.
+      question: ¿Qué pasa con el dinero que no gasto?
+more:
+    - body:
+          - "La app de presupuesto mensual de Outlayr parte de lo que ya gastas. Cada categoría sin presupuesto muestra lo que gastas normalmente ahí, y mientras arrastras para poner un límite, Outlayr repasa tu último período con ese límite: si te habría alcanzado y con cuánto de sobra, o el día en que se te habría acabado."
+          - Un presupuesto puede cubrir una categoría o todo, por un día, una semana, un mes o un año. Si empiezas uno a mitad de un período, Outlayr te dice cuánto llevas gastado, para que sepas si empiezas por encima. ¿No sabes por dónde empezar? La calculadora 50/30/20 reparte tu sueldo neto entre necesidades, gustos y ahorro.
+      id: limit
+      title: Elige un límite con tus propios números
+    - body:
+          - Cada presupuesto muestra lo que queda, lo que queda por día y cuánto llevas gastado. Cuando tu ritmo va por delante del límite, te lo dice en palabras simples, por ejemplo todavía te alcanza, pero a este ritmo te van a faltar $319 al final del período. Si el dinero ya se acabó, te muestra el día y cuántos días antes.
+          - El presupuesto general también te dice qué categoría se llevó la mayor parte, para que sepas dónde mirar primero.
+      id: pace
+      title: Mira el ritmo, no solo lo que queda
+    - body:
+          - Activa Acumular lo que sobre y lo que no gastes se suma al período siguiente, y lo que te pases se le resta, así que un mes tranquilo te da margen en el siguiente. Si lo desactivas después, se pierde lo acumulado.
+          - Si te pagan el 15, pon que tu mes empiece el 15 en Configuración, en Períodos de tiempo, y los presupuestos y las estadísticas corren de un día de pago al siguiente. El plan gratis incluye 2 presupuestos por categoría además del general; Outlayr Pro no tiene límite.
+      id: payday
+      title: Acumular y el día de pago
+    - body:
+          - "Usa un presupuesto general si quieres un solo número para el mes, o presupuestos por categoría para donde se te va el dinero, como Restaurantes o Suscripciones. Funcionan juntos: el general cuenta todo, y cada presupuesto por categoría cuenta solo sus registros."
+          - Los presupuestos se actualizan mientras registras, ya sea que escribas una frase, la dictes, escanees un recibo o importes un CSV, y las suscripciones cuentan el día que te cobran. Las transferencias entre tus propias cuentas nunca cuentan como gasto. Cambiar un límite aplica al período actual, y los períodos anteriores quedan como estaban.
+      id: kinds
+      title: Un presupuesto general, o uno por categoría
+plateAlt: "{{budgetsScreenAlt}}"
+related:
+    - /guides/best-budget-apps
+    - /tools/50-30-20-budget-calculator
+    - /guides/budget-app-without-bank-account
+steps:
+    - text: En Saldos, en Categorías, elige una categoría o pon un límite para el mes. Las categorías sin presupuesto muestran lo que gastas normalmente.
+      title: Pon un límite
+    - text: Cada registro actualiza lo que queda y el ritmo, ya sea que lo escribas, lo dictes o lo escanees.
+      title: Registra al gastar
+    - text: Si este ritmo pasa el límite, Outlayr te dice por cuánto, o el día en que se acabó el dinero.
+      title: Mira el ritmo
+takeaways:
+    - Outlayr pone un presupuesto por categoría o uno para todo el mes, pasa al siguiente lo que no gastaste y te dice a dónde te lleva el ritmo.
+    - El plan gratis incluye 2 presupuestos por categoría más el general. Outlayr Pro no tiene límite.
+    - Tu mes puede empezar cualquier día, como el día de pago, en Períodos de tiempo dentro de Configuración.
+    - Cuando tu ritmo va por delante del límite, Outlayr te dice cuánto te faltará al cerrar el período, o el día en que se acabó el dinero.

@@ -6,8 +6,9 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import type { IconSvgElement } from "@hugeicons/react";
 import { installmentAppsIn, installmentRegion } from "@outlayr/money/institution-map";
 import type { Locale } from "@outlayr/shared/i18n";
-import { getIntlayer } from "intlayer";
 import type { ReactNode } from "react";
+
+import { copyFor } from "@/lib/intlayer";
 
 import { AppFragment, SCREEN, useCast, useReplica } from "./canvas";
 import type { AppTheme, CanvasProps } from "./canvas";
@@ -206,7 +207,7 @@ function AddMenu({ rows }: { rows: readonly MenuRow[] }) {
 export function AddMenuScreen({ className, ...canvas }: CanvasProps) {
     const { country } = useCast();
     const rows = menuRows(canvas.locale, country);
-    const label = interpolate(getIntlayer("appUi", canvas.locale).labels.entryAddMenu, {
+    const label = interpolate(copyFor("appUi", canvas.locale).labels.entryAddMenu, {
         items: rows.map((row) => row.label).join(", "),
     });
     return (

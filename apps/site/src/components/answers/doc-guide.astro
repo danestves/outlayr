@@ -1,0 +1,29 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+import type { AnswerItem } from "@/components/answer-hub";
+
+import { DocGuide } from "./guide";
+
+interface Props {
+    cards: readonly AnswerItem[];
+    doc: CollectionEntry<"guideDocs">["data"];
+    updated: Date;
+}
+
+const SECTION = /(?=<h2 id=")/u;
+const HEADING = /^<h2 id="([^"]+)">([\s\S]*?)<\/h2>/u;
+
+const { cards, doc, updated } = Astro.props;
+const html = await Astro.slots.render("default");
+const [intro = "", ...rest] = html.split(SECTION);
+const sections = rest.map((part) => {
+    const [heading, id = "", title = ""] = HEADING.exec(part) ?? [];
+    if (!heading) {
+        throw new Error(`Unreadable heading in the guide ${doc.title}: ${part.slice(0, 80)}`);
+    }
+    return { html: part.slice(heading.length), id, title };
+});
+---
+
+<DocGuide cards={cards} doc={doc} intro={intro.trim()} sections={sections} updated={updated} />

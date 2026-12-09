@@ -1,0 +1,67 @@
+title: Outlayr como alternativa a Monefy
+lead: "{{outlayrLead}} {{rivals.monefy}}"
+meta:
+    description: "Outlayr vs Monefy: tasas del día o a mano, registros recurrentes, sincronización y precio. Revisado en su sitio, octubre de 2026."
+    title: "Alternativa a Monefy: Outlayr vs Monefy"
+bestFor:
+    outlayr: Cada compra con la tasa de su día, con registros recurrentes gratis
+    rival: Registrar una compra en dos toques
+faq:
+    - answer: Sí, si quieres cada compra convertida con la tasa de su día, registros recurrentes y avisos en el plan gratis, o prefieres dictar o escanear una compra en vez de llenar un formulario. Monefy te conviene más si quieres registrar en dos toques o sincronizar con tu propio Google Drive o Dropbox.
+      question: ¿Outlayr es una buena alternativa a Monefy?
+    - answer: "{{rateFaq.answer}} Monefy usa tasas que escribes tú, y cuenta 1 a 1 cuando no hay ninguna."
+      question: "{{rateFaq.question}}"
+    - answer: Sí. Las suscripciones, los pagos fijos y el sueldo se registran solos en su día, con un aviso antes de cada cobro, en el plan gratis. En Monefy, los movimientos recurrentes son parte de la mejora de pago.
+      question: ¿Los registros recurrentes son gratis en Outlayr?
+    - answer: "{{costFaq.answer}}"
+      question: ¿Cuánto cuesta Outlayr?
+fit:
+    outlayr:
+        - "{{dayRate}}"
+        - Quieres registros recurrentes y avisos en el plan gratis
+        - "{{sayOrScan}}"
+    rival:
+        - Quieres registrar una compra en dos toques
+        - Quieres sincronizar con tu propio Google Drive o Dropbox
+moving:
+    - label: Exportar
+      source: https://www.monefy.com/help-center
+      text: Cómo exporta Monefy tus registros no fue parte de lo que revisamos. Su centro de ayuda describe cómo restaurar un respaldo de Monefy, no una exportación a CSV, así que aquí no hay pasos para exportar.
+    - label: El archivo
+      source: https://www.monefy.com/help-center
+      text: Monefy le da a cada cuenta su propia moneda. Si sacas tus registros en un CSV, deja una columna Currency con códigos de 3 letras como EUR o VES, y cada fila conserva su moneda.
+    - label: En Outlayr
+      text: "{{csvIntoOutlayr}} {{signLost}}"
+    - label: Lo que no pasa
+      text: Las cuentas y las personas. En el plan gratis, Outlayr permite 4 cuentas y personas en 2 monedas, y Pro permite las que quieras de ambas.
+related:
+    - /compare/money-lover
+    - /guides/multi-currency-expense-tracker
+    - /compare/spendee
+rival: Monefy
+rows:
+    - label: Precio
+      outlayr: "{{fintonicRows.1.outlayr}}"
+      rival: La app básica es gratis. Una mejora de pago, con precio en la app, agrega cuentas ilimitadas, movimientos recurrentes y filtros avanzados
+    - label: Cómo registras
+      outlayr: "{{fintonicRows.2.outlayr}}"
+      rival: A mano en dos toques. Su sitio menciona importar estados de cuenta
+    - label: Monedas
+      outlayr: "{{outlayr.currencies}}"
+      rival: Más de 150, con tasas que escribes tú. Sin tasa, cuenta 1 a 1
+    - label: Suscripciones
+      outlayr: "{{outlayrSubscriptions}}"
+      rival: Los movimientos recurrentes son parte de la mejora de pago
+    - label: Sincronización
+      outlayr: Con Pro, a través de tu cuenta de Outlayr
+      rival: Un archivo de base de datos en tu propio Google Drive o Dropbox
+    - label: Funciona en
+      outlayr: "{{fintonicRows.5.outlayr}}"
+      rival: iPhone, Android
+    - label: Licencia
+      outlayr: Código abierto, GPL-3.0
+      rival: No indica una licencia de código abierto
+site: monefy.com
+source: https://www.monefy.com/
+summary: "{{rivals.monefy}}"
+verdict: Monefy si quieres registrar una compra en dos toques y sincronizar con tu propio Google Drive o Dropbox; Outlayr si quieres cada compra con la tasa de su día, registros recurrentes en el plan gratis o dictar o escanear una compra.

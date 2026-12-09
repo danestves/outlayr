@@ -1,0 +1,11 @@
+---
+import { pageUrl } from "@outlayr/shared/i18n";
+
+import { useLocale } from "@/lib/intlayer";
+
+const { href = "", ...props } = Astro.props;
+const { locale } = useLocale();
+const target = href.startsWith("/") ? pageUrl(href, locale) : href;
+---
+
+<a {...props} href={target}><slot /></a>

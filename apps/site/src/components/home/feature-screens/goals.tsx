@@ -1,8 +1,7 @@
-import { useIntlayer } from "react-intlayer";
-
 import { AppScreen } from "@/components/app-ui/canvas";
+import { useIntlayer } from "@/lib/intlayer";
 
-import { FlBack, FlCheck, FlGoalRing, FlTitle, ScreenStage, useScreenMoney, useScreenPlay } from "./kit";
+import { FlBack, FlCheck, FlGoalRing, FlTitle, ScreenStage, useScreenMoney } from "./kit";
 import type { ScreenProps } from "./kit";
 import { dayMonthYear } from "./timing";
 
@@ -12,7 +11,6 @@ const MONTHS_LEFT = 6;
 export function GoalsScreen({ locale, theme }: ScreenProps) {
     const copy = useIntlayer("landing-feature-screens");
     const { format, ledger } = useScreenMoney();
-    const { play, ref } = useScreenPlay();
     const savings = ledger.accounts.find((account) => account.id === "acc-savings") ?? ledger.accounts[0];
     const saved = savings?.balance ?? 0;
     const target = saved > 0 ? Math.round(saved / 0.62 / 10) * 10 : 0;
@@ -21,15 +19,15 @@ export function GoalsScreen({ locale, theme }: ScreenProps) {
     const percentText = new Intl.NumberFormat(locale, { style: "percent" }).format(percent / 100);
 
     return (
-        <AppScreen fit label={copy.goals.description.value} locale={locale} theme={theme}>
-            <ScreenStage play={play} stageRef={ref}>
+        <AppScreen fit label={copy.goals.description} locale={locale} theme={theme}>
+            <ScreenStage>
                 <div style={{ position: "absolute", top: 112, right: 20, left: 20 }}>
                     <div className="ld-fl-ring-wrap ld-fl-a-ring">
                         <FlGoalRing percent={percent} />
                         <div className="ld-fl-ring-center">
                             <span className="ld-fl-ring-percent">{percentText}</span>
                             <span className="ld-fl-ring-sub">
-                                {copy.goals.of.value} {format(target)}
+                                {copy.goals.of} {format(target)}
                             </span>
                         </div>
                     </div>
@@ -56,39 +54,39 @@ export function GoalsScreen({ locale, theme }: ScreenProps) {
                         </span>
                         <span className="ld-fl-pace-pill">
                             <FlCheck size={13} />
-                            {copy.goals.pace.value}
+                            {copy.goals.pace}
                         </span>
                     </div>
 
                     <div className="ld-fl-goal-rows ld-fl-a-rise" style={{ marginTop: 18 }}>
                         <div className="ld-fl-goal-row">
-                            <span className="ld-fl-goal-row-label">{copy.goals.objective.value}</span>
+                            <span className="ld-fl-goal-row-label">{copy.goals.objective}</span>
                             <span className="ld-fl-goal-row-value">{format(target)}</span>
                         </div>
                         <div className="ld-fl-goal-row">
-                            <span className="ld-fl-goal-row-label">{copy.goals.forWhen.value}</span>
+                            <span className="ld-fl-goal-row-label">{copy.goals.forWhen}</span>
                             <span className="ld-fl-goal-row-value">{dayMonthYear(DUE, locale)}</span>
                         </div>
                         <div className="ld-fl-goal-row">
-                            <span className="ld-fl-goal-row-label">{copy.goals.account.value}</span>
+                            <span className="ld-fl-goal-row-label">{copy.goals.account}</span>
                             <span className="ld-fl-goal-row-value">
-                                {copy.goals.savings.value}
+                                {copy.goals.savings}
                                 {savings ? ` · ${savings.name}` : ""}
                             </span>
                         </div>
                         <div className="ld-fl-goal-row">
-                            <span className="ld-fl-goal-row-label">{copy.goals.perMonth.value}</span>
+                            <span className="ld-fl-goal-row-label">{copy.goals.perMonth}</span>
                             <span className="ld-fl-goal-row-value">{format(monthly)}</span>
                         </div>
                         <div className="ld-fl-goal-row">
-                            <span className="ld-fl-goal-row-label">{copy.goals.monthsLeft.value}</span>
+                            <span className="ld-fl-goal-row-label">{copy.goals.monthsLeft}</span>
                             <span className="ld-fl-goal-row-value">{MONTHS_LEFT}</span>
                         </div>
                     </div>
                 </div>
 
                 <FlBack />
-                <FlTitle>{copy.goals.title.value}</FlTitle>
+                <FlTitle>{copy.goals.title}</FlTitle>
             </ScreenStage>
         </AppScreen>
     );

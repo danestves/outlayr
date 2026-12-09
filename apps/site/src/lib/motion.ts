@@ -5,8 +5,6 @@ function within(root: ParentNode, selector: string) {
     return root instanceof Element && root.matches(selector) ? [root, ...found] : found;
 }
 
-let scanner: (() => void) | null = null;
-
 export function startMotion() {
     if (performance.now() < REVEAL_FALLBACK_MS) {
         document.documentElement.dataset.motion = "";
@@ -44,19 +42,6 @@ export function startMotion() {
             }
         }
     });
-    scanner = () => {
-        scan(document);
-        mutations.observe(document.body, { childList: true, subtree: true });
-    };
-    return () => {
-        scanner = null;
-        reveals.disconnect();
-        words.disconnect();
-        mutations.disconnect();
-    };
-}
-
-export function scanMotion() {
-    const frame = requestAnimationFrame(() => scanner?.());
-    return () => cancelAnimationFrame(frame);
+    scan(document);
+    mutations.observe(document.body, { childList: true, subtree: true });
 }

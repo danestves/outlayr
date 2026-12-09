@@ -1,4 +1,3 @@
-import { createServerFn } from "@tanstack/react-start";
 import * as Schema from "effect/Schema";
 
 const LOOKUP_URL = "https://itunes.apple.com/lookup?id=6801652978&country=us";
@@ -59,9 +58,10 @@ function refresh(): Promise<StoreRating | null> {
     return inFlight;
 }
 
-export const getStoreRating = createServerFn({ method: "GET" }).handler(() => {
+/** The last rating read, while a stale one refreshes behind the page. */
+export function getStoreRating(): StoreRating | null {
     if (!cached || cached.expires <= Date.now()) {
         void refresh();
     }
-    return Promise.resolve(cached?.value ?? null);
-});
+    return cached?.value ?? null;
+}

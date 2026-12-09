@@ -1,7 +1,9 @@
 import type { Locale } from "@outlayr/shared/i18n";
-import { getIntlayer } from "intlayer";
 
-type Native = ReturnType<typeof getIntlayer<"appUi">>["native"];
+import { copyFor } from "@/lib/intlayer";
+import type { Copy } from "@/lib/intlayer";
+
+type Native = Copy<"appUi">["native"];
 type Plural<Key> = Key extends `${infer Base}_one` | `${infer Base}_other` ? Base : never;
 export type AppKey = keyof Native | Plural<keyof Native>;
 type Params = Readonly<Record<string, string | number>> & { readonly count?: number };
@@ -15,7 +17,7 @@ export function interpolate(template: string, params: Params | undefined): strin
 const isKey = (catalog: Native, key: string): key is keyof Native => key in catalog;
 
 export function appTranslator(locale: Locale) {
-    const catalog = getIntlayer("appUi", locale).native;
+    const catalog = copyFor("appUi", locale).native;
     return (key: AppKey, params?: Params): string => {
         const plural = params?.count === undefined ? key : `${key}${params.count === 1 ? "_one" : "_other"}`;
         const found = isKey(catalog, plural) ? plural : key;

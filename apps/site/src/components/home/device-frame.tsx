@@ -1,53 +1,58 @@
 import type { ReactNode } from "react";
 
+import iphoneBlack from "@/assets/devices/iphone-black.webp";
+import iphoneSilver from "@/assets/devices/iphone-silver.webp";
+import watch from "@/assets/devices/watch-ultra-black.webp";
+
 import "./device-frame.css";
 
-const DEVICES = {
-    iphone: {
-        finish: {
-            black: "/media/devices/iphone-black.webp",
-            silver: "/media/devices/iphone-silver.webp",
-        },
-        height: 1469,
-        width: 720,
-    },
-    watch: {
-        finish: {
-            black: "/media/devices/watch-ultra-black.webp",
-            natural: "/media/devices/watch-ultra-natural.webp",
-        },
-        height: 728,
-        width: 480,
-    },
-} as const;
+const BEZELS = {
+    dark: { iphone: iphoneBlack, watch },
+    light: { iphone: iphoneSilver, watch },
+};
 
-type DeviceKind = keyof typeof DEVICES;
-type DeviceFinish = "black" | "silver" | "natural";
+type Device = "iphone" | "watch";
 
-interface DeviceFrameProps {
-    children: ReactNode;
-    className?: string;
-    device: DeviceKind;
-    finish?: DeviceFinish;
+function Bezel({ className = "", device, theme }: { className?: string; device: Device; theme: "dark" | "light" }) {
+    const { height, src, width } = BEZELS[theme][device];
+    return (
+        <img
+            alt=""
+            aria-hidden="true"
+            className={`ld-device__bezel ${className}`}
+            decoding="async"
+            draggable={false}
+            height={height}
+            loading="lazy"
+            src={src}
+            width={width}
+        />
+    );
 }
 
-export function DeviceFrame({ children, className, device, finish = "black" }: DeviceFrameProps) {
-    const frame = DEVICES[device];
-    const finishes: Partial<Record<DeviceFinish, string>> = frame.finish;
-    const src = finishes[finish] ?? frame.finish.black;
+/** Follows the visitor's theme unless it is given one. */
+export function DeviceFrame({
+    children,
+    className = "",
+    device,
+    theme,
+}: {
+    children: ReactNode;
+    className?: string;
+    device: Device;
+    theme?: "dark" | "light";
+}) {
     return (
-        <div className={`ld-device${className ? ` ${className}` : ""}`} data-device={device}>
+        <div className={`ld-device ${className}`} data-device={device}>
             <div className="ld-device__screen">{children}</div>
-            <img
-                alt=""
-                aria-hidden="true"
-                className="ld-device__bezel"
-                decoding="async"
-                draggable={false}
-                height={frame.height}
-                src={src}
-                width={frame.width}
-            />
+            {theme ? (
+                <Bezel device={device} theme={theme} />
+            ) : (
+                <>
+                    <Bezel className="light-only" device={device} theme="light" />
+                    <Bezel className="dark-only" device={device} theme="dark" />
+                </>
+            )}
         </div>
     );
 }

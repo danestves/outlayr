@@ -1,0 +1,118 @@
+---
+import { LANGUAGES, pageUrl } from "@outlayr/shared/i18n";
+
+import IslandCopy from "@/components/island-copy.astro";
+import { BudgetTool } from "@/components/tools/budget-tool";
+import { InstallmentTool } from "@/components/tools/installment-tool";
+import { LoanTool } from "@/components/tools/loan-tool";
+import { RateTool } from "@/components/tools/rate-tool";
+import { SplitTool } from "@/components/tools/split-tool";
+import { SubscriptionTool } from "@/components/tools/subscription-tool";
+import { ToolView } from "@/components/tools/tool-view";
+import Base from "@/layouts/base.astro";
+import { pageLinks } from "@/lib/answers";
+import { loadRates } from "@/lib/get-rates";
+import { hasKey } from "@/lib/has-key";
+import { useIntlayer, useLocale } from "@/lib/intlayer";
+import type { Copy } from "@/lib/intlayer";
+import { RATE_MARKETS, headlineValues } from "@/lib/rates";
+import type { Rate } from "@/lib/rates";
+import { OG_FIGURE_LIMIT, OG_WHEN_LIMIT } from "@/lib/og";
+import { ORGANIZATION_ID, TITLE_LIMIT, answerTrail, faqPage, ldJson, pageMeta } from "@/lib/seo";
+
+interface Props {
+    slug: string;
+}
+
+const CRYPTO_KINDS: ReadonlySet<Rate["kind"]> = new Set(["binance", "cripto"]);
+const isFiat = (rate: Rate) => !CRYPTO_KINDS.has(rate.kind);
+
+const { slug } = Astro.props;
+const { locale } = useLocale();
+const dictionary = useIntlayer("tools");
+if (!hasKey(dictionary.pages, slug)) {
+    throw new Error(`No tool page for ${slug}`);
+}
+const page = dictionary.pages[slug];
+const rateSlug = hasKey(RATE_MARKETS, slug) ? slug : null;
+const rates = rateSlug ? await loadRates(rateSlug) : null;
+const values = rateSlug ? headlineValues(rateSlug, locale, rates) : null;
+const copy =
+    values && "live" in page ? { description: page.live.description(values), title: page.live.title(values) } : null;
+const live = copy && copy.title.length <= TITLE_LIMIT ? copy : null;
+const ogOptions =
+    values && values.rate.length <= OG_FIGURE_LIMIT && values.when.length <= OG_WHEN_LIMIT
+        ? ({ figure: values.rate, kind: "tool", locale, when: values.when } as const)
+        : ({ kind: "tool", locale } as const);
+const cards = await pageLinks(page.related, locale);
+// SAFETY: the island only reads pages[slug], which this object holds.
+const pages = { [slug]: page } as Copy<"tools">["pages"];
+const islandCopy = { tools: { labels: dictionary.labels, pages } };
+---
+
+<Base
+    meta={pageMeta(
+        live?.title ?? page.meta.title,
+        live?.description ?? ("description" in page.meta ? page.meta.description : page.lead),
+        ogOptions
+    )}
+    scripts={[
+        ldJson({
+            "@context": "https://schema.org",
+            "@type": "WebApplication",
+            applicationCategory: "FinanceApplication",
+            browserRequirements: "Requires JavaScript",
+            description: page.lead,
+            inLanguage: LANGUAGES[locale].lang,
+            isAccessibleForFree: true,
+            name: page.title,
+            offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+            operatingSystem: "Any",
+            publisher: { "@id": ORGANIZATION_ID },
+            url: pageUrl(`/tools/${slug}`, locale),
+        }),
+        ...(rateSlug && rates?.some(isFiat)
+            ? [
+                  ldJson({
+                      "@context": "https://schema.org",
+                      "@graph": rates.filter(isFiat).map((rate) => ({
+                          "@type": "ExchangeRateSpecification",
+                          currency: rate.base,
+                          currentExchangeRate: {
+                              "@type": "UnitPriceSpecification",
+                              price: rate.rate,
+                              priceCurrency: RATE_MARKETS[rateSlug].currency,
+                          },
+                          name: dictionary.labels.rates.kinds[rate.kind],
+                      })),
+                  }),
+              ]
+            : []),
+        ldJson(faqPage(page.faq, LANGUAGES[locale].lang)),
+        ldJson(answerTrail(locale, "tools", slug, page.title)),
+    ]}
+>
+    <IslandCopy copy={islandCopy} />
+    <ToolView cards={cards} live={live} page={page}>
+        {
+            rateSlug === null ? (
+                slug === "50-30-20-budget-calculator" ? (
+                    <BudgetTool client:load />
+                ) : slug === "installment-calculator" ? (
+                    <InstallmentTool client:load />
+                ) : slug === "loan-calculator" ? (
+                    <LoanTool client:load />
+                ) : slug === "split-expenses-calculator" ? (
+                    <SplitTool client:load />
+                ) : slug === "subscription-cost-calculator" ? (
+                    <SubscriptionTool client:load />
+                ) : null
+            ) : (
+                <RateTool client:load rates={rates} slug={rateSlug} />
+            )
+        }
+    </ToolView>
+    <script>
+        import "@/scripts/contents";
+    </script>
+</Base>

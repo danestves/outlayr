@@ -1,0 +1,21 @@
+title: Wie füge ich eine Ausgabe per Sprache hinzu?
+lead: Tippe auf +, wähle Eintrag einsprechen und sag den Kauf, etwa „25 Dollar in der Apotheke mit meiner Visa“; Outlayr füllt Betrag, Händler, Kategorie und Konto aus. Der Gratis-Plan enthält 30 Spracheingaben im Monat, geteilt mit Zahlungsbenachrichtigungen und Belegscans, und Pro hat kein Monatslimit.
+meta:
+    description: So fügst du in Outlayr auf iPhone und Android eine Ausgabe per Sprache hinzu, welche Sprachen funktionieren und wie viele der Gratis-Plan enthält.
+    title: Wie füge ich in Outlayr eine Ausgabe per Sprache hinzu?
+faq:
+    - answer: Englisch, Spanisch, Portugiesisch, Französisch und Deutsch, die Sprachen, die die App spricht.
+      question: In welchen Sprachen kann ich sprechen?
+    - answer: ElevenLabs wandelt die Aufnahme in Text um und Anthropic liest daraus den Kauf, erst nachdem du es erlaubst.
+      question: Wohin geht meine Stimme?
+related:
+    - /guides/voice-expense-tracker
+    - /guides/ai-expense-tracker
+steps:
+    - id: iphone-android
+      items:
+          - Melde dich an oder kaufe Pro. Die Spracheingabe läuft auf dem Server von Outlayr und braucht deshalb ein Konto oder Pro.
+          - Tippe auf + und wähle Eintrag einsprechen. Das Mikrofon öffnet sich sofort. Auf Android öffnet es auch die Kachel Sprache im Widget des Startbildschirms.
+          - Sag den Betrag, wo du gekauft hast und, wenn du willst, das Konto oder den Tag. Tippe auf Fertig gesprochen.
+          - Prüfe die zurückgegebenen Felder, ändere, was du willst, und speichere.
+      title: Auf iPhone und Android-Geräten

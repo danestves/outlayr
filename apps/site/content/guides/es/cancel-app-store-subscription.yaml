@@ -1,0 +1,77 @@
+title: ¿Cómo cancelo una suscripción del App Store en iPhone, iPad o Mac?
+lead: En iPhone o iPad, abre Configuración, toca tu nombre, toca Suscripciones, elige la suscripción y toca Cancelar suscripción. En una Mac, haz lo mismo desde tu nombre en el App Store.
+meta:
+    description: Cómo cancelar una suscripción del App Store en iPhone, iPad, Mac, Windows o la web, paso a paso según la ayuda de Apple.
+    title: Cómo cancelar una suscripción del App Store en iPhone, iPad o Mac
+facts:
+    - label: Dónde
+      source: https://support.apple.com/en-us/118428
+      text: Configuración, tu nombre, Suscripciones en iPhone y iPad. App Store, tu nombre, Suscripciones en Mac
+    - label: Borrar la app
+      source: https://support.apple.com/en-us/101550
+      text: No cancela sus suscripciones dentro de la app
+    - label: Pruebas gratis
+      source: https://support.apple.com/en-us/118428
+      text: Cancela al menos 24 horas antes de que termine la prueba
+    - label: Sin botón de Cancelar
+      source: https://support.apple.com/en-us/118428
+      text: "O un mensaje de vencimiento en rojo: ya está cancelada"
+    - label: En tu estado de cuenta
+      source: https://support.apple.com/en-us/120164
+      text: apple.com/bill
+faq:
+    - answer: No. Apple dice que borrar una app no cancela sus suscripciones dentro de la app. Cancélala primero en Suscripciones.
+      question: ¿Borrar una app cancela su suscripción del App Store?
+    - answer: Entonces ya está cancelada. Apple dice que si no hay botón de Cancelar, o ves un mensaje de vencimiento en rojo, la suscripción ya se canceló.
+      question: ¿Y si no aparece el botón de Cancelar suscripción?
+    - answer: Busca en tu correo un recibo de Apple y fíjate qué cuenta de Apple aparece. Si es de un familiar, solo esa persona la puede cancelar. Si es otra de tus cuentas, entra con esa. Si no hay recibo de Apple, te cobra otra empresa.
+      question: ¿Por qué no veo la suscripción en mi lista?
+    - answer: Sí. Entra a account.apple.com en la web, inicia sesión con tu cuenta de Apple y sigue los pasos en pantalla. Apple también manda ahí a quien usa Android.
+      question: ¿Puedo cancelar una suscripción de Apple sin un iPhone?
+    - answer: Como apple.com/bill. Puede ser de apps, suscripciones, música, películas y más. Inicia sesión en reportaproblem.apple.com para ver de qué es cada cobro.
+      question: ¿Cómo aparece una suscripción del App Store en mi estado de cuenta?
+more:
+    - body:
+          - 1. Abre Configuración (o Ajustes) y toca tu nombre.
+          - 2. Toca Suscripciones.
+          - 3. Toca la suscripción.
+          - 4. Toca Cancelar suscripción. Quizás tengas que bajar para encontrarlo. Los mismos pasos sirven en Apple Vision Pro.
+      id: iphone
+      title: En iPhone o iPad
+    - body:
+          - 1. En el App Store, haz clic en tu nombre en la parte de abajo de la barra lateral.
+          - 2. En la página que aparece, vuelve a hacer clic en tu nombre.
+          - 3. Haz clic en Suscripciones.
+          - 4. Haz clic en la suscripción y luego en Cancelar suscripción.
+      id: mac
+      title: En una Mac
+    - body:
+          - 1. Abre la app Apple Music o la app Apple TV.
+          - 2. Haz clic en tu nombre en la parte de abajo de la barra lateral y luego en Ver mi cuenta.
+          - 3. En la sección Configuración, junto a Suscripciones, haz clic en Administrar.
+          - 4. Junto a la suscripción, haz clic en Editar y luego en Cancelar suscripción.
+      id: windows
+      title: En una PC con Windows
+    - body:
+          - 1. Entra a account.apple.com e inicia sesión con tu cuenta de Apple.
+          - 2. Sigue los pasos en pantalla para cancelar. Este también es el camino desde un celular Android.
+      id: web
+      title: En la web o Android
+    - body:
+          - "Si no ves la opción, te la cobran en otro lado. Busca en tu correo un recibo de Apple y fíjate qué cuenta de Apple aparece: la suscripción de un familiar solo la puede cancelar esa persona, y si es otra de tus cuentas tienes que entrar con ella. Si no hay recibo de Apple, te cobra otra empresa, como Google Play o la web del propio servicio."
+      id: elsewhere
+      title: Si no ves la opción
+    - body:
+          - Los cobros de Apple aparecen como apple.com/bill, y pueden ser de apps, suscripciones, música, películas y más. Inicia sesión en reportaproblem.apple.com para ver de qué es cada uno.
+      id: statement
+      sources:
+          - https://support.apple.com/en-us/120164
+      title: Cómo aparece el cobro en tu estado de cuenta
+    - body:
+          - Registra la suscripción en Outlayr y activa un aviso antes del siguiente cobro, el mismo día o 1, 2, 3 o 7 días antes. No hace falta conectar el banco, y Outlayr no cancela nada por ti.
+      id: outlayr
+      title: Recibe un aviso antes del siguiente cobro
+related:
+    - /guides/subscription-tracker
+    - /tools/subscription-cost-calculator
+    - /guides/how-to-cancel-a-subscription

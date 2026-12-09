@@ -1,0 +1,34 @@
+title: Comment fonctionne l'enregistrement Apple Pay ?
+lead: Une automatisation de Raccourcis enregistre chaque achat Apple Pay dans Outlayr avec son montant, son commerçant et sa carte au moment où vous payez. Dans la formule gratuite, les notifications de paiement, les saisies vocales et les scans de tickets partagent 30 opérations par mois ; Pro n'a aucune limite.
+meta:
+    description: Comment Outlayr enregistre les achats Apple Pay avec une automatisation de Raccourcis, comment la configurer et les 30 opérations par mois de la formule gratuite.
+    title: Comment fonctionne l'enregistrement Apple Pay dans Outlayr ?
+faq:
+    - answer: Non. L'enregistrement Apple Pay passe par une automatisation de Raccourcis, il faut donc un iPhone. Sur Android, Outlayr lit plutôt Google Wallet et les notifications de paiement.
+      question: L'enregistrement Apple Pay fonctionne-t-il sur Android ?
+    - answer: Non. L'automatisation ne transmet à Outlayr que le montant, le commerçant et la carte depuis Wallet.
+      question: Outlayr voit-il mon compte bancaire ?
+more:
+    - body:
+          - Les achats Apple Pay, les notifications de paiement sur iPhone et les notifications et messages sur Android comptent tous dans les mêmes 30 opérations par mois de la formule gratuite, avec les saisies vocales et les scans de tickets. Le mois suit le calendrier de votre téléphone.
+          - Les revenus ne comptent pas, pas plus qu'une notification qui correspond à une opération déjà saisie. Au-delà de 30, Outlayr met les nouvelles de côté au lieu de les enregistrer. Outlayr Pro n'a aucune limite.
+      id: free-plan
+      title: Ce qui compte dans les 30
+related:
+    - /guides/apple-pay-expense-tracker
+    - /guides/budget-app-without-bank-account
+steps:
+    - id: iphone
+      items:
+          - Dans Outlayr, ouvrez Réglages › Intégrations › Apple Pay.
+          - Sous iOS 27, touchez Obtenir le raccourci et ajoutez-le. Dans l'app Raccourcis, ouvrez Bibliothèque › Automatisation et activez Outlayr - Apple Pay.
+          - "Sous iOS 26 ou antérieur, créez-la dans Raccourcis : Automatisation, puis +, choisissez Wallet (Transaction sous iOS 18), sélectionnez vos cartes et activez Exécuter immédiatement."
+          - Toujours sous iOS 26 ou antérieur, ajoutez l'action Log a Wallet Transaction d'Outlayr et remplissez Amount, Merchant et Card depuis l'Entrée du raccourci.
+          - Payez avec Apple Pay. L'achat apparaît dans Outlayr, rangé dans le compte lié à cette carte.
+      title: Sur iPhone
+    - id: android
+      items:
+          - Android n'a pas Apple Pay. Ouvrez Réglages › Intégrations › Google Wallet et banques.
+          - Touchez Autoriser l'accès aux notifications et activez Outlayr dans les réglages d'Android.
+          - Sous Saisir depuis, activez l'app de votre banque. Google Wallet est activé d'office. Sous Messages, activez l'expéditeur de votre banque si elle vous envoie des SMS.
+      title: Sur Android

@@ -1,0 +1,17 @@
+title: Comment scanner un ticket ?
+lead: Touchez +, choisissez Scanner un ticket, puis prenez une photo ou choisissez-en une dans votre photothèque ; Outlayr lit le magasin, la date, le total, la taxe, le pourboire et chaque ligne. La formule gratuite inclut 30 scans de tickets par mois, partagés avec les notifications de paiement et les saisies vocales, et Pro n'a pas de limite mensuelle.
+meta:
+    description: Comment scanner un ticket dans Outlayr sur iPhone et Android, ce qu'il lit sur la photo et combien de scans la formule gratuite inclut.
+    title: Comment scanner un ticket dans Outlayr ?
+related:
+    - /guides/receipt-scanner
+    - /guides/how-to-track-expenses
+steps:
+    - id: iphone-android
+      items:
+          - Connectez-vous ou achetez Pro. Le scan passe par le serveur d'Outlayr, il nécessite donc un compte ou Pro.
+          - Touchez + et choisissez Scanner un ticket.
+          - Touchez Prendre une photo, ou Photothèque pour utiliser une image que vous avez déjà.
+          - Outlayr remplit le commerçant, la date, la devise, le total et les lignes, et propose une catégorie et un compte.
+          - Touchez Enregistrer, ou Modifier pour changer quelque chose d'abord. Terminer dans le formulaire ouvre l'opération complète.
+      title: Sur iPhone et Android

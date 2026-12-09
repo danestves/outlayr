@@ -1,0 +1,45 @@
+---
+import { localeFromParam } from "@outlayr/shared/i18n";
+
+import { ReplicaViewer } from "./replica-viewer";
+
+export const prerender = false;
+
+const params = Astro.url.searchParams;
+const number = (name: string) => (params.has(name) ? Number(params.get(name)) : undefined);
+const theme = params.get("theme") === "dark" ? "dark" : "light";
+const width = number("fit");
+---
+
+<!doctype html>
+<html lang="en" style={`background: ${theme === "dark" ? "#000" : "#fff"}`}>
+    <head>
+        <meta charset="utf-8" />
+        <meta content="width=device-width, initial-scale=1" name="viewport" />
+        <title>Replicas</title>
+        <style is:global>
+            body {
+                margin: 0;
+                font: 14px system-ui, sans-serif;
+            }
+            nav {
+                display: grid;
+                gap: 4px;
+                padding: 16px;
+            }
+        </style>
+    </head>
+    <body>
+        <main id="replica" style={width === undefined ? undefined : `width: ${width}px`}>
+            <ReplicaViewer
+                country={params.get("country")?.toUpperCase() ?? null}
+                fit={width !== undefined}
+                locale={localeFromParam(params.get("locale") ?? undefined)}
+                scale={number("scale")}
+                screen={params.get("screen")}
+                scrollY={number("scrollY")}
+                theme={theme}
+            />
+        </main>
+    </body>
+</html>

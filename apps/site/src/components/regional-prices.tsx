@@ -1,6 +1,6 @@
 import { LANGUAGES } from "@outlayr/shared/i18n";
-import { useIntlayer, useLocale } from "react-intlayer";
 
+import { useIntlayer, useLocale } from "@/lib/intlayer";
 import { CONTAINER } from "@/lib/layout";
 import { PRICED_REGIONS, proPrices } from "@/lib/pro-prices";
 

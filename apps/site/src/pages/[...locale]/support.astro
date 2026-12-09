@@ -1,0 +1,47 @@
+---
+import { LANGUAGES } from "@outlayr/shared/i18n";
+import { SUPPORT_EMAIL } from "@outlayr/shared/urls";
+
+import { Icon } from "@/components/icon";
+import IslandCopy from "@/components/island-copy.astro";
+import { LocalizedLink } from "@/components/localized-link";
+import { Page } from "@/components/page";
+import { SupportAnswers } from "@/components/support/answers";
+import Base from "@/layouts/base.astro";
+import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { faqPage, ldJson, pageMeta } from "@/lib/seo";
+import { localeParams } from "@/lib/static-paths";
+
+export const getStaticPaths = () => localeParams("/support").map((params) => ({ params }));
+
+const { locale } = useLocale();
+const { answers, filter, help, intro, meta, title } = useIntlayer("support");
+const items = answers.map(({ answer, question }) => ({ answer, question }));
+---
+
+<Base
+    meta={pageMeta(meta.title, meta.description, { kind: "page", locale })}
+    scripts={[ldJson(faqPage(items, LANGUAGES[locale].lang))]}
+>
+    <Page lead={intro} title={title}>
+        <div class="mt-10 flex flex-wrap items-center gap-3 delay-300" data-reveal>
+            <a
+                class="fluid bg-foreground text-background inline-flex items-center gap-3 rounded-full px-6 py-3 text-base font-semibold hover:-translate-y-0.5 active:translate-y-px"
+                data-track="support_email_clicked"
+                href={`mailto:${SUPPORT_EMAIL}`}
+            >
+                <Icon name="envelope-simple" />
+                {SUPPORT_EMAIL}
+            </a>
+            <LocalizedLink
+                className="fluid bg-surface hover:bg-foreground/5 group inline-flex items-center gap-2 rounded-full px-6 py-3 text-base font-semibold"
+                to="/help"
+            >
+                {help}
+                <Icon className="fluid text-muted group-hover:translate-x-0.5" name="arrow-right" />
+            </LocalizedLink>
+        </div>
+        <SupportAnswers client:load />
+    </Page>
+    <IslandCopy copy={{ support: { answers, filter } }} />
+</Base>

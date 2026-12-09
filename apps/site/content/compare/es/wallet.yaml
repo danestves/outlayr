@@ -1,0 +1,57 @@
+title: Outlayr como alternativa a Wallet by BudgetBakers
+lead: "{{outlayrLead}} {{rivals.wallet}}"
+meta:
+    description: Wallet by BudgetBakers registra a mano gratis y sincroniza bancos en Premium. Outlayr es de código abierto y gratis para empezar.
+    title: "Alternativa a Wallet by BudgetBakers: Outlayr vs Wallet"
+bestFor:
+    outlayr: Registrar con tu voz o un recibo, con la tasa de cada día
+    rival: Sincronización bancaria en Premium, en el celular y la web
+faq:
+    - answer: Sí, si prefieres dictar o escanear una compra en vez de llenar un formulario, o quieres cada compra convertida con la tasa de su día. Wallet te conviene más si quieres sincronización bancaria.
+      question: ¿Outlayr es una buena alternativa a Wallet by BudgetBakers?
+    - answer: "{{rateFaq.answer}}"
+      question: "{{rateFaq.question}}"
+    - answer: "{{costFaq.answer}}"
+      question: ¿Cuánto cuesta Outlayr?
+fit:
+    outlayr:
+        - "{{sayOrScan}}"
+        - "{{dayRate}}"
+    rival:
+        - "{{syncAccounts}}"
+moving:
+    - label: Exportar
+      source: https://support.budgetbakers.com/hc/en-us/articles/7151606064018-How-to-export-transactions-from-Wallet
+      text: En Android, abre el menú de arriba a la izquierda, luego Others y Export, pon los filtros que quieras y elige CSV. En la app web, abre Records, selecciona las filas y elige Export y luego Export to CSV. La app de iPhone no puede exportar.
+    - label: El archivo
+      source: https://support.budgetbakers.com/hc/en-us/articles/10105401036690-Backup-Measures-and-Data-Loss
+      text: CSV, XLS o PDF, con la fecha, el monto, la categoría y la cuenta de cada registro. Exportar es una función Premium, y no incluye presupuestos, metas ni pagos recurrentes.
+    - label: En Outlayr
+      text: Importa el CSV en Configuración, en Importar datos, como archivo CSV. Pasan la fecha, la categoría y el monto.
+    - label: Lo que no pasa
+      text: Las cuentas, los tipos de pago y las transferencias como transferencias.
+related:
+    - /guides/best-expense-tracker-apps
+    - /guides/best-open-source-expense-tracker-apps
+    - /compare/fintonic
+rival: Wallet by BudgetBakers
+rows:
+    - label: Precio
+      outlayr: "{{fintonicRows.1.outlayr}}"
+      rival: Plan gratis. Premium al mes, al año o de por vida, con precio en la app
+    - label: Cómo registras
+      outlayr: "{{fintonicRows.2.outlayr}}"
+      rival: A mano en el plan gratis. Sincronización con más de 15,000 instituciones en Premium
+    - label: Monedas
+      outlayr: "{{outlayr.currencies}}"
+      rival: Varias, convertidas con tasas en tiempo real
+    - label: Funciona en
+      outlayr: "{{fintonicRows.5.outlayr}}"
+      rival: iPhone, Android, web
+    - label: Licencia
+      outlayr: Código abierto, GPL-3.0
+      rival: Código cerrado
+site: budgetbakers.com
+source: https://budgetbakers.com/en/products/wallet/
+summary: "{{rivals.wallet}}"
+verdict: Wallet si quieres sincronización bancaria en Premium en iPhone, Android y la web; Outlayr si prefieres dictar o escanear una compra, o quieres cada compra convertida con la tasa de su día.

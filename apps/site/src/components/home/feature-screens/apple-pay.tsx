@@ -1,15 +1,13 @@
-import { useIntlayer } from "react-intlayer";
-
 import { AppScreen } from "@/components/app-ui/canvas";
 import { Fab, NavHeader, TabBar, TOOLBAR_SYMBOLS } from "@/components/app-ui/chrome";
+import { useIntlayer } from "@/lib/intlayer";
 
-import { brandFor, FlDayHeader, FlLogRow, ScreenStage, streamFor, useScreenMoney, useScreenPlay, vars } from "./kit";
+import { brandFor, FlDayHeader, FlLogRow, ScreenStage, streamFor, useScreenMoney, vars } from "./kit";
 import type { ScreenProps } from "./kit";
 
 export function ApplePayScreen({ locale, theme }: ScreenProps) {
     const copy = useIntlayer("landing-feature-screens");
     const { cast, local, signed, signedLocal } = useScreenMoney();
-    const { play, ref } = useScreenPlay();
     const { grocery } = cast.merchants;
     const coffee = brandFor(cast, "store", "grocery2", "grocery");
     const amazon = brandFor(cast, "online", "store", "grocery");
@@ -24,7 +22,7 @@ export function ApplePayScreen({ locale, theme }: ScreenProps) {
             icon: "Restaurant01",
             logo: coffee.logo,
             name: coffee.name,
-            tag: copy.common.review.value,
+            tag: copy.common.review,
             time: "09:41",
         },
         {
@@ -68,13 +66,13 @@ export function ApplePayScreen({ locale, theme }: ScreenProps) {
 
     return (
         <AppScreen fit label={copy.applePay.description({ merchant: coffee.name })} locale={locale} theme={theme}>
-            <ScreenStage play={play} stageRef={ref}>
+            <ScreenStage>
                 <div className="ld-fl-notif ld-fl-a-drop">
                     <div className="ld-fl-notif-icon">O</div>
                     <div className="ld-fl-notif-body">
                         <div className="ld-fl-notif-head">
                             <span className="ld-fl-notif-title">Outlayr</span>
-                            <span className="ld-fl-notif-time">{copy.common.now.value}</span>
+                            <span className="ld-fl-notif-time">{copy.common.now}</span>
                         </div>
                         <span className="ld-fl-notif-text">
                             {copy.applePay.logged({ amount: signed(-4.5), merchant: coffee.name })}
@@ -83,7 +81,7 @@ export function ApplePayScreen({ locale, theme }: ScreenProps) {
                 </div>
 
                 <div style={{ position: "absolute", top: 138, right: 20, left: 20, paddingBottom: 100 }}>
-                    <FlDayHeader label={copy.common.today.value} total={signedLocal(today)} />
+                    <FlDayHeader label={copy.common.today} total={signedLocal(today)} />
                     {rows.map((row, index) => (
                         <div key={row.name}>
                             <FlLogRow
@@ -101,7 +99,7 @@ export function ApplePayScreen({ locale, theme }: ScreenProps) {
                         </div>
                     ))}
                     <div className="ld-fl-hairline" style={{ marginTop: 4 }} />
-                    <FlDayHeader label={copy.common.yesterday.value} total={signedLocal(yesterday)} />
+                    <FlDayHeader label={copy.common.yesterday} total={signedLocal(yesterday)} />
                     {before.map((row, index) => (
                         <div key={row.name}>
                             <FlLogRow

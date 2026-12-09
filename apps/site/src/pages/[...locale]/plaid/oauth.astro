@@ -1,0 +1,16 @@
+---
+import { Page } from "@/components/page";
+import Base from "@/layouts/base.astro";
+import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { pageMeta } from "@/lib/seo";
+import { localeParams } from "@/lib/static-paths";
+
+export const getStaticPaths = () => localeParams("/plaid/oauth").map((params) => ({ params }));
+
+const { locale } = useLocale();
+const { body, meta, title } = useIntlayer("plaid-return");
+---
+
+<Base meta={[...pageMeta(meta.title, meta.description, { kind: "page", locale }), { content: "noindex", name: "robots" }]}>
+    <Page lead={body} title={title} />
+</Base>

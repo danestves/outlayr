@@ -1,0 +1,27 @@
+title: Posso registrar gastos em várias moedas?
+lead: Sim. O Outlayr oferece 165 moedas; cada conta mantém a própria moeda e os totais são convertidos para a sua moeda principal com a cotação do dia de cada compra.
+meta:
+    description: O Outlayr registra gastos em 165 moedas. Como definir sua moeda principal, dar uma moeda a cada conta e como os totais são convertidos.
+    title: Posso registrar gastos em várias moedas no Outlayr?
+faq:
+    - answer: "Sim. Para bolívares, você escolhe a cotação em cada lançamento: USD (BCV), EUR (BCV), USDT (Binance) ou a sua própria cotação."
+      question: Posso escolher a cotação do bolívar?
+    - answer: O plano grátis mantém contas em 2 moedas. O Outlayr Pro não tem limite.
+      question: Quantas moedas o plano grátis permite?
+more:
+    - body:
+          - A maioria das cotações é atualizada a cada hora; a do BCV a cada duas horas e a da Binance a cada 30 minutos. Uma compra da terça passada é convertida pela cotação da terça passada, então os totais antigos não mudam quando a cotação muda hoje.
+          - "O Outlayr é o app de gastos que não precisa do seu banco: registre por frase, voz, recibo ou Apple Pay, em qualquer uma de 165 moedas."
+      id: rates
+      title: Qual cotação é usada
+related:
+    - /guides/multi-currency-expense-tracker
+    - /countries/venezuela
+    - /guides/track-money-sent-home
+steps:
+    - id: iphone-android
+      items:
+          - Abra Ajustes › Moeda e escolha sua moeda principal. Os totais e as análises aparecem nela.
+          - Quando você adicionar uma conta, defina a Moeda dela. Dinheiro em dólares e um cartão em pesos podem ficar lado a lado.
+          - Registre as compras como sempre. Cada uma mantém o próprio valor e é convertida para a sua moeda principal com a cotação daquele dia.
+      title: No iPhone e no Android

@@ -1,7 +1,8 @@
 import { addDays } from "@outlayr/money/calendar";
 import type { Locale } from "@outlayr/shared/i18n";
-import { getIntlayer } from "intlayer";
 import type { ReactNode } from "react";
+
+import { copyFor } from "@/lib/intlayer";
 
 import { AppScreen, useLedger, useReplica } from "./canvas";
 import type { CanvasProps } from "./canvas";
@@ -135,7 +136,7 @@ export function VoiceSentence({ draft }: { draft: VoiceDraft }) {
 }
 
 export function voiceTake(ledger: Ledger, locale: Locale) {
-    const { labels } = getIntlayer("appUi", locale);
+    const { labels } = copyFor("appUi", locale);
     const take = parseTake(labels.sayTake, {
         account: accountOf(ledger, "acc-bank")?.name,
         amount: new Intl.NumberFormat(locale).format(ledger.hero.amount),
@@ -326,7 +327,7 @@ function statusKey(phase: VoicePhase) {
 
 export function voiceLabel(phase: VoicePhase, ledger: Ledger, locale: Locale) {
     const t = appTranslator(locale);
-    const { labels } = getIntlayer("appUi", locale);
+    const { labels } = copyFor("appUi", locale);
     const { fix, take } = voiceTake(ledger, locale);
     if (phase === "starting" || phase === "ready" || phase === "sending") {
         return interpolate(labels.voiceStatus, { status: t(statusKey(phase)) });

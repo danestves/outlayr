@@ -1,0 +1,59 @@
+title: Outlayr as a PocketGuard alternative
+lead: "{{outlayrLead}} {{pocketguard.summary}}"
+meta:
+    description: PocketGuard is a paid budget app that syncs bank accounts. Outlayr is an open source alternative you fill in by voice or receipt.
+    title: "PocketGuard Alternative: Outlayr vs PocketGuard"
+bestFor:
+    outlayr: Starting free, in more than one currency
+    rival: Linked accounts, with an Apple Watch app
+faq:
+    - answer: It is if you want to start free, spend in more than one currency, or would rather say or scan a purchase than fill in a form. PocketGuard fits better if you want linked accounts to sync on their own, or an Apple Watch app.
+      question: Is Outlayr a good PocketGuard alternative?
+    - answer: Yes. Subscriptions log themselves on their day, Upcoming shows what they cost per month, and a reminder can come before each charge. Like PocketGuard, Outlayr leaves cancelling to you.
+      question: Does Outlayr track subscriptions like PocketGuard?
+    - answer: "{{costFaq.answer}}"
+      question: How much does Outlayr cost?
+fit:
+    outlayr:
+        - Want to start free
+        - "{{severalCurrencies}}"
+        - "{{sayOrScan}}"
+    rival:
+        - "{{syncAccounts}}"
+        - Use an Apple Watch with it
+moving:
+    - label: Export
+      source: https://web.archive.org/web/20261010222740/https://pocketguard.com/help/export-transactions/
+      text: PocketGuard's help center lists Export transactions under Transactions, behind the download icon, or in the sidebar, as a PocketGuard Plus feature. It emails you a link that works for 24 hours.
+    - label: The file
+      source: https://web.archive.org/web/20261010222740/https://pocketguard.com/help/export-transactions/
+      text: A CSV with the history of all your linked accounts. PocketGuard doesn't list its columns.
+    - label: Into Outlayr
+      text: Import it in Settings, under Import data, as a CSV file, and check that Outlayr picked the date, the amount, and the category before you import.
+    - label: Doesn't come across
+      text: Outlayr's import has no field for accounts, budgets, or recurring bills, so set up charges that repeat again in Outlayr.
+related:
+    - /guides/best-subscription-tracker-apps
+    - /compare/rocket-money
+    - /guides/subscription-tracker
+rival: PocketGuard
+rows:
+    - label: Price
+      outlayr: "{{fintonicRows.1.outlayr}}"
+      rival: "{{pocketguard.facts.1.text}}"
+    - label: Adding entries
+      outlayr: "{{fintonicRows.2.outlayr}}"
+      rival: Synced from linked accounts, plus cash transactions and file import
+    - label: Subscriptions
+      outlayr: "{{outlayrSubscriptions}}"
+      rival: Listed for you. You cancel each one with the service
+    - label: Runs on
+      outlayr: "{{fintonicRows.5.outlayr}}"
+      rival: "{{pocketguard.facts.4.text}}"
+    - label: License
+      outlayr: Open source, GPL-3.0
+      rival: Closed source
+site: pocketguard.com
+source: https://pocketguard.com/pricing/
+summary: "{{pocketguard.summary}}"
+verdict: PocketGuard if you want linked accounts to sync on their own and an Apple Watch app; Outlayr if you want to start free, spend in more than one currency, or would rather say or scan a purchase.

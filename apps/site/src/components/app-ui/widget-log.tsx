@@ -1,4 +1,4 @@
-import { getIntlayer } from "intlayer";
+import { copyFor } from "@/lib/intlayer";
 
 import { AppFragment, useLedger, useReplica } from "./canvas";
 import type { CanvasProps } from "./canvas";
@@ -66,7 +66,7 @@ export function LogWidgetView({ at, widget }: { at?: WidgetPlacement; widget: Lo
 }
 
 export function logWidgetLabel(widget: LogWidgetProps, locale: CanvasProps["locale"]): string {
-    return interpolate(getIntlayer("appUi", locale).labels.logWidget, { spent: widget.todaySpent });
+    return interpolate(copyFor("appUi", locale).labels.logWidget, { spent: widget.todaySpent });
 }
 
 interface LogWidgetFragmentProps extends CanvasProps {

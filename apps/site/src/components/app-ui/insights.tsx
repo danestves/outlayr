@@ -5,8 +5,9 @@ import type { IconSvgElement } from "@hugeicons/react";
 import type { BudgetWindow } from "@outlayr/money/budget-window";
 import { addDays } from "@outlayr/money/calendar";
 import type { Locale } from "@outlayr/shared/i18n";
-import { getIntlayer } from "intlayer";
 import type { CSSProperties } from "react";
+
+import { copyFor } from "@/lib/intlayer";
 
 import { MonoLabel } from "./budgets";
 import { formatWhole } from "./budgets-data";
@@ -248,7 +249,7 @@ export function insightsLabel(ledger: Ledger, locale: Locale, now: Date = DEMO_N
     const answers = weekAnswers(ledger, now);
     const detail = subscriptions(ledger, now);
     const sentence = subSentence(answers, money, t);
-    return interpolate(getIntlayer("appUi", locale).labels.insightsScreen, {
+    return interpolate(copyFor("appUi", locale).labels.insightsScreen, {
         answer: `${headlineText(answers, money, t)}. ${sentence}${sentence.endsWith(".") ? "" : "."}`,
         spent: money.exact(answers.spent),
         subscriptions: detail ? subscriptionsTitle(detail, money, t) : "",

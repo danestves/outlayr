@@ -1,0 +1,62 @@
+title: Outlayr vs YNAB
+lead: "{{outlayrLead}} {{rivals.ynab}}"
+meta:
+    description: YNAB is $14.99 a month or $109 a year, one currency per plan. Outlayr starts free with 165 currencies. Price, entries, platforms.
+    title: "Outlayr vs YNAB: Price, Currencies, Platforms (2026)"
+bestFor:
+    outlayr: Starting free, in more than one currency
+    rival: Giving every dollar a job, with bank import
+faq:
+    - answer: Outlayr, if you want to start free, spend in more than one currency, or would rather say or scan a purchase than fill in a form. YNAB fits better if you want your bank to import transactions, or follow its give every dollar a job method. For six more options, see YNAB alternatives.
+      question: Should I use Outlayr or YNAB?
+    - answer: "Yes. You can log a purchase in any of 165 currencies, and totals convert at the rate from the day of each purchase. Each account keeps its own currency: the free plan holds accounts in two, Pro in any number. YNAB lets you pick one currency per spending plan."
+      question: Can Outlayr track more than one currency?
+    - answer: "{{costFaq.answer}}"
+      question: How much does Outlayr cost?
+fit:
+    outlayr:
+        - Want to start free
+        - "{{severalCurrencies}}"
+        - "{{sayOrScan}}"
+    rival:
+        - Want your bank to import transactions
+        - Follow the give every dollar a job method
+moving:
+    - label: Export
+      source: https://support.ynab.com/en_us/how-to-export-plan-data-Sy_CouWA9
+      text: On the web, click your plan name at the top of the sidebar and choose Export Plan. It downloads your plan and your transactions as two files. To export only some transactions, select them in an account and choose More, then Export.
+    - label: The file
+      source: https://support.ynab.com/en_us/how-to-export-plan-data-Sy_CouWA9
+      text: CSV, or TSV for currencies written with a decimal comma. Export works only on the web, and it leaves out targets and category notes.
+    - label: Into Outlayr
+      text: Import the transactions file in Settings, under Import data, as a CSV file. The date, the payee or memo, the category, and the amount come across. Outlayr reads only comma-separated files, so save a TSV as CSV first, and it reads one amount column, kept positive, so add a Type column with Income or Expense if your file splits outflow and inflow.
+    - label: Doesn't come across
+      text: Accounts, flags, cleared status, split lines, and the plan file with what you assigned to each category.
+related:
+    - /guides/ynab-alternatives
+    - /compare/everydollar
+    - /compare/copilot
+rival: YNAB
+rows:
+    - label: Price
+      outlayr: "{{fintonicRows.1.outlayr}}"
+      rival: $14.99 a month or $109 a year, after a 34-day trial
+    - label: Adding entries
+      outlayr: "{{fintonicRows.2.outlayr}}"
+      rival: Bank import for select US, Canadian, UK, and EU banks, file import, or by hand
+    - label: Budgets
+      outlayr: "{{outlayr.budgets}}"
+      rival: A spending plan that gives every dollar a job
+    - label: Currencies
+      outlayr: "{{outlayr.currencies}}"
+      rival: One per spending plan
+    - label: Runs on
+      outlayr: "{{fintonicRows.5.outlayr}}"
+      rival: iPhone, Android, web
+    - label: License
+      outlayr: Open source, GPL-3.0
+      rival: Closed source
+site: ynab.com
+source: https://www.ynab.com/pricing
+summary: "{{rivals.ynab}}"
+verdict: YNAB if you follow the give every dollar a job method and want your bank to import transactions; Outlayr if you want to start free, spend in more than one currency, or would rather say or scan a purchase.

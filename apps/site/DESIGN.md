@@ -92,7 +92,7 @@ is prefixed `ld-`.
 
 ## Components
 
-- Dashboard (`apps/app`) and `/r` report controls: `panelui-web`, imported by subpath (`panelui-web/button`) and styled with `className`.
+- Dashboard (`apps/app`) controls: `panelui-web`, imported by subpath (`panelui-web/button`) and styled with `className`.
   Its tokens are set on `.app-shell`, which any portaled popup also needs in its `className`. The site
   header's dialog and menu sheet use the site tokens instead, styled in `index.css` (`.get-app`, `.site-menu`).
 - Dashboard and `/r` report chrome: `text-xs`, `text-sm` and `text-base` at weights 400 and 500, mono only on figures. Row tiles are `sm`.

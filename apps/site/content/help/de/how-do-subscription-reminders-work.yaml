@@ -1,0 +1,22 @@
+title: Wie funktionieren Abo-Erinnerungen?
+lead: Jedes Abo kann dich am Tag der Abbuchung erinnern oder 1, 2 oder 3 Tage oder eine Woche vorher, zu der Uhrzeit, die du für Erinnerungen wählst. Danach erfasst sich die Abbuchung an ihrem Tag selbst.
+meta:
+    description: "So funktionieren Abo-Erinnerungen in Outlayr: wann sie ankommen, wie du eine pro Abo einstellst und wie Abbuchungen sich selbst erfassen."
+    title: Wie funktionieren Abo-Erinnerungen in Outlayr?
+faq:
+    - answer: Nein. Abos und ihre Erinnerungen gehören zum Gratis-Plan.
+      question: Brauchen Erinnerungen Pro?
+    - answer: Outlayr erfasst die Abbuchung an ihrem Tag, wenn du die App öffnest, so zählt das Abo in deinem Budget, ohne dass du es erneut eintippst.
+      question: Was passiert am Tag der Abbuchung?
+related:
+    - /guides/subscription-tracker
+    - /guides/best-subscription-tracker-apps
+    - /tools/subscription-cost-calculator
+steps:
+    - id: iphone-android
+      items:
+          - "Tippe auf + und trage das Abo als Ausgabe ein, tippe dann im Satz auf Wiederholung und wähle, wie oft abgebucht wird: täglich, wöchentlich, monatlich oder jährlich."
+          - Wähle unter Erinnern am selben Tag, 1, 2 oder 3 Tage vorher oder 1 Woche vorher.
+          - Tippe auf Abo hinzufügen.
+          - Um alle ein- oder auszuschalten, öffne Einstellungen › Benachrichtigungen › Abo-Abbuchungen › Vor einer Abbuchung warnen. Die Erinnerung kommt zu deiner täglichen Erinnerungszeit.
+      title: Auf iPhone und Android-Geräten

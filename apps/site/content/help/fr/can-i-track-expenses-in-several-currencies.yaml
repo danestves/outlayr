@@ -1,0 +1,27 @@
+title: Puis-je suivre des dépenses en plusieurs devises ?
+lead: Oui. Outlayr prend en charge 165 devises ; chaque compte garde sa propre devise et les totaux sont convertis dans votre devise principale au taux du jour de chaque achat.
+meta:
+    description: Outlayr suit les dépenses dans 165 devises. Comment définir votre devise principale, en donner une à chaque compte et comment les totaux y sont convertis.
+    title: Puis-je suivre des dépenses en plusieurs devises dans Outlayr ?
+faq:
+    - answer: "Oui. Pour les bolivars, vous choisissez le taux par opération : USD (BCV), EUR (BCV), USDT (Binance) ou votre propre taux."
+      question: Puis-je choisir le taux pour les bolivars ?
+    - answer: La formule gratuite gère des comptes dans 2 devises. Outlayr Pro n'a aucune limite.
+      question: Combien de devises la formule gratuite autorise-t-elle ?
+more:
+    - body:
+          - La plupart des taux se mettent à jour toutes les heures ; celui du BCV toutes les deux heures et celui de Binance toutes les 30 minutes. Un achat de mardi dernier est converti au taux de mardi dernier, donc les anciens totaux ne bougent pas quand le taux change aujourd'hui.
+          - "Outlayr est l'app de suivi des dépenses qui n'a pas besoin de votre banque : saisissez par phrase, voix, ticket ou Apple Pay, dans l'une des 165 devises."
+      id: rates
+      title: Quel taux est utilisé
+related:
+    - /guides/multi-currency-expense-tracker
+    - /countries/venezuela
+    - /guides/track-money-sent-home
+steps:
+    - id: iphone-android
+      items:
+          - Ouvrez Réglages › Devise et choisissez votre devise principale. Les totaux et les analyses s'affichent dans cette devise.
+          - Quand vous ajoutez un compte, définissez sa Devise. Des espèces en dollars et une carte en pesos peuvent coexister.
+          - Saisissez vos achats comme d'habitude. Chacun garde son montant et est converti dans votre devise principale au taux du jour.
+      title: Sur iPhone et Android

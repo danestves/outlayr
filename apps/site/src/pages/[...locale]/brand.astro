@@ -1,0 +1,49 @@
+---
+import { Broll, Claims, Colors, Contact, Logos, Pitch, Screens, SHOTS } from "@/components/brand/brand";
+import { Facts } from "@/components/brand/facts";
+import IslandCopy from "@/components/island-copy.astro";
+import { Page } from "@/components/page";
+import Base from "@/layouts/base.astro";
+import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { screenImages, screenUrls } from "@/lib/screens";
+import { ldJson, pageMeta, webPage } from "@/lib/seo";
+import { localeParams } from "@/lib/static-paths";
+
+export const getStaticPaths = () => localeParams("/brand").map((params) => ({ params }));
+
+const { locale } = useLocale();
+const { download, facts, lead, meta, title } = useIntlayer("brand");
+const SHOT_SIZES = "(min-width: 1024px) 224px, (min-width: 768px) 33vw, 50vw";
+const shots = await Promise.all(
+    SHOTS.map(async ({ id, name }) => {
+        const { light } = await screenImages(name, locale, SHOT_SIZES);
+        return { ...screenUrls(name, locale), id, preview: light };
+    })
+);
+---
+
+<Base
+    meta={pageMeta(meta.title, meta.description, { kind: "page", locale })}
+    scripts={[ldJson(webPage(locale, "/brand", { name: meta.title }))]}
+>
+    <Page lead={lead} title={title}>
+        <a
+            class="fluid bg-foreground text-background mt-10 inline-flex items-center gap-3 rounded-full px-5 py-3 text-sm font-medium delay-300 active:scale-[0.98]"
+            data-reveal
+            download
+            href="/brand-kit/outlayr-brand-kit.zip"
+        >
+            {download}
+            <span class="tabular font-mono text-xs opacity-60">ZIP</span>
+        </a>
+        <Facts client:load />
+        <Pitch />
+        <Claims />
+        <Logos />
+        <Colors />
+        <Screens shots={shots} />
+        <Broll />
+        <Contact />
+    </Page>
+    <IslandCopy copy={{ brand: { facts } }} />
+</Base>

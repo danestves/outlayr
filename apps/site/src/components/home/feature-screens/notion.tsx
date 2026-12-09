@@ -4,18 +4,17 @@ import RepeatIcon from "@hugeicons/core-free-icons/RepeatIcon";
 import ShoppingCart01Icon from "@hugeicons/core-free-icons/ShoppingCart01Icon";
 import Tag01Icon from "@hugeicons/core-free-icons/Tag01Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { useIntlayer } from "react-intlayer";
 
 import { AppScreen } from "@/components/app-ui/canvas";
+import { useIntlayer } from "@/lib/intlayer";
 
-import { Mono, ScreenStage, brandFor, streamFor, useScreenMoney, useScreenPlay } from "./kit";
+import { Mono, ScreenStage, brandFor, streamFor, useScreenMoney } from "./kit";
 import type { ScreenProps } from "./kit";
 import { dayMonth, monthYear } from "./timing";
 
 export function NotionScreen({ locale, theme }: ScreenProps) {
     const copy = useIntlayer("landing-feature-screens");
     const { cast, format, local, signedLocal } = useScreenMoney();
-    const { play, ref } = useScreenPlay();
     const { grocery } = cast.merchants;
     const coffee = brandFor(cast, "store", "grocery2", "grocery");
     const stream = streamFor(cast);
@@ -25,7 +24,7 @@ export function NotionScreen({ locale, theme }: ScreenProps) {
     const rows = [
         {
             amount: local(-86.4),
-            category: copy.common.groceries.value,
+            category: copy.common.groceries,
             color: cast.colors[grocery.logo] ?? "#499262",
             icon: ShoppingCart01Icon,
             merchant: grocery.name,
@@ -33,7 +32,7 @@ export function NotionScreen({ locale, theme }: ScreenProps) {
         },
         {
             amount: local(-4.5),
-            category: copy.common.coffee.value,
+            category: copy.common.coffee,
             color: cast.colors[coffee.logo] ?? "#AC7137",
             icon: Tag01Icon,
             merchant: coffee.name,
@@ -41,7 +40,7 @@ export function NotionScreen({ locale, theme }: ScreenProps) {
         },
         {
             amount: -streamAmount,
-            category: copy.common.subscriptions.value,
+            category: copy.common.subscriptions,
             color: cast.colors[stream.brand.logo] ?? "#B4647A",
             icon: RepeatIcon,
             merchant: stream.brand.name,
@@ -51,26 +50,26 @@ export function NotionScreen({ locale, theme }: ScreenProps) {
     const total = rows.reduce((sum, row) => sum + -row.amount, 0);
 
     return (
-        <AppScreen fit label={copy.notion.description.value} locale={locale} theme={theme}>
-            <ScreenStage play={play} stageRef={ref}>
+        <AppScreen fit label={copy.notion.description} locale={locale} theme={theme}>
+            <ScreenStage>
                 <div className="ld-fy-notion-b">
                     <div className="ld-fy-notion-b__head ld-fy-rise" style={{ animationDelay: "0.1s" }}>
                         <span className="ld-fy-notion-b__word">Notion</span>
-                        <span className="ld-fy-notion-b__meta">{copy.notion.meta.value}</span>
+                        <span className="ld-fy-notion-b__meta">{copy.notion.meta}</span>
                     </div>
 
                     <div className="ld-fy-table-card ld-fy-rise" style={{ animationDelay: "0.2s" }}>
                         <div className="ld-fy-table-card__title">
                             <HugeiconsIcon icon={DatabaseIcon} size={14} strokeWidth={2} />
-                            {copy.notion.database.value}
+                            {copy.notion.database}
                         </div>
                         <div className="ld-fy-table-grid">
-                            <span className="ld-fy-table-grid__head">{copy.notion.date.value}</span>
+                            <span className="ld-fy-table-grid__head">{copy.notion.date}</span>
                             <span className="ld-fy-table-grid__head ld-fy-table-grid__merchant">
-                                {copy.notion.merchant.value}
+                                {copy.notion.merchant}
                             </span>
                             <span className="ld-fy-table-grid__head ld-fy-table-grid__amount">
-                                {copy.notion.amount.value}
+                                {copy.notion.amount}
                             </span>
                             {rows.map((row) => (
                                 <div className="ld-fy-table-line" key={row.merchant}>
@@ -84,14 +83,14 @@ export function NotionScreen({ locale, theme }: ScreenProps) {
 
                     <div className="ld-fy-lift ld-fy-rise" style={{ animationDelay: "0.75s" }}>
                         <span className="ld-fy-lift__label">
-                            <Mono>{copy.notion.import.value}</Mono>
+                            <Mono>{copy.notion.import}</Mono>
                             <HugeiconsIcon icon={ArrowDown01Icon} size={13} strokeWidth={2.2} />
                         </span>
                     </div>
 
                     <div className="ld-fy-log-card">
                         <div className="ld-fy-log-card__head">
-                            <span>{copy.notion.log.value}</span>
+                            <span>{copy.notion.log}</span>
                             <Mono>{monthYear(11, 2025, locale)}</Mono>
                         </div>
                         {rows.map((row, index) => (
@@ -116,30 +115,30 @@ export function NotionScreen({ locale, theme }: ScreenProps) {
                     </div>
 
                     <div className="ld-fy-notion-summary ld-fy-rise" style={{ animationDelay: "1.8s" }}>
-                        <div className="ld-fy-notion-summary__head">{copy.notion.summary.value}</div>
+                        <div className="ld-fy-notion-summary__head">{copy.notion.summary}</div>
                         <div className="ld-fy-notion-summary__row">
-                            <span>{copy.notion.rowsRead.value}</span>
+                            <span>{copy.notion.rowsRead}</span>
                             <Mono>3</Mono>
                         </div>
                         <div className="ld-fy-notion-summary__row">
-                            <span>{copy.notion.rowsAdded.value}</span>
+                            <span>{copy.notion.rowsAdded}</span>
                             <Mono>3</Mono>
                         </div>
                         <div className="ld-fy-notion-summary__row">
-                            <span>{copy.notion.duplicates.value}</span>
+                            <span>{copy.notion.duplicates}</span>
                             <Mono>0</Mono>
                         </div>
                         <div className="ld-fy-notion-summary__row">
-                            <span>{copy.notion.total.value}</span>
+                            <span>{copy.notion.total}</span>
                             <Mono>{format(total)}</Mono>
                         </div>
                     </div>
 
                     <div className="ld-fy-primary ld-fy-notion-open ld-fy-rise" style={{ animationDelay: "2.1s" }}>
-                        {copy.notion.openLog.value}
+                        {copy.notion.openLog}
                     </div>
                     <p className="ld-fy-hint ld-fy-rise" style={{ animationDelay: "2.2s" }}>
-                        {copy.notion.hint.value}
+                        {copy.notion.hint}
                     </p>
 
                     {rows.map((row, index) => (

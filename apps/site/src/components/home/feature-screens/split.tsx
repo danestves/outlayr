@@ -1,10 +1,9 @@
-import { useIntlayer } from "react-intlayer";
-
 import { AppScreen } from "@/components/app-ui/canvas";
 import { Fab, NavHeader, TabBar, TOOLBAR_SYMBOLS } from "@/components/app-ui/chrome";
 import { CategoryIconTile } from "@/components/app-ui/tile";
+import { useIntlayer } from "@/lib/intlayer";
 
-import { FlDayHeader, FlLogRow, ScreenStage, useScreenMoney, useScreenPlay, vars } from "./kit";
+import { FlDayHeader, FlLogRow, ScreenStage, useScreenMoney, vars } from "./kit";
 import type { ScreenProps } from "./kit";
 
 const PARTS = [
@@ -16,7 +15,6 @@ const PARTS = [
 export function SplitScreen({ locale, theme }: ScreenProps) {
     const copy = useIntlayer("landing-feature-screens");
     const { cast, format, local, signed } = useScreenMoney();
-    const { play, ref } = useScreenPlay();
     const { grocery } = cast.merchants;
     const total = local(86.4);
     const parts = PARTS.map((part) => ({ ...part, amount: local(part.amount) }));
@@ -28,17 +26,17 @@ export function SplitScreen({ locale, theme }: ScreenProps) {
         format(total - parts.slice(0, count).reduce((sum, part) => sum + part.amount, 0));
 
     return (
-        <AppScreen fit label={copy.split.description.value} locale={locale} theme={theme}>
-            <ScreenStage play={play} stageRef={ref}>
+        <AppScreen fit label={copy.split.description} locale={locale} theme={theme}>
+            <ScreenStage>
                 <div style={{ position: "absolute", top: 122, right: 20, left: 20 }}>
-                    <FlDayHeader label={copy.common.today.value} total={signed(-86.4)} />
+                    <FlDayHeader label={copy.common.today} total={signed(-86.4)} />
                     <FlLogRow
                         amount={signed(-86.4)}
                         color={cast.colors[grocery.logo] ?? "#E2231A"}
                         icon="ShoppingCart01"
                         logo={grocery.logo}
                         name={grocery.name}
-                        tag={copy.common.split.value}
+                        tag={copy.common.split}
                         time="13:05"
                     />
                 </div>
@@ -46,7 +44,7 @@ export function SplitScreen({ locale, theme }: ScreenProps) {
                 <div className="ld-fl-backdrop" />
                 <div className="ld-fl-halfsheet ld-fl-a-sheet" style={{ top: 286 }}>
                     <div className="ld-fl-grabber" />
-                    <span className="ld-fl-sheet-title">{copy.split.title.value}</span>
+                    <span className="ld-fl-sheet-title">{copy.split.title}</span>
 
                     <div className="ld-fl-split-merchant">
                         <CategoryIconTile
@@ -61,7 +59,7 @@ export function SplitScreen({ locale, theme }: ScreenProps) {
                     </div>
 
                     <div className="ld-fl-split-status">
-                        <span className="ld-fl-split-status-label">{copy.split.unassigned.value}</span>
+                        <span className="ld-fl-split-status-label">{copy.split.unassigned}</span>
                         <span className="ld-fl-stack">
                             <span className="ld-fl-a-window" style={vars({ "--d": "0.7s" })}>
                                 {format(total)}
@@ -73,7 +71,7 @@ export function SplitScreen({ locale, theme }: ScreenProps) {
                                 {remaining(2)}
                             </span>
                             <span className="ld-fl-a-fade" data-final style={vars({ "--d": "4.3s" })}>
-                                {copy.split.balanced.value}
+                                {copy.split.balanced}
                             </span>
                         </span>
                     </div>
@@ -82,7 +80,7 @@ export function SplitScreen({ locale, theme }: ScreenProps) {
                         <div className="ld-fl-a-rise" key={part.key} style={vars({ "--d": `${0.8 + index * 1.2}s` })}>
                             <div className="ld-fl-split-row">
                                 <CategoryIconTile color={part.color} icon={part.icon} size={28} />
-                                <span className="ld-fl-split-row-name">{copy.common[part.key].value}</span>
+                                <span className="ld-fl-split-row-name">{copy.common[part.key]}</span>
                                 <span className="ld-fl-split-row-amount">{format(part.amount)}</span>
                             </div>
                         </div>
@@ -90,11 +88,11 @@ export function SplitScreen({ locale, theme }: ScreenProps) {
 
                     <div className="ld-fl-add-row ld-fl-a-fade" style={vars({ "--d": "4.5s" })}>
                         <span className="ld-fl-plus">+</span>
-                        {copy.split.addCategory.value}
+                        {copy.split.addCategory}
                     </div>
 
                     <div className="ld-fl-primary ld-fl-a-fade" style={vars({ "--d": "4.8s" })}>
-                        {copy.split.save.value}
+                        {copy.split.save}
                     </div>
                 </div>
 

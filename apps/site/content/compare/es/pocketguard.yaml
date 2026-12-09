@@ -1,0 +1,59 @@
+title: Outlayr como alternativa a PocketGuard
+lead: "{{outlayrLead}} {{pocketguard.summary}}"
+meta:
+    description: PocketGuard es una app de presupuesto de pago que sincroniza tus cuentas. Outlayr es de código abierto y lo llenas con tu voz.
+    title: "Alternativa a PocketGuard: Outlayr vs PocketGuard"
+bestFor:
+    outlayr: Empezar gratis, en más de una moneda
+    rival: Cuentas vinculadas, con app para Apple Watch
+faq:
+    - answer: Sí, si quieres empezar gratis, gastas en más de una moneda o prefieres dictar o escanear una compra en vez de llenar un formulario. PocketGuard te conviene más si quieres que tus cuentas vinculadas se sincronicen solas o una app para Apple Watch.
+      question: ¿Outlayr es una buena alternativa a PocketGuard?
+    - answer: Sí. Las suscripciones se registran solas en su día, Próximos muestra cuánto cuestan al mes y puede llegarte un aviso antes de cada cobro. Igual que PocketGuard, Outlayr te deja a ti la cancelación.
+      question: ¿Outlayr controla suscripciones como PocketGuard?
+    - answer: "{{costFaq.answer}}"
+      question: ¿Cuánto cuesta Outlayr?
+fit:
+    outlayr:
+        - Quieres empezar gratis
+        - Gastas en más de una moneda
+        - "{{sayOrScan}}"
+    rival:
+        - "{{syncAccounts}}"
+        - La usas con un Apple Watch
+moving:
+    - label: Exportar
+      source: https://web.archive.org/web/20261010222740/https://pocketguard.com/help/export-transactions/
+      text: El centro de ayuda de PocketGuard ubica Export transactions en Transactions, tras el ícono de descarga, o en la barra lateral, como función de PocketGuard Plus. Te envía por correo un enlace que dura 24 horas.
+    - label: El archivo
+      source: https://web.archive.org/web/20261010222740/https://pocketguard.com/help/export-transactions/
+      text: Un CSV con el historial de todas tus cuentas vinculadas. PocketGuard no publica sus columnas.
+    - label: En Outlayr
+      text: Impórtalo en Configuración, en Importar datos, como archivo CSV, y revisa que Outlayr haya elegido la fecha, el monto y la categoría antes de importar.
+    - label: Lo que no pasa
+      text: La importación de Outlayr no tiene campos para cuentas, presupuestos ni pagos recurrentes, así que vuelve a crear en Outlayr los cobros que se repiten.
+related:
+    - /guides/best-subscription-tracker-apps
+    - /compare/rocket-money
+    - /guides/subscription-tracker
+rival: PocketGuard
+rows:
+    - label: Precio
+      outlayr: "{{fintonicRows.1.outlayr}}"
+      rival: "{{pocketguard.facts.1.text}}"
+    - label: Cómo registras
+      outlayr: "{{fintonicRows.2.outlayr}}"
+      rival: Sincronizados desde cuentas vinculadas, más movimientos en efectivo e importación de archivos
+    - label: Suscripciones
+      outlayr: "{{outlayrSubscriptions}}"
+      rival: Te las lista. Tú cancelas cada una con el servicio
+    - label: Funciona en
+      outlayr: "{{fintonicRows.5.outlayr}}"
+      rival: "{{pocketguard.facts.4.text}}"
+    - label: Licencia
+      outlayr: Código abierto, GPL-3.0
+      rival: Código cerrado
+site: pocketguard.com
+source: https://pocketguard.com/pricing/
+summary: "{{pocketguard.summary}}"
+verdict: PocketGuard si quieres que tus cuentas vinculadas se sincronicen solas y una app para Apple Watch; Outlayr si quieres empezar gratis, gastas en más de una moneda o prefieres dictar o escanear una compra.

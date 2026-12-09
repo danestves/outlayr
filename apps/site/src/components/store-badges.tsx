@@ -1,7 +1,7 @@
-import { capture } from "@outlayr/shared/analytics";
 import type { Locale } from "@outlayr/shared/i18n";
 import { APP_STORE_URL, PLAY_STORE_URL } from "@outlayr/shared/urls";
-import { useIntlayer, useLocale } from "react-intlayer";
+
+import { useIntlayer, useLocale } from "@/lib/intlayer";
 
 const APP_STORE_BADGE = {
     en: "/badges/app-store.svg",
@@ -47,10 +47,11 @@ export function StoreBadges({ lead = "google-play", placement, size = "md" }: St
         <a
             className="fluid shrink-0 hover:-translate-y-0.5 active:translate-y-px"
             href={PLAY_STORE_URL}
-            onClick={() => capture("google_play_badge_clicked", { placement })}
+            data-placement={placement}
+            data-track="google_play_badge_clicked"
         >
             <img
-                alt={badges.googlePlay.value}
+                alt={badges.googlePlay}
                 className={height}
                 height={96}
                 loading={loading}
@@ -64,10 +65,11 @@ export function StoreBadges({ lead = "google-play", placement, size = "md" }: St
         <a
             className="fluid shrink-0 hover:-translate-y-0.5 active:translate-y-px"
             href={APP_STORE_URL}
-            onClick={() => capture("app_store_badge_clicked", { placement })}
+            data-placement={placement}
+            data-track="app_store_badge_clicked"
         >
             <img
-                alt={badges.appStore.value}
+                alt={badges.appStore}
                 className={height}
                 height={40}
                 loading={loading}

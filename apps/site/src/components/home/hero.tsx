@@ -1,79 +1,33 @@
 import { LANGUAGES } from "@outlayr/shared/i18n";
-import { useTimers } from "@outlayr/shared/lifecycle";
-import type { Timers } from "@outlayr/shared/lifecycle";
-import { useLoaderData } from "@tanstack/react-router";
 import { Fragment } from "react";
-import type { AnimationEvent, ReactNode } from "react";
-import { useIntlayer, useLocale } from "react-intlayer";
+import type { ReactNode } from "react";
 
+import { AccountsScreen } from "@/components/app-ui/accounts";
+import { BudgetsScreen } from "@/components/app-ui/budgets";
+import { TypeFilm } from "@/components/app-ui/capture";
+import { InsightsScreen } from "@/components/app-ui/insights";
+import { LogScreen } from "@/components/app-ui/log";
 import { LocalizedLink } from "@/components/localized-link";
 import { StoreBadges } from "@/components/store-badges";
+import { useIntlayer, useLocale } from "@/lib/intlayer";
+import type { HomeStats } from "@/lib/open-stats";
 import { LICENSE, SOURCE_URL } from "@/lib/site";
+import type { StoreRating } from "@/lib/store-rating";
+import { template } from "@/lib/template";
 
+import { PhoneFit } from "./phone-fit";
 import { QrButton } from "./qr-button";
-import { Replica } from "./replica";
-import { BudgetsPhone } from "./slots/budgets-phone";
-import { playWay, WayFilm } from "./slots/capture-film";
-import { InsightsPhone } from "./slots/insights-phone";
-import { LogPhone } from "./slots/log-phone";
-import { PhoneFit } from "./slots/phone-fit";
-import type { SlotProps } from "./slots/placeholder";
-import { useSeen } from "./use-clock";
 
+import "@/components/app-ui/capture.css";
 import "./landing.css";
 import "./hero.css";
 
-const PLACEHOLDER = /(\{\{\w+\}\})/;
-const TOKEN = /^\{\{(\w+)\}\}$/;
-const FILM_HOLD_MS = 3000;
-const FILM_IN_VIEW = 0.3;
-
-function fill(template: string, tokens: Record<string, ReactNode>) {
-    return template.split(PLACEHOLDER).map((part, index) => {
-        const name = TOKEN.exec(part)?.[1];
-        const token = name ? tokens[name] : undefined;
-        if (token === undefined) {
-            return part;
-        }
-        return <Fragment key={`${name}-${index}`}>{token}</Fragment>;
-    });
+export interface ProofProps {
+    rating: StoreRating | null;
+    stats: HomeStats;
 }
 
-function watchFilm(slot: HTMLElement | null) {
-    if (!slot) {
-        return;
-    }
-    let away = true;
-    const sync = () => slot.toggleAttribute("data-away", away || document.hidden);
-    const observer = new IntersectionObserver(
-        ([entry]) => {
-            away = !entry?.isIntersecting;
-            if (!away && !slot.querySelector("[data-take]")) {
-                playWay(slot, "type");
-            }
-            sync();
-        },
-        { threshold: FILM_IN_VIEW }
-    );
-    observer.observe(slot);
-    document.addEventListener("visibilitychange", sync);
-    sync();
-    return () => {
-        observer.disconnect();
-        document.removeEventListener("visibilitychange", sync);
-    };
-}
-
-function replayFilm(event: AnimationEvent<HTMLElement>, timers: Timers) {
-    const slot = event.currentTarget;
-    if (event.animationName !== "capture-clock") {
-        return;
-    }
-    timers.after(FILM_HOLD_MS, () => playWay(slot, "type"));
-}
-
-function Proof() {
-    const { rating, stats } = useLoaderData({ from: "/{-$locale}/" });
+function Proof({ rating, stats }: ProofProps) {
     const { hero } = useIntlayer("horizon");
     const { people } = useIntlayer("landingHero");
     const { locale } = useLocale();
@@ -86,12 +40,12 @@ function Proof() {
     if (week) {
         parts.push(
             <LocalizedLink key="entries" to="/open">
-                {fill(hero.proofLink.value, {
+                {template(hero.proofLink)({
                     entries: <b className="ld-num">{format.format(week.entries)}</b>,
                 })}
             </LocalizedLink>,
             <span key="people">
-                {fill(people.value, {
+                {template(people)({
                     countries: <b className="ld-num">{format.format(week.countries)}</b>,
                     people: <b className="ld-num">{format.format(week.people)}</b>,
                 })}
@@ -101,7 +55,7 @@ function Proof() {
     if (value !== undefined) {
         parts.push(
             <span key="rating">
-                {fill(hero.proofRating.value, { rating: <b className="ld-num">{ratingFormat.format(value)}</b> })}
+                {template(hero.proofRating)({ rating: <b className="ld-num">{ratingFormat.format(value)}</b> })}
             </span>
         );
     }
@@ -120,19 +74,11 @@ function Proof() {
     );
 }
 
-function AccountsPhone({ theme = "dark" }: SlotProps) {
-    return (
-        <PhoneFit dark={theme === "dark"}>
-            <Replica>{({ AccountsScreen }, locale) => <AccountsScreen locale={locale} theme={theme} />}</Replica>
-        </PhoneFit>
-    );
-}
-
 const SIDES = [
-    { pos: "l2", Phone: LogPhone },
-    { pos: "r2", Phone: AccountsPhone },
-    { pos: "l1", Phone: InsightsPhone },
-    { pos: "r1", Phone: BudgetsPhone },
+    { pos: "l2", Screen: LogScreen },
+    { pos: "r2", Screen: AccountsScreen },
+    { pos: "l1", Screen: InsightsScreen },
+    { pos: "r1", Screen: BudgetsScreen },
 ] as const;
 
 function SourcePill() {
@@ -159,18 +105,11 @@ function SourcePill() {
     );
 }
 
-export function Hero() {
+export function Hero(proof: ProofProps) {
     const { lead, titleLead, titleRest } = useIntlayer("landingHero");
-    const timers = useTimers();
-    const { ref: watch, seen } = useSeen<HTMLElement>();
+    const { locale } = useLocale();
     return (
-        <section
-            aria-labelledby="hero-title"
-            className="ld-hero"
-            data-away={seen ? undefined : ""}
-            id="top"
-            ref={watch}
-        >
+        <section aria-labelledby="hero-title" className="ld-hero" data-away="" id="top">
             <div className="ld-hero-pin">
                 <div className="ld-hero-head">
                     <SourcePill />
@@ -192,24 +131,24 @@ export function Hero() {
                         <StoreBadges lead="app-store" placement="hero" />
                         <QrButton placement="hero" />
                     </div>
-                    <Proof />
+                    <Proof {...proof} />
                 </div>
                 <div className="ld-fan">
-                    {SIDES.map(({ pos, Phone }) => (
+                    {SIDES.map(({ pos, Screen }) => (
                         <div aria-hidden="true" className="ld-fan-slot" data-pos={pos} key={pos}>
                             <div className="ld-fan-card">
-                                <Phone theme="dark" />
+                                <PhoneFit dark>
+                                    <Screen locale={locale} slot={pos} theme="dark" />
+                                </PhoneFit>
                             </div>
                         </div>
                     ))}
-                    <div
-                        aria-hidden="true"
-                        className="ld-fan-slot"
-                        data-pos="c"
-                        onAnimationEnd={(event) => replayFilm(event, timers)}
-                        ref={watchFilm}
-                    >
-                        <WayFilm way="type" />
+                    <div aria-hidden="true" className="ld-fan-slot" data-away="" data-pos="c">
+                        <PhoneFit>
+                            <div className="contents" data-film-slot="">
+                                <TypeFilm locale={locale} theme="light" />
+                            </div>
+                        </PhoneFit>
                     </div>
                 </div>
             </div>

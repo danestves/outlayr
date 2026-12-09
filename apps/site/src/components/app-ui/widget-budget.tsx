@@ -1,4 +1,4 @@
-import { getIntlayer } from "intlayer";
+import { copyFor } from "@/lib/intlayer";
 
 import { WIDGET_PALETTE } from "../../../../native/src/widgets/palette";
 import { AppFragment, useLedger, useReplica } from "./canvas";
@@ -78,7 +78,7 @@ export function BudgetWidgetView({ at, family, view }: BudgetViewArgs) {
 }
 
 export function budgetWidgetLabel(view: BudgetViewProps, locale: CanvasProps["locale"]): string {
-    return interpolate(getIntlayer("appUi", locale).labels.budgetWidget, {
+    return interpolate(copyFor("appUi", locale).labels.budgetWidget, {
         caption: view.remainingCaption.toLowerCase(),
         limit: view.limit,
         remaining: view.remaining,

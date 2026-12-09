@@ -1,0 +1,77 @@
+title: "Outlayr frente a Fintonic: controlar gastos sin conectar tu banco"
+lead: "¿Buscas una alternativa a Fintonic que no te pida conectar tu banco? Outlayr es una app de código abierto para controlar tus gastos en España: apuntas cada compra, un Bizum o un pago en efectivo con una frase, con tu voz o con un ticket, y es gratis para empezar. Fintonic es una app gratuita que lee las cuentas de tus bancos españoles, te da un FinScore y te busca préstamos entre más de 40 entidades. Si quieres que tus movimientos lleguen solos, te conviene más Fintonic."
+meta:
+    description: ¿Buscas una alternativa a Fintonic en España sin conectar tu banco? Outlayr registra gastos, Bizum y efectivo con una frase. Revisado el 3 dic 2026.
+    title: "Alternativa a Fintonic sin conectar tu banco: Outlayr"
+bestFor:
+    outlayr: "Apuntar tú los gastos sin conectar el banco: efectivo, Bizum y tarjeta"
+    rival: Que tus bancos españoles se sincronicen solos, el FinScore y ofertas de préstamos
+faq:
+    - answer: Sí, si vives en España, pagas con Bizum, efectivo y tarjeta, y prefieres apuntar tú los gastos sin conectar el banco. Fintonic te conviene más si quieres que los movimientos lleguen solos, un FinScore o un préstamo. Outlayr no hace esas tres cosas.
+      question: ¿Outlayr es una buena alternativa a Fintonic?
+    - answer: No. Vincular el banco solo existe en EE. UU. y Canadá, con Pro + Banking. En España registras tú cada movimiento con una frase, un ticket o, en Android, una notificación si la activas. Outlayr no envía Bizums ni mueve dinero.
+      question: ¿Outlayr se conecta a Santander, BBVA, CaixaBank, ING o Bizum?
+    - answer: Sí. Escribe una frase, díctala o escanea el ticket y guárdala en una cuenta de efectivo o en la de tu banco. La ayuda de Fintonic dice que solo muestra los movimientos que pasaron por una cuenta bancaria conectada.
+      question: ¿Puedo registrar gastos en efectivo y Bizum en Outlayr?
+    - answer: Sí. Outlayr se ofrece en 175 países y regiones, España incluida, con la app en español de España y 165 monedas. Fintonic aparece en la App Store de España y los bancos de su lista operan allí. Su web muestra también México y Chile.
+      question: ¿Outlayr funciona en España?
+    - answer: Es gratis para empezar, sin anuncios. Pro cuesta US$4,99 al mes o US$29,99 al año en EE. UU.; tu tienda de apps muestra el precio de España. El plan gratis incluye 4 cuentas, 2 presupuestos por categoría y 30 usos de voz, tickets y notificaciones al mes.
+      question: ¿Cuánto cuesta Outlayr?
+fit:
+    outlayr:
+        - Vives en España y pagas con Bizum, efectivo y tarjeta
+        - No quieres conectar Santander, BBVA, CaixaBank, ING ni otro banco
+        - Quieres apuntar con una frase, con tu voz o con un ticket
+    rival:
+        - Quieres que las cuentas de tus bancos españoles se sincronicen solas
+        - Quieres una nota financiera y ayuda para conseguir un préstamo
+        - Tu banco está en su lista
+moving:
+    - label: Exportar
+      source: https://www.fintonic.com/blog/descubre-el-nuevo-fintonic/
+      text: No hemos encontrado cómo exportar en la web de Fintonic ni en los 103 artículos de su centro de ayuda. Su blog decía en 2018 que podías descargar tu histórico en un Excel, pero no dónde encontrarlo.
+    - label: Antes de borrar nada
+      source: https://fintonic.ladesk.com/992441-C%C3%B3mo-puedo-darme-de-baja-en-Fintonic
+      text: "Si eliminas una entidad, su ayuda dice que pierdes todo su historial; ocúltala en vez de eliminarla si quieres conservarlo. Si te das de baja (en la app: Ajustes, Perfil, Eliminar mi cuenta), pierdes el histórico, las categorizaciones y las notas. Guarda lo que quieras conservar antes."
+    - label: El archivo
+      text: Si consigues un Excel, guárdalo primero como CSV separado por comas, porque Outlayr no abre archivos de Excel. Fintonic no publica qué columnas trae. Si no lo encuentras, descarga los movimientos en CSV desde tu banco, si te lo permite. Con Pro, Outlayr también lee con IA un extracto o estado de cuenta en PDF, si lo autorizas.
+    - label: En Outlayr
+      text: "En la sección Datos de la configuración de Outlayr, toca Importar y elige el CSV. Revisa las columnas que eligió Outlayr: necesita la fecha, el monto y una categoría o descripción. Pasan tus movimientos pasados, no la conexión con el banco. O empieza de cero: escribe una compra en una frase, díctala o escanea el ticket."
+    - label: Un Bizum o un pago en efectivo
+      text: "Escribe una frase como «cena con Marta 15» y elige la cuenta de tu banco, o crea una cuenta de efectivo. Outlayr no se conecta a Bizum ni lo envía: solo guarda el registro."
+    - label: Lo que no pasa
+      text: Tu FinScore, las alertas y las ofertas de préstamos se quedan en Fintonic. Outlayr no calcula una nota financiera ni ofrece préstamos.
+related:
+    - /guides/budget-app-without-bank-account
+    - /guides/best-expense-tracker-apps
+    - /guides/fintonic-alternatives
+rival: Fintonic
+rows:
+    - label: Precio
+      outlayr: Gratis. Pro cuesta US$4,99 al mes o US$29,99 al año en EE. UU. (precios de EE. UU.; tu tienda de apps muestra el de tu país). Pro + Banking, US$9,99 al mes o US$59,99 al año en EE. UU., solo para bancos de EE. UU. y Canadá
+      rival: Gratis. Según Fintonic, le pagan las entidades cuando eliges contratar un préstamo con ella
+    - label: Cómo registras
+      outlayr: Una frase, voz, escaneo de tickets, importación de CSV
+      rival: Solo movimientos de los bancos que conectas, sin efectivo
+    - label: Bancos en España
+      outlayr: No se conecta a ningún banco español ni a Bizum. El vínculo bancario solo existe en EE. UU. y Canadá
+      rival: Una lista de 23 entidades, entre ellas Santander, BBVA, CaixaBank, ING y Sabadell. Si tu banco no sale, no puedes vincularlo
+    - label: Cómo se conecta
+      outlayr: No se conecta. Tu registro está en tu móvil; con Pro puedes sincronizarlo entre dispositivos
+      rival: Su ayuda dice que las claves que pide son las mismas que usas en la web de tu banco (artículo de 2023). Su ficha habla de open banking y del registro 6935 en el Banco de España
+    - label: Sigue
+      outlayr: "{{fintonicRows.3.outlayr}}"
+      rival: Gastos por categoría, su FinScore y préstamos de más de 40 entidades
+    - label: Disponible en
+      outlayr: 175 países y regiones, con la app en español de España
+      rival: España, con bancos que operan allí
+    - label: Funciona en
+      outlayr: "{{fintonicRows.5.outlayr}}"
+      rival: iPhone, Android, web
+    - label: Licencia
+      outlayr: Código abierto, GPL-3.0
+      rival: Código cerrado
+site: fintonic.com
+source: https://www.fintonic.com/es-ES/inicio/
+summary: Fintonic es una app gratis de España que conecta tus bancos en modo lectura, te da una nota financiera, el FinScore, y busca préstamos entre más de 40 entidades.
+verdict: Fintonic si quieres que las cuentas de tus bancos españoles se sincronicen solas, un FinScore y ayuda para conseguir un préstamo; Outlayr si prefieres apuntar tú, también el efectivo y los Bizum, sin conectar tu banco.

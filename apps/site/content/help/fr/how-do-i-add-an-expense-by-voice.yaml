@@ -1,0 +1,21 @@
+title: Comment ajouter une dépense à la voix ?
+lead: Touchez +, choisissez Dicter une opération et dites l'achat, par exemple « 25 dollars à la pharmacie avec ma Visa » ; Outlayr remplit le montant, le commerçant, la catégorie et le compte. La formule gratuite inclut 30 saisies vocales par mois, partagées avec les notifications de paiement et les scans de tickets, et Pro n'a pas de limite mensuelle.
+meta:
+    description: Comment ajouter une dépense à la voix dans Outlayr sur iPhone et Android, quelles langues fonctionnent et combien la formule gratuite en inclut.
+    title: Comment ajouter une dépense à la voix dans Outlayr ?
+faq:
+    - answer: Anglais, espagnol, portugais, français et allemand, les langues que l'app parle.
+      question: Dans quelles langues puis-je parler ?
+    - answer: ElevenLabs transforme l'enregistrement en texte et Anthropic en extrait l'achat, seulement après votre autorisation.
+      question: Où va ma voix ?
+related:
+    - /guides/voice-expense-tracker
+    - /guides/ai-expense-tracker
+steps:
+    - id: iphone-android
+      items:
+          - Connectez-vous ou achetez Pro. La saisie vocale passe par le serveur d'Outlayr, elle nécessite donc un compte ou Pro.
+          - Touchez + et choisissez Dicter une opération. Le micro s'ouvre tout de suite. Sur Android, la tuile Voix du widget d'écran d'accueil l'ouvre aussi.
+          - Dites le montant, où vous avez acheté et, si vous voulez, le compte ou le jour. Touchez J'ai terminé.
+          - Vérifiez les champs remplis, modifiez ce que vous voulez, puis enregistrez.
+      title: Sur iPhone et Android

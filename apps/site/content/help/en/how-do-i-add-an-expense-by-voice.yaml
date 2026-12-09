@@ -1,0 +1,21 @@
+title: How do I add an expense by voice?
+lead: Tap +, choose Speak an entry and say the purchase, like “25 dollars at the pharmacy with my Visa”; Outlayr fills in the amount, merchant, category and account. The free plan includes 30 voice entries a month, shared with payment notifications and receipt scans, and Pro has no monthly limit.
+meta:
+    description: How to add an expense by voice in Outlayr on iPhone and Android, which languages work, and how many the free plan includes.
+    title: How do I add an expense by voice in Outlayr?
+faq:
+    - answer: English, Spanish, Portuguese, French and German, the languages the app speaks.
+      question: Which languages can I speak?
+    - answer: ElevenLabs turns the recording into text and Anthropic reads the purchase out of it, only after you allow it.
+      question: Where does my voice go?
+related:
+    - /guides/voice-expense-tracker
+    - /guides/ai-expense-tracker
+steps:
+    - id: iphone-android
+      items:
+          - Sign in or buy Pro. Voice entry runs on Outlayr's server, so it needs an account or Pro.
+          - Tap + and choose Speak an entry. The microphone opens right away. On Android, the Voice tile on the home screen widget opens it too.
+          - Say the amount, where you bought it and, if you like, the account or the day. Tap Done speaking.
+          - Check the fields that came back, change any of them, and save.
+      title: On iPhone and Android

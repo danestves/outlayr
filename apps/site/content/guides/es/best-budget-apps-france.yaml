@@ -1,0 +1,201 @@
+title: La mejor app de presupuesto en Francia, Quebec y Bélgica
+lead: "Siete apps de presupuesto para Francia, Quebec y Bélgica, cada una mejor para algo distinto: Bankin', Finary, Linxo, Monefy, Outlayr, Wallet by BudgetBakers y YNAB. Bankin' y Linxo sincronizan cuentas de bancos franceses; Monefy y Outlayr no se conectan a bancos franceses, así que funcionan igual en cualquier lugar. Outlayr es nuestra; las otras seis no."
+meta:
+    description: "Compara 7 apps de presupuesto para Francia, Quebec y Bélgica: precio en euros, banco, plan gratis y francés. Outlayr es nuestra."
+    title: Mejores apps de presupuesto en Francia y Quebec (2026)
+apps:
+    - facts:
+          - label: Precio
+            source: https://apps.apple.com/fr/app/bankin-g%C3%A9rer-son-budget/id447040033
+            text: Gratis, con compras dentro de la app. Bankin' Plus cuesta 4,99 € al mes o 39,99 € al año, Bankin' Pro 19,99 € al mes o 99,99 € al año
+          - label: Sincronización bancaria
+            source: https://apps.apple.com/fr/app/bankin-g%C3%A9rer-son-budget/id447040033
+            text: "Más de 350 bancos en 4 países: Francia, Reino Unido, España y Alemania"
+          - label: Presupuestos
+            source: https://apps.apple.com/fr/app/bankin-g%C3%A9rer-son-budget/id447040033
+            text: Un presupuesto por categoría de gasto, una previsión del saldo a fin de mes y alertas antes de un sobregiro
+          - label: En Quebec
+            source: https://apps.apple.com/ca/app/bankin-budget-et-comptes/id447040033?l=fr
+            text: Está en el App Store de Canadá, pero su desarrollador dice en respuestas a reseñas que no admite bancos canadienses
+          - label: Funciona en
+            source: https://bankin.com/
+            text: iPhone, Android, web
+          - label: Ten en cuenta
+            source: https://bankin.com/fr/pluspro.html
+            text: Las categorías propias y el historial del presupuesto aparecen en Plus y Pro
+      name: Bankin'
+      slug: bankin
+      summary: Bankin' es una app francesa de presupuesto que sincroniza y clasifica tus cuentas bancarias, con suscripciones Plus y Pro.
+    - facts:
+          - label: Precio
+            source: https://finary.com/fr/pricing
+            text: Plan gratis. Lite cuesta 54,99 € al año, Plus 149,99 € al año y Pro 349,99 € al año
+          - label: Sigue
+            source: https://finary.com/fr
+            text: Todo tu patrimonio, desde más de 20.000 bancos, brókeres y plataformas cripto de todo el mundo
+          - label: Sincronización bancaria
+            source: https://finary.com/fr/pricing
+            text: 2 sincronizaciones bancarias en el plan gratis, ilimitadas en Lite, Plus y Pro
+          - label: Presupuestos
+            source: https://finary.com/fr/pricing
+            text: Gestión del presupuesto solo en Plus y Pro
+          - label: Funciona en
+            source: https://finary.com/fr
+            text: Web, iPhone, Android
+          - label: Ten en cuenta
+            source: https://finary.com/fr/pricing
+            text: Ni el plan gratis ni Lite incluyen la gestión del presupuesto, así que presupuestar empieza en 149,99 € al año
+      name: Finary
+      slug: finary
+      summary: Finary es una app francesa de patrimonio que sigue cuentas bancarias, inversiones y cripto en un solo lugar, con presupuesto en su plan Plus.
+    - facts:
+          - label: Precio
+            source: https://apps.apple.com/FR/app/id440509306
+            text: Gratis, con compras dentro de la app. Linxo Premium cuesta 5,99 € por un mes o 47,99 € por un año
+          - label: Sincronización bancaria
+            source: https://apps.apple.com/FR/app/id440509306
+            text: Cerca de 320 bancos y tipos de cuenta, como Crédit Agricole, Société Générale, BNP Paribas, LCL, Boursorama, Revolut y N26
+          - label: Sigue
+            source: https://apps.apple.com/FR/app/id440509306
+            text: Categorías automáticas, gráficos, alertas de sueldo y comisiones bancarias, y cuentas de ahorro como el PEA y el seguro de vida
+          - label: Funciona en
+            source: https://www.linxo.com/
+            text: iPhone, Android, web
+          - label: Ten en cuenta
+            source: https://apps.apple.com/FR/app/id440509306
+            text: La previsión del saldo a 30 días y el historial de búsqueda ilimitado requieren Premium
+      name: Linxo
+      slug: linxo
+      summary: Linxo es una app francesa de presupuesto que reúne tus cuentas bancarias en un lugar y clasifica tus gastos, gratis con una opción Premium.
+    - facts:
+          - label: Precio
+            source: https://apps.apple.com/fr/app/id1212024409
+            text: Gratis, con compras dentro de la app. Monefy Premium aparece a 42,99 € y 69,99 €
+          - label: Cómo registras
+            source: https://www.monefy.com/
+            text: A mano, cualquier compra en dos toques
+          - label: Monedas
+            source: https://www.monefy.com/
+            text: Más de 150
+          - label: En francés
+            source: https://apps.apple.com/fr/app/id1212024409
+            text: Sí, francés y 15 idiomas más
+          - label: Funciona en
+            source: https://www.monefy.com/
+            text: iPhone y Android, con sincronización por Google Drive o Dropbox
+          - label: Ten en cuenta
+            source: https://www.monefy.com/
+            text: Las cuentas ilimitadas y los movimientos recurrentes requieren la mejora de pago
+      name: Monefy
+      slug: monefy
+      summary: "{{rivals.monefy}}"
+    - facts:
+          - label: Precio
+            text: "{{fintonicRows.1.outlayr}}"
+          - label: Cómo registras
+            text: "{{fintonicRows.2.outlayr}}"
+          - label: Sincronización bancaria
+            text: Ninguna en Francia ni Bélgica. Con Pro, vincula bancos canadienses a través de Stripe. En Android puede registrar compras desde las notificaciones de las apps que actives, como la de tu banco, hasta 30 al mes en el plan gratis
+          - label: Monedas
+            text: "{{outlayr.currencies}}"
+          - label: En Quebec
+            text: Funciona igual, con bancos canadienses que se pueden vincular con Pro + Banking, y se ofrece en 175 países y regiones, Canadá incluido
+          - label: En francés
+            text: Sí, además de inglés, español y portugués
+          - label: Plan gratis
+            text: "{{outlayrFacts.6.text}}"
+          - label: Funciona en
+            text: iPhone y Android
+          - label: Ten en cuenta
+            text: No sincroniza con bancos franceses ni belgas, así que cada registro empieza por ti. {{outlayrWatch}}
+      name: Outlayr
+      slug: outlayr
+      summary: "{{outlayrLead}}"
+    - facts:
+          - label: Precio
+            source: https://apps.apple.com/fr/app/id1032467659
+            text: Gratis, con compras dentro de la app. Premium desde 5,99 €, y Lifetime Premium cuesta 49,99 €
+          - label: Sincronización bancaria
+            source: https://apps.apple.com/fr/app/id1032467659
+            text: En Premium, con 4.000 bancos participantes en todo el mundo
+          - label: Monedas
+            source: https://budgetbakers.com/en/products/wallet/
+            text: Varias, con tasas de cambio calculadas en tiempo real
+          - label: En francés
+            source: https://apps.apple.com/fr/app/id1032467659
+            text: Sí, francés y 47 idiomas más
+          - label: Funciona en
+            source: https://budgetbakers.com/en/products/wallet/
+            text: iPhone, Android, web
+          - label: Ten en cuenta
+            source: https://budgetbakers.com/en/products/wallet/
+            text: El plan gratis es para registrar a mano. La sincronización bancaria requiere Premium
+      name: Wallet by BudgetBakers
+      slug: wallet
+      summary: "{{rivals.wallet}}"
+    - facts:
+          - label: Precio
+            source: https://apps.apple.com/fr/app/ynab/id1010865877
+            text: Gratis 30 días, luego una suscripción mensual o anual, a 15,49 € y 119,00 € en el App Store de Francia
+          - label: Tipo de presupuesto
+            source: https://www.ynab.com/
+            text: "{{ynab.facts.2.text}}"
+          - label: Sincronización bancaria
+            source: https://www.ynab.com/pricing
+            text: Importación directa desde algunos bancos de EE. UU., Canadá, Reino Unido y la UE, e importación de archivos para el resto
+          - label: En Quebec
+            source: https://www.ynab.com/pricing
+            text: Su importación directa cubre algunos bancos canadienses
+          - label: En francés
+            source: https://apps.apple.com/fr/app/ynab/id1010865877
+            text: No, la app solo está en inglés
+          - label: Funciona en
+            source: https://www.ynab.com/
+            text: "{{ynab.facts.5.text}}"
+          - label: Ten en cuenta
+            source: https://www.ynab.com/pricing
+            text: No hay plan gratis después de la prueba, y la importación directa llega solo a algunos bancos de la UE
+      name: YNAB
+      slug: ynab
+      summary: YNAB es un método de presupuesto de pago basado en importar movimientos del banco, en inglés, con importación directa de algunos bancos de Canadá y la UE.
+facts:
+    - label: Bankin'
+      text: Ideal si tus bancos están en Francia, Reino Unido, España o Alemania y quieres un presupuesto por categoría hecho con ellos
+    - label: Finary
+      text: Ideal si sigues sobre todo ahorro e inversiones, y el presupuesto viene después
+    - label: Linxo
+      text: Ideal si quieres tus cuentas de bancos franceses clasificadas por categoría, gratis
+    - label: Monefy
+      text: Ideal si quieres registrar en dos toques, gratis, sin conectar nada
+    - label: Outlayr
+      text: Ideal si prefieres registrar con una frase, tu voz o un recibo antes que conectar un banco, vivas donde vivas, o gastas en más de una moneda
+    - label: Wallet by BudgetBakers
+      text: Ideal si quieres un plan gratis a mano, tasas de cambio en tiempo real y sincronización bancaria en Premium
+    - label: YNAB
+      text: Ideal si lees en inglés, vives en Quebec y quieres un método de presupuesto estricto con importación de bancos canadienses
+faq:
+    - answer: "Depende de dónde esté tu banco y de cómo quieras que entren los registros. En Francia, Bankin' y Linxo sincronizan tus cuentas y clasifican el gasto, las dos gratis con opciones de pago. Finary sirve más para el patrimonio que para el presupuesto. Monefy y Outlayr no se conectan a bancos franceses: Monefy registra una compra en dos toques, y Outlayr con una frase, tu voz o un recibo. Wallet by BudgetBakers tiene un plan gratis a mano. YNAB es un método de pago en inglés."
+      question: ¿Cuál es la mejor app de presupuesto?
+    - answer: Linxo y Bankin' son gratis, con Premium a 5,99 € al mes en Linxo y Plus a 4,99 € al mes en Bankin'. Monefy es gratis en lo básico. Wallet by BudgetBakers tiene un plan gratis a mano. Finary es gratis, pero la gestión del presupuesto requiere Plus. Outlayr tiene un plan gratis con 4 cuentas y personas y 30 notificaciones de pago, notas de voz y recibos al mes. YNAB es gratis 30 días y luego de pago.
+      question: ¿Qué app de presupuesto es gratis?
+    - answer: Bankin' se conecta a bancos de Francia, Reino Unido, España y Alemania, y su desarrollador dice que no admite bancos canadienses. La ficha de Linxo nombra bancos como Crédit Agricole, BNP Paribas, Revolut y N26, y ningún banco canadiense. La importación directa de YNAB cubre algunos bancos canadienses, en inglés. Wallet by BudgetBakers y Finary dan cifras de bancos en todo el mundo sin nombrar Canadá. Monefy y Outlayr no se conectan a ningún banco, así que funcionan igual en Quebec, las dos en francés.
+      question: ¿Qué app de presupuesto funciona en Quebec?
+    - answer: Bankin' anuncia más de 350 bancos en Francia, Reino Unido, España y Alemania; Bélgica no está entre sus 4 países. Linxo anuncia cerca de 320 bancos y tipos de cuenta. Finary sincroniza 2 cuentas gratis e ilimitadas en sus planes de pago. Wallet by BudgetBakers sincroniza en Premium. YNAB importa directamente desde algunos bancos de la UE. Outlayr solo vincula bancos de EE. UU. y Canadá, con Pro + Banking; en Android puede registrar compras desde las notificaciones de la app de tu banco.
+      question: ¿Qué app de presupuesto se conecta a mi banco?
+    - answer: "{{costFaq.answer}}"
+      question: ¿Cuánto cuesta Outlayr?
+    - answer: Sí. Outlayr se ofrece en 175 países y regiones, Canadá incluido, y la app está en francés, inglés, español, portugués y alemán. Tu tienda de apps muestra el precio de tu país.
+      question: ¿Outlayr está disponible en Francia, Quebec y Bélgica?
+picked:
+    - Cada app de esta lista se vende en Francia, y cada una sirve para algo distinto, desde sincronizar cuentas de bancos franceses hasta registrar en dos toques sin conectar nada. Para Quebec y Bélgica, las filas de banco dicen qué países cubre la conexión bancaria de cada app. Van en orden alfabético, no por puesto.
+    - Cada dato de las otras apps se leyó en el sitio, la página de precios o la ficha del App Store de esa app en la fecha que aparece bajo la tabla, y enlaza a la página de donde salió. Los precios están en euros, como los muestra cada página. Son los datos tal como los da cada app, no resultados de pruebas nuestras. Lo que una página no menciona se deja fuera, no se marca como faltante.
+    - "{{listPickedOurs}}"
+related:
+    - /guides/expense-tracker-template
+    - /tools/50-30-20-budget-calculator
+    - /guides/best-budget-apps-canada
+sources: "{{listSources}}"
+takeaways:
+    - "Siete apps de presupuesto para Francia, Quebec y Bélgica: Bankin', Finary, Linxo, Monefy, Outlayr, Wallet by BudgetBakers y YNAB."
+    - Linxo y Bankin' son gratis, con Premium a 5,99 € al mes en Linxo y Plus a 4,99 € al mes en Bankin'.
+    - "Elige según dónde está tu banco: Bankin' o Linxo para bancos franceses, Finary para tu patrimonio, Monefy para dos toques y Outlayr, que no se conecta a bancos franceses, para una frase, tu voz o un recibo."

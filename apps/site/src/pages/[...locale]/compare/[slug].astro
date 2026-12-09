@@ -1,0 +1,35 @@
+---
+import { LANGUAGES } from "@outlayr/shared/i18n";
+
+import { Comparison } from "@/components/answers/comparison";
+import Answer from "@/layouts/answer.astro";
+import { answerPage, answerParams, pageLinks } from "@/lib/answers";
+import { useLocale } from "@/lib/intlayer";
+import { FOUNDER_ID, answerTrail, faqPage, ldJson, pageMeta, webPage } from "@/lib/seo";
+import { compareUpdated, revised } from "@/lib/site";
+
+export const getStaticPaths = () => answerParams("compare");
+
+const { locale } = useLocale();
+const { slug } = Astro.params;
+const page = await answerPage("compare", slug, locale);
+const path = `/compare/${slug}`;
+---
+
+<Answer
+    meta={pageMeta(page.meta.title, page.meta.description, { kind: "compare", locale })}
+    scripts={[
+        ldJson(faqPage(page.faq, LANGUAGES[locale].lang)),
+        ldJson(answerTrail(locale, "compare", slug, page.title)),
+        ldJson(
+            webPage(locale, path, {
+                author: { "@id": FOUNDER_ID },
+                dateModified: revised(path, locale, compareUpdated(slug)).toISOString().slice(0, 10),
+                description: page.meta.description,
+                name: page.title,
+            })
+        ),
+    ]}
+>
+    <Comparison cards={await pageLinks(page.related, locale)} page={page} />
+</Answer>

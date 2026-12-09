@@ -1,0 +1,28 @@
+title: How do I track a Cashea or Klarna installment purchase?
+lead: Tap +, choose Buy in installments, pick Cashea, Klarna or your app, and enter the price, the upfront and the schedule; Outlayr lists each cuota with its due date. The free plan tracks 2 installment apps, and Pro has no limit.
+meta:
+    description: "How to track a Cashea, Klarna, or other buy now, pay later purchase in Outlayr: each cuota, reminders, late fees, and imports."
+    title: How do I track a Cashea or Klarna purchase in Outlayr?
+faq:
+    - answer: No. Outlayr tracks what you owe and when, but you pay in the Cashea or Klarna app as usual.
+      question: Can I pay my cuota from Outlayr?
+    - answer: The free plan tracks 2 installment apps, with as many orders as you like in each. Outlayr Pro has no limit.
+      question: How many installment apps does the free plan track?
+related:
+    - /guides/how-to-pay-cashea
+    - /tools/installment-calculator
+    - /countries/venezuela
+steps:
+    - id: iphone-android
+      items:
+          - Tap + and choose Buy in installments.
+          - Pick the app. Outlayr lists the ones used in your country, such as Cashea, Krece and Lysto in Venezuela, or Klarna and Afterpay in the US. If yours isn't there, use Other.
+          - Enter the price, what you paid upfront, how many cuotas, how often they're due and the first due date.
+          - When you pay a cuota in the app, tap it in Outlayr and tap Pay. If you were charged a late fee, tap Add late fee.
+          - For a reminder, open Settings › Notifications › Installments and turn on Remind me the day before. It's off until you do.
+      title: On iPhone and Android
+more:
+    - body:
+          - An order you started before Outlayr can be read from screenshots of its payment plan, up to 5 at a time. Each import uses one of the free plan's 30 entries a month.
+      id: existing-orders
+      title: An order already in progress

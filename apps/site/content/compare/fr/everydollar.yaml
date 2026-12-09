@@ -1,0 +1,60 @@
+title: Outlayr comme alternative à EveryDollar
+lead: "{{outlayrLead}} EveryDollar est une application de budget de Ramsey Solutions dont l'application mobile est vendue aux États-Unis, avec des connexions bancaires dans sa version payante."
+meta:
+    description: EveryDollar est une app de budget de Ramsey vendue aux États-Unis, banque liée en Premium. Outlayr est une alternative open source.
+    title: "Alternative à EveryDollar : Outlayr vs EveryDollar"
+bestFor:
+    outlayr: Vivre hors des États-Unis ou dépenser dans plusieurs devises
+    rival: Un budget base zéro aux États-Unis
+faq:
+    - answer: Oui, si vous vivez hors des États-Unis, si vous {{severalCurrencies}} ou si vous {{sayOrScan}}. EveryDollar convient mieux si vous voulez que les opérations arrivent directement de votre banque, ou si vous budgétez aussi sur ordinateur.
+      question: Outlayr est-il une bonne alternative à EveryDollar ?
+    - answer: Oui. Outlayr est proposé dans 175 pays et régions, Canada compris, avec 165 devises. L'application mobile et Premium d'EveryDollar ne sont disponibles qu'aux États-Unis ; ailleurs, vous pouvez créer un budget gratuit sur EveryDollar.com.
+      question: Outlayr fonctionne-t-il au Canada et hors des États-Unis ?
+    - answer: "{{costFaq.answer}}"
+      question: Combien coûte Outlayr ?
+fit:
+    outlayr:
+        - vivez hors des États-Unis
+        - "{{severalCurrencies}}"
+        - "{{sayOrScan}}"
+    rival:
+        - voulez que les opérations arrivent directement de votre banque
+        - voulez aussi budgéter sur ordinateur
+        - vivez aux États-Unis
+moving:
+    - label: Export
+      source: https://everydollar.help.ramseysolutions.com/hc/en-us/articles/360040571391-Export-Tracked-Transactions
+      text: Connectez-vous sur EveryDollar.com, faites défiler jusqu'en bas du budget, choisissez Download CSV et sélectionnez les opérations suivies du mois. Changez de mois dans la liste déroulante en haut à gauche et recommencez pour chaque mois.
+    - label: Le fichier
+      source: https://everydollar.help.ramseysolutions.com/hc/en-us/articles/360040571391-Export-Tracked-Transactions
+      text: Un CSV par mois, sur le site Web et avec Premium uniquement. Il contient pour chaque opération suivie le groupe du budget, la ligne du budget, le type, la date, le commerçant, le compte, le montant et la note.
+    - label: Dans Outlayr
+      text: Importez le fichier de chaque mois dans Réglages, sous Importer des données, en fichier CSV. Outlayr repère la date, le commerçant et le montant ; choisissez à la main la colonne de la ligne du budget comme catégorie, car son nom ne dit pas catégorie.
+    - label: Ce qui ne passe pas
+      text: Les groupes du budget, les comptes, les opérations non suivies et ce que vous aviez prévu pour chaque ligne. Une année d'historique demande 12 fichiers.
+related:
+    - /guides/best-budget-apps
+    - /compare/ynab
+    - /compare/copilot
+rival: EveryDollar
+rows:
+    - label: Prix
+      outlayr: "{{fintonicRows.1.outlayr}}"
+      rival: Version gratuite. Premium coûte 17,99 $ US par mois ou 79,99 $ US par an, après un essai de 14 jours
+    - label: Saisie des opérations
+      outlayr: "{{fintonicRows.2.outlayr}}"
+      rival: Saisie à la main. Connexion bancaire dans Premium
+    - label: Disponible sur
+      outlayr: 175 pays et régions
+      rival: Application mobile et Premium aux États-Unis uniquement. Ailleurs, un budget gratuit sur EveryDollar.com
+    - label: Fonctionne sur
+      outlayr: "{{fintonicRows.5.outlayr}}"
+      rival: Ordinateur, téléphone ou tablette
+    - label: Licence
+      outlayr: Open source, GPL-3.0
+      rival: Code fermé
+site: ramseysolutions.com
+source: https://www.ramseysolutions.com/money/everydollar
+summary: EveryDollar est une application de budget de Ramsey Solutions dont l'application mobile est vendue aux États-Unis, avec des connexions bancaires dans sa version payante.
+verdict: EveryDollar si vous vivez aux États-Unis et voulez un budget base zéro, avec des connexions bancaires dans la version payante ; Outlayr si vous vivez ailleurs, {{severalCurrencies}} ou préférez dicter ou scanner un achat.

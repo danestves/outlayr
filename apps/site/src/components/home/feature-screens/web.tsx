@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
-import { useIntlayer } from "react-intlayer";
 
 import { AppScreen } from "@/components/app-ui/canvas";
 import { TabBar } from "@/components/app-ui/chrome";
+import { useIntlayer } from "@/lib/intlayer";
 
 import { DeviceFrame } from "../device-frame";
-import { FlDayHeader, FlLogRow, Header, ScreenStage, useScreenMoney, useScreenPlay, vars } from "./kit";
+import { FlDayHeader, FlLogRow, Header, ScreenStage, useScreenMoney, vars } from "./kit";
 import type { ScreenProps } from "./kit";
 import { dayMonth } from "./timing";
 
@@ -31,11 +31,11 @@ function WebWindow({ children }: { children: ReactNode }) {
                     <b>
                         <i>O</i> Outlayr
                     </b>
-                    <span data-on="">{copy.web.transactions.value}</span>
-                    <span>{copy.web.budgets.value}</span>
-                    <span>{copy.web.upcoming.value}</span>
-                    <span>{copy.web.insights.value}</span>
-                    <span>{copy.web.accounts.value}</span>
+                    <span data-on="">{copy.web.transactions}</span>
+                    <span>{copy.web.budgets}</span>
+                    <span>{copy.web.upcoming}</span>
+                    <span>{copy.web.insights}</span>
+                    <span>{copy.web.accounts}</span>
                 </div>
                 <div className="ld-fs-win-main">{children}</div>
             </div>
@@ -48,12 +48,12 @@ function useWebRows() {
     const { cast, locale, signed } = useScreenMoney();
     const { merchants } = cast;
     return [
-        { amount: signed(-62.1), id: "grocery", brand: merchants.grocery, when: copy.common.yesterday.value },
+        { amount: signed(-62.1), id: "grocery", brand: merchants.grocery, when: copy.common.yesterday },
         {
             amount: signed(-12.8),
             id: "ride",
             brand: merchants.ride ?? merchants.grocery,
-            when: copy.common.yesterday.value,
+            when: copy.common.yesterday,
         },
         {
             amount: signed(-34.2),
@@ -85,19 +85,18 @@ export function WebScreen({ locale, theme }: ScreenProps) {
     const copy = useIntlayer("landing-feature-screens");
     const { cast, signed } = useScreenMoney();
     const rows = useWebRows();
-    const { play, ref } = useScreenPlay();
     const [first] = rows;
     const fresh = { amount: signed(-23.4), brand: cast.merchants.grocery2 ?? cast.merchants.grocery };
 
     return (
         <div className="ld-fs-web" data-theme={theme}>
-            <ScreenStage play={play} stageRef={ref}>
+            <ScreenStage>
                 <div className="ld-fs-pair">
                     <WebWindow>
                         <div className="ld-fs-win-head">
-                            <strong>{copy.web.transactions.value}</strong>
+                            <strong>{copy.web.transactions}</strong>
                             <em className="ld-fs-fade" style={vars({ "--at": "2.4s" })}>
-                                {copy.web.synced.value}
+                                {copy.web.synced}
                             </em>
                         </div>
                         <div className="ld-fs-wfresh" style={vars({ "--at": "2.2s" })}>
@@ -105,7 +104,7 @@ export function WebScreen({ locale, theme }: ScreenProps) {
                                 amount={fresh.amount}
                                 logo={fresh.brand.logo}
                                 name={fresh.brand.name}
-                                when={copy.common.now.value}
+                                when={copy.common.now}
                             />
                         </div>
                         {rows.map((row) => (
@@ -120,11 +119,11 @@ export function WebScreen({ locale, theme }: ScreenProps) {
                     </WebWindow>
 
                     <div className="ld-fs-mini">
-                        <DeviceFrame device="iphone" finish={theme === "dark" ? "black" : "silver"}>
-                            <AppScreen fit label={copy.web.phone.value} locale={locale} theme={theme}>
-                                <Header title={copy.bank.log.value} />
+                        <DeviceFrame device="iphone" theme={theme}>
+                            <AppScreen fit label={copy.web.phone} locale={locale} theme={theme}>
+                                <Header title={copy.bank.log} />
                                 <div className="ld-fs-list" style={{ top: 130 }}>
-                                    <FlDayHeader label={copy.common.today.value} total="" />
+                                    <FlDayHeader label={copy.common.today} total="" />
                                     <div className="ld-fs-drop" style={vars({ "--at": "1.2s" })}>
                                         <FlLogRow
                                             amount={fresh.amount}
@@ -132,7 +131,7 @@ export function WebScreen({ locale, theme }: ScreenProps) {
                                             icon="ShoppingCart01"
                                             logo={fresh.brand.logo}
                                             name={fresh.brand.name}
-                                            time={copy.common.now.value}
+                                            time={copy.common.now}
                                         />
                                     </div>
                                     {first ? (
@@ -142,7 +141,7 @@ export function WebScreen({ locale, theme }: ScreenProps) {
                                             icon="ShoppingCart01"
                                             logo={first.brand.logo}
                                             name={first.brand.name}
-                                            time={copy.common.yesterday.value}
+                                            time={copy.common.yesterday}
                                         />
                                     ) : null}
                                 </div>

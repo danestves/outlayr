@@ -1,0 +1,24 @@
+---
+import { normalizeReferralCode } from "@outlayr/money/contract";
+
+import { JoinInfo } from "@/components/invite/join";
+import { Page } from "@/components/page";
+import Base from "@/layouts/base.astro";
+import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { pageMeta } from "@/lib/seo";
+
+export const prerender = false;
+
+const { locale } = useLocale();
+const { lead, meta, title } = useIntlayer("profileJoin");
+const code = normalizeReferralCode(Astro.params.code ?? "");
+if (code === null) {
+    return new Response(null, { status: 404 });
+}
+---
+
+<Base meta={[...pageMeta(meta.title, meta.description, { kind: "page", locale }), { content: "noindex", name: "robots" }]}>
+    <Page lead={lead} title={title}>
+        <JoinInfo code={code} />
+    </Page>
+</Base>

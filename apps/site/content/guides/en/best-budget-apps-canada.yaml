@@ -1,0 +1,225 @@
+title: The best budget apps in Canada, with or without your bank
+lead: "Seven budget apps that work in Canada, each best for a different way to budget: Actual Budget, Goodbudget, Monarch Money, Outlayr, PocketGuard, Spendee, and YNAB. Most bill in US dollars and link Canadian banks unevenly, so each one says what it costs and whether it works without your bank login. Outlayr is ours; the other six are not."
+meta:
+    description: "Seven budget apps for Canada: price, free plan, and whether each needs your bank login. Budget in CAD, checked November 2026."
+    title: Best Budget Apps in Canada (2026), With or Without Your Bank
+apps:
+    - facts:
+          - label: Price
+            source: https://actualbudget.org/docs/install/
+            text: "{{actual.facts.1.text}}"
+          - label: Budget style
+            source: https://actualbudget.org/
+            text: Envelopes
+          - label: Adding entries
+            source: https://actualbudget.org/
+            text: "{{actual.facts.3.text}}"
+          - label: Currencies
+            source: https://actualbudget.org/docs/budgeting/multi-currency/
+            text: "{{actual.facts.4.text}}"
+          - label: Runs on
+            source: https://actualbudget.org/docs/install/
+            text: "{{actual.facts.5.text}}"
+          - label: On a phone
+            source: https://actualbudget.org/docs/install/
+            text: "{{actual.facts.6.text}}"
+          - label: Watch out for
+            source: https://actualbudget.org/docs/advanced/bank-sync/
+            text: "{{actual.facts.7.text}}"
+          - label: In Canada
+            source: https://actualbudget.org/docs/advanced/bank-sync/
+            text: Bank sync through SimpleFIN Bridge, which covers North American banks, set up on your own server
+      name: Actual Budget
+      slug: actual
+      summary: "{{actual.summary}}"
+    - facts:
+          - label: Price
+            source: https://goodbudget.com/blog/2024/08/changes-to-goodbudgets-plan-offerings/
+            text: "{{goodbudget.facts.1.text}}"
+          - label: Free plan
+            source: https://goodbudget.com/help/billing/subscribe-to-goodbudget/
+            text: "{{goodbudget.facts.2.text}}"
+          - label: Budget style
+            source: https://goodbudget.com/help/billing/subscribe-to-goodbudget/
+            text: Envelopes
+          - label: Adding entries
+            source: https://goodbudget.com/help/using-accounts/import/
+            text: "{{goodbudget.facts.4.text}}"
+          - label: Currencies
+            source: https://goodbudget.com/help/budgeting-with-goodbudget/5/
+            text: "{{goodbudget.facts.5.text}}"
+          - label: Runs on
+            source: https://goodbudget.com/help/mobile-apps/
+            text: Web, Android, iPhone
+          - label: Watch out for
+            source: https://goodbudget.com/help/billing/subscribe-to-goodbudget/
+            text: "{{goodbudget.facts.7.text}}"
+          - label: In Canada
+            source: https://goodbudget.com/help/using-accounts/import/
+            text: Bank sync is for US banks, so Canadian accounts go in by hand or from a QFX, OFX, or CSV file
+      name: Goodbudget
+      slug: goodbudget
+      summary: "{{goodbudget.summary}}"
+    - facts:
+          - label: Price
+            source: https://www.monarch.com/pricing
+            text: "{{monarch.facts.1.text}}"
+          - label: Adding entries
+            source: https://help.monarch.com/hc/en-us/articles/4409682789908-Importing-Transactions-Manually
+            text: "{{monarch.facts.2.text}}"
+          - label: Currencies
+            source: https://help.monarch.com/hc/en-us/articles/360048393552-International-Accounts-and-Currency
+            text: "{{monarch.facts.3.text}}"
+          - label: Runs on
+            source: https://www.monarch.com/download
+            text: "{{monarch.facts.4.text}}"
+          - label: Watch out for
+            source: https://help.monarch.com/hc/en-us/articles/360048393552-International-Accounts-and-Currency
+            text: "{{monarch.facts.5.text}}"
+          - label: In Canada
+            source: https://www.monarch.com/canada
+            text: Available, billed in US dollars, with a 7-day trial to check that your banks connect
+      name: Monarch Money
+      slug: monarch
+      summary: "{{monarch.summary}}"
+    - facts:
+          - label: Price
+            text: "{{fintonicRows.1.outlayr}}"
+          - label: Budget style
+            text: "{{outlayr.budgets}}"
+          - label: Adding entries
+            text: "{{fintonicRows.2.outlayr}}"
+          - label: Currencies
+            text: "{{outlayr.currencies}}"
+          - label: Runs on
+            text: "{{fintonicRows.5.outlayr}}"
+          - label: Free plan
+            text: "{{outlayrFacts.6.text}}"
+          - label: In Canada
+            text: Set CAD as your main currency. Entries are typed, said, scanned, imported from your bank's CSV, or, with Pro + Banking, pulled from a bank you link through Stripe
+          - label: Watch out for
+            text: "{{outlayrWatch}}"
+      name: Outlayr
+      slug: outlayr
+      summary: "{{outlayrLead}}"
+    - facts:
+          - label: Price
+            source: https://pocketguard.com/pricing/
+            text: "{{pocketguard.facts.1.text}}"
+          - label: Budget style
+            source: https://pocketguard.com/pricing/
+            text: "{{pocketguard.facts.2.text}}"
+          - label: Adding entries
+            source: https://pocketguard.com/help/pocketguard-plus-overview/
+            text: "{{pocketguard.facts.3.text}}"
+          - label: Runs on
+            source: https://pocketguard.com/pricing/
+            text: "{{pocketguard.facts.4.text}}"
+          - label: Watch out for
+            source: https://pocketguard.com/pricing/
+            text: "{{pocketguard.facts.5.text}}"
+          - label: In Canada
+            source: https://pocketguard.com/help/what-countries-does-pocketguard-support/
+            text: Supports bank accounts and cards from Canada
+      name: PocketGuard
+      slug: pocketguard
+      summary: "{{pocketguard.summary}}"
+    - facts:
+          - label: Price
+            source: https://www.spendee.com/pricing
+            text: "{{spendee.facts.1.text}}"
+          - label: Adding entries
+            source: https://help.spendee.com/article/209-data-import
+            text: "{{spendee.facts.2.text}}"
+          - label: Currencies
+            source: https://help.spendee.com/article/231-how-to-setchange-the-currency-and-exchange-rate
+            text: "{{spendee.facts.3.text}}"
+          - label: Runs on
+            source: https://www.spendee.com/pricing
+            text: "{{spendee.facts.4.text}}"
+          - label: Watch out for
+            source: https://help.spendee.com/article/137-export-transactions
+            text: "{{spendee.facts.5.text}}"
+          - label: In Canada
+            source: https://help.spendee.com/article/231-how-to-setchange-the-currency-and-exchange-rate
+            text: A wallet can be in CAD. Bank sync is in Premium, so check that your bank is on its list first
+      name: Spendee
+      slug: spendee
+      summary: "{{rivals.spendee}}"
+    - facts:
+          - label: Price
+            source: https://www.ynab.com/pricing
+            text: "{{ynab.facts.1.text}}"
+          - label: Budget style
+            source: https://www.ynab.com/
+            text: "{{ynab.facts.2.text}}"
+          - label: Adding entries
+            source: https://www.ynab.com/whats-new/file-based-import-elevated
+            text: "{{ynab.facts.3.text}}"
+          - label: Currencies
+            source: https://www.ynab.com/pricing
+            text: One per plan
+          - label: Runs on
+            source: https://www.ynab.com/pricing
+            text: "{{ynab.facts.5.text}}"
+          - label: Watch out for
+            source: https://support.ynab.com/en_us/how-to-export-plan-data-Sy_CouWA9
+            text: "{{ynab.facts.6.text}}"
+          - label: In Canada
+            source: https://www.ynab.com/pricing
+            text: Priced in US dollars. Direct Import covers select Canadian banks
+      name: YNAB
+      slug: ynab
+      summary: "{{rivals.ynab}}"
+facts:
+    - label: Actual Budget
+      text: Best if you want free envelope budgeting on a computer and can run a server for bank sync
+    - label: Goodbudget
+      text: Best if you want envelopes on the web and both phones, starting free, without linking a bank
+    - label: Monarch Money
+      text: Best if you want budgets next to net worth from linked Canadian accounts, and can pay in US dollars
+    - label: Outlayr
+      text: Best if you want to budget in CAD without a bank login, logging a purchase in one sentence
+    - label: PocketGuard
+      text: Best if you want zero-based, envelope, or category budgets from linked Canadian accounts
+    - label: Spendee
+      text: Best if you want a free start with a CAD wallet and other currencies beside it
+    - label: YNAB
+      text: Best if you want to decide what each dollar is for before you spend it, and are fine paying in US dollars
+faq:
+    - answer: The one that fits how you budget and whether you want to link a bank. To budget without a bank login, Goodbudget and Outlayr start free, and Actual Budget is free on a computer. To link Canadian accounts, Monarch and PocketGuard sync them, and YNAB imports from select Canadian banks.
+      question: What is the best budget app in Canada?
+    - answer: Actual Budget is free software, with a server needed to sync. Goodbudget's free plan has 20 envelopes, 1 account, and 1 year of history. Spendee Basic has 1 wallet and 1 budget. Outlayr's free plan has 2 category budgets plus one for the month, and 4 accounts and people. Monarch, PocketGuard, and YNAB are paid after a trial.
+      question: Is there a free budget app in Canada?
+    - answer: Yes. Goodbudget, Outlayr, Spendee, and YNAB all work by hand or from a file your bank exports, and Actual Budget does without its server. Monarch also takes manual accounts. None of them needs your RBC, TD, Scotiabank, BMO, or CIBC login to budget.
+      question: Can I use a budget app without linking my bank?
+    - answer: Copilot syncs only US financial institutions, and Rocket Money works with US banks. EveryDollar sells its mobile app and Premium in the US only. That is why none of them is on this list.
+      question: Do Copilot, Rocket Money, and EveryDollar work in Canada?
+    - answer: "{{costFaq.answer}}"
+      question: How much does Outlayr cost?
+more:
+    - body:
+          - Linking a bank pulls in transactions on their own, through a third-party connection that has to support your bank. Monarch asks Canadians to use its 7-day trial to check that their institutions connect reliably. If your bank is not covered, a linked app has little left to show.
+          - Without a link, you log purchases yourself or import the CSV your bank lets you download from online banking. It takes a minute a day, works with any bank or credit union, and no app holds your banking password.
+      id: bank-or-not
+      title: Linking your bank, or not
+    - body:
+          - Monarch, PocketGuard, and YNAB list their prices in US dollars, so what you pay in Canada moves with the exchange rate and your card's foreign transaction fee. When a plan is sold through the App Store or Google Play, the store charges in CAD.
+          - Monarch adds accounts in different currencies as if they were one, so a US dollar account next to a CAD one gives misleading totals. Outlayr and Spendee keep each account in its own currency.
+      id: cad
+      title: Paying and budgeting in CAD
+picked:
+    - Each app here plans what you will spend, works for someone living in Canada, and fits a different way to budget. Copilot, EveryDollar, and Rocket Money are left out because they are built for the US. They are in alphabetical order, not ranked.
+    - "{{listPickedFacts}}"
+    - "{{listPickedOurs}}"
+plateAlt: "A November budget in Canadian dollars with no bank linked: $1,284.60 left, Groceries $412 of $600, Transit $128 of $156, Eating out over at $171 of $150."
+related:
+    - /guides/best-budget-apps
+    - /guides/best-budget-apps-france
+    - /compare/monarch
+sources: "{{listSources}}"
+takeaways:
+    - "Seven budget apps that work in Canada, checked November 2026: Actual Budget, Goodbudget, Monarch Money, Outlayr, PocketGuard, Spendee, and YNAB."
+    - Monarch, PocketGuard, and YNAB list their prices in US dollars, so what you pay in Canada moves with the exchange rate.
+    - Goodbudget's free plan has 20 envelopes, 1 account, and 1 year of history. Outlayr's has 2 category budgets plus one for the month, and 4 accounts and people.
+    - Without a bank login, Goodbudget and Outlayr start free and Actual Budget is free on a computer. To link Canadian accounts, Monarch and PocketGuard sync them and YNAB imports from select Canadian banks.

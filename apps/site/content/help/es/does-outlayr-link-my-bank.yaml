@@ -1,0 +1,26 @@
+title: ¿Outlayr se conecta a mi banco?
+lead: "Solo si tú quieres. Con Pro + Banking, puedes vincular cuentas de bancos de EE. UU. y Canadá a través de Stripe. El Pro comprado antes del 30 de noviembre de 2026 y el complemento de sincronización bancaria comprado antes del 1 de diciembre de 2026 también conservan los bancos vinculados. Outlayr nunca ve tus datos de acceso al banco y registra los movimientos como entradas en tu registro sincronizado. Sin vincular, registras tus compras tú mismo o importas un archivo. Outlayr es la app de gastos que no necesita tu banco: registras con una frase, con tu voz, con un recibo o con Apple Pay, en cualquiera de 165 monedas."
+meta:
+    description: Vincular un banco es opcional y requiere Pro + Banking, un Pro anterior o un complemento de sincronización bancaria anterior. Cómo registrar compras sin conexión bancaria e importar gastos pasados desde un CSV o un PDF.
+    title: ¿Outlayr se conecta a mi cuenta del banco?
+faq:
+    - answer: Tus registros se guardan primero en tu celular. Solo llegan a los servidores de Outlayr si inicias sesión y activas la sincronización, o si usas una función que necesita el servidor, como dictar o escanear recibos.
+      question: ¿Dónde se guardan mis datos?
+related:
+    - /guides/budget-app-without-bank-account
+    - /guides/how-to-track-expenses
+    - /guides/apple-pay-expense-tracker
+steps:
+    - id: log
+      items:
+          - "Toca + para registrar una compra: llena la frase, díctala o escanea el recibo."
+          - En iPhone, activa el registro con Apple Pay en Configuración › Integraciones › Apple Pay.
+          - En Android, deja que Outlayr lea las notificaciones de tu banco en Configuración › Integraciones › Google Wallet y bancos.
+      title: Registra sin conexión bancaria
+    - id: import
+      items:
+          - Descarga un CSV de tus movimientos desde la web o la app de tu banco.
+          - En Outlayr, abre Configuración › Datos › Importar y elige Archivo CSV. Importar CSV es gratis.
+          - Con Pro, elige PDF de estado de cuenta para importar el estado de cuenta tal como te lo manda tu banco.
+          - Los duplicados se saltan, así que importar el mismo archivo dos veces no duplica tus gastos.
+      title: Trae tus gastos pasados

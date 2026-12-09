@@ -1,5 +1,4 @@
-import { useIntlayer, useLocale } from "react-intlayer";
-
+import { useIntlayer, useLocale } from "@/lib/intlayer";
 import { usPrices } from "@/lib/pro-prices";
 
 export function Citable({ className }: { className: string }) {

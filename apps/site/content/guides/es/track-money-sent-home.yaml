@@ -1,0 +1,65 @@
+title: Presupuesto en la moneda en que cobras y control de lo que envías a casa
+lead: Si cobras en dólares o euros y una parte llega a casa como bolívares o pesos, Outlayr te deja verlo todo en un solo lugar. Elige la moneda en que cobras, registra lo que envías como transferencia entre tus cuentas o como gasto, y haz tu presupuesto en esa moneda. Outlayr lleva el registro. No envía el dinero.
+meta:
+    description: ¿Cobras en dólares o euros y envías dinero a tu familia? Presupuesta en la moneda en que cobras y registra cada envío.
+    title: Presupuesto y control del dinero que envías a tu familia
+facts:
+    - label: Moneda principal
+      text: La que cobras. Los totales, los presupuestos y las estadísticas se leen en ella
+    - label: Monedas
+      text: 165, de dólares y euros a bolívares y pesos
+    - label: Tasa
+      text: La del día, o la que te dieron
+    - label: Lo que envías
+      text: Una transferencia entre tus cuentas, o un gasto en una categoría como Familia
+    - label: Comisiones
+      text: La comisión de una transferencia cuenta como gasto. La transferencia no
+    - label: Plan gratis
+      text: Registra en cualquier moneda. Cuentas en 2 monedas, más con Pro
+faq:
+    - answer: No. Outlayr no envía ni recibe dinero. Registra lo que envías para que lo veas junto al resto de tus gastos.
+      question: ¿Outlayr envía dinero a mi familia?
+    - answer: Como transferencia si va a otra cuenta tuya que llevas en Outlayr, como tu propia cuenta en bolívares o en pesos. Como gasto si sale de tus cuentas hacia otra persona, en una categoría como Familia. Una transferencia entre tus cuentas no cuenta como gasto ni contra un presupuesto. Un gasto sí.
+      question: ¿Registro lo que envío como transferencia o como gasto?
+    - answer: Sí. Puedes anotar un gasto en cualquiera de las 165 monedas, con la tasa del día o la tuya. El plan gratis permite cuentas en 2 monedas, así que una transferencia entre una cuenta en dólares y otra en bolívares funciona sin Outlayr Pro.
+      question: ¿Sirve con el plan gratis?
+    - answer: La del día del registro. Para bolívares puedes elegir USD (BCV) o EUR (BCV), de las tasas que publica el banco central. Para otras monedas, como el peso argentino, Outlayr te ofrece la Oficial, de Open Exchange Rates. Siempre puedes escribir Mi tasa, la que de verdad te dieron.
+      question: "{{rateFaq.question}}"
+more:
+    - body:
+          - En Configuración, pon en Moneda la moneda en que te llega el pago. Todos los totales, presupuestos y gráficos se leen en ella. Lo que registres en otra moneda, como bolívares o pesos argentinos, se convierte con la tasa de ese día y se queda con ella, así que los registros del mes pasado no cambian cuando se mueve el mercado.
+          - Para un monto en bolívares, Outlayr te ofrece USD (BCV) y EUR (BCV), de las tasas que publica el banco central. Para otras monedas, como el peso argentino, te ofrece la Oficial, de Open Exchange Rates. Mi tasa siempre está ahí, para la que de verdad te dieron cuando cambiaste el dinero.
+      id: one-currency
+      title: Una moneda para leerlo todo
+    - body:
+          - Si el dinero va a una cuenta tuya que también llevas en Outlayr, como una cuenta en bolívares o en pesos, regístralo como transferencia. La frase dice algo como Mueve US$300 de tu cuenta en dólares a tu cuenta en bolívares hoy. Elige la fuente de la tasa o escribe la tuya, y Outlayr te muestra cuánto llega en la otra moneda.
+          - Si te cobraron una comisión, agrégala del lado que la pagó, incluida en el monto o aparte. La comisión cuenta como gasto. La transferencia no, así que no cuenta contra un presupuesto.
+          - Una transferencia entre dos monedas necesita cuentas en dos monedas. El plan gratis permite cuentas en dos, y Outlayr Pro en las que necesites.
+      id: as-a-transfer
+      title: Como transferencia, si el dinero sigue siendo tuyo
+    - body:
+          - Si el dinero va a la cuenta de otra persona, regístralo como gasto en la moneda en que pagaste, en una categoría como Familia. Agrega Familia desde las categorías sugeridas, o ponle el nombre que quieras.
+          - Un gasto cuenta en tus totales y en el presupuesto de su categoría, así que es el que conviene si quieres un límite mensual para lo que envías a tu familia.
+      id: as-an-expense
+      title: Como gasto, si va a otra persona
+    - body:
+          - "Registra lo que cobras como ingreso, en la categoría Sueldo. Después haz tus presupuestos en tu moneda: uno mensual en Familia para lo que envías, y uno más para el alquiler, el supermercado o lo demás que gastes. Los presupuestos pueden ser por día, semana, mes o año, y lo que registres en otra moneda cuenta con la tasa de su día."
+          - Si te pagan el 15, pon que tu mes empiece el 15 en Configuración, en Períodos de tiempo, y los presupuestos y las estadísticas corren de un día de pago al siguiente. El plan gratis incluye 2 presupuestos por categoría además del general; Outlayr Pro no tiene límite.
+      id: budget-in-what-you-earn
+      title: Presupuesto en lo que cobras
+related:
+    - /guides/multi-currency-expense-tracker
+    - /guides/budget-planner
+    - /guides/best-expense-tracker-apps-latin-america
+steps:
+    - text: Los totales, los presupuestos y los gráficos se leen en ella.
+      title: Elige la moneda en que cobras
+    - text: Una transferencia entre tus cuentas, o un gasto en una categoría como Familia.
+      title: Registra lo que envías
+    - text: Un presupuesto mensual en Familia para lo que registres ahí, y uno más para el resto.
+      title: Haz tu presupuesto en la misma moneda
+takeaways:
+    - Presupuesta en la moneda en que cobras y registra lo que envías a casa como transferencia o como gasto, en cualquiera de 165 monedas.
+    - El dinero que envías a tu propia cuenta es una transferencia y no cuenta como gasto. El que envías a otra persona es un gasto en una categoría como Familia.
+    - La comisión de una transferencia cuenta como gasto. El plan gratis permite cuentas en 2 monedas, suficiente para una cuenta en dólares y otra en bolívares.
+    - Outlayr no envía ni recibe dinero. Registra lo que envías, junto al resto de tus gastos.
