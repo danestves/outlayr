@@ -35,7 +35,7 @@ export function useFinishOnboarding() {
     const finishFirstRun = useAtomAction(finishFirstRunCommand, { onFailure }, SILENT);
     const finishAsPro = useAtomAction(finishOnboardingOfferCommand, { onFailure }, SILENT);
 
-    const finish = () => {
+    const finish = (amount?: number) => {
         if (finishing.current) {
             return;
         }
@@ -45,7 +45,11 @@ export function useFinishOnboarding() {
         if (kind === "pro") {
             finishAsPro({ db, purchased: true });
         } else if (kind === "free" && proSellable()) {
-            router.push("/onboarding/pro");
+            if (amount === undefined || amount <= 0) {
+                router.push("/onboarding/pro");
+                return;
+            }
+            router.push({ params: { amount: String(amount) }, pathname: "/onboarding/pro" });
         } else {
             finishFirstRun(db);
         }

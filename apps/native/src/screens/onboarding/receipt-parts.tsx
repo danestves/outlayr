@@ -111,6 +111,25 @@ export function ReceiptRow({
     );
 }
 
+/** The cover's quiet line: the plan's mono label and figure, on the ground instead of the paper. */
+export function QuietReceiptRow({ label, value }: { label: string; value: string }) {
+    return (
+        <View className="flex-row items-center gap-1.5 self-center" style={{ maxWidth: "100%", minWidth: 232 }}>
+            <Text className="text-fr-muted font-mono text-[13px] uppercase">{label}</Text>
+            <Text
+                className="text-fr-muted flex-1 font-mono text-[13px] opacity-40"
+                ellipsizeMode="clip"
+                numberOfLines={1}
+            >
+                {DOT_LEADER}
+            </Text>
+            <Text className="text-fr-ink shrink text-right font-mono text-[13px] tabular-nums" numberOfLines={1}>
+                {value}
+            </Text>
+        </View>
+    );
+}
+
 /** The plan's money line: the first two account names, a count for the rest, and the code. */
 export function receiptMoneyValue(names: readonly string[], code: string): string {
     const unique = [...new Set(names)];

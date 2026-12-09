@@ -60,7 +60,7 @@ export const features = {
         link: "/onboarding/pro",
         proves: "A free user can leave the Pro offer at the end of onboarding for their ledger without buying.",
         says: ["skip the paywall in onboarding", "try the free plan", "exit the upgrade screen"],
-        steps: [{ see: "Pick your Pro." }, { press: 'id="paywall-not-now"' }, { see: "Log" }],
+        steps: [{ see: "Outlayr Pro" }, { press: 'id="paywall-not-now"' }, { see: "Log" }],
     },
     "onboarding-bank": {
         link: "/onboarding/bank",

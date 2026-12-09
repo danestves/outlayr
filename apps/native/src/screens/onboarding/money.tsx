@@ -1,6 +1,4 @@
 import type { BottomSheetModal } from "@expo/ui/community/bottom-sheet";
-import Wallet01Icon from "@hugeicons-pro/core-stroke-rounded/Wallet01Icon";
-import { HugeiconsIcon } from "@hugeicons/react-native";
 import { isPerson } from "@outlayr/money/account-kind";
 import { currencyDisplayFor } from "@outlayr/money/currency";
 import * as Cause from "effect/Cause";
@@ -10,7 +8,7 @@ import { Pressable, ScrollView, View } from "react-native";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 import { useCSSVariable } from "uniwind";
 
-import { CategoryIconTile } from "@/components/category-icon-tile";
+import { AccountPickMark } from "@/components/account-pick-mark";
 import { CurrencyPickerSheet } from "@/components/currency-picker-sheet";
 import { FirstRun } from "@/components/first-run";
 import { FirstRunCheck } from "@/components/first-run-check";
@@ -24,7 +22,6 @@ import { accountPicksFor, CASH_PICK, splitByFreeLimits } from "@/domain/onboardi
 import type { AccountPick } from "@/domain/onboarding-accounts";
 import { FREE_ACCOUNTS, FREE_CURRENCIES } from "@/domain/pro-limits";
 import { useLongWait } from "@/hooks/use-long-wait";
-import { useMerchantMark } from "@/hooks/use-merchant-mark";
 import { useProConfirmed } from "@/hooks/use-pro-locked";
 import { useRegionCode } from "@/hooks/use-region-code";
 import { useTranslation } from "@/i18n/context";
@@ -37,21 +34,7 @@ import { LiveReceipt } from "./live-receipt";
 import { STEP_PROGRESS } from "./progress";
 import { receiptMoneyValue } from "./receipt-parts";
 
-const TILE = 28;
-
 const accountKey = (name: string, currency: string) => `${name}\u0000${currency}`;
-
-function PickMark({ domain, muted }: { domain: string | null; muted: string }) {
-    const uri = useMerchantMark(null, domain);
-    if (domain === null || uri === null) {
-        return (
-            <View className="items-center justify-center" style={{ height: TILE, width: TILE }}>
-                <HugeiconsIcon color={muted} icon={Wallet01Icon} size={20} />
-            </View>
-        );
-    }
-    return <CategoryIconTile color={muted} icon={null} imageUri={uri} radius={7} size={TILE} type="solid" />;
-}
 
 function PickRow({
     checked,
@@ -74,7 +57,7 @@ function PickRow({
             disabled={disabled}
             onPress={onToggle}
         >
-            <PickMark domain={pick.domain} muted={muted} />
+            <AccountPickMark domain={pick.domain} muted={muted} />
             <Text className="text-body text-fr-ink flex-1" numberOfLines={1}>
                 {pick.label}
             </Text>

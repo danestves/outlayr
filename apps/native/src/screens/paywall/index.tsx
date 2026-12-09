@@ -10,16 +10,17 @@ import type { PaywallTrigger } from "@/domain/paywall-trigger";
 import { useAccessibilityTextSize } from "@/hooks/use-accessibility-text-size";
 import { useLongWait } from "@/hooks/use-long-wait";
 import { useTranslation } from "@/i18n/context";
+import type { TranslateFn } from "@/i18n/context";
 import { openWebLink } from "@/lib/web-link";
 import { useWideScreen } from "@/navigation/screen-frame";
 
 import { BandChrome } from "./band-chrome";
-import { FeatureRow } from "./feature-rows";
+import { FeatureRow, KeepRow } from "./feature-rows";
 import { LegalRow } from "./legal-row";
 import { PaywallCta } from "./paywall-cta";
 import { BoltMark, StickerCard, StickerSync } from "./paywall-icons";
 import { PAYWALL } from "./paywall-palette";
-import type { BandCopy } from "./paywall-parts";
+import type { BandCopy, PaywallPersonal } from "./paywall-parts";
 import {
     BandGlow,
     ctaLabelOf,
@@ -48,10 +49,20 @@ const ORI_SIZE = 230;
 const MODE_ENTERING = FadeIn.duration(220).reduceMotion(ReduceMotion.System);
 const SYNC_STICKER_SIZE = 58;
 
-function Band({ copy, height, sticker }: { copy: BandCopy; height?: number; sticker: "card" | "sync" | null }) {
+function Band({
+    copy,
+    height,
+    minHeight,
+    sticker,
+}: {
+    copy: BandCopy;
+    height?: number;
+    minHeight?: number;
+    sticker: "card" | "sync" | null;
+}) {
     const insets = useSafeAreaInsets();
     return (
-        <View style={{ backgroundColor: PAYWALL.orange, height, overflow: "hidden" }}>
+        <View style={{ backgroundColor: PAYWALL.orange, height, minHeight, overflow: "hidden" }}>
             <BandGlow />
             <View
                 style={{
@@ -169,35 +180,40 @@ function Hero({ band, overlap, tiles }: { band: ReactNode; overlap: boolean; til
 
 export function Paywall({
     onLeave,
+    personal,
     trigger,
 }: {
     onLeave?: (outcome: LeaveOutcome) => void;
+    personal?: PaywallPersonal;
     trigger?: typeof PaywallTrigger.Type;
 }) {
     const flow = usePaywallFlow({ onLeave, trigger });
-    return <PaywallView flow={flow} />;
+    return <PaywallView flow={flow} personal={personal} />;
 }
 
-export function PaywallView({ flow }: { flow: PaywallFlow }) {
+function bandCopyOf(flow: PaywallFlow, offer: PaywallPersonal | undefined, t: TranslateFn): BandCopy {
+    if (flow.mode === "pro") {
+        return { eyebrow: t("pro.v2.eyebrow"), heading: t("pro.v2.pro.title"), sub: proSubline(flow, t) };
+    }
+    const banking = flow.tier === "pro_banking";
+    return {
+        eyebrow: t(banking ? "pro.v2.banking.eyebrow" : "pro.v2.eyebrow"),
+        heading: offer?.heading ?? t("pro.v2.title"),
+        sub: offer?.sub ?? t(banking ? "pro.v2.banking.sub" : "pro.v2.sub"),
+    };
+}
+
+export function PaywallView({ flow, personal }: { flow: PaywallFlow; personal?: PaywallPersonal }) {
     const t = useTranslation();
     const largeText = useAccessibilityTextSize();
     const wideScreen = useWideScreen();
     // Android keeps the stacked phone layout; the two-panel offer is drawn for the Duo.
     const wide = Platform.OS === "ios" && wideScreen && !largeText;
     const buys = flow.mode === "buy" || flow.mode === "upgrade";
+    // The status page keeps its own copy: a saved purchase is not an offer.
+    const offer = flow.mode === "pro" ? undefined : personal;
 
-    let copy: BandCopy;
-    if (flow.mode === "pro") {
-        copy = { eyebrow: t("pro.v2.eyebrow"), heading: t("pro.v2.pro.title"), sub: proSubline(flow, t) };
-    } else if (flow.tier === "pro_banking") {
-        copy = {
-            eyebrow: t("pro.v2.banking.eyebrow"),
-            heading: t("pro.v2.title"),
-            sub: t("pro.v2.banking.sub"),
-        };
-    } else {
-        copy = { eyebrow: t("pro.v2.eyebrow"), heading: t("pro.v2.title"), sub: t("pro.v2.sub") };
-    }
+    const copy = bandCopyOf(flow, offer, t);
 
     let sticker: "card" | "sync" | null = null;
     if (flow.tier === "pro_banking") {
@@ -205,8 +221,18 @@ export function PaywallView({ flow }: { flow: PaywallFlow }) {
     } else if (buys) {
         sticker = "sync";
     }
-    const fixed = buys && !largeText;
-    const band = <Band copy={copy} height={fixed ? BAND_HEIGHT : undefined} sticker={largeText ? null : sticker} />;
+    // Personal copy runs longer in some languages, so its band grows to fit and the tiles stack below it.
+    const fixed = buys && !largeText && offer === undefined;
+    // Short personal copy still clears Ori and the sticker, which sit at fixed offsets.
+    const floor = buys && !largeText && offer !== undefined ? TILE_TOP : undefined;
+    const band = (
+        <Band
+            copy={copy}
+            height={fixed ? BAND_HEIGHT : undefined}
+            minHeight={floor}
+            sticker={largeText ? null : sticker}
+        />
+    );
     const tiers = buys ? flow.tiers : [];
     const overlap = fixed && tiers.length > 0;
     const tiles = tiers.map((tier) => (
@@ -223,12 +249,15 @@ export function PaywallView({ flow }: { flow: PaywallFlow }) {
     ));
     const hero = <Hero band={band} overlap={overlap} tiles={tiles} />;
 
+    const keep = offer?.keep;
+    const rows = rowsOf(flow.tier).filter((row) => row.title !== "pro.v2.row.accounts" || keep === undefined);
     const body =
         flow.mode === "pro" ? (
             <ProStatusBody flow={flow} />
         ) : (
             <View style={{ gap: 14 }}>
-                {rowsOf(flow.tier).map((row) => (
+                {keep === undefined ? null : <KeepRow detail={keep.detail} domains={keep.domains} title={keep.title} />}
+                {rows.map((row) => (
                     <FeatureRow detail={row.detail} icon={row.icon} key={row.title} title={row.title} />
                 ))}
             </View>

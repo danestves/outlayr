@@ -10,17 +10,19 @@ import type { SignInProvider } from "@/lib/provider-sign-in";
 import type { ProviderSignIn } from "@/lib/use-provider-sign-in";
 
 /** Each root stack group declares its own copy of the email flow, so the caller names the one it can reach. */
-export type EmailSignInRoute = "/auth/email" | "/settings/email";
+export type EmailSignInRoute = "/auth/email" | "/onboarding/email" | "/settings/email";
 
 export function ProviderSignInButtons({
     busy,
     disabled = false,
     emailRoute,
+    onEmail,
     start,
 }: {
     busy: SignInProvider | null;
     disabled?: boolean;
     emailRoute?: EmailSignInRoute;
+    onEmail?: () => void;
     start: ProviderSignIn["start"];
 }) {
     const blocked = disabled || busy !== null;
@@ -41,7 +43,13 @@ export function ProviderSignInButtons({
                 />
             ) : null}
             {emailRoute === undefined ? null : (
-                <EmailSignInButton disabled={blocked} onPress={() => router.push(emailRoute)} />
+                <EmailSignInButton
+                    disabled={blocked}
+                    onPress={() => {
+                        onEmail?.();
+                        router.push(emailRoute);
+                    }}
+                />
             )}
         </View>
     );

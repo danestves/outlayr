@@ -1,9 +1,10 @@
 import * as Cause from "effect/Cause";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useRef } from "react";
 
 import { useDatabase } from "@/contexts/local-data-context";
 import { useRevenueCat } from "@/contexts/revenuecat-context";
+import { numpadToNumber } from "@/domain/numpad";
 import { useTranslation } from "@/i18n/context";
 import { notifyFailure } from "@/lib/notify";
 import { posthog } from "@/lib/posthog";
@@ -16,6 +17,7 @@ import { markPaywallSeenCommand } from "@/state/settings-flow-commands";
 import { useAtomAction } from "@/state/use-atom-action";
 
 import { useOnboardingBankDue } from "./bank";
+import { useOnboardingPaywallPersonal } from "./use-paywall-personal";
 
 export function OnboardingPro() {
     const db = useDatabase();
@@ -23,6 +25,8 @@ export function OnboardingPro() {
     const t = useTranslation();
     const isPro = useRevenueCat().kind === "pro";
     const markSeen = useAtomAction(markPaywallSeenCommand, {}, SILENT);
+    const { amount: rawAmount } = useLocalSearchParams<{ amount?: string }>();
+    const personal = useOnboardingPaywallPersonal(numpadToNumber(rawAmount ?? ""));
     // Continue and the purchase callback can both land; a second run would create the waiting accounts twice.
     const finishing = useRef(false);
     const finish = useAtomAction(
@@ -60,5 +64,5 @@ export function OnboardingPro() {
         posthog?.capture("paywall_viewed", { trigger: "onboarding" });
         markSeen(db);
     });
-    return <Paywall onLeave={leave} trigger="onboarding" />;
+    return <Paywall onLeave={leave} personal={personal} trigger="onboarding" />;
 }
