@@ -80,7 +80,9 @@ showTheme();
 
 const languageSelect = document.querySelector<HTMLSelectElement>("[data-language-select]");
 languageSelect?.addEventListener("change", () => {
-    location.pathname = languageSelect.value;
+    const page = new URL(location.origin);
+    page.pathname = languageSelect.value;
+    location.assign(page);
 });
 
 function watchSections() {
