@@ -1,7 +1,7 @@
 title: "Cómo llevar la cuenta de Netflix, Spotify y todo lo que te cobran cada mes"
-lead: "Para llevar la cuenta de Netflix, Spotify y todo lo que te cobran cada mes, haz una lista de cada cobro que se repite con su monto, su moneda y su día de cobro, y súmala. Un plan anual cuenta como su precio entre 12. Outlayr lleva esa lista gratis: registra cada suscripción el día que te cobra, suma cuánto te cuestan al mes tus suscripciones y pagos fijos, y te avisa antes del siguiente cobro."
+lead: "Para llevar la cuenta de Netflix, Spotify y todo lo que te cobran cada mes, haz una lista de cada cobro que se repite con su monto, su moneda y su día de cobro, y súmala. Un plan anual cuenta como su precio entre 12. Outlayr lleva esa lista gratis: registra cada suscripción el día que te cobra, suma cuánto te cuestan al mes tus suscripciones y pagos fijos, y puede avisarte antes del siguiente cobro."
 meta:
-    description: "Cómo llevar la cuenta de Netflix, Spotify y todo lo que te cobran cada mes: dónde encontrar cada cobro, cómo sumarlo y una app gratis que te avisa antes de cada uno."
+    description: "Cómo llevar la cuenta de Netflix, Spotify y todo lo que te cobran cada mes: dónde encontrar cada cobro, cómo sumarlo y una app gratis que te puede avisar antes."
     title: "Cómo llevar la cuenta de Netflix, Spotify y tus cobros del mes"
 facts:
     - label: Se repite
@@ -19,7 +19,7 @@ facts:
     - label: Plan gratis
       text: Las suscripciones, los avisos y Próximos son gratis
 faq:
-    - answer: "Haz una lista con cada cobro que se repite: Netflix, Spotify, iCloud, el plan del celular y lo demás, con su monto, su moneda y el día en que te cobra. Súmala, y cuenta cada plan anual como su precio entre 12. Para encontrarlos todos, revisa dos meses del estado de cuenta de tu tarjeta y la lista de suscripciones de tu Apple ID o de Google Play. Outlayr lleva esa lista gratis y te avisa antes de cada cobro."
+    - answer: "Haz una lista con cada cobro que se repite: Netflix, Spotify, iCloud, el plan del celular y lo demás, con su monto, su moneda y el día en que te cobra. Súmala, y cuenta cada plan anual como su precio entre 12. Para encontrarlos todos, revisa dos meses del estado de cuenta de tu tarjeta y la lista de suscripciones de tu cuenta de Apple o de Google Play. Outlayr lleva esa lista gratis y puede avisarte antes de cada cobro."
       question: ¿Cómo llevo la cuenta de Netflix, Spotify y todo lo que me cobran cada mes?
     - answer: Sí. Agrega una suscripción una vez con la frecuencia con que se repite, y Outlayr registra cada cobro en su día. Próximos muestra los próximos cobros y cuánto cuestan al mes.
       question: ¿Outlayr puede controlar mis suscripciones?
@@ -40,7 +40,7 @@ more:
     - body:
           - "Revisa los últimos dos meses del estado de cuenta de tu tarjeta y anota todo cobro que se repita. Los planes anuales solo aparecen una vez al año, así que busca también en el último año los cobros de Apple, Google, Amazon y Microsoft."
           - "En el iPhone, abre Configuración, toca tu nombre y luego Suscripciones. En Android, abre Google Play, toca tu foto y luego Pagos y suscripciones. Ahí están las que pagas por la tienda, que a veces no dicen el nombre del servicio en el estado de cuenta."
-          - "Por cada una, anota el monto, la moneda y el día del mes en que te cobra. Si te cobran en dólares y cobras en otra moneda, anótala en dólares: el monto en tu moneda cambia con la tasa."
+          - "Por cada una, anota el monto, la moneda y el día del mes en que te cobra. Si te cobran en dólares y tu moneda es otra, anótalo en dólares: el monto en tu moneda cambia con la tasa."
       id: find
       title: Dónde encontrar todo lo que te cobran
 steps:

@@ -1,5 +1,5 @@
 title: "Cómo llevar el control de tus cuotas de Cashea y pagarlas"
-lead: "Para llevar el control de tus cuotas de Cashea, anota por cada compra el monto de cada cuota y su fecha: vencen cada 14 días desde el día de la compra, después de una inicial. La app de Cashea te las muestra en Mis Compras y en el calendario, pero solo las de Cashea. Para verlas junto al resto de tus gastos, con un aviso el día antes de cada pago, regístralas en una app de gastos como Outlayr. Cada cuota la pagas en la app de Cashea con Pago Móvil, transferencia o depósito, y luego la reportas con su referencia."
+lead: "Para llevar el control de tus cuotas de Cashea, anota por cada compra el monto de cada cuota y su fecha: vencen cada 14 días desde el día de la compra, después de una inicial. La app de Cashea te las muestra en Mis Compras y en el calendario, pero solo las de Cashea. Para verlas junto al resto de tus gastos, con un aviso el día antes de cada pago si lo activas, regístralas en una app de gastos como Outlayr. Cada cuota la pagas en la app de Cashea con Pago Móvil, transferencia o depósito, y luego la reportas con su referencia."
 meta:
     description: "Cómo llevar el control de las cuotas de Cashea: qué anotar de cada compra, cuándo vence cada cuota, cómo pagarla y reportarla, y cuánto cuesta un atraso."
     title: "Cómo llevar el control de las cuotas de Cashea"
@@ -35,7 +35,7 @@ facts:
       source: https://intercom.help/cashea/es/articles/8526833-atraso-y-periodo-de-gracia
       text: 2 días de gracia, luego $4 por cada cuota vencida, y tu línea de compra queda bloqueada hasta que pagues
 faq:
-    - answer: "Anota cada compra con su inicial, el monto de cada cuota y la fecha en que vence. Las cuotas vencen cada 14 días desde el día de la compra. Antes de comprar otra cosa, suma lo que vence en los próximos 14 días. En la app de Cashea las ves en Mis Compras y en el calendario. En Outlayr las ves junto a tus otros gastos, con un aviso el día antes de cada una."
+    - answer: "Anota cada compra con su inicial, el monto de cada cuota y la fecha en que vence. Las cuotas vencen cada 14 días desde el día de la compra. Antes de comprar otra cosa, suma lo que vence en los próximos 14 días. En la app de Cashea las ves en Mis Compras y en el calendario. En Outlayr las ves junto a tus otros gastos, con un aviso el día antes de cada una si lo activas."
       question: ¿Cómo llevo el control de mis cuotas de Cashea?
     - answer: En la app de Cashea. Toca Mis Compras o el calendario de abajo, elige la cuota en Próximos pagos o Pagar, y paga con uno de los métodos que te muestra la app, a la cuenta que te muestra. Después toca Ya pagué, escribe la fecha, el monto y el número de referencia, y sube una foto del comprobante.
       question: ¿Cómo pago una cuota de Cashea?
@@ -88,4 +88,4 @@ takeaways:
     - "Para llevar el control de tus cuotas de Cashea, anota por cada compra el monto de cada cuota y su fecha: vencen cada 14 días desde la compra. Antes de comprar otra cosa, suma lo que vence en los próximos 14 días."
     - Cada cuota la pagas desde la app de Cashea con Pago Móvil, transferencia o depósito, solo a la cuenta que te muestra la app, y luego tocas Ya pagué.
     - Después de 2 días de gracia, Cashea cobra $4 por cada cuota atrasada y bloquea tu línea de compra hasta que pagues.
-    - Outlayr lleva la inicial, cada cuota y cualquier recargo junto a tus otros gastos, con un aviso el día antes de cada una. No está afiliada a Cashea.
+    - Outlayr lleva la inicial, cada cuota y cualquier recargo junto a tus otros gastos, con un aviso el día antes de cada una si lo activas. No está afiliada a Cashea.
