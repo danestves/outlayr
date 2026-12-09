@@ -11,9 +11,10 @@ This is an engineering checklist, not legal advice. When a case isn't clearly co
 
 ## What we promised
 
-Since 27 November 2026, Privacy `## Changes` and Terms `## Changes to these terms` promise:
+Since 9 December 2026, Privacy `## Changes` and Terms `## Changes to these terms` promise:
 
-- **Notice:** a change to what we already collect, who receives it, how we use it, how long we keep it, or people's rights and obligations is shown in the app and emailed, and takes effect the day the email goes out. There is no notice window. Privacy caps these emails at one a month, unless a change can't wait, such as a security problem or a legal requirement.
+- **Notice:** a change to what we already collect, who receives it, how we use it, how long we keep it, or people's rights and obligations is shown in the app and emailed before it takes effect. The notice names the day, never earlier than the day the email goes out. Privacy caps these emails at one a month, unless a change can't wait, such as a security problem or a legal requirement.
+- **Analytics by kind:** the Privacy analytics item lists kinds of events. A new event that fits a listed kind and carries only the kinds of detail the item already describes is **NOTHING**. A new kind of event or detail, or anything on the never list, needs notice.
 - **New optional features:** described in the policy from the day they ship, explained in the app on first use, and listed in the next email.
 - **A different use of existing data:** ask in the app first.
 - **Corrections:** a fix to a wrong statement applies right away and is listed in the next email.
@@ -47,7 +48,7 @@ Take the first row that matches:
 | **DOCS MISSING** | Any question above is yes, but the documents don't say it yet. | Update privacy or terms in en, de, es, fr and pt, then check again. |
 | **CONSENT, THEN EMAIL** | Data goes to a new third party or AI provider, or data already collected gets a materially different use. New features sending a new kind of data to an allowed AI provider: ask Daniel whether the existing permission covers it. A new host or other processor taking over an existing job, with the same data and purpose, is **EMAIL** instead, unless it is an AI provider: the in-app permission names those, so a replacement needs that permission first. | Ask in the app before the data flows, and don't apply the change to old data without that permission. Email alone isn't enough. Then follow **EMAIL**. |
 | **ADVANCE NOTICE** | Pro loses something material (Terms: "in advance"), or Outlayr or Pro is shutting down (Terms: try for 30 days). | Tell Daniel the required lead time before scheduling. Then follow **EMAIL**. |
-| **EMAIL** | Any other change that needs notice under the promises above. | Add a `POLICY_NOTICES` entry to the next monthly email, dated the UTC day it goes out, and follow [the runbook](../../../docs/operations/policy-change.md). |
+| **EMAIL** | Any other change that needs notice under the promises above. | Add a `POLICY_NOTICES` entry to the next monthly email, dated a UTC day after the send, and follow [the runbook](../../../docs/operations/policy-change.md). |
 | **NEXT EMAIL** | A new optional feature, or a fix to a wrong statement. A serious correction goes to **ASK DANIEL**. | Update the documents and `LEGAL_DAYS` now, and add it to the next monthly email. Don't send one for it alone. |
 | **SITE ONLY** | A change with a new effective date that isn't material, such as clearer wording that changes no practice, or a better free plan. If in doubt, it's **EMAIL**. | Update the date in the documents and `LEGAL_DAYS`, with no `POLICY_NOTICES` entry. |
 | **NOTHING** | Typos, formatting, or a translation fix with the same meaning, or no effect on either document. | Keep the effective date as it is. Say why in the PR's legal line. |
@@ -58,7 +59,7 @@ A store-managed price rise on an existing subscription is handled by the store, 
 
 These traps come from how the notice code works:
 
-- **The effective date is the send day.** `effectiveAtMs` is UTC midnight of the UTC day the send starts, and Caracas evenings are already the next day in UTC. The gates only read the clock, and the web app deploys on merge, so merge after that midnight, then deploy the backend and run the send right away. Merging earlier opens the gates at midnight, before the email. If the send slips to another day, move the date before anything goes out. **ADVANCE NOTICE** is the one exception: its email goes out ahead, with the later effective date it promises.
+- **The effective date comes after the send.** Pick `effectiveAtMs` as a UTC midnight a few days ahead, and send before it; Caracas evenings are already the next day in UTC. The gates only read the clock, so merge and deploy whenever, then send, and the gates open on that date by themselves. The sheet shows "Takes effect" with the date from the deploy on. If the send slips to that day or later, move the date before anything goes out. **ADVANCE NOTICE** works the same way with the longer lead time it promises.
 - **One email a month.** Check `mailState.notices` or ask Daniel when the last one went out. A second email inside a month needs a reason that can't wait.
 - **A date freezes once it's emailed.** Emails dedupe on `<document>:<effectiveAtMs>`, and the sheet compares dates. Anything added to a sent notice misses everyone already emailed and everyone who tapped Got it, so it needs a new date.
 - **Only the latest day gets emailed.** `notifyPolicy` sends only notices with the newest `effectiveAtMs`. Dating a newer notice first means an unsent older one never goes out, so send it first or move its changes into the newer one.
