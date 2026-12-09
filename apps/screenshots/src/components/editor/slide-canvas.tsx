@@ -765,6 +765,7 @@ function getLandscapeRects(
   cW: number,
   cH: number,
   fa: number,
+  lowCaptionY = 0.74,
 ): LayoutRects | null {
   const topCaption = { x: cW * 0.06, y: cH * 0.06, width: cW * 0.88, height: cH * 0.18, align: "center" as const };
   switch (layout) {
@@ -780,8 +781,8 @@ function getLandscapeRects(
       const w = cW * 0.82;
       const h = w / fa;
       return {
-        caption: { ...topCaption, y: cH * 0.64 },
-        device: { x: (cW - w) / 2, y: cH * 0.59 - h, width: w, height: h },
+        caption: { ...topCaption, y: cH * lowCaptionY },
+        device: { x: (cW - w) / 2, y: cH * (lowCaptionY - 0.05) - h, width: w, height: h },
       };
     }
     case "split-landscape": {
@@ -907,7 +908,7 @@ function getSlideGeometry(slide: Slide, device: Device, orientation: Orientation
   // The landscape iPad composes like the Duo landscape decks: caption across the
   // top, device as the hero, Hero bleeding off the bottom.
   const light = lightFrameFor(device, orientation, sceneOf(scene));
-  const landscape = duo ?? (device === "ipad-landscape" ? getLandscapeRects(slide.layout, cW, cH, light?.aspect ?? frameAspect) : null);
+  const landscape = duo ?? (device === "ipad-landscape" ? getLandscapeRects(slide.layout, cW, cH, light?.aspect ?? frameAspect, 0.64) : null);
   const defaults = landscape || getDefaultRects(
     slide.layout, cW, cH, frameAspect, fwFrac, fwSmallFrac,
     CONTAINED_DEVICES.has(device),
