@@ -186,6 +186,9 @@ export function SiteFooter({ path }: { path: string }) {
                     <p className="ld-foot-legal ld-r" style={{ "--i": "2" }}>
                         {footer.owners}
                     </p>
+                    <p className="ld-foot-legal ld-r" style={{ "--i": "3" }}>
+                        {footer.notAffiliated}
+                    </p>
                 </div>
             </div>
             <div className="ld-wrap ld-wordmark-wrap" data-reveal="group">
