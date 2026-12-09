@@ -10,7 +10,7 @@ import type { AstroIntegration } from "astro";
 const COMPRESSIBLE = "**/*.{css,js,json,svg,txt,xml}";
 const RESVG = "@resvg/resvg-js";
 
-// Past these, Google cuts the title or description in results.
+// Google cuts snippets by width, not count; these limits keep most results whole.
 const TITLE_MAX = 65;
 const DESCRIPTION_MAX = 165;
 const TITLE = /<title>([^<]*)<\/title>/u;

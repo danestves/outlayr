@@ -1,7 +1,7 @@
 title: Verknüpft Outlayr meine Bank?
 lead: Nur wenn du es willst. Mit Pro + Banking kannst du Konten bei Banken in den USA und Kanada über Stripe verknüpfen. Ein Pro, das vor dem 30. November 2026 gekauft wurde, und ein Bank-Sync-Add-on, das vor dem 1. Dezember 2026 gekauft wurde, behalten ebenfalls verknüpfte Banken. Outlayr sieht deinen Bank-Login nie und legt Transaktionen als Einträge in deinem synchronisierten Haushaltsbuch ab. Ohne Verknüpfung erfasst du deine Käufe selbst oder importierst eine Datei. {{productDefinition}}
 meta:
-    description: Bankverknüpfung ist optional und braucht Pro + Banking, ein früheres Pro oder Bank-Sync-Add-on. Ohne Bank erfasst du Käufe selbst oder importierst CSV und PDF.
+    description: Bankverknüpfung ist optional und braucht Pro + Banking, ein früheres Pro oder früheres Bank-Sync-Add-on. Sonst erfasst du Käufe selbst oder importierst CSV und PDF.
     title: Verknüpft Outlayr mein Bankkonto?
 faq:
     - answer: Deine Einträge werden zuerst auf deinem Handy gespeichert. Sie erreichen die Server von Outlayr nur, wenn du dich anmeldest und die Synchronisierung aktivierst oder eine Funktion nutzt, die den Server braucht, etwa Spracheingabe oder Belegscan.
