@@ -53,6 +53,24 @@ const IOS_DEPLOYMENT_TARGET = "18.0";
 
 const ALTERNATE_ICONS = ["OutlayrInk", "OutlayrHairline", "OutlayrMono", "OutlayrEmboss"];
 
+const ALTERNATE_IMAGE_ICONS = [
+    "OutlayrOri",
+    "OutlayrOriPeek",
+    "OutlayrOriShades",
+    "OutlayrOriAstronaut",
+    "OutlayrOriCoin",
+    "OutlayrOriMacaw",
+    "OutlayrOriNap",
+    "OutlayrOriHoliday",
+    "OutlayrArepa",
+    "OutlayrCoffee",
+    "OutlayrPiggy",
+    "OutlayrSushi",
+    "OutlayrPlanet",
+    "OutlayrReceipt",
+    "OutlayrBalloon",
+];
+
 const WIDGETS = [
     {
         description: "Today's spending, and one tap to add an entry.",
@@ -536,6 +554,7 @@ const getConfig = ({ config }: ConfigContext): ExpoConfig => ({
             "./plugins/with-alternate-icons.ts",
             {
                 icons: ALTERNATE_ICONS.map((name) => `./assets/${name}.icon`),
+                images: ALTERNATE_IMAGE_ICONS.map((name) => `./assets/app-icons/${name}.png`),
             },
         ],
         "./plugins/with-android-capture.ts",
