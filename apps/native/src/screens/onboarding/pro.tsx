@@ -4,7 +4,6 @@ import { useRef } from "react";
 
 import { useDatabase } from "@/contexts/local-data-context";
 import { useRevenueCat } from "@/contexts/revenuecat-context";
-import { proSellable } from "@/hooks/use-pro-locked";
 import { useTranslation } from "@/i18n/context";
 import { notifyFailure } from "@/lib/notify";
 import { posthog } from "@/lib/posthog";
@@ -17,11 +16,6 @@ import { markPaywallSeenCommand } from "@/state/settings-flow-commands";
 import { useAtomAction } from "@/state/use-atom-action";
 
 import { useOnboardingBankDue } from "./bank";
-
-/** The offer closes onboarding only for someone this build can sell to who is not Pro yet. */
-export function useOnboardingOfferDue(): boolean {
-    return useRevenueCat().kind === "free" && proSellable();
-}
 
 export function OnboardingPro() {
     const db = useDatabase();

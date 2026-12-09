@@ -2,7 +2,7 @@ import Camera01Icon from "@hugeicons-pro/core-stroke-rounded/Camera01Icon";
 import Wallet01Icon from "@hugeicons-pro/core-stroke-rounded/Wallet01Icon";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import type { IconSvgElement } from "@hugeicons/react-native";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { Button } from "panelui-native/components/button";
 import { useState } from "react";
 import { ScrollView, useWindowDimensions, View } from "react-native";
@@ -43,6 +43,16 @@ function captureDoor(door: Door) {
 }
 
 export function OnboardingFirstEntry() {
+    const seed = useLocalSearchParams<FirstEntrySeed & { scanned?: string }>();
+    // A scan that saved the expense returns here only to move on, so Back from Spend skips this form.
+    if (seed.scanned === "1") {
+        return <Redirect href="/onboarding/spend" />;
+    }
+    // A scan hands its draft back through these params, so the form starts over from it.
+    return <FirstEntryStep key={`${seed.amount}|${seed.categoryId}|${seed.merchant}`} seed={seed} />;
+}
+
+function FirstEntryStep({ seed }: { seed: FirstEntrySeed }) {
     const db = useDatabase();
     const router = useRouter();
     const t = useTranslation();
@@ -50,7 +60,6 @@ export function OnboardingFirstEntry() {
     const colors = useColors();
     const currency = useGlobalCurrency(db);
     const categories = useCategoriesByNamespace(db, false);
-    const seed = useLocalSearchParams<FirstEntrySeed>();
     const doors = useFirstLineDoors();
     const gate = useAiGate();
     const [step, setStep] = useState<"amount" | "category">("amount");

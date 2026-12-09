@@ -90,7 +90,7 @@ function ScanEntry() {
         saveScanFirstEntryCommand,
         {
             onFailure: (cause) => console.error("Marking the scanned first entry failed", Cause.squash(cause)),
-            onSettled: () => router.replace("/onboarding/spend"),
+            onSettled: () => router.dismissTo({ params: { scanned: "1" }, pathname: "/onboarding/first-entry" }),
         },
         SILENT
     );
@@ -98,7 +98,7 @@ function ScanEntry() {
         <View className="pt-safe bg-background flex-1">
             <ScanFlowScreen
                 limitFallback={{ label: t("onboarding.firstEntry.type"), onPress: typeInstead }}
-                onNeedsForm={(draft) => router.replace(firstEntryHref(draft, currency))}
+                onNeedsForm={(draft) => router.dismissTo(firstEntryHref(draft, currency))}
                 onSaved={() => recordSaved(db)}
             />
         </View>

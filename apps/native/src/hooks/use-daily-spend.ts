@@ -16,8 +16,6 @@ import { daysInMonthPeriod } from "@/domain/daily-allowance";
 import { startOfLocalDay } from "@/domain/local-day";
 
 export interface DailySpend {
-    amount: number;
-    currency: string;
     perDay: number;
     periodEnd: Date;
     spentToday: number;
@@ -48,8 +46,6 @@ export function useDailySpend(db: Database, amount: number): DailySpend {
     const perDay = figures.leftover < 0 ? 0 : leftPerDay(figures.leftover, figures.window, now);
 
     return {
-        amount: Math.abs(amount),
-        currency,
         perDay,
         periodEnd: addDays(periodStart, days - 1),
         spentToday: spentForMain(contributions, new Date(startOfLocalDay(nowMs)), now),

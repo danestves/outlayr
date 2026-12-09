@@ -105,7 +105,8 @@ export function OnboardingMoney() {
     const isHeld = (pick: AccountPick) => heldKeys.has(accountKey(pick.label, pick.currency));
     const picks = accountPicksFor(region, code, t("onboarding.accounts.cash"));
     const [picked, setPicked] = useState<ReadonlySet<string>>(
-        () => new Set([CASH_PICK, ...waitingBefore.map((pick) => pick.id)])
+        // Cash is only the first visit's default: an edit from the plan must not bring back a Cash they skipped.
+        () => new Set([...(editing ? [] : [CASH_PICK]), ...waitingBefore.map((pick) => pick.id)])
     );
     const [hop, setHop] = useState(0);
     const [saving, setSaving] = useState(false);

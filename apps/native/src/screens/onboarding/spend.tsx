@@ -24,7 +24,7 @@ import { numberToNumpad, numpadToNumber } from "@/domain/numpad";
 import { nextAfterSpend } from "@/domain/onboarding-steps";
 import { useDailySpend } from "@/hooks/use-daily-spend";
 import { useLanguage, useTranslation } from "@/i18n/context";
-import { useOnMount } from "@/lib/lifecycle";
+import { useOnChange, useOnMount } from "@/lib/lifecycle";
 import { trackOnboarding } from "@/lib/onboarding-events";
 
 import { LiveReceipt } from "./live-receipt";
@@ -45,6 +45,10 @@ export function OnboardingSpend() {
     const { amount: rawAmount, edit } = useLocalSearchParams<{ amount?: string; edit?: string }>();
     const editing = edit === "1";
     const [value, setValue] = useState(() => numberToNumpad(numpadToNumber(rawAmount ?? ""), minorUnitsFor(currency)));
+    // A figure typed in the old currency must not come back here after the plan changes it.
+    useOnChange([currency], () => {
+        setValue("");
+    });
     const amount = numpadToNumber(value);
     const daily = useDailySpend(db, amount);
     const symbol = symbolPrefix(currencySymbol(currency));
