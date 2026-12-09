@@ -77,7 +77,7 @@ async function respond(req: IncomingMessage, res: ServerResponse) {
     try {
         await answer(req, res);
     } catch (error) {
-        console.error(`Could not answer ${req.url}`, error);
+        console.error("Could not answer %s", req.url, error);
         if (!res.headersSent) {
             res.statusCode = 500;
         }

@@ -79,7 +79,9 @@ subscribeTheme(showTheme);
 showTheme();
 
 const languageSelect = document.querySelector<HTMLSelectElement>("[data-language-select]");
-languageSelect?.addEventListener("change", () => location.assign(languageSelect.value));
+languageSelect?.addEventListener("change", () => {
+    location.pathname = languageSelect.value;
+});
 
 function watchSections() {
     const links = document.querySelectorAll<HTMLElement>("[data-section]");
