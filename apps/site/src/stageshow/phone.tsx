@@ -163,7 +163,7 @@ export function Phone({ width, frame: asked = 'pro', time = '9:41', island, stat
       {(bands || frame === 'outline') && outline && (
         <svg className="ss-phone__bands" width="100%" height="100%" aria-hidden>
           <defs>
-            {/* Bands share one 1.7 KB outline. Its id names the shape, so a phone from a fragment reuses it safely */}
+            {/* Bands share one 1.7 KB outline. Its id names the shape, so phones of one size repeat it on purpose and any copy resolves right */}
             <path id={edgeId} d={outline} />
             <linearGradient id={`${id}-band`} x1="0.2" y1="0" x2="0.8" y2="1">
               {[0, 0.22, 0.48, 0.74, 1].map((o, i) => (

@@ -4,7 +4,7 @@ import { hasKey } from "./has-key";
 
 export type PageRef = `/${string}`;
 
-/** The phone apps' languages, kept in step with apps/native/intlayer.config.ts. */
+/** The phone apps' languages; apps/native ships plain es and pt, which serve Latin America and Brazil. */
 export const APP_LANGUAGES = ["en", "de", "es-419", "es-ES", "fr", "pt-BR", "pt-PT"] as const;
 /** The web app adds these, per apps/app/intlayer.config.ts; this site publishes no page in them. */
 export const WEB_APP_LANGUAGES = [...APP_LANGUAGES, "it", "nl", "ja", "ko"] as const;
@@ -163,13 +163,14 @@ export const HELP_PUBLISHED = new Date(Date.UTC(2026, 10, 17));
 export const HELP_UPDATED = new Date(Date.UTC(2026, 10, 17));
 
 // Docker builds exclude .git, so these come from each route's and dictionary's last commit and are bumped by hand.
+// The deploy pings IndexNow only for pages whose date moved.
 export const PAGES_UPDATED = {
-    "/": new Date(Date.UTC(2026, 11, 2)),
+    "/": new Date(Date.UTC(2026, 11, 9)),
     "/about": new Date(Date.UTC(2026, 11, 5)),
     "/brand": new Date(Date.UTC(2026, 11, 5)),
-    "/faq": new Date(Date.UTC(2026, 11, 5)),
+    "/faq": new Date(Date.UTC(2026, 11, 9)),
     "/open": new Date(Date.UTC(2026, 10, 19)),
-    "/pricing": new Date(Date.UTC(2026, 11, 5)),
+    "/pricing": new Date(Date.UTC(2026, 11, 9)),
     "/support": new Date(Date.UTC(2026, 10, 21)),
     "/tools": new Date(Date.UTC(2026, 11, 5)),
 } as const;

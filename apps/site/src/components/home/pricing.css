@@ -550,7 +550,7 @@ button.ld-receipt-line:hover {
     color: var(--color-tint);
 }
 
-.ld-plain {
+.ld-twocol > .ld-plain {
     padding-top: 24px;
 }
 
