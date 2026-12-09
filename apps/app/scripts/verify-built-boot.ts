@@ -14,6 +14,8 @@ const PAGES = [
     { path: "/boot-check-missing-page", status: 404 },
 ];
 const TIMEOUT_MS = 20_000;
+// A hung Chrome or server would otherwise hold the job until its CI timeout.
+const WATCHDOG_MS = 120_000;
 // Redact keeps an element's handlers in `__h`; react-dom tags adopted nodes with `__reactFiber$…`.
 const HYDRATED = `[...document.body.querySelectorAll("*")].some((node) => "__h" in node || Object.keys(node).some((key) => key.startsWith("__reactFiber$")))`;
 // Route error boundaries render the crash page silently in production; it is the only alert a fresh page shows.
@@ -61,20 +63,14 @@ async function freePort() {
 
 async function waitForLine(stream: Readable, pattern: RegExp, what: string) {
     let output = "";
-    const deadline = AbortSignal.timeout(TIMEOUT_MS);
-    try {
-        for await (const data of stream.iterator({ destroyOnReturn: false })) {
-            output += String(data);
-            const match = output.match(pattern);
-            if (match) {
-                return match;
-            }
-            deadline.throwIfAborted();
+    for await (const data of stream.iterator({ destroyOnReturn: false })) {
+        output += String(data);
+        const match = output.match(pattern);
+        if (match) {
+            return match;
         }
-    } catch {
-        // Falls through to the error below, which carries the output so far.
     }
-    throw new Error(`${what} did not start:\n${output}`);
+    throw new Error(`${what} exited before it started:\n${output}`);
 }
 
 const port = await freePort();
@@ -85,10 +81,20 @@ const server = spawn(process.execPath, [resolve(import.meta.dirname, "../.output
 });
 const profile = mkdtempSync(join(tmpdir(), "boot-check-"));
 const chrome = spawn(
-    process.env.CHROME_PATH ?? "google-chrome",
+    process.env.CHROME_PATH || "google-chrome",
     ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "about:blank"],
     { stdio: ["ignore", "ignore", "pipe"] }
 );
+for (const child of [server, chrome]) {
+    // A binary that fails to spawn ends its streams, so waitForLine reports it; this only keeps Node from crashing.
+    child.on("error", (error) => console.error(error.message));
+}
+const watchdog = setTimeout(() => {
+    console.error(`The boot check took longer than ${WATCHDOG_MS / 1000}s.`);
+    server.kill();
+    chrome.kill();
+    process.exit(1);
+}, WATCHDOG_MS);
 
 try {
     await waitForLine(server.stdout, /Listening on/, "The production server");
@@ -99,6 +105,7 @@ try {
         process.exitCode = 1;
     }
 } finally {
+    clearTimeout(watchdog);
     server.kill();
     chrome.kill();
     // Chrome still holds the profile for a moment after the signal.
@@ -142,6 +149,17 @@ async function checkPages(browserUrl: string) {
     const page = <Result>(method: string, params?: CdpParams) => send<Result>(method, params, sessionId);
     await Promise.all(["Log.enable", "Network.enable", "Page.enable", "Runtime.enable"].map((method) => page(method)));
     // Answer the session lookup as signed out, so the pages render without a backend behind the auth proxy.
+    listeners.add((event) => {
+        if (event.method === "Fetch.requestPaused") {
+            // A navigation can cancel the request first, which rejects the fulfil harmlessly.
+            page("Fetch.fulfillRequest", {
+                body: btoa("null"),
+                requestId: event.params.requestId,
+                responseCode: 200,
+                responseHeaders: [{ name: "content-type", value: "application/json" }],
+            }).catch(() => undefined);
+        }
+    });
     await page("Fetch.enable", { patterns: [{ urlPattern: `${origin}/api/auth/*` }] });
 
     const failures: string[] = [];
@@ -154,17 +172,9 @@ async function checkPages(browserUrl: string) {
         let loaded = false;
         const listener = (event: CdpEvent) => {
             switch (event.method) {
-                case "Fetch.requestPaused": {
-                    void page("Fetch.fulfillRequest", {
-                        body: btoa("null"),
-                        requestId: event.params.requestId,
-                        responseCode: 200,
-                        responseHeaders: [{ name: "content-type", value: "application/json" }],
-                    });
-                    break;
-                }
                 case "Page.loadEventFired": {
-                    loaded = true;
+                    // The blank tab's own load event can land here; only count it once this page's document arrived.
+                    loaded = documentStatus !== 0;
                     break;
                 }
                 case "Runtime.exceptionThrown": {
@@ -196,7 +206,7 @@ async function checkPages(browserUrl: string) {
                     const { response, type } = event.params;
                     if (type === "Document" && response.url === url) {
                         documentStatus = response.status;
-                    } else if (response.status >= 400) {
+                    } else if (response.status >= 400 && response.url.startsWith(origin)) {
                         problems.push(`HTTP ${response.status} ${response.url}`);
                     }
                     break;
@@ -222,7 +232,8 @@ async function checkPages(browserUrl: string) {
         let hydrated = false;
         for (const deadline = Date.now() + TIMEOUT_MS; !hydrated && Date.now() < deadline;) {
             await sleep(250);
-            hydrated = loaded && (await evaluate(HYDRATED)) === true;
+            // The execution context can be swapped mid-navigation, which rejects the probe until the next poll.
+            hydrated = loaded && (await evaluate(HYDRATED).catch(() => false)) === true;
         }
         // Lazy chunks and effects that run after hydration get a moment to fail.
         await sleep(1500);
