@@ -1,4 +1,3 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import { ConvexError } from "convex/values";
 import * as Console from "effect/Console";
 import * as Effect from "effect/Effect";
@@ -8,7 +7,7 @@ import * as Redacted from "effect/Redacted";
 
 import { components } from "../convex/_generated/api";
 import refs from "./_generated/refs";
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl, GroupImpl } from "./_generated/server";
 import { ActionCtx, MutationCtx, MutationRunner, QueryCtx } from "./_generated/services";
 import { optionalUserId, Unauthenticated } from "./lib/auth";
 import { decryptStoredToken, linkedAccessToken } from "./lib/betterAuth";
@@ -90,7 +89,6 @@ const refusals = {
 };
 
 const connected = FunctionImpl.make(
-    databaseSchema,
     spec,
     "connected",
     Effect.fn("Notion.connected")(function* connected() {
@@ -110,7 +108,6 @@ const connected = FunctionImpl.make(
 );
 
 const sources = FunctionImpl.make(
-    databaseSchema,
     spec,
     "sources",
     Effect.fn("Notion.sources")(
@@ -158,7 +155,6 @@ const relationTitles = Effect.fn("Notion.relationTitles")(function* relationTitl
 });
 
 const tables = FunctionImpl.make(
-    databaseSchema,
     spec,
     "tables",
     Effect.fn("Notion.tables")(
@@ -187,7 +183,6 @@ const tables = FunctionImpl.make(
 );
 
 const disconnect = FunctionImpl.make(
-    databaseSchema,
     spec,
     "disconnect",
     Effect.fn("Notion.disconnect")(
@@ -210,7 +205,6 @@ const disconnect = FunctionImpl.make(
 );
 
 const forget = FunctionImpl.make(
-    databaseSchema,
     spec,
     "forget",
     Effect.fn("Notion.forget")(function* forget(args) {
@@ -231,7 +225,6 @@ const forget = FunctionImpl.make(
 );
 
 const revoke = FunctionImpl.make(
-    databaseSchema,
     spec,
     "revoke",
     Effect.fn("Notion.revoke")(function* revoke(args) {
@@ -249,7 +242,7 @@ const revoke = FunctionImpl.make(
     }, Effect.orDie)
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
     Layer.provide(connected),
     Layer.provide(sources),
     Layer.provide(tables),

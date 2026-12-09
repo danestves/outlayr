@@ -6,6 +6,12 @@ import * as Schema from "effect/Schema";
 import type { Docs } from "../_generated/docs";
 import refs from "../_generated/refs";
 import { DatabaseReader, DatabaseWriter, Scheduler } from "../_generated/services";
+import accountsTable from "../_generated/tables/accounts";
+import categoriesTable from "../_generated/tables/categories";
+import webhookDeliveriesTable from "../_generated/tables/webhookDeliveries";
+import webhookEndpointsTable from "../_generated/tables/webhookEndpoints";
+import webhookEventsTable from "../_generated/tables/webhookEvents";
+import { readUnion } from "./tableUnion";
 
 type Endpoint = Docs["webhookEndpoints"];
 
@@ -46,7 +52,7 @@ export const isoAt = (ms: number) => DateTime.formatIso(DateTime.makeUnsafe(ms))
 
 export const liveEndpoints = Effect.fn("WebhookEvents.liveEndpoints")(function* liveEndpoints(userId: string) {
     const endpoints = yield* (yield* DatabaseReader)
-        .table("webhookEndpoints")
+        .table(webhookEndpointsTable)
         .index("by_userId", (q) => q.eq("userId", userId))
         .collect();
     return endpoints.filter((endpoint) => endpoint.disabledAt === undefined);
@@ -68,14 +74,14 @@ export const queueEvent = Effect.fn("WebhookEvents.queueEvent")(function* queueE
         return 0;
     }
     const writer = yield* DatabaseWriter;
-    const eventRef = yield* writer.table("webhookEvents").insert({
+    const eventRef = yield* writer.table(webhookEventsTable).insert({
         body: encodeEvent(event),
         eventId: event.id,
         type: event.type,
         userId: first.userId,
     });
     for (const endpoint of endpoints) {
-        yield* writer.table("webhookDeliveries").insert({
+        yield* writer.table(webhookDeliveriesTable).insert({
             attempt: 0,
             dueAt: now,
             endpointId: endpoint._id,
@@ -94,8 +100,7 @@ const nameOf = Effect.fn("WebhookEvents.nameOf")(function* nameOf(
     if (localId === null) {
         return null;
     }
-    const row = yield* (yield* DatabaseReader)
-        .table(table)
+    const row = yield* (yield* readUnion(table === "accounts" ? accountsTable : categoriesTable))
         .get("by_user_and_localId", userId, localId)
         .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
     return row?.name ?? null;

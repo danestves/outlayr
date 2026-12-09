@@ -1,9 +1,8 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { RateLimitConfig } from "@convex-dev/rate-limiter";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl, GroupImpl } from "./_generated/server";
 import { QueryCtx } from "./_generated/services";
 import { liveIdentity } from "./lib/auth";
 import { FREE_CAPTURE_CONFIG } from "./lib/captures";
@@ -23,7 +22,6 @@ const LEGACY_PRO_CAPTURES = {
 } as const;
 
 const mine = FunctionImpl.make(
-    databaseSchema,
     spec,
     "mine",
     Effect.fn("Limits.mine")(function* mine() {
@@ -58,4 +56,4 @@ const mine = FunctionImpl.make(
     }, Effect.orDie)
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(Layer.provide(mine), GroupImpl.finalize);
+export default GroupImpl.make(spec).pipe(Layer.provide(mine), GroupImpl.finalize);

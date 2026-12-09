@@ -1,3 +1,15 @@
-import unnamed from "../../tables/transactionTags";
+import transactionTagsTable from "../../tables/transactionTags";
 
-export default unnamed("transactionTags");
+/**
+ * Table handle for `transactionTags`. Pass it to `reader.table` or `writer.table` to
+ * select this table without loading other application tables.
+ *
+ * **Details**
+ *
+ * `Fields` describes the user-defined fields; `Doc` also includes `_id` and
+ * `_creationTime`. Importing the handle does not evaluate its field-schema
+ * callback.
+ *
+ * @category schemas
+ */
+export default transactionTagsTable("transactionTags");

@@ -6,6 +6,7 @@ import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
 import { DatabaseReader, DatabaseWriter, MutationCtx } from "../_generated/services";
+import mcpCreateRequestsTable from "../_generated/tables/mcpCreateRequests";
 import { CATEGORY_ICON_NAMES, isCategoryIconName } from "../categoryIcons";
 import { keyedLocalId } from "../mcpEntries";
 import { ManagementError } from "../mcpManagement";
@@ -69,7 +70,7 @@ export const createId = Effect.fn("McpManagement.createId")(function* createId(
     const fingerprint = yield* sha256Hex(encoded);
     const reader = yield* DatabaseReader;
     const request = yield* reader
-        .table("mcpCreateRequests")
+        .table(mcpCreateRequestsTable)
         .get("by_userId_and_localId", userId, id)
         .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
     if (request) {
@@ -79,16 +80,16 @@ export const createId = Effect.fn("McpManagement.createId")(function* createId(
         return id;
     }
     const writer = yield* DatabaseWriter;
-    yield* writer.table("mcpCreateRequests").insert({ fingerprint, localId: id, userId });
+    yield* writer.table(mcpCreateRequestsTable).insert({ fingerprint, localId: id, userId });
     // A retry after the cutoff still dedupes on the created row's localId, just without the fingerprint check.
     const cutoff = (yield* Clock.currentTimeMillis) - CREATE_REQUEST_TTL_MS;
     const oldest = yield* reader
-        .table("mcpCreateRequests")
+        .table(mcpCreateRequestsTable)
         .index("by_userId", (q) => q.eq("userId", userId))
         .take(CREATE_REQUEST_PRUNE_BATCH);
     for (const row of oldest) {
         if (row._creationTime < cutoff) {
-            yield* writer.table("mcpCreateRequests").delete(row._id);
+            yield* writer.table(mcpCreateRequestsTable).delete(row._id);
         }
     }
     return id;

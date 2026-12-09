@@ -1,4 +1,3 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import { BUDGET_TYPE } from "@outlayr/money/budget-window";
 import { frozenUsd } from "@outlayr/money/canonical-usd";
 import { decimalsFor, isPickableCurrency } from "@outlayr/money/currency";
@@ -10,8 +9,11 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
 import type { BudgetsDoc, CategoriesDoc, MainBudgetDoc } from "./_generated/docs";
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl, GroupImpl } from "./_generated/server";
 import { DatabaseReader, DatabaseWriter } from "./_generated/services";
+import budgetsTable from "./_generated/tables/budgets";
+import categoriesTable from "./_generated/tables/categories";
+import mainBudgetTable from "./_generated/tables/mainBudget";
 import { scheduleBudgetAlertCheck } from "./lib/budgetAlerts";
 import {
     createId,
@@ -34,7 +36,7 @@ import { listMerchantRules, removeMerchantRule, searchMerchants, setMerchantRule
 const categoryRows = Effect.fn("McpManagement.categoryRows")(function* categoryRows(userId: string) {
     const reader = yield* DatabaseReader;
     return yield* reader
-        .table("categories")
+        .table(categoriesTable)
         .index("by_user_and_seq", (q) => q.eq("userId", userId))
         .collect();
 });
@@ -50,7 +52,7 @@ const categoryView = (row: CategoriesDoc) => ({
     version: row.seq,
 });
 
-const listCategories = FunctionImpl.make(databaseSchema, spec, "listCategories", ({ kind, user }) =>
+const listCategories = FunctionImpl.make(spec, "listCategories", ({ kind, user }) =>
     categoryRows(user.userId).pipe(
         Effect.map((rows) => ({
             categories: rows
@@ -104,7 +106,7 @@ function nextSortOrder(rows: readonly CategoriesDoc[], income: boolean, parentId
     );
 }
 
-const createCategory = FunctionImpl.make(databaseSchema, spec, "createCategory", (args) =>
+const createCategory = FunctionImpl.make(spec, "createCategory", (args) =>
     Effect.gen(function* run() {
         const {
             user: { userId },
@@ -142,7 +144,7 @@ const createCategory = FunctionImpl.make(databaseSchema, spec, "createCategory",
         const now = yield* Clock.currentTimeMillis;
         const counter = yield* seqCounter(userId);
         const writer = yield* DatabaseWriter;
-        yield* writer.table("categories").insert({
+        yield* writer.table(categoriesTable).insert({
             color,
             customName: true,
             dateCreated: now,
@@ -164,7 +166,7 @@ const createCategory = FunctionImpl.make(databaseSchema, spec, "createCategory",
     }).pipe(handleErrors, Effect.orDie)
 );
 
-const updateCategory = FunctionImpl.make(databaseSchema, spec, "updateCategory", (args) =>
+const updateCategory = FunctionImpl.make(spec, "updateCategory", (args) =>
     Effect.gen(function* run() {
         const {
             categoryId,
@@ -224,7 +226,7 @@ const updateCategory = FunctionImpl.make(databaseSchema, spec, "updateCategory",
             customName: name === row.name ? row.customName : true,
             sortOrder: parentId === row.parentId ? row.sortOrder : nextSortOrder(live, row.income, parentId),
         };
-        yield* writer.table("categories").patch(row._id, change);
+        yield* writer.table(categoriesTable).patch(row._id, change);
         yield* counter.advanceTo(counter.nextSeq + 1);
         yield* scheduleBudgetAlertCheck(userId);
         return categoryView({ ...row, ...change });
@@ -236,11 +238,11 @@ const budgetRows = Effect.fn("McpManagement.budgetRows")(function* budgetRows(us
     const [overall, categories] = yield* Effect.all(
         [
             reader
-                .table("mainBudget")
+                .table(mainBudgetTable)
                 .index("by_user_and_seq", (q) => q.eq("userId", userId))
                 .collect(),
             reader
-                .table("budgets")
+                .table(budgetsTable)
                 .index("by_user_and_seq", (q) => q.eq("userId", userId))
                 .collect(),
         ],
@@ -320,7 +322,7 @@ const budgetLimit = Effect.fn("McpManagement.budgetLimit")(function* budgetLimit
     return { amount: rounded, amountUsd, currency };
 });
 
-const createBudget = FunctionImpl.make(databaseSchema, spec, "createBudget", (args) =>
+const createBudget = FunctionImpl.make(spec, "createBudget", (args) =>
     Effect.gen(function* run() {
         const {
             user: { userId },
@@ -381,8 +383,8 @@ const createBudget = FunctionImpl.make(databaseSchema, spec, "createBudget", (ar
             userId,
         };
         yield* scope === "category"
-            ? writer.table("budgets").insert({ ...row, categoryId: categoryId ?? null })
-            : writer.table("mainBudget").insert(row);
+            ? writer.table(budgetsTable).insert({ ...row, categoryId: categoryId ?? null })
+            : writer.table(mainBudgetTable).insert(row);
         yield* counter.advanceTo(counter.nextSeq + 1);
         yield* scheduleBudgetAlertCheck(userId);
         return yield* savedBudget(userId, id);
@@ -411,7 +413,7 @@ const changeBudget = Effect.fn("McpManagement.changeBudget")(function* changeBud
     return { ...limit, rollover: patch.rollover ?? row.rollover, startDate, type };
 });
 
-const updateBudget = FunctionImpl.make(databaseSchema, spec, "updateBudget", (args) =>
+const updateBudget = FunctionImpl.make(spec, "updateBudget", (args) =>
     Effect.gen(function* run() {
         const {
             budgetId,
@@ -444,9 +446,9 @@ const updateBudget = FunctionImpl.make(databaseSchema, spec, "updateBudget", (ar
             updatedAt: Math.max(now, row.updatedAt + 1),
         };
         if (category) {
-            yield* writer.table("budgets").patch(category._id, update);
+            yield* writer.table(budgetsTable).patch(category._id, update);
         } else if (main) {
-            yield* writer.table("mainBudget").patch(main._id, update);
+            yield* writer.table(mainBudgetTable).patch(main._id, update);
         }
         yield* counter.advanceTo(counter.nextSeq + 1);
         yield* scheduleBudgetAlertCheck(userId);
@@ -454,7 +456,7 @@ const updateBudget = FunctionImpl.make(databaseSchema, spec, "updateBudget", (ar
     }).pipe(handleErrors, Effect.orDie)
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
     Layer.provide(createCategory),
     Layer.provide(updateCategory),
     Layer.provide(listCategories),

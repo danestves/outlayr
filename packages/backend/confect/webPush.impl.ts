@@ -1,4 +1,3 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import * as Clock from "effect/Clock";
 import * as Console from "effect/Console";
 import * as Effect from "effect/Effect";
@@ -8,7 +7,7 @@ import * as Redacted from "effect/Redacted";
 import * as Schema from "effect/Schema";
 
 import refs from "./_generated/refs";
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl, GroupImpl } from "./_generated/server";
 import {
     DatabaseReader,
     DatabaseWriter,
@@ -17,6 +16,8 @@ import {
     QueryCtx,
     QueryRunner,
 } from "./_generated/services";
+import transactionsTable from "./_generated/tables/transactions";
+import webPushSubscriptionsTable from "./_generated/tables/webPushSubscriptions";
 import { requireUserId } from "./lib/auth";
 import { vapidConfig } from "./lib/config";
 import { dieAsConvexError } from "./lib/convexError";
@@ -45,13 +46,12 @@ const sendPush = (endpoint: string, init: Parameters<typeof fetch>[1]) => fetch(
 
 const subscriptionAt = Effect.fn("WebPush.subscriptionAt")(function* subscriptionAt(endpoint: string) {
     return yield* (yield* DatabaseReader)
-        .table("webPushSubscriptions")
+        .table(webPushSubscriptionsTable)
         .get("by_endpoint", endpoint)
         .pipe(Effect.catchTags(nullOnMissing));
 });
 
 const config = FunctionImpl.make(
-    databaseSchema,
     spec,
     "config",
     Effect.fn("WebPush.config")(function* config() {
@@ -61,7 +61,6 @@ const config = FunctionImpl.make(
 );
 
 const mine = FunctionImpl.make(
-    databaseSchema,
     spec,
     "mine",
     Effect.fn("WebPush.mine")(
@@ -76,7 +75,6 @@ const mine = FunctionImpl.make(
 );
 
 const save = FunctionImpl.make(
-    databaseSchema,
     spec,
     "save",
     Effect.fn("WebPush.save")(
@@ -96,7 +94,7 @@ const save = FunctionImpl.make(
             if (existing !== null && existing.userId !== userId) {
                 return yield* Effect.die(new Error("Invalid reminder"));
             }
-            const table = writer.table("webPushSubscriptions");
+            const table = writer.table(webPushSubscriptionsTable);
             yield* existing === null
                 ? table.insert({ ...fields, lastSentDay: null })
                 : table.patch(existing._id, fields);
@@ -108,7 +106,6 @@ const save = FunctionImpl.make(
 );
 
 const remove = FunctionImpl.make(
-    databaseSchema,
     spec,
     "remove",
     Effect.fn("WebPush.remove")(
@@ -116,7 +113,7 @@ const remove = FunctionImpl.make(
             const userId = yield* requireUserId(yield* MutationCtx);
             const existing = yield* subscriptionAt(endpoint);
             if (existing?.userId === userId) {
-                yield* (yield* DatabaseWriter).table("webPushSubscriptions").delete(existing._id);
+                yield* (yield* DatabaseWriter).table(webPushSubscriptionsTable).delete(existing._id);
             }
             return null;
         },
@@ -126,19 +123,18 @@ const remove = FunctionImpl.make(
 );
 
 const due = FunctionImpl.make(
-    databaseSchema,
     spec,
     "due",
     Effect.fn("WebPush.due")(function* due() {
         const reader = yield* DatabaseReader;
         const now = yield* Clock.currentTimeMillis;
-        const rows = yield* reader.table("webPushSubscriptions").index("by_endpoint").collect();
+        const rows = yield* reader.table(webPushSubscriptionsTable).index("by_endpoint").collect();
         const dueRows = [];
         for (const row of rows) {
             const clock = localClock(now, row.timeZone);
             if (reminderDue(row, clock)) {
                 const logged = yield* reader
-                    .table("transactions")
+                    .table(transactionsTable)
                     .index("by_user_and_deletedAt_and_date", (q) =>
                         q.eq("userId", row.userId).eq("deletedAt", null).gte("date", clock.dayStartMs).lte("date", now)
                     )
@@ -160,27 +156,24 @@ const due = FunctionImpl.make(
 );
 
 const markSent = FunctionImpl.make(
-    databaseSchema,
     spec,
     "markSent",
     Effect.fn("WebPush.markSent")(function* markSent({ day, id }) {
-        yield* (yield* DatabaseWriter).table("webPushSubscriptions").patch(id, { lastSentDay: day });
+        yield* (yield* DatabaseWriter).table(webPushSubscriptionsTable).patch(id, { lastSentDay: day });
         return null;
     }, Effect.orDie)
 );
 
 const drop = FunctionImpl.make(
-    databaseSchema,
     spec,
     "drop",
     Effect.fn("WebPush.drop")(function* drop({ id }) {
-        yield* (yield* DatabaseWriter).table("webPushSubscriptions").delete(id);
+        yield* (yield* DatabaseWriter).table(webPushSubscriptionsTable).delete(id);
         return null;
     }, Effect.orDie)
 );
 
 const sendDue = FunctionImpl.make(
-    databaseSchema,
     spec,
     "sendDue",
     Effect.fn("WebPush.sendDue")(function* sendDue() {
@@ -230,7 +223,7 @@ const sendDue = FunctionImpl.make(
     }, Effect.orDie)
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
     Layer.provide(config),
     Layer.provide(mine),
     Layer.provide(save),

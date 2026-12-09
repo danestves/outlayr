@@ -1,4 +1,3 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import * as ConvexConfigProvider from "@confect/server/ConvexConfigProvider";
 import { policyChangeEmail } from "@outlayr/email/policy-change";
 import { proEmail } from "@outlayr/email/pro";
@@ -10,7 +9,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
 import refs from "./_generated/refs";
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl, GroupImpl } from "./_generated/server";
 import { QueryRunner, Scheduler } from "./_generated/services";
 import { noticeKey, POLICY_NOTICES } from "./legal";
 import { deliverEmail } from "./lib/deliverEmail";
@@ -26,7 +25,6 @@ const POLICY_REPLY_TO = "support@tryoutlayr.com";
 const unsent = (error: EmailError) => Console.error("[mail] not sent", error.message).pipe(Effect.as(null));
 
 const sendWelcome = FunctionImpl.make(
-    databaseSchema,
     spec,
     "sendWelcome",
     Effect.fn("Mail.sendWelcome")(
@@ -48,7 +46,6 @@ const sendWelcome = FunctionImpl.make(
 );
 
 const sendPro = FunctionImpl.make(
-    databaseSchema,
     spec,
     "sendPro",
     Effect.fn("Mail.sendPro")(
@@ -69,7 +66,6 @@ const sendPro = FunctionImpl.make(
 );
 
 const notifyPolicy = FunctionImpl.make(
-    databaseSchema,
     spec,
     "notifyPolicy",
     Effect.fn("Mail.notifyPolicy")(
@@ -144,7 +140,6 @@ const notifyPolicy = FunctionImpl.make(
 );
 
 const deliver = FunctionImpl.make(
-    databaseSchema,
     spec,
     "deliver",
     Effect.fn("Mail.deliver")(
@@ -174,7 +169,7 @@ const deliver = FunctionImpl.make(
     )
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
     Layer.provide(sendWelcome),
     Layer.provide(sendPro),
     Layer.provide(notifyPolicy),

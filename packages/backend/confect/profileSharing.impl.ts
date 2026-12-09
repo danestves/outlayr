@@ -1,4 +1,3 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import { normalizeReferralCode } from "@outlayr/money/contract";
 import { ConvexError } from "convex/values";
 import * as Clock from "effect/Clock";
@@ -7,8 +6,12 @@ import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
 
 import type { MutationCtx as ConvexMutationCtx, QueryCtx as ConvexQueryCtx } from "../convex/_generated/server";
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl, GroupImpl } from "./_generated/server";
 import { DatabaseReader, DatabaseWriter, MutationCtx, QueryCtx } from "./_generated/services";
+import profileInvitesTable from "./_generated/tables/profileInvites";
+import profileMembersTable from "./_generated/tables/profileMembers";
+import profilesTable from "./_generated/tables/profiles";
+import syncStateTable from "./_generated/tables/syncState";
 import { optionalUserId, requireUserId } from "./lib/auth";
 import { authUserById } from "./lib/authUser";
 import { profileSharingEnabled } from "./lib/config";
@@ -34,7 +37,7 @@ const nullOnMissing = { GetByIndexFailure: () => Effect.succeed(null) };
 
 const inviteByCode = Effect.fn("ProfileSharing.inviteByCode")(function* inviteByCode(code: string) {
     const reader = yield* DatabaseReader;
-    return yield* reader.table("profileInvites").get("by_code", code).pipe(Effect.catchTags(nullOnMissing));
+    return yield* reader.table(profileInvitesTable).get("by_code", code).pipe(Effect.catchTags(nullOnMissing));
 });
 
 const refuseWhileSharingOff = Effect.gen(function* refuseWhileSharingOff() {
@@ -47,7 +50,6 @@ const nameOf = (ctx: ConvexQueryCtx | ConvexMutationCtx, userId: string) =>
     Effect.promise(() => authUserById(ctx, userId)).pipe(Effect.map((user) => firstName(user?.name)));
 
 const enabled = FunctionImpl.make(
-    databaseSchema,
     spec,
     "enabled",
     Effect.fn("ProfileSharing.enabled")(function* enabled() {
@@ -56,7 +58,6 @@ const enabled = FunctionImpl.make(
 );
 
 const createInvite = FunctionImpl.make(
-    databaseSchema,
     spec,
     "createInvite",
     Effect.fn("ProfileSharing.createInvite")(
@@ -81,25 +82,25 @@ const createInvite = FunctionImpl.make(
             const now = yield* Clock.currentTimeMillis;
             const expiresAt = now + PROFILE_INVITE_TTL_MS;
             const open = yield* reader
-                .table("profileInvites")
+                .table(profileInvitesTable)
                 .index("by_profileId_and_claimedAt", (q) => q.eq("profileId", args.profileId).eq("claimedAt", null))
                 .collect();
             const expired = open.filter((row) => row.expiresAt <= now);
             yield* Effect.all(
-                expired.map((row) => writer.table("profileInvites").delete(row._id)),
+                expired.map((row) => writer.table(profileInvitesTable).delete(row._id)),
                 { concurrency: "unbounded", discard: true }
             );
             const reusable = open.find((row) => row.ownerId === ownerId && row.expiresAt > now);
             if (reusable) {
                 // A fresh window on every issue, so a sheet never hands out a code minutes from lapsing.
-                yield* writer.table("profileInvites").patch(reusable._id, { expiresAt, look: args.look });
+                yield* writer.table(profileInvitesTable).patch(reusable._id, { expiresAt, look: args.look });
                 return { code: reusable.code, expiresAt };
             }
             let code = newCode();
             while ((yield* inviteByCode(code)) !== null) {
                 code = newCode();
             }
-            yield* writer.table("profileInvites").insert({
+            yield* writer.table(profileInvitesTable).insert({
                 claimedAt: null,
                 code,
                 createdAt: now,
@@ -121,7 +122,6 @@ const createInvite = FunctionImpl.make(
 );
 
 const invite = FunctionImpl.make(
-    databaseSchema,
     spec,
     "invite",
     Effect.fn("ProfileSharing.invite")(function* invite(args) {
@@ -163,7 +163,6 @@ const invite = FunctionImpl.make(
 );
 
 const claim = FunctionImpl.make(
-    databaseSchema,
     spec,
     "claim",
     Effect.fn("ProfileSharing.claim")(
@@ -202,11 +201,11 @@ const claim = FunctionImpl.make(
                 existing === null &&
                 row.ownerId !== memberId &&
                 ((yield* reader
-                    .table("syncState")
+                    .table(syncStateTable)
                     .get("by_user", syncOwner(memberId, row.profileId))
                     .pipe(Effect.as(true), Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(false) }))) ||
                     (yield* reader
-                        .table("profiles")
+                        .table(profilesTable)
                         .get("by_user_and_localId", memberId, row.profileId)
                         .pipe(Effect.as(true), Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(false) }))));
             const state = inviteState({
@@ -227,8 +226,8 @@ const claim = FunctionImpl.make(
             }
             const { look } = row;
             yield* existing
-                ? writer.table("profileMembers").patch(existing._id, { joinedAt: now, leftAt: null, look })
-                : writer.table("profileMembers").insert({
+                ? writer.table(profileMembersTable).patch(existing._id, { joinedAt: now, leftAt: null, look })
+                : writer.table(profileMembersTable).insert({
                       joinedAt: now,
                       leftAt: null,
                       look,
@@ -236,7 +235,7 @@ const claim = FunctionImpl.make(
                       ownerId: row.ownerId,
                       profileId: row.profileId,
                   });
-            yield* writer.table("profileInvites").patch(row._id, { claimedAt: now });
+            yield* writer.table(profileInvitesTable).patch(row._id, { claimedAt: now });
             return joined;
         },
         Effect.catchTags({ Unauthenticated: dieAsConvexError }),
@@ -263,7 +262,6 @@ const joinedViews = Effect.fn("ProfileSharing.joinedViews")(function* joinedView
 });
 
 const joined = FunctionImpl.make(
-    databaseSchema,
     spec,
     "joined",
     Effect.fn("ProfileSharing.joined")(
@@ -279,7 +277,6 @@ const joined = FunctionImpl.make(
 );
 
 const joinedV2 = FunctionImpl.make(
-    databaseSchema,
     spec,
     "joinedV2",
     Effect.fn("ProfileSharing.joinedV2")(function* joinedV2() {
@@ -293,7 +290,6 @@ const joinedV2 = FunctionImpl.make(
 );
 
 const members = FunctionImpl.make(
-    databaseSchema,
     spec,
     "members",
     Effect.fn("ProfileSharing.members")(function* members(args) {
@@ -325,7 +321,7 @@ const members = FunctionImpl.make(
         const openInvites =
             own === null
                 ? yield* reader
-                      .table("profileInvites")
+                      .table(profileInvitesTable)
                       .index("by_profileId_and_claimedAt", (q) =>
                           q.eq("profileId", args.profileId).eq("claimedAt", null)
                       )
@@ -341,7 +337,6 @@ const members = FunctionImpl.make(
 );
 
 const removeMember = FunctionImpl.make(
-    databaseSchema,
     spec,
     "removeMember",
     Effect.fn("ProfileSharing.removeMember")(
@@ -354,7 +349,7 @@ const removeMember = FunctionImpl.make(
             }
             if (row.leftAt === null) {
                 yield* (yield* DatabaseWriter)
-                    .table("profileMembers")
+                    .table(profileMembersTable)
                     .patch(row._id, { leftAt: yield* Clock.currentTimeMillis });
             }
             return null;
@@ -365,7 +360,6 @@ const removeMember = FunctionImpl.make(
 );
 
 const leave = FunctionImpl.make(
-    databaseSchema,
     spec,
     "leave",
     Effect.fn("ProfileSharing.leave")(
@@ -375,7 +369,7 @@ const leave = FunctionImpl.make(
             const row = yield* membership(args.profileId, memberId);
             if (row !== null && row.leftAt === null) {
                 yield* (yield* DatabaseWriter)
-                    .table("profileMembers")
+                    .table(profileMembersTable)
                     .patch(row._id, { leftAt: yield* Clock.currentTimeMillis });
             }
             return null;
@@ -385,7 +379,7 @@ const leave = FunctionImpl.make(
     )
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
     Layer.provide(enabled),
     Layer.provide(createInvite),
     Layer.provide(invite),

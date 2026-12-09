@@ -1,11 +1,11 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
 import refs from "./_generated/refs";
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl, GroupImpl } from "./_generated/server";
 import { DatabaseReader, DatabaseWriter, MutationCtx, QueryCtx, Scheduler } from "./_generated/services";
+import enrichmentJobsTable from "./_generated/tables/enrichmentJobs";
 import { MAX_ACK_IDS, MAX_RESULTS, settled, work } from "./enrichmentQueue";
 import spec from "./enrichmentQueue.spec";
 import { optionalBillingId, requireBillingId } from "./lib/auth";
@@ -13,7 +13,6 @@ import { dieAsConvexError } from "./lib/convexError";
 import { insertJob, queueWork } from "./lib/queueJob";
 
 const enqueue = FunctionImpl.make(
-    databaseSchema,
     spec,
     "enqueue",
     Effect.fn("EnrichmentQueue.enqueue")(
@@ -33,34 +32,32 @@ const enqueue = FunctionImpl.make(
 );
 
 const job = FunctionImpl.make(
-    databaseSchema,
     spec,
     "job",
     Effect.fn("EnrichmentQueue.job")(function* job(args) {
         const reader = yield* DatabaseReader;
         return yield* reader
-            .table("enrichmentJobs")
+            .table(enrichmentJobsTable)
             .get(args.jobId)
             .pipe(Effect.catchTags({ GetByIdFailure: () => Effect.succeed(null) }));
     }, Effect.orDie)
 );
 
 const finish = FunctionImpl.make(
-    databaseSchema,
     spec,
     "finish",
     Effect.fn("EnrichmentQueue.finish")(function* finish(args) {
         const reader = yield* DatabaseReader;
         const writer = yield* DatabaseWriter;
         const row = yield* reader
-            .table("enrichmentJobs")
+            .table(enrichmentJobsTable)
             .get(args.jobId)
             .pipe(Effect.catchTags({ GetByIdFailure: () => Effect.succeed(null) }));
         if (row === null) {
             return null;
         }
         yield* writer
-            .table("enrichmentJobs")
+            .table(enrichmentJobsTable)
             .patch(args.jobId, args.result === null ? { status: "failed" } : { result: args.result, status: "done" });
         const named = args.result !== null && (args.result.merchantName ?? args.result.categoryName) !== null;
         if (named && row.deviceId !== undefined) {
@@ -78,7 +75,6 @@ const finish = FunctionImpl.make(
 );
 
 const results = FunctionImpl.make(
-    databaseSchema,
     spec,
     "results",
     Effect.fn("EnrichmentQueue.results")(function* results(args) {
@@ -93,7 +89,7 @@ const results = FunctionImpl.make(
             devices.flatMap((deviceId) =>
                 (["done", "failed"] as const).map((status) =>
                     reader
-                        .table("enrichmentJobs")
+                        .table(enrichmentJobsTable)
                         .index("by_user_device_and_status", (q) =>
                             q.eq("userId", userId).eq("deviceId", deviceId).eq("status", status)
                         )
@@ -111,7 +107,6 @@ const results = FunctionImpl.make(
 );
 
 const ack = FunctionImpl.make(
-    databaseSchema,
     spec,
     "ack",
     Effect.fn("EnrichmentQueue.ack")(
@@ -122,11 +117,11 @@ const ack = FunctionImpl.make(
             const writer = yield* DatabaseWriter;
             for (const localId of args.localIds.slice(0, MAX_ACK_IDS)) {
                 const row = yield* reader
-                    .table("enrichmentJobs")
+                    .table(enrichmentJobsTable)
                     .get("by_user_and_localId", userId, localId)
                     .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
                 if (row !== null && row.status !== "queued") {
-                    yield* writer.table("enrichmentJobs").delete(row._id);
+                    yield* writer.table(enrichmentJobsTable).delete(row._id);
                 }
             }
             return null;
@@ -136,12 +131,12 @@ const ack = FunctionImpl.make(
     )
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
     Layer.provide(enqueue),
     Layer.provide(job),
-    Layer.provide(FunctionImpl.make(databaseSchema, spec, "work", work)),
+    Layer.provide(FunctionImpl.make(spec, "work", work)),
     Layer.provide(finish),
-    Layer.provide(FunctionImpl.make(databaseSchema, spec, "settled", settled)),
+    Layer.provide(FunctionImpl.make(spec, "settled", settled)),
     Layer.provide(results),
     Layer.provide(ack),
     GroupImpl.finalize

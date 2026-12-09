@@ -15,15 +15,15 @@ allowBuilds:
     unrs-resolver: false
 catalog:
     "@better-auth/expo": 1.7.25
-    "@confect/cli": ^10.6.0
-    "@confect/core": ^10.6.0
-    "@confect/server": ^10.6.0
+    "@confect/cli": ^11.1.0
+    "@confect/core": ^11.1.0
+    "@confect/server": ^11.1.0
     "@convex-dev/better-auth": ^0.13.1
-    "@effect/atom-react": ~4.1.4
+    "@effect/atom-react": ~4.2.1
     better-auth: 1.7.25
     convex: ^1.51.1
     dotenv: ^18.0.10
-    effect: ~4.1.4
+    effect: ~4.2.1
     intlayer: ^9.11.0
     react-intlayer: ^9.11.0
     react-native-intlayer: ^9.11.0

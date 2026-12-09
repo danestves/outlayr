@@ -1,4 +1,3 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import * as Clock from "effect/Clock";
 import * as Config from "effect/Config";
 import * as Console from "effect/Console";
@@ -12,7 +11,7 @@ import * as Schema from "effect/Schema";
 
 import { components } from "../convex/_generated/api";
 import refs from "./_generated/refs";
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl, GroupImpl } from "./_generated/server";
 import {
     ActionCtx,
     Auth,
@@ -23,6 +22,7 @@ import {
     QueryRunner,
     Scheduler,
 } from "./_generated/services";
+import accountDeletionJobsTable from "./_generated/tables/accountDeletionJobs";
 import {
     AUTH_DELETE_PAGE,
     CLEANUP_BATCH,
@@ -82,13 +82,12 @@ const jobForSecret = Effect.fn("AccountDeletion.jobForSecret")(function* jobForS
     const reader = yield* DatabaseReader;
     const secretHash = yield* sha256Hex(secret);
     return yield* reader
-        .table("accountDeletionJobs")
+        .table(accountDeletionJobsTable)
         .get("by_secretHash", secretHash)
         .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
 });
 
 const prepare = FunctionImpl.make(
-    databaseSchema,
     spec,
     "prepare",
     Effect.fn("AccountDeletion.prepare")(
@@ -109,7 +108,7 @@ const prepare = FunctionImpl.make(
                 Effect.catchTags({ NoUserIdentityFoundError: () => Effect.succeed(null) })
             );
             const open = yield* reader
-                .table("accountDeletionJobs")
+                .table(accountDeletionJobsTable)
                 .index("by_userId", (q) => q.eq("userId", userId))
                 .take(DELETION_JOBS_PER_USER);
             if (open.length >= DELETION_JOBS_PER_USER) {
@@ -118,7 +117,7 @@ const prepare = FunctionImpl.make(
             const receiptChallenge = randomSecret();
             const resumeSecret = randomSecret();
             const now = yield* Clock.currentTimeMillis;
-            yield* writer.table("accountDeletionJobs").insert({
+            yield* writer.table(accountDeletionJobsTable).insert({
                 errorCode: null,
                 expiresAt: now + DELETE_JOB_TTL_MS,
                 googleReceiptChallengeHash: yield* sha256Hex(receiptChallenge),
@@ -141,7 +140,6 @@ const prepare = FunctionImpl.make(
 );
 
 const submitGoogleLocalReceipt = FunctionImpl.make(
-    databaseSchema,
     spec,
     "submitGoogleLocalReceipt",
     Effect.fn("AccountDeletion.submitGoogleLocalReceipt")(
@@ -158,7 +156,7 @@ const submitGoogleLocalReceipt = FunctionImpl.make(
             }
             yield* requireUnexpiredPreparedJob(job);
             const consumed = yield* consumeGoogleLocalReceipt(job, args.receiptChallenge);
-            yield* writer.table("accountDeletionJobs").patch(job._id, {
+            yield* writer.table(accountDeletionJobsTable).patch(job._id, {
                 googleReceiptChallengeHash: null,
                 googleReceiptDigest: consumed.googleReceiptDigest,
                 phase: consumed.phase,
@@ -172,7 +170,6 @@ const submitGoogleLocalReceipt = FunctionImpl.make(
 );
 
 const recordAppleRevocation = FunctionImpl.make(
-    databaseSchema,
     spec,
     "recordAppleRevocation",
     Effect.fn("AccountDeletion.recordAppleRevocation")(
@@ -188,7 +185,7 @@ const recordAppleRevocation = FunctionImpl.make(
             }
             yield* requireUnexpiredPreparedJob(job);
             yield* writer
-                .table("accountDeletionJobs")
+                .table(accountDeletionJobsTable)
                 .patch(job._id, { phase: "providersRevoked", provider: "appleServerRevoked" });
             return publicStatus({ ...job, phase: "providersRevoked" });
         },
@@ -199,7 +196,6 @@ const recordAppleRevocation = FunctionImpl.make(
 
 /** A password account has no provider to revoke, so this only checks that it really has none. */
 const recordCredentialOnly = FunctionImpl.make(
-    databaseSchema,
     spec,
     "recordCredentialOnly",
     Effect.fn("AccountDeletion.recordCredentialOnly")(
@@ -237,7 +233,7 @@ const recordCredentialOnly = FunctionImpl.make(
                 return yield* new DeletionRefused({ reason: "providerLinked" });
             }
             yield* writer
-                .table("accountDeletionJobs")
+                .table(accountDeletionJobsTable)
                 .patch(job._id, { phase: "providersRevoked", provider: "credentialOnly" });
             return publicStatus({ ...job, phase: "providersRevoked" });
         },
@@ -329,7 +325,6 @@ const revokeLinkedProviders = Effect.fn("AccountDeletion.revokeLinkedProviders")
 });
 
 const revokeProviderToken = FunctionImpl.make(
-    databaseSchema,
     spec,
     "revokeProviderToken",
     Effect.fn("AccountDeletion.revokeProviderToken")(function* revokeProviderToken(args) {
@@ -370,7 +365,6 @@ const revokeAgentConnections = Effect.fn("AccountDeletion.revokeAgentConnections
 });
 
 const advance = FunctionImpl.make(
-    databaseSchema,
     spec,
     "advance",
     Effect.fn("AccountDeletion.advance")(
@@ -397,7 +391,7 @@ const advance = FunctionImpl.make(
                 if (!result.done) {
                     return publicStatus(job);
                 }
-                yield* writer.table("accountDeletionJobs").patch(job._id, { phase: "purged" });
+                yield* writer.table(accountDeletionJobsTable).patch(job._id, { phase: "purged" });
                 return publicStatus({ ...job, phase: "purged" });
             }
             if (job.phase === "purged") {
@@ -405,7 +399,7 @@ const advance = FunctionImpl.make(
                 return publicStatus(job);
             }
             if (job.phase === "billingErased") {
-                yield* writer.table("accountDeletionJobs").patch(job._id, { phase: "authDeleting" });
+                yield* writer.table(accountDeletionJobsTable).patch(job._id, { phase: "authDeleting" });
                 return publicStatus({ ...job, phase: "authDeleting" });
             }
             yield* forgetUsage(userId, job.tokenIdentifier);
@@ -426,7 +420,7 @@ const advance = FunctionImpl.make(
                 );
             });
             yield* writer
-                .table("accountDeletionJobs")
+                .table(accountDeletionJobsTable)
                 .patch(job._id, { phase: "complete", tokenIdentifier: undefined, userId: null });
             return { errorCode: null, phase: "complete" as const };
         },
@@ -436,7 +430,6 @@ const advance = FunctionImpl.make(
 );
 
 const billingTarget = FunctionImpl.make(
-    databaseSchema,
     spec,
     "billingTarget",
     Effect.fn("AccountDeletion.billingTarget")(
@@ -457,7 +450,6 @@ const billingTarget = FunctionImpl.make(
 );
 
 const recordBillingErased = FunctionImpl.make(
-    databaseSchema,
     spec,
     "recordBillingErased",
     Effect.fn("AccountDeletion.recordBillingErased")(
@@ -477,7 +469,7 @@ const recordBillingErased = FunctionImpl.make(
                 return yield* new DeletionRefused({ reason: "missingUserLinkage" });
             }
             yield* Effect.promise(() => revenuecat.deleteCustomer(ctx, { appUserId: userId }));
-            yield* writer.table("accountDeletionJobs").patch(job._id, { phase: "billingErased" });
+            yield* writer.table(accountDeletionJobsTable).patch(job._id, { phase: "billingErased" });
             return publicStatus({ ...job, phase: "billingErased" });
         },
         refusedAsConvexError,
@@ -486,7 +478,6 @@ const recordBillingErased = FunctionImpl.make(
 );
 
 const eraseBilling = FunctionImpl.make(
-    databaseSchema,
     spec,
     "eraseBilling",
     Effect.fn("AccountDeletion.eraseBilling")(function* eraseBilling(args) {
@@ -529,7 +520,6 @@ const eraseBilling = FunctionImpl.make(
 );
 
 const poll = FunctionImpl.make(
-    databaseSchema,
     spec,
     "poll",
     Effect.fn("AccountDeletion.poll")(function* poll(args) {
@@ -546,7 +536,6 @@ const poll = FunctionImpl.make(
 );
 
 const resumeUserId = FunctionImpl.make(
-    databaseSchema,
     spec,
     "resumeUserId",
     Effect.fn("AccountDeletion.resumeUserId")(
@@ -567,7 +556,6 @@ const resumeUserId = FunctionImpl.make(
 );
 
 const cleanupExpired = FunctionImpl.make(
-    databaseSchema,
     spec,
     "cleanupExpired",
     Effect.fn("AccountDeletion.cleanupExpired")(function* cleanupExpired() {
@@ -576,7 +564,7 @@ const cleanupExpired = FunctionImpl.make(
         const now = yield* Clock.currentTimeMillis;
         const expired = (phase: "prepared" | "complete" | "providersRevoked") =>
             reader
-                .table("accountDeletionJobs")
+                .table(accountDeletionJobsTable)
                 .index("by_phase_and_expiresAt", (q) => q.eq("phase", phase).lt("expiresAt", now))
                 .take(CLEANUP_BATCH);
         const [prepared, complete, revoked] = yield* Effect.all(
@@ -589,14 +577,14 @@ const cleanupExpired = FunctionImpl.make(
             ...revoked.filter((job) => job.provider === "googleLocalReceipt" || job.provider === "credentialOnly"),
         ];
         yield* Effect.all(
-            jobs.map((job) => writer.table("accountDeletionJobs").delete(job._id)),
+            jobs.map((job) => writer.table(accountDeletionJobsTable).delete(job._id)),
             { concurrency: "unbounded", discard: true }
         );
         return null;
     }, Effect.orDie)
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
     Layer.provide(prepare),
     Layer.provide(submitGoogleLocalReceipt),
     Layer.provide(recordAppleRevocation),

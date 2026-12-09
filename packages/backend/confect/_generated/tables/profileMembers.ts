@@ -1,3 +1,15 @@
-import unnamed from "../../tables/profileMembers";
+import profileMembersTable from "../../tables/profileMembers";
 
-export default unnamed("profileMembers");
+/**
+ * Table handle for `profileMembers`. Pass it to `reader.table` or `writer.table` to
+ * select this table without loading other application tables.
+ *
+ * **Details**
+ *
+ * `Fields` describes the user-defined fields; `Doc` also includes `_id` and
+ * `_creationTime`. Importing the handle does not evaluate its field-schema
+ * callback.
+ *
+ * @category schemas
+ */
+export default profileMembersTable("profileMembers");

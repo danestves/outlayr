@@ -10,20 +10,20 @@ catalogs:
       specifier: 1.7.25
       version: 1.7.25
     '@confect/cli':
-      specifier: ^10.6.0
-      version: 10.6.0
+      specifier: ^11.1.0
+      version: 11.1.0
     '@confect/core':
-      specifier: ^10.6.0
-      version: 10.6.0
+      specifier: ^11.1.0
+      version: 11.1.0
     '@confect/server':
-      specifier: ^10.6.0
-      version: 10.6.0
+      specifier: ^11.1.0
+      version: 11.1.0
     '@convex-dev/better-auth':
       specifier: ^0.13.1
       version: 0.13.1
     '@effect/atom-react':
-      specifier: ~4.1.4
-      version: 4.1.7
+      specifier: ~4.2.1
+      version: 4.2.1
     better-auth:
       specifier: 1.7.25
       version: 1.7.25
@@ -34,8 +34,8 @@ catalogs:
       specifier: ^18.0.10
       version: 18.0.10
     effect:
-      specifier: ~4.1.4
-      version: 4.1.7
+      specifier: ~4.2.1
+      version: 4.2.1
     intlayer:
       specifier: ^9.11.0
       version: 9.11.0
@@ -149,7 +149,7 @@ importers:
         version: 1.9.0(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@convex-dev/better-auth':
         specifier: 'catalog:'
-        version: 0.13.1(patch_hash=645c02484feceec96b269f5abc4c44a73be26797a69ab848285a3a0d56530307)(@standard-schema/spec@1.1.0)(better-auth@1.7.25(eea93e14209c12213bae96e98fcd1392))(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(hono@4.13.19)(react@19.3.1)(typescript@6.0.3)
+        version: 0.13.1(patch_hash=645c02484feceec96b269f5abc4c44a73be26797a69ab848285a3a0d56530307)(@standard-schema/spec@1.1.0)(better-auth@1.7.25(8a14b1216b60a937fa0f6318b077a075))(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(hono@4.13.19)(react@19.3.1)(typescript@6.0.3)
       '@convex-dev/react-query':
         specifier: 0.1.0
         version: 0.1.0(@tanstack/react-query@5.105.3(@types/react@19.3.0)(react@19.3.1))(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))
@@ -212,7 +212,7 @@ importers:
         version: 1.169.4(@types/react@19.3.0)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.5)(@volar/typescript@2.4.33(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.3.4)(supports-color@8.1.1)(webpack@5.105.0(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.32))
       better-auth:
         specifier: 'catalog:'
-        version: 1.7.25(eea93e14209c12213bae96e98fcd1392)
+        version: 1.7.25(8a14b1216b60a937fa0f6318b077a075)
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
@@ -221,7 +221,7 @@ importers:
         version: 1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1)
       effect:
         specifier: 'catalog:'
-        version: 4.1.7
+        version: 4.2.1
       fflate:
         specifier: ^0.8.3
         version: 0.8.3
@@ -337,7 +337,7 @@ importers:
         version: link:../../packages/backend
       effect:
         specifier: 'catalog:'
-        version: 4.1.7
+        version: 4.2.1
       jose:
         specifier: ^6.2.13
         version: 6.2.13
@@ -374,13 +374,13 @@ importers:
     dependencies:
       '@better-auth/expo':
         specifier: 'catalog:'
-        version: 1.7.25(@better-auth/core@1.7.25(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.5(zod@4.6.7))(jose@6.2.13)(kysely@0.29.4)(nanostores@1.4.1))(better-auth@1.7.25(d515d27ed857525d35cf41cf20eadba9))(better-call@1.4.5(zod@4.6.7))(expo-constants@58.0.16)(expo-linking@58.0.17)(expo-network@58.0.6(expo@58.1.1)(react@19.3.0))(expo-secure-store@58.0.3(expo@58.1.1))(expo-web-browser@58.1.0(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1)))
+        version: 1.7.25(@better-auth/core@1.7.25(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.5(zod@4.6.7))(jose@6.2.13)(kysely@0.29.4)(nanostores@1.4.1))(better-auth@1.7.25(46d22e8e313637f5f897badca2abe05c))(better-call@1.4.5(zod@4.6.7))(expo-constants@58.0.16)(expo-linking@58.0.17)(expo-network@58.0.6(expo@58.1.1)(react@19.3.0))(expo-secure-store@58.0.3(expo@58.1.1))(expo-web-browser@58.1.0(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1)))
       '@convex-dev/better-auth':
         specifier: 'catalog:'
-        version: 0.13.1(patch_hash=645c02484feceec96b269f5abc4c44a73be26797a69ab848285a3a0d56530307)(@standard-schema/spec@1.1.0)(better-auth@1.7.25(d515d27ed857525d35cf41cf20eadba9))(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.0))(hono@4.13.19)(react@19.3.0)(typescript@6.0.3)
+        version: 0.13.1(patch_hash=645c02484feceec96b269f5abc4c44a73be26797a69ab848285a3a0d56530307)(@standard-schema/spec@1.1.0)(better-auth@1.7.25(46d22e8e313637f5f897badca2abe05c))(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.0))(hono@4.13.19)(react@19.3.0)(typescript@6.0.3)
       '@effect/atom-react':
         specifier: 'catalog:'
-        version: 4.1.7(effect@4.1.7)(react@19.3.0)(scheduler@0.28.0)
+        version: 4.2.1(effect@4.2.1)(react@19.3.0)(scheduler@0.28.0)
       '@expo-google-fonts/geist-mono':
         specifier: ^0.4.3
         version: 0.4.3
@@ -434,7 +434,7 @@ importers:
         version: 1.2.2(@babel/core@7.29.7(supports-color@8.1.1))(varlock@1.25.0)
       better-auth:
         specifier: 'catalog:'
-        version: 1.7.25(d515d27ed857525d35cf41cf20eadba9)
+        version: 1.7.25(46d22e8e313637f5f897badca2abe05c)
       convex:
         specifier: 'catalog:'
         version: 1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.0)
@@ -443,10 +443,10 @@ importers:
         version: 18.0.10
       drizzle-orm:
         specifier: 1.0.0-rc.5
-        version: 1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.1.7)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(sql.js@1.13.0)(zod@4.6.7)
+        version: 1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.2.1)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(sql.js@1.13.0)(zod@4.6.7)
       effect:
         specifier: 'catalog:'
-        version: 4.1.7
+        version: 4.2.1
       expo:
         specifier: ~58.1.1
         version: 58.1.1(@babel/core@7.29.7(supports-color@8.1.1))(@expo/dom-webview@58.0.2)(@expo/metro-runtime@58.0.18)(expo-router@58.0.34)(expo-widgets@58.0.31)(react-dom@19.3.0(react@19.3.0))(react-native-web@0.21.2(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native-worklets@0.13.0(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)(typescript@6.0.3)
@@ -675,7 +675,7 @@ importers:
         version: 13.2.0
       drizzle-kit:
         specifier: 1.0.0-rc.5
-        version: 1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.1.7)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(sql.js@1.13.0)(zod@4.6.7))
+        version: 1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.2.1)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(sql.js@1.13.0)(zod@4.6.7))
       fast-check:
         specifier: ^4.11.0
         version: 4.11.0
@@ -878,7 +878,7 @@ importers:
         version: 1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1)
       effect:
         specifier: 'catalog:'
-        version: 4.1.7
+        version: 4.2.1
       intlayer:
         specifier: 'catalog:'
         version: 9.11.0(@ai-sdk/anthropic@4.0.90(zod@4.6.7))(supports-color@8.1.1)(zod@4.6.7)
@@ -978,7 +978,7 @@ importers:
         version: 1.1.2(@tanstack/ai@1.4.0(@opentelemetry/api@1.9.1)(zod@4.6.7))
       effect:
         specifier: 'catalog:'
-        version: 4.1.7
+        version: 4.2.1
     devDependencies:
       '@outlayr/config':
         specifier: workspace:*
@@ -997,16 +997,16 @@ importers:
     dependencies:
       '@better-auth/expo':
         specifier: 'catalog:'
-        version: 1.7.25(@better-auth/core@1.7.25(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.5(zod@4.6.7))(jose@6.2.13)(kysely@0.29.4)(nanostores@1.4.1))(better-auth@1.7.25(e3daba7ddec1f7190cabde8dc885749f))(better-call@1.4.5(zod@4.6.7))(expo-constants@58.0.16)(expo-linking@58.0.17)(expo-network@58.0.6(expo@58.1.1)(react@19.3.1))(expo-secure-store@58.0.3(expo@58.1.1))(expo-web-browser@58.1.0(expo@58.1.1)(react-native@0.88.1(@babel/core@8.1.3)(@react-native/metro-config@0.88.1(@babel/core@8.1.3)(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1)))
+        version: 1.7.25(@better-auth/core@1.7.25(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.5(zod@4.6.7))(jose@6.2.13)(kysely@0.29.4)(nanostores@1.4.1))(better-auth@1.7.25(ac930817246a8ea8cd35738ac323d67e))(better-call@1.4.5(zod@4.6.7))(expo-constants@58.0.16)(expo-linking@58.0.17)(expo-network@58.0.6(expo@58.1.1)(react@19.3.1))(expo-secure-store@58.0.3(expo@58.1.1))(expo-web-browser@58.1.0(expo@58.1.1)(react-native@0.88.1(@babel/core@8.1.3)(@react-native/metro-config@0.88.1(@babel/core@8.1.3)(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1)))
       '@confect/core':
         specifier: 'catalog:'
-        version: 10.6.0(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(effect@4.1.7)
+        version: 11.1.0(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(effect@4.2.1)
       '@confect/server':
         specifier: 'catalog:'
-        version: 10.6.0(@confect/core@10.6.0(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(effect@4.1.7))(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.3.0(@opentelemetry/api@1.9.1)))(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(effect@4.1.7)
+        version: 11.1.0(@confect/core@11.1.0(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(effect@4.2.1))(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.3.0(@opentelemetry/api@1.9.1)))(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(effect@4.2.1)
       '@convex-dev/better-auth':
         specifier: 'catalog:'
-        version: 0.13.1(patch_hash=645c02484feceec96b269f5abc4c44a73be26797a69ab848285a3a0d56530307)(@standard-schema/spec@1.1.0)(better-auth@1.7.25(e3daba7ddec1f7190cabde8dc885749f))(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(hono@4.13.19)(react@19.3.1)(typescript@6.0.3)
+        version: 0.13.1(patch_hash=645c02484feceec96b269f5abc4c44a73be26797a69ab848285a3a0d56530307)(@standard-schema/spec@1.1.0)(better-auth@1.7.25(ac930817246a8ea8cd35738ac323d67e))(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(hono@4.13.19)(react@19.3.1)(typescript@6.0.3)
       '@convex-dev/mcp':
         specifier: 0.1.0-alpha.7
         version: 0.1.0-alpha.7(@standard-schema/spec@1.1.0)(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(hono@4.13.19)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)
@@ -1042,7 +1042,7 @@ importers:
         version: 1.6.0(@modelcontextprotocol/sdk@1.32.2(@cfworker/json-schema@4.1.1)(supports-color@8.1.1)(zod@4.6.7))(@modelcontextprotocol/server@2.4.0)(posthog-node@6.0.4(@opentelemetry/api@1.9.1)(@react-email/render@2.2.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(rxjs@7.8.2))
       better-auth:
         specifier: 'catalog:'
-        version: 1.7.25(e3daba7ddec1f7190cabde8dc885749f)
+        version: 1.7.25(ac930817246a8ea8cd35738ac323d67e)
       convex:
         specifier: 'catalog:'
         version: 1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1)
@@ -1051,7 +1051,7 @@ importers:
         version: 0.3.2(@standard-schema/spec@1.1.0)(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(hono@4.13.19)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)
       effect:
         specifier: 'catalog:'
-        version: 4.1.7
+        version: 4.2.1
       jose:
         specifier: ^6.2.13
         version: 6.2.13
@@ -1067,7 +1067,7 @@ importers:
     devDependencies:
       '@confect/cli':
         specifier: 'catalog:'
-        version: 10.6.0(@confect/core@10.6.0(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(effect@4.1.7))(@confect/server@10.6.0(@confect/core@10.6.0(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(effect@4.1.7))(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.3.0(@opentelemetry/api@1.9.1)))(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(effect@4.1.7))(effect@4.1.7)(redis@6.3.0(@opentelemetry/api@1.9.1))
+        version: 11.1.0(@confect/core@11.1.0(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(effect@4.2.1))(@confect/server@11.1.0(@confect/core@11.1.0(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(effect@4.2.1))(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.3.0(@opentelemetry/api@1.9.1)))(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(effect@4.2.1))(effect@4.2.1)(redis@6.3.0(@opentelemetry/api@1.9.1))
       '@edge-runtime/vm':
         specifier: ^5.0.0
         version: 5.0.0
@@ -1094,7 +1094,7 @@ importers:
     dependencies:
       effect:
         specifier: 'catalog:'
-        version: 4.1.7
+        version: 4.2.1
     devDependencies:
       '@outlayr/config':
         specifier: workspace:*
@@ -1155,7 +1155,7 @@ importers:
         version: link:../money
       effect:
         specifier: 'catalog:'
-        version: 4.1.7
+        version: 4.2.1
       fflate:
         specifier: ^0.8.3
         version: 0.8.3
@@ -1180,7 +1180,7 @@ importers:
     dependencies:
       effect:
         specifier: 'catalog:'
-        version: 4.1.7
+        version: 4.2.1
     devDependencies:
       '@outlayr/config':
         specifier: workspace:*
@@ -1205,7 +1205,7 @@ importers:
         version: 2.0.2
       effect:
         specifier: 'catalog:'
-        version: 4.1.7
+        version: 4.2.1
     devDependencies:
       '@outlayr/config':
         specifier: workspace:*
@@ -1233,7 +1233,7 @@ importers:
     dependencies:
       effect:
         specifier: 'catalog:'
-        version: 4.1.7
+        version: 4.2.1
       intlayer:
         specifier: 'catalog:'
         version: 9.11.0(@ai-sdk/anthropic@4.0.90(zod@4.6.7))(zod@4.6.7)
@@ -2344,30 +2344,30 @@ packages:
   '@coderabbitai/config@1.1.5':
     resolution: {integrity: sha512-s7f8J+86KuPGxXSPCIU3FDoLH4fvUfaaLMSsIkqQxFPh5hW0I6BYsFDwq3eVdjZEULVY3jlXoNjrFIwK4mpLlw==}
 
-  '@confect/cli@10.6.0':
-    resolution: {integrity: sha512-U8TKzfhxqd6RoQgx+CtMYHjvbY5KFOMFpJbtugBjJGwHaYRW9ZlLszp4ANLVz6hLEvDJGPUUPRWs+GJpU1BiJw==}
+  '@confect/cli@11.1.0':
+    resolution: {integrity: sha512-xxc2+0upy7wIYuWi1c/uif5vgUHBMFuNzTOVeB7J3sKVOYuXSTXhqbiKRouC85JXirWq2sxlpwlu6KmklGtMVQ==}
     engines: {node: '>=24'}
     hasBin: true
     peerDependencies:
-      '@confect/core': ^10.6.0
-      '@confect/server': ^10.6.0
-      effect: ~4.1.0
+      '@confect/core': ^11.1.0
+      '@confect/server': ^11.1.0
+      effect: ~4.2.0
 
-  '@confect/core@10.6.0':
-    resolution: {integrity: sha512-jhxo1gcrgbUQZgorzhitYG85F7ZUs5sc1mwdY84COKzZQfmMjXqblKVWPeucMhCIdZ7odL0D8oxPSRGIh9AQYg==}
+  '@confect/core@11.1.0':
+    resolution: {integrity: sha512-NSNovHW5Sp0bmfBmpt/cadudC43vMlgDLr2nsWvwYrOsM88I8eyfwXhpYHFkfB+xdbP+cOzhk+Q+0UtgjUMFhg==}
     engines: {node: '>=24'}
     peerDependencies:
       convex: ^1.32.0
-      effect: ^4.0.0
+      effect: ~4.2.0
 
-  '@confect/server@10.6.0':
-    resolution: {integrity: sha512-hrRBTl6pqUo1bR58M6GXycX1JdfXecoXBmRIXCWHhZ8tnsHQXCMZ0thX4343BxYI0GhxWH0DS2Q9h4Hwzd8eKQ==}
+  '@confect/server@11.1.0':
+    resolution: {integrity: sha512-n2hi9fn1C/FJhERu4iROTh2cUNXynUytR7SRoAb9Is1B5DEcH3KQ5gaKex3miejNmTAGmovRIJUFd268xYcY2A==}
     engines: {node: '>=24'}
     peerDependencies:
-      '@confect/core': ^10.6.0
-      '@effect/platform-node': ~4.1.0
+      '@confect/core': ^11.1.0
+      '@effect/platform-node': ~4.2.0
       convex: ^1.48.0
-      effect: ~4.1.0
+      effect: ~4.2.0
     peerDependenciesMeta:
       '@effect/platform-node':
         optional: true
@@ -2445,20 +2445,20 @@ packages:
     resolution: {integrity: sha512-NKBGBSIKUG584qrS1tyxVpX/AKJKQw5HgjYEnPLC0QsTw79JrGn+qUr8CXFb955Iy7GUdiiUv1rJ6JBGvaKb6w==}
     engines: {node: '>=18'}
 
-  '@effect/ai-openai-compat@4.1.0':
-    resolution: {integrity: sha512-PD9z2CD1zdLel8qEQUG4NAw+HHvXhy5yRF2pwSN44YiB5iGohrRe5AOTb1VYflJVUjlqyjFzTU3g5JtvAKyLMQ==}
+  '@effect/ai-openai-compat@4.2.0':
+    resolution: {integrity: sha512-jXN72dzG3IeKqzpxEz5Ruu/zLSbd3bRWYWp+UA0OLDvVWL/C+JHEJyncs4eILOKxxb/Qz2jOWNPPL//r9ElbPQ==}
     peerDependencies:
-      effect: ^4.1.0
+      effect: ^4.2.0
 
-  '@effect/ai-openrouter@4.1.0':
-    resolution: {integrity: sha512-nukERW2MOXbaEtQIBQPsEHlbEdSiDP8aOhx7IS+jBZiNofTj1sn9rrquW9PANbb1G6fLMN5bt1IQws/T3KjE3g==}
+  '@effect/ai-openrouter@4.2.0':
+    resolution: {integrity: sha512-JjF0Vfun1LWBPH0QwO0rhxiqacXlGcgKtjwcKLq4v0t97iqsvJ/0tTpSHaGq232vii1FN3eNGnghid6DyuvaXA==}
     peerDependencies:
-      effect: ^4.1.0
+      effect: ^4.2.0
 
-  '@effect/atom-react@4.1.7':
-    resolution: {integrity: sha512-DDyKohcd4NsdHygwNW2BPzqoR4axSocMOhwQN2rEHfMYKo6EqpRcAsoFRs+rkyHp7YasFcYI8KyasW2sQhvQDQ==}
+  '@effect/atom-react@4.2.1':
+    resolution: {integrity: sha512-xM80ymZEG6ZfH3xyGnYZS+haJ2gL6ywkcF7o2bUhXb8/Buh5mGthNM8UDsH07R7L2RFixJu+rWDQtCt1QKGZjQ==}
     peerDependencies:
-      effect: ^4.1.7
+      effect: ^4.2.1
       react: '>=19.0.0 <20.0.0'
       scheduler: '>=0.25.0 <0.29.0'
 
@@ -2466,17 +2466,17 @@ packages:
     resolution: {integrity: sha512-np/zJgk71/PyHxtoqyUKLYcpQhoRBI+L6+1Z0ILk35JSQ/lvXzwlwOwddYZLDkeC4bdF2ukKekqKlla/F88R5w==}
     hasBin: true
 
-  '@effect/platform-node-shared@4.1.7':
-    resolution: {integrity: sha512-EDnlB5zL6EW0ahVAeQAUtpuMHc/0yruMLKBsX3nC4Zn3PuG4McWv2A6Rvdk2OUSFM/OFTCclt3sKWNCvk3pEUw==}
+  '@effect/platform-node-shared@4.2.1':
+    resolution: {integrity: sha512-c2dtjIuXQZ9O5NfizsFnV5ecIDGx/AekcS8dMXT1WVAf+hreBypVyYnpWYjkKqCxaJUqBfFkByJWsm8yruzsMQ==}
     engines: {node: '>=22.19.0'}
     peerDependencies:
-      effect: ^4.1.7
+      effect: ^4.2.1
 
-  '@effect/platform-node@4.1.7':
-    resolution: {integrity: sha512-+hWmfkd5QtfeDKdCnyf+Vs/XK6lnNCfwXWMXWb6YOAyhAQC6qBvHNR5Tx6Lkk8l33eL8xAalHexXF64jL8ABiQ==}
+  '@effect/platform-node@4.2.1':
+    resolution: {integrity: sha512-CnhbuIoM8oxEzgsRznv7cCyaQtN8XBMoDuUtd7z/V759GlJOBZccu6L84Su5LQb+i1ywoZQ+K2laF8ZX9v7rHQ==}
     engines: {node: '>=22.19.0'}
     peerDependencies:
-      effect: ^4.1.7
+      effect: ^4.2.1
       redis: '>=5.1.0 <7.0.0'
 
   '@elevenlabs/client@1.37.0':
@@ -7596,12 +7596,6 @@ packages:
   buffer-from@1.1.2:
     resolution: {integrity: sha512-E+XQCRwSbaaiChtv6k6Dwgc+bx+Bs6vuKJHHl5kox/BaKbhiXzqQOwK4cO22yElGp2OCmjwVhT3HmxgyPGnJfQ==}
 
-  bundle-require@5.1.0:
-    resolution: {integrity: sha512-3WrrOuZiyaaZPWiEt4G3+IffISVC9HYlWueJEBWED4ZH4aIAC2PnkdnuRrR94M+w6yGWn4AglWtJtBI8YqvgoA==}
-    engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}
-    peerDependencies:
-      esbuild: '>=0.18'
-
   bytes@3.1.2:
     resolution: {integrity: sha512-/Nf7TyzTx6S3yRJObOAV7956r8cr2+Oj8AC5dt8wSP3BQAoeX58NoHyCU8P8zGkNXStjTSi6fzO6F0pBdcYbEg==}
     engines: {node: '>= 0.8'}
@@ -8496,9 +8490,6 @@ packages:
 
   ee-first@1.1.1:
     resolution: {integrity: sha512-WMwm9LhRUo+WUaRN+vRuETqG89IgZphVSNkdFgeb6sS/E4OrDIN7t48CAewSHXc6C8lefD8KKfr5vY61brQlow==}
-
-  effect@4.1.7:
-    resolution: {integrity: sha512-8QUe2XO3auHF5r7+bfIDWxyXlLA0sso4Sia1QYP+vrYA7qb3sq1u2eJmhyXGmKc8yZ+TY2SNxPozeMdyKmWing==}
 
   effect@4.2.1:
     resolution: {integrity: sha512-8iAVVp7ERkoZ/UnvdLryTMv84qJZTdcBHDJgKuPWsfZNrIvcE+otuWtFeEXvobvCmJqoJ++V18Va7ZjNbF2+xw==}
@@ -10349,10 +10340,6 @@ packages:
     resolution: {integrity: sha512-8kkpTPuszlkza99XOV/QZVQG7M730i5gH52j0AZzsUMQpQfI9tEgW2JfDge7+Z2ZUUuBEtV3r2MYbALHFJ2HIg==}
     peerDependencies:
       '@types/dom-mediacapture-record': ^1
-
-  load-tsconfig@0.2.5:
-    resolution: {integrity: sha512-IXO6OCs9yg8tMKzfPZ1YmheJbZCiEsnBdcB03l0OcfK9prKnJb96siuHCr5Fl37/yo9DnKU+TLpxzTUspw9shg==}
-    engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}
 
   loader-runner@4.3.2:
     resolution: {integrity: sha512-DFEqQ3ihfS9blba08cLfYf1NRAIEm+dDjic073DRDc3/JspI/8wYmtDsHwd3+4hwvdxSK7PGaElfTmm0awWJ4w==}
@@ -15084,32 +15071,32 @@ snapshots:
     optionalDependencies:
       '@opentelemetry/api': 1.9.1
 
-  '@better-auth/drizzle-adapter@1.7.25(@better-auth/core@1.7.25(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.5(zod@4.6.7))(jose@6.2.13)(kysely@0.29.4)(nanostores@1.4.1))(@better-auth/utils@0.5.1)(drizzle-orm@1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.1.7)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(sql.js@1.13.0)(zod@4.6.7))':
+  '@better-auth/drizzle-adapter@1.7.25(@better-auth/core@1.7.25(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.5(zod@4.6.7))(jose@6.2.13)(kysely@0.29.4)(nanostores@1.4.1))(@better-auth/utils@0.5.1)(drizzle-orm@1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.2.1)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(sql.js@1.13.0)(zod@4.6.7))':
     dependencies:
       '@better-auth/core': 1.7.25(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.5(zod@4.6.7))(jose@6.2.13)(kysely@0.29.4)(nanostores@1.4.1)
       '@better-auth/utils': 0.5.1
     optionalDependencies:
-      drizzle-orm: 1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.1.7)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(sql.js@1.13.0)(zod@4.6.7)
+      drizzle-orm: 1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.2.1)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(sql.js@1.13.0)(zod@4.6.7)
 
-  '@better-auth/drizzle-adapter@1.7.25(@better-auth/core@1.7.25(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.5(zod@4.6.7))(jose@6.2.13)(kysely@0.29.4)(nanostores@1.4.1))(@better-auth/utils@0.5.1)(drizzle-orm@1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.1.7)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))(sql.js@1.13.0)(zod@4.6.7))':
+  '@better-auth/drizzle-adapter@1.7.25(@better-auth/core@1.7.25(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.5(zod@4.6.7))(jose@6.2.13)(kysely@0.29.4)(nanostores@1.4.1))(@better-auth/utils@0.5.1)(drizzle-orm@1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.2.1)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))(sql.js@1.13.0)(zod@4.6.7))':
     dependencies:
       '@better-auth/core': 1.7.25(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.5(zod@4.6.7))(jose@6.2.13)(kysely@0.29.4)(nanostores@1.4.1)
       '@better-auth/utils': 0.5.1
     optionalDependencies:
-      drizzle-orm: 1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.1.7)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))(sql.js@1.13.0)(zod@4.6.7)
+      drizzle-orm: 1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.2.1)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))(sql.js@1.13.0)(zod@4.6.7)
 
-  '@better-auth/drizzle-adapter@1.7.25(@better-auth/core@1.7.25(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.5(zod@4.6.7))(jose@6.2.13)(kysely@0.29.4)(nanostores@1.4.1))(@better-auth/utils@0.5.1)(drizzle-orm@1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.1.7)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@8.1.3)(@react-native/metro-config@0.88.1(@babel/core@8.1.3)(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))(sql.js@1.13.0)(zod@4.6.7))':
+  '@better-auth/drizzle-adapter@1.7.25(@better-auth/core@1.7.25(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.5(zod@4.6.7))(jose@6.2.13)(kysely@0.29.4)(nanostores@1.4.1))(@better-auth/utils@0.5.1)(drizzle-orm@1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.2.1)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@8.1.3)(@react-native/metro-config@0.88.1(@babel/core@8.1.3)(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))(sql.js@1.13.0)(zod@4.6.7))':
     dependencies:
       '@better-auth/core': 1.7.25(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.5(zod@4.6.7))(jose@6.2.13)(kysely@0.29.4)(nanostores@1.4.1)
       '@better-auth/utils': 0.5.1
     optionalDependencies:
-      drizzle-orm: 1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.1.7)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@8.1.3)(@react-native/metro-config@0.88.1(@babel/core@8.1.3)(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))(sql.js@1.13.0)(zod@4.6.7)
+      drizzle-orm: 1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.2.1)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@8.1.3)(@react-native/metro-config@0.88.1(@babel/core@8.1.3)(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))(sql.js@1.13.0)(zod@4.6.7)
 
-  '@better-auth/expo@1.7.25(@better-auth/core@1.7.25(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.5(zod@4.6.7))(jose@6.2.13)(kysely@0.29.4)(nanostores@1.4.1))(better-auth@1.7.25(d515d27ed857525d35cf41cf20eadba9))(better-call@1.4.5(zod@4.6.7))(expo-constants@58.0.16)(expo-linking@58.0.17)(expo-network@58.0.6(expo@58.1.1)(react@19.3.0))(expo-secure-store@58.0.3(expo@58.1.1))(expo-web-browser@58.1.0(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1)))':
+  '@better-auth/expo@1.7.25(@better-auth/core@1.7.25(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.5(zod@4.6.7))(jose@6.2.13)(kysely@0.29.4)(nanostores@1.4.1))(better-auth@1.7.25(46d22e8e313637f5f897badca2abe05c))(better-call@1.4.5(zod@4.6.7))(expo-constants@58.0.16)(expo-linking@58.0.17)(expo-network@58.0.6(expo@58.1.1)(react@19.3.0))(expo-secure-store@58.0.3(expo@58.1.1))(expo-web-browser@58.1.0(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1)))':
     dependencies:
       '@better-auth/core': 1.7.25(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.5(zod@4.6.7))(jose@6.2.13)(kysely@0.29.4)(nanostores@1.4.1)
       '@better-fetch/fetch': 1.3.3
-      better-auth: 1.7.25(d515d27ed857525d35cf41cf20eadba9)
+      better-auth: 1.7.25(46d22e8e313637f5f897badca2abe05c)
       better-call: 1.4.5(zod@4.6.7)
       zod: 4.6.7
     optionalDependencies:
@@ -15119,11 +15106,11 @@ snapshots:
       expo-secure-store: 58.0.3(expo@58.1.1)
       expo-web-browser: 58.1.0(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))
 
-  '@better-auth/expo@1.7.25(@better-auth/core@1.7.25(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.5(zod@4.6.7))(jose@6.2.13)(kysely@0.29.4)(nanostores@1.4.1))(better-auth@1.7.25(e3daba7ddec1f7190cabde8dc885749f))(better-call@1.4.5(zod@4.6.7))(expo-constants@58.0.16)(expo-linking@58.0.17)(expo-network@58.0.6(expo@58.1.1)(react@19.3.1))(expo-secure-store@58.0.3(expo@58.1.1))(expo-web-browser@58.1.0(expo@58.1.1)(react-native@0.88.1(@babel/core@8.1.3)(@react-native/metro-config@0.88.1(@babel/core@8.1.3)(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1)))':
+  '@better-auth/expo@1.7.25(@better-auth/core@1.7.25(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.5(zod@4.6.7))(jose@6.2.13)(kysely@0.29.4)(nanostores@1.4.1))(better-auth@1.7.25(ac930817246a8ea8cd35738ac323d67e))(better-call@1.4.5(zod@4.6.7))(expo-constants@58.0.16)(expo-linking@58.0.17)(expo-network@58.0.6(expo@58.1.1)(react@19.3.1))(expo-secure-store@58.0.3(expo@58.1.1))(expo-web-browser@58.1.0(expo@58.1.1)(react-native@0.88.1(@babel/core@8.1.3)(@react-native/metro-config@0.88.1(@babel/core@8.1.3)(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1)))':
     dependencies:
       '@better-auth/core': 1.7.25(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.5(zod@4.6.7))(jose@6.2.13)(kysely@0.29.4)(nanostores@1.4.1)
       '@better-fetch/fetch': 1.3.3
-      better-auth: 1.7.25(e3daba7ddec1f7190cabde8dc885749f)
+      better-auth: 1.7.25(ac930817246a8ea8cd35738ac323d67e)
       better-call: 1.4.5(zod@4.6.7)
       zod: 4.6.7
     optionalDependencies:
@@ -15245,14 +15232,13 @@ snapshots:
     dependencies:
       zod: 4.6.7
 
-  '@confect/cli@10.6.0(@confect/core@10.6.0(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(effect@4.1.7))(@confect/server@10.6.0(@confect/core@10.6.0(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(effect@4.1.7))(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.3.0(@opentelemetry/api@1.9.1)))(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(effect@4.1.7))(effect@4.1.7)(redis@6.3.0(@opentelemetry/api@1.9.1))':
+  '@confect/cli@11.1.0(@confect/core@11.1.0(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(effect@4.2.1))(@confect/server@11.1.0(@confect/core@11.1.0(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(effect@4.2.1))(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.3.0(@opentelemetry/api@1.9.1)))(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(effect@4.2.1))(effect@4.2.1)(redis@6.3.0(@opentelemetry/api@1.9.1))':
     dependencies:
-      '@confect/core': 10.6.0(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(effect@4.1.7)
-      '@confect/server': 10.6.0(@confect/core@10.6.0(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(effect@4.1.7))(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.3.0(@opentelemetry/api@1.9.1)))(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(effect@4.1.7)
-      '@effect/platform-node': 4.1.7(effect@4.1.7)(redis@6.3.0(@opentelemetry/api@1.9.1))
-      bundle-require: 5.1.0(esbuild@0.28.2)
+      '@confect/core': 11.1.0(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(effect@4.2.1)
+      '@confect/server': 11.1.0(@confect/core@11.1.0(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(effect@4.2.1))(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.3.0(@opentelemetry/api@1.9.1)))(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(effect@4.2.1)
+      '@effect/platform-node': 4.2.1(effect@4.2.1)(redis@6.3.0(@opentelemetry/api@1.9.1))
       code-block-writer: 13.0.3
-      effect: 4.1.7
+      effect: 4.2.1
       esbuild: 0.28.2
       exsolve: 1.2.0
       jsonc-parser: 3.3.1
@@ -15261,20 +15247,20 @@ snapshots:
       - redis
       - utf-8-validate
 
-  '@confect/core@10.6.0(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(effect@4.1.7)':
+  '@confect/core@11.1.0(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(effect@4.2.1)':
     dependencies:
       convex: 1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1)
-      effect: 4.1.7
+      effect: 4.2.1
 
-  '@confect/server@10.6.0(@confect/core@10.6.0(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(effect@4.1.7))(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.3.0(@opentelemetry/api@1.9.1)))(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(effect@4.1.7)':
+  '@confect/server@11.1.0(@confect/core@11.1.0(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(effect@4.2.1))(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.3.0(@opentelemetry/api@1.9.1)))(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(effect@4.2.1)':
     dependencies:
-      '@confect/core': 10.6.0(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(effect@4.1.7)
-      '@effect/ai-openai-compat': 4.1.0(effect@4.1.7)
-      '@effect/ai-openrouter': 4.1.0(effect@4.1.7)
+      '@confect/core': 11.1.0(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(effect@4.2.1)
+      '@effect/ai-openai-compat': 4.2.0(effect@4.2.1)
+      '@effect/ai-openrouter': 4.2.0(effect@4.2.1)
       convex: 1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1)
-      effect: 4.1.7
+      effect: 4.2.1
     optionalDependencies:
-      '@effect/platform-node': 4.1.7(effect@4.1.7)(redis@6.3.0(@opentelemetry/api@1.9.1))
+      '@effect/platform-node': 4.2.1(effect@4.2.1)(redis@6.3.0(@opentelemetry/api@1.9.1))
 
   '@convex-dev/batch-worker@0.3.5(@standard-schema/spec@1.1.0)(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(hono@4.13.19)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)':
     dependencies:
@@ -15298,10 +15284,10 @@ snapshots:
       - typescript
       - zod
 
-  '@convex-dev/better-auth@0.13.1(patch_hash=645c02484feceec96b269f5abc4c44a73be26797a69ab848285a3a0d56530307)(@standard-schema/spec@1.1.0)(better-auth@1.7.25(d515d27ed857525d35cf41cf20eadba9))(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.0))(hono@4.13.19)(react@19.3.0)(typescript@6.0.3)':
+  '@convex-dev/better-auth@0.13.1(patch_hash=645c02484feceec96b269f5abc4c44a73be26797a69ab848285a3a0d56530307)(@standard-schema/spec@1.1.0)(better-auth@1.7.25(46d22e8e313637f5f897badca2abe05c))(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.0))(hono@4.13.19)(react@19.3.0)(typescript@6.0.3)':
     dependencies:
       '@better-fetch/fetch': 1.3.3
-      better-auth: 1.7.25(d515d27ed857525d35cf41cf20eadba9)
+      better-auth: 1.7.25(46d22e8e313637f5f897badca2abe05c)
       common-tags: 1.8.2
       convex: 1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.0)
       convex-helpers: 0.1.129(@standard-schema/spec@1.1.0)(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.0))(hono@4.13.19)(react@19.3.0)(typescript@6.0.3)(zod@4.6.7)
@@ -15315,10 +15301,10 @@ snapshots:
       - hono
       - typescript
 
-  '@convex-dev/better-auth@0.13.1(patch_hash=645c02484feceec96b269f5abc4c44a73be26797a69ab848285a3a0d56530307)(@standard-schema/spec@1.1.0)(better-auth@1.7.25(e3daba7ddec1f7190cabde8dc885749f))(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(hono@4.13.19)(react@19.3.1)(typescript@6.0.3)':
+  '@convex-dev/better-auth@0.13.1(patch_hash=645c02484feceec96b269f5abc4c44a73be26797a69ab848285a3a0d56530307)(@standard-schema/spec@1.1.0)(better-auth@1.7.25(8a14b1216b60a937fa0f6318b077a075))(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(hono@4.13.19)(react@19.3.1)(typescript@6.0.3)':
     dependencies:
       '@better-fetch/fetch': 1.3.3
-      better-auth: 1.7.25(e3daba7ddec1f7190cabde8dc885749f)
+      better-auth: 1.7.25(8a14b1216b60a937fa0f6318b077a075)
       common-tags: 1.8.2
       convex: 1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1)
       convex-helpers: 0.1.129(@standard-schema/spec@1.1.0)(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(hono@4.13.19)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)
@@ -15332,10 +15318,10 @@ snapshots:
       - hono
       - typescript
 
-  '@convex-dev/better-auth@0.13.1(patch_hash=645c02484feceec96b269f5abc4c44a73be26797a69ab848285a3a0d56530307)(@standard-schema/spec@1.1.0)(better-auth@1.7.25(eea93e14209c12213bae96e98fcd1392))(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(hono@4.13.19)(react@19.3.1)(typescript@6.0.3)':
+  '@convex-dev/better-auth@0.13.1(patch_hash=645c02484feceec96b269f5abc4c44a73be26797a69ab848285a3a0d56530307)(@standard-schema/spec@1.1.0)(better-auth@1.7.25(ac930817246a8ea8cd35738ac323d67e))(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(hono@4.13.19)(react@19.3.1)(typescript@6.0.3)':
     dependencies:
       '@better-fetch/fetch': 1.3.3
-      better-auth: 1.7.25(eea93e14209c12213bae96e98fcd1392)
+      better-auth: 1.7.25(ac930817246a8ea8cd35738ac323d67e)
       common-tags: 1.8.2
       convex: 1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1)
       convex-helpers: 0.1.129(@standard-schema/spec@1.1.0)(convex@1.51.1(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(hono@4.13.19)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)
@@ -15420,35 +15406,35 @@ snapshots:
     dependencies:
       '@edge-runtime/primitives': 6.0.0
 
-  '@effect/ai-openai-compat@4.1.0(effect@4.1.7)':
+  '@effect/ai-openai-compat@4.2.0(effect@4.2.1)':
     dependencies:
-      effect: 4.1.7
+      effect: 4.2.1
 
-  '@effect/ai-openrouter@4.1.0(effect@4.1.7)':
+  '@effect/ai-openrouter@4.2.0(effect@4.2.1)':
     dependencies:
-      effect: 4.1.7
+      effect: 4.2.1
 
-  '@effect/atom-react@4.1.7(effect@4.1.7)(react@19.3.0)(scheduler@0.28.0)':
+  '@effect/atom-react@4.2.1(effect@4.2.1)(react@19.3.0)(scheduler@0.28.0)':
     dependencies:
-      effect: 4.1.7
+      effect: 4.2.1
       react: 19.3.0
       scheduler: 0.28.0
 
   '@effect/language-service@0.87.5': {}
 
-  '@effect/platform-node-shared@4.1.7(effect@4.1.7)':
+  '@effect/platform-node-shared@4.2.1(effect@4.2.1)':
     dependencies:
       '@types/ws': 8.18.2
-      effect: 4.1.7
+      effect: 4.2.1
       ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
 
-  '@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.3.0(@opentelemetry/api@1.9.1))':
+  '@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.3.0(@opentelemetry/api@1.9.1))':
     dependencies:
-      '@effect/platform-node-shared': 4.1.7(effect@4.1.7)
-      effect: 4.1.7
+      '@effect/platform-node-shared': 4.2.1(effect@4.2.1)
+      effect: 4.2.1
       redis: 6.3.0(@opentelemetry/api@1.9.1)
       undici: 8.14.1
     transitivePeerDependencies:
@@ -21682,10 +21668,10 @@ snapshots:
       is-alphanumerical: 2.0.1
       is-decimal: 2.0.1
 
-  better-auth@1.7.25(d515d27ed857525d35cf41cf20eadba9):
+  better-auth@1.7.25(46d22e8e313637f5f897badca2abe05c):
     dependencies:
       '@better-auth/core': 1.7.25(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.5(zod@4.6.7))(jose@6.2.13)(kysely@0.29.4)(nanostores@1.4.1)
-      '@better-auth/drizzle-adapter': 1.7.25(@better-auth/core@1.7.25(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.5(zod@4.6.7))(jose@6.2.13)(kysely@0.29.4)(nanostores@1.4.1))(@better-auth/utils@0.5.1)(drizzle-orm@1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.1.7)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(sql.js@1.13.0)(zod@4.6.7))
+      '@better-auth/drizzle-adapter': 1.7.25(@better-auth/core@1.7.25(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.5(zod@4.6.7))(jose@6.2.13)(kysely@0.29.4)(nanostores@1.4.1))(@better-auth/utils@0.5.1)(drizzle-orm@1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.2.1)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(sql.js@1.13.0)(zod@4.6.7))
       '@better-auth/kysely-adapter': 1.7.25(@better-auth/core@1.7.25(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.5(zod@4.6.7))(jose@6.2.13)(kysely@0.29.4)(nanostores@1.4.1))(@better-auth/utils@0.5.1)(kysely@0.29.4)
       '@better-auth/memory-adapter': 1.7.25(@better-auth/core@1.7.25(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.5(zod@4.6.7))(jose@6.2.13)(kysely@0.29.4)(nanostores@1.4.1))(@better-auth/utils@0.5.1)
       '@better-auth/mongo-adapter': 1.7.25(@better-auth/core@1.7.25(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.5(zod@4.6.7))(jose@6.2.13)(kysely@0.29.4)(nanostores@1.4.1))(@better-auth/utils@0.5.1)
@@ -21703,8 +21689,8 @@ snapshots:
       zod: 4.6.7
     optionalDependencies:
       '@tanstack/react-start': 1.169.4(@types/react@19.3.0)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.5)(@volar/typescript@2.4.33(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.2)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rolldown@1.3.4)(supports-color@8.1.1)(webpack@5.105.0(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.32))
-      drizzle-kit: 1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.1.7)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(sql.js@1.13.0)(zod@4.6.7))
-      drizzle-orm: 1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.1.7)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(sql.js@1.13.0)(zod@4.6.7)
+      drizzle-kit: 1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.2.1)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(sql.js@1.13.0)(zod@4.6.7))
+      drizzle-orm: 1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.2.1)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(sql.js@1.13.0)(zod@4.6.7)
       next: 16.4.6(@babel/core@7.29.7(supports-color@8.1.1))(@opentelemetry/api@1.9.1)(@types/node@26.6.5)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       react: 19.3.0
       react-dom: 19.3.0(react@19.3.0)
@@ -21712,10 +21698,10 @@ snapshots:
     transitivePeerDependencies:
       - '@opentelemetry/api'
 
-  better-auth@1.7.25(e3daba7ddec1f7190cabde8dc885749f):
+  better-auth@1.7.25(8a14b1216b60a937fa0f6318b077a075):
     dependencies:
       '@better-auth/core': 1.7.25(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.5(zod@4.6.7))(jose@6.2.13)(kysely@0.29.4)(nanostores@1.4.1)
-      '@better-auth/drizzle-adapter': 1.7.25(@better-auth/core@1.7.25(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.5(zod@4.6.7))(jose@6.2.13)(kysely@0.29.4)(nanostores@1.4.1))(@better-auth/utils@0.5.1)(drizzle-orm@1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.1.7)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@8.1.3)(@react-native/metro-config@0.88.1(@babel/core@8.1.3)(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))(sql.js@1.13.0)(zod@4.6.7))
+      '@better-auth/drizzle-adapter': 1.7.25(@better-auth/core@1.7.25(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.5(zod@4.6.7))(jose@6.2.13)(kysely@0.29.4)(nanostores@1.4.1))(@better-auth/utils@0.5.1)(drizzle-orm@1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.2.1)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))(sql.js@1.13.0)(zod@4.6.7))
       '@better-auth/kysely-adapter': 1.7.25(@better-auth/core@1.7.25(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.5(zod@4.6.7))(jose@6.2.13)(kysely@0.29.4)(nanostores@1.4.1))(@better-auth/utils@0.5.1)(kysely@0.29.4)
       '@better-auth/memory-adapter': 1.7.25(@better-auth/core@1.7.25(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.5(zod@4.6.7))(jose@6.2.13)(kysely@0.29.4)(nanostores@1.4.1))(@better-auth/utils@0.5.1)
       '@better-auth/mongo-adapter': 1.7.25(@better-auth/core@1.7.25(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.5(zod@4.6.7))(jose@6.2.13)(kysely@0.29.4)(nanostores@1.4.1))(@better-auth/utils@0.5.1)
@@ -21733,19 +21719,19 @@ snapshots:
       zod: 4.6.7
     optionalDependencies:
       '@tanstack/react-start': 1.169.4(@types/react@19.3.0)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.5)(@volar/typescript@2.4.33(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.3.4)(supports-color@8.1.1)(webpack@5.105.0(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.32))
-      drizzle-kit: 1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.1.7)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@8.1.3)(@react-native/metro-config@0.88.1(@babel/core@8.1.3)(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))(sql.js@1.13.0)(zod@4.6.7))
-      drizzle-orm: 1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.1.7)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@8.1.3)(@react-native/metro-config@0.88.1(@babel/core@8.1.3)(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))(sql.js@1.13.0)(zod@4.6.7)
-      next: 16.4.6(@babel/core@8.1.3)(@opentelemetry/api@1.9.1)(@types/node@26.6.5)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      drizzle-kit: 1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.2.1)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))(sql.js@1.13.0)(zod@4.6.7))
+      drizzle-orm: 1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.2.1)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))(sql.js@1.13.0)(zod@4.6.7)
+      next: 16.4.6(@babel/core@7.29.7(supports-color@8.1.1))(@opentelemetry/api@1.9.1)(@types/node@26.6.5)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       vitest: 5.1.1(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.9.1)(@types/node@26.6.5)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.5)(@volar/typescript@2.4.33(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(jsdom@31.0.1(@noble/hashes@2.5.0))
     transitivePeerDependencies:
       - '@opentelemetry/api'
 
-  better-auth@1.7.25(eea93e14209c12213bae96e98fcd1392):
+  better-auth@1.7.25(ac930817246a8ea8cd35738ac323d67e):
     dependencies:
       '@better-auth/core': 1.7.25(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.5(zod@4.6.7))(jose@6.2.13)(kysely@0.29.4)(nanostores@1.4.1)
-      '@better-auth/drizzle-adapter': 1.7.25(@better-auth/core@1.7.25(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.5(zod@4.6.7))(jose@6.2.13)(kysely@0.29.4)(nanostores@1.4.1))(@better-auth/utils@0.5.1)(drizzle-orm@1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.1.7)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))(sql.js@1.13.0)(zod@4.6.7))
+      '@better-auth/drizzle-adapter': 1.7.25(@better-auth/core@1.7.25(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.5(zod@4.6.7))(jose@6.2.13)(kysely@0.29.4)(nanostores@1.4.1))(@better-auth/utils@0.5.1)(drizzle-orm@1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.2.1)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@8.1.3)(@react-native/metro-config@0.88.1(@babel/core@8.1.3)(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))(sql.js@1.13.0)(zod@4.6.7))
       '@better-auth/kysely-adapter': 1.7.25(@better-auth/core@1.7.25(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.5(zod@4.6.7))(jose@6.2.13)(kysely@0.29.4)(nanostores@1.4.1))(@better-auth/utils@0.5.1)(kysely@0.29.4)
       '@better-auth/memory-adapter': 1.7.25(@better-auth/core@1.7.25(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.5(zod@4.6.7))(jose@6.2.13)(kysely@0.29.4)(nanostores@1.4.1))(@better-auth/utils@0.5.1)
       '@better-auth/mongo-adapter': 1.7.25(@better-auth/core@1.7.25(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.5(zod@4.6.7))(jose@6.2.13)(kysely@0.29.4)(nanostores@1.4.1))(@better-auth/utils@0.5.1)
@@ -21763,9 +21749,9 @@ snapshots:
       zod: 4.6.7
     optionalDependencies:
       '@tanstack/react-start': 1.169.4(@types/react@19.3.0)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.5)(@volar/typescript@2.4.33(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.3.4)(supports-color@8.1.1)(webpack@5.105.0(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.32))
-      drizzle-kit: 1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.1.7)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))(sql.js@1.13.0)(zod@4.6.7))
-      drizzle-orm: 1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.1.7)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))(sql.js@1.13.0)(zod@4.6.7)
-      next: 16.4.6(@babel/core@7.29.7(supports-color@8.1.1))(@opentelemetry/api@1.9.1)(@types/node@26.6.5)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      drizzle-kit: 1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.2.1)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@8.1.3)(@react-native/metro-config@0.88.1(@babel/core@8.1.3)(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))(sql.js@1.13.0)(zod@4.6.7))
+      drizzle-orm: 1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.2.1)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@8.1.3)(@react-native/metro-config@0.88.1(@babel/core@8.1.3)(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))(sql.js@1.13.0)(zod@4.6.7)
+      next: 16.4.6(@babel/core@8.1.3)(@opentelemetry/api@1.9.1)(@types/node@26.6.5)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       vitest: 5.1.1(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.9.1)(@types/node@26.6.5)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.5)(@volar/typescript@2.4.33(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(jsdom@31.0.1(@noble/hashes@2.5.0))
@@ -21846,11 +21832,6 @@ snapshots:
   buffer-equal-constant-time@1.0.1: {}
 
   buffer-from@1.1.2: {}
-
-  bundle-require@5.1.0(esbuild@0.28.2):
-    dependencies:
-      esbuild: 0.28.2
-      load-tsconfig: 0.2.5
 
   bytes@3.1.2: {}
 
@@ -22514,53 +22495,53 @@ snapshots:
 
   dotenv@18.0.10: {}
 
-  drizzle-kit@1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.1.7)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(sql.js@1.13.0)(zod@4.6.7)):
+  drizzle-kit@1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.2.1)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(sql.js@1.13.0)(zod@4.6.7)):
     optionalDependencies:
-      drizzle-orm: 1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.1.7)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(sql.js@1.13.0)(zod@4.6.7)
+      drizzle-orm: 1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.2.1)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(sql.js@1.13.0)(zod@4.6.7)
 
-  drizzle-kit@1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.1.7)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))(sql.js@1.13.0)(zod@4.6.7)):
+  drizzle-kit@1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.2.1)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))(sql.js@1.13.0)(zod@4.6.7)):
     optionalDependencies:
-      drizzle-orm: 1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.1.7)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))(sql.js@1.13.0)(zod@4.6.7)
+      drizzle-orm: 1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.2.1)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))(sql.js@1.13.0)(zod@4.6.7)
     optional: true
 
-  drizzle-kit@1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.1.7)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@8.1.3)(@react-native/metro-config@0.88.1(@babel/core@8.1.3)(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))(sql.js@1.13.0)(zod@4.6.7)):
+  drizzle-kit@1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.2.1)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@8.1.3)(@react-native/metro-config@0.88.1(@babel/core@8.1.3)(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))(sql.js@1.13.0)(zod@4.6.7)):
     optionalDependencies:
-      drizzle-orm: 1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.1.7)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@8.1.3)(@react-native/metro-config@0.88.1(@babel/core@8.1.3)(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))(sql.js@1.13.0)(zod@4.6.7)
+      drizzle-orm: 1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.2.1)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@8.1.3)(@react-native/metro-config@0.88.1(@babel/core@8.1.3)(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))(sql.js@1.13.0)(zod@4.6.7)
     optional: true
 
-  drizzle-orm@1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.1.7)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(sql.js@1.13.0)(zod@4.6.7):
+  drizzle-orm@1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.2.1)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(sql.js@1.13.0)(zod@4.6.7):
     optionalDependencies:
       '@cloudflare/workers-types': 5.20261023.1
       '@opentelemetry/api': 1.9.1
       '@sinclair/typebox': 0.34.52
       '@types/better-sqlite3': 9.6.0
       better-sqlite3: 13.2.0
-      effect: 4.1.7
+      effect: 4.2.1
       expo-sqlite: 58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       sql.js: 1.13.0
       zod: 4.6.7
 
-  drizzle-orm@1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.1.7)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))(sql.js@1.13.0)(zod@4.6.7):
+  drizzle-orm@1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.2.1)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))(sql.js@1.13.0)(zod@4.6.7):
     optionalDependencies:
       '@cloudflare/workers-types': 5.20261023.1
       '@opentelemetry/api': 1.9.1
       '@sinclair/typebox': 0.34.52
       '@types/better-sqlite3': 9.6.0
       better-sqlite3: 13.2.0
-      effect: 4.1.7
+      effect: 4.2.1
       expo-sqlite: 58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
       sql.js: 1.13.0
       zod: 4.6.7
     optional: true
 
-  drizzle-orm@1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.1.7)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@8.1.3)(@react-native/metro-config@0.88.1(@babel/core@8.1.3)(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))(sql.js@1.13.0)(zod@4.6.7):
+  drizzle-orm@1.0.0-rc.5(@cloudflare/workers-types@5.20261023.1)(@opentelemetry/api@1.9.1)(@sinclair/typebox@0.34.52)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(effect@4.2.1)(expo-sqlite@58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@8.1.3)(@react-native/metro-config@0.88.1(@babel/core@8.1.3)(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1))(sql.js@1.13.0)(zod@4.6.7):
     optionalDependencies:
       '@cloudflare/workers-types': 5.20261023.1
       '@opentelemetry/api': 1.9.1
       '@sinclair/typebox': 0.34.52
       '@types/better-sqlite3': 9.6.0
       better-sqlite3: 13.2.0
-      effect: 4.1.7
+      effect: 4.2.1
       expo-sqlite: 58.0.18(expo@58.1.1)(react-native@0.88.1(@babel/core@8.1.3)(@react-native/metro-config@0.88.1(@babel/core@8.1.3)(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
       sql.js: 1.13.0
       zod: 4.6.7
@@ -22581,10 +22562,7 @@ snapshots:
 
   ee-first@1.1.1: {}
 
-  effect@4.1.7: {}
-
-  effect@4.2.1:
-    optional: true
+  effect@4.2.1: {}
 
   electron-to-chromium@1.5.467: {}
 
@@ -25077,8 +25055,6 @@ snapshots:
       tslib: 2.8.1
       typed-emitter: 2.1.0
       webrtc-adapter: 9.0.6
-
-  load-tsconfig@0.2.5: {}
 
   loader-runner@4.3.2: {}
 

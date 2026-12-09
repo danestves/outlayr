@@ -1,9 +1,8 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import type * as Schema from "effect/Schema";
 
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl, GroupImpl } from "./_generated/server";
 import { ActionCtx } from "./_generated/services";
 import { MAX_CONTEXT, captureSurveyEvent, rateLimiter, rejectMatchEvent, surveyEvent } from "./featureRequests";
 import spec from "./featureRequests.spec";
@@ -44,7 +43,6 @@ const deliver = Effect.fn("FeatureRequests.deliver")(function* deliver(args: Sub
 });
 
 const submit = FunctionImpl.make(
-    databaseSchema,
     spec,
     "submit",
     Effect.fn("FeatureRequests.submit")(function* submit(args) {
@@ -54,7 +52,6 @@ const submit = FunctionImpl.make(
 );
 
 const send = FunctionImpl.make(
-    databaseSchema,
     spec,
     "send",
     Effect.fn("FeatureRequests.send")(function* send(args) {
@@ -63,7 +60,6 @@ const send = FunctionImpl.make(
 );
 
 const rejectMatch = FunctionImpl.make(
-    databaseSchema,
     spec,
     "rejectMatch",
     Effect.fn("FeatureRequests.rejectMatch")(function* rejectMatch({ feature, submissionId }) {
@@ -82,7 +78,7 @@ const rejectMatch = FunctionImpl.make(
     }, Effect.orDie)
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
     Layer.provide(submit),
     Layer.provide(send),
     Layer.provide(rejectMatch),

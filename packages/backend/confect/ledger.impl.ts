@@ -1,4 +1,3 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import { isUsdValued } from "@outlayr/money/currency";
 import { parseFavourites } from "@outlayr/money/favourite-currencies";
 import { LEDGER_SETTING_KEYS } from "@outlayr/money/ledger-view";
@@ -7,8 +6,25 @@ import type { MarketRateType } from "@outlayr/money/rates";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl, GroupImpl } from "./_generated/server";
 import { DatabaseReader, QueryCtx } from "./_generated/services";
+import accountsTable from "./_generated/tables/accounts";
+import appMetaTable from "./_generated/tables/appMeta";
+import budgetPlansTable from "./_generated/tables/budgetPlans";
+import budgetsTable from "./_generated/tables/budgets";
+import categoriesTable from "./_generated/tables/categories";
+import exchangeRatesTable from "./_generated/tables/exchangeRates";
+import installmentAllocationsTable from "./_generated/tables/installmentAllocations";
+import installmentPlansTable from "./_generated/tables/installmentPlans";
+import installmentsTable from "./_generated/tables/installments";
+import mainBudgetTable from "./_generated/tables/mainBudget";
+import outsideMovesTable from "./_generated/tables/outsideMoves";
+import outsidePaymentsTable from "./_generated/tables/outsidePayments";
+import savingsGoalsTable from "./_generated/tables/savingsGoals";
+import tagsTable from "./_generated/tables/tags";
+import transactionsTable from "./_generated/tables/transactions";
+import transactionTagsTable from "./_generated/tables/transactionTags";
+import transfersTable from "./_generated/tables/transfers";
 import spec from "./ledger.spec";
 import { requireUserId } from "./lib/auth";
 import { dieAsConvexError } from "./lib/convexError";
@@ -24,179 +40,179 @@ const syncedUser = Effect.fn("Ledger.syncedUser")(
     Effect.catchTags({ ProRequired: dieAsConvexError, Unauthenticated: dieAsConvexError })
 );
 
-const accountsQuery = FunctionImpl.make(databaseSchema, spec, "accounts", () =>
+const accountsQuery = FunctionImpl.make(spec, "accounts", () =>
     Effect.gen(function* accounts() {
         const userId = yield* syncedUser();
         const reader = yield* DatabaseReader;
         return yield* reader
-            .table("accounts")
+            .table(accountsTable)
             .index("by_user_and_seq", (q) => q.eq("userId", userId))
             .collect();
     }).pipe(Effect.orDie)
 );
 
-const budgetPlansQuery = FunctionImpl.make(databaseSchema, spec, "budgetPlans", () =>
+const budgetPlansQuery = FunctionImpl.make(spec, "budgetPlans", () =>
     Effect.gen(function* budgetPlans() {
         const userId = yield* syncedUser();
         const reader = yield* DatabaseReader;
         return yield* reader
-            .table("budgetPlans")
+            .table(budgetPlansTable)
             .index("by_user_and_seq", (q) => q.eq("userId", userId))
             .collect();
     }).pipe(Effect.orDie)
 );
 
-const budgetsQuery = FunctionImpl.make(databaseSchema, spec, "budgets", () =>
+const budgetsQuery = FunctionImpl.make(spec, "budgets", () =>
     Effect.gen(function* budgets() {
         const userId = yield* syncedUser();
         const reader = yield* DatabaseReader;
         return yield* reader
-            .table("budgets")
+            .table(budgetsTable)
             .index("by_user_and_seq", (q) => q.eq("userId", userId))
             .collect();
     }).pipe(Effect.orDie)
 );
 
-const categoriesQuery = FunctionImpl.make(databaseSchema, spec, "categories", () =>
+const categoriesQuery = FunctionImpl.make(spec, "categories", () =>
     Effect.gen(function* categories() {
         const userId = yield* syncedUser();
         const reader = yield* DatabaseReader;
         return yield* reader
-            .table("categories")
+            .table(categoriesTable)
             .index("by_user_and_seq", (q) => q.eq("userId", userId))
             .collect();
     }).pipe(Effect.orDie)
 );
 
-const installmentsQuery = FunctionImpl.make(databaseSchema, spec, "installments", () =>
+const installmentsQuery = FunctionImpl.make(spec, "installments", () =>
     Effect.gen(function* installments() {
         const userId = yield* syncedUser();
         const reader = yield* DatabaseReader;
         return yield* reader
-            .table("installments")
+            .table(installmentsTable)
             .index("by_user_and_seq", (q) => q.eq("userId", userId))
             .collect();
     }).pipe(Effect.orDie)
 );
 
-const installmentAllocationsQuery = FunctionImpl.make(databaseSchema, spec, "installmentAllocations", () =>
+const installmentAllocationsQuery = FunctionImpl.make(spec, "installmentAllocations", () =>
     Effect.gen(function* installmentAllocations() {
         const userId = yield* syncedUser();
         const reader = yield* DatabaseReader;
         return yield* reader
-            .table("installmentAllocations")
+            .table(installmentAllocationsTable)
             .index("by_user_and_seq", (q) => q.eq("userId", userId))
             .collect();
     }).pipe(Effect.orDie)
 );
 
-const savingsGoalsQuery = FunctionImpl.make(databaseSchema, spec, "savingsGoals", () =>
+const savingsGoalsQuery = FunctionImpl.make(spec, "savingsGoals", () =>
     Effect.gen(function* savingsGoals() {
         const userId = yield* syncedUser();
         const reader = yield* DatabaseReader;
         return yield* reader
-            .table("savingsGoals")
+            .table(savingsGoalsTable)
             .index("by_user_and_seq", (q) => q.eq("userId", userId))
             .collect();
     }).pipe(Effect.orDie)
 );
 
-const installmentPlansQuery = FunctionImpl.make(databaseSchema, spec, "installmentPlans", () =>
+const installmentPlansQuery = FunctionImpl.make(spec, "installmentPlans", () =>
     Effect.gen(function* installmentPlans() {
         const userId = yield* syncedUser();
         const reader = yield* DatabaseReader;
         return yield* reader
-            .table("installmentPlans")
+            .table(installmentPlansTable)
             .index("by_user_and_seq", (q) => q.eq("userId", userId))
             .collect();
     }).pipe(Effect.orDie)
 );
 
-const mainBudgetQuery = FunctionImpl.make(databaseSchema, spec, "mainBudget", () =>
+const mainBudgetQuery = FunctionImpl.make(spec, "mainBudget", () =>
     Effect.gen(function* mainBudget() {
         const userId = yield* syncedUser();
         const reader = yield* DatabaseReader;
         return yield* reader
-            .table("mainBudget")
+            .table(mainBudgetTable)
             .index("by_user_and_seq", (q) => q.eq("userId", userId))
             .collect();
     }).pipe(Effect.orDie)
 );
 
-const outsideMovesQuery = FunctionImpl.make(databaseSchema, spec, "outsideMoves", () =>
+const outsideMovesQuery = FunctionImpl.make(spec, "outsideMoves", () =>
     Effect.gen(function* outsideMoves() {
         const userId = yield* syncedUser();
         const reader = yield* DatabaseReader;
         return yield* reader
-            .table("outsideMoves")
+            .table(outsideMovesTable)
             .index("by_user_and_seq", (q) => q.eq("userId", userId))
             .collect();
     }).pipe(Effect.orDie)
 );
 
-const outsidePaymentsQuery = FunctionImpl.make(databaseSchema, spec, "outsidePayments", () =>
+const outsidePaymentsQuery = FunctionImpl.make(spec, "outsidePayments", () =>
     Effect.gen(function* outsidePayments() {
         const userId = yield* syncedUser();
         const reader = yield* DatabaseReader;
         return yield* reader
-            .table("outsidePayments")
+            .table(outsidePaymentsTable)
             .index("by_user_and_seq", (q) => q.eq("userId", userId))
             .collect();
     }).pipe(Effect.orDie)
 );
 
-const transactionsQuery = FunctionImpl.make(databaseSchema, spec, "transactions", ({ paginationOpts }) =>
+const transactionsQuery = FunctionImpl.make(spec, "transactions", ({ paginationOpts }) =>
     Effect.gen(function* transactions() {
         const userId = yield* syncedUser();
         const reader = yield* DatabaseReader;
         return yield* reader
-            .table("transactions")
+            .table(transactionsTable)
             .index("by_user_and_deletedAt_and_date", (q) => q.eq("userId", userId).eq("deletedAt", null))
             .paginate(paginationOpts);
     }).pipe(Effect.orDie)
 );
 
-const transfersQuery = FunctionImpl.make(databaseSchema, spec, "transfers", ({ paginationOpts }) =>
+const transfersQuery = FunctionImpl.make(spec, "transfers", ({ paginationOpts }) =>
     Effect.gen(function* transfers() {
         const userId = yield* syncedUser();
         const reader = yield* DatabaseReader;
         return yield* reader
-            .table("transfers")
+            .table(transfersTable)
             .index("by_user_and_deletedAt_and_date", (q) => q.eq("userId", userId).eq("deletedAt", null))
             .paginate(paginationOpts);
     }).pipe(Effect.orDie)
 );
 
-const tagsQuery = FunctionImpl.make(databaseSchema, spec, "tags", () =>
+const tagsQuery = FunctionImpl.make(spec, "tags", () =>
     Effect.gen(function* tags() {
         const userId = yield* syncedUser();
         const reader = yield* DatabaseReader;
         return yield* reader
-            .table("tags")
+            .table(tagsTable)
             .index("by_user_and_seq", (q) => q.eq("userId", userId))
             .collect();
     }).pipe(Effect.orDie)
 );
 
-const transactionTagsQuery = FunctionImpl.make(databaseSchema, spec, "transactionTags", ({ paginationOpts }) =>
+const transactionTagsQuery = FunctionImpl.make(spec, "transactionTags", ({ paginationOpts }) =>
     Effect.gen(function* transactionTags() {
         const userId = yield* syncedUser();
         const reader = yield* DatabaseReader;
         return yield* reader
-            .table("transactionTags")
+            .table(transactionTagsTable)
             .index("by_user_and_seq", (q) => q.eq("userId", userId))
             .paginate(paginationOpts);
     }).pipe(Effect.orDie)
 );
 
-const appMetaQuery = FunctionImpl.make(databaseSchema, spec, "appMeta", () =>
+const appMetaQuery = FunctionImpl.make(spec, "appMeta", () =>
     Effect.gen(function* appMeta() {
         const userId = yield* syncedUser();
         const reader = yield* DatabaseReader;
         const rows = yield* Effect.all(
             LEDGER_SETTING_KEYS.map((key) =>
                 reader
-                    .table("appMeta")
+                    .table(appMetaTable)
                     .get("by_user_and_key", userId, key)
                     .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }))
             ),
@@ -206,13 +222,13 @@ const appMetaQuery = FunctionImpl.make(databaseSchema, spec, "appMeta", () =>
     }).pipe(Effect.orDie)
 );
 
-const exchangeRatesQuery = FunctionImpl.make(databaseSchema, spec, "exchangeRates", () =>
+const exchangeRatesQuery = FunctionImpl.make(spec, "exchangeRates", () =>
     Effect.gen(function* exchangeRates() {
         const userId = yield* syncedUser();
         const reader = yield* DatabaseReader;
         const setting = (key: string) =>
             reader
-                .table("appMeta")
+                .table(appMetaTable)
                 .get("by_user_and_key", userId, key)
                 .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
         const [currency, favourites, accounts] = yield* Effect.all(
@@ -220,7 +236,7 @@ const exchangeRatesQuery = FunctionImpl.make(databaseSchema, spec, "exchangeRate
                 setting("currency"),
                 setting("favouriteCurrencies"),
                 reader
-                    .table("accounts")
+                    .table(accountsTable)
                     .index("by_user_and_seq", (q) => q.eq("userId", userId))
                     .collect(),
             ],
@@ -243,7 +259,7 @@ const exchangeRatesQuery = FunctionImpl.make(databaseSchema, spec, "exchangeRate
         const rows = yield* Effect.all(
             pairs.map(({ quote, rateType }) =>
                 reader
-                    .table("exchangeRates")
+                    .table(exchangeRatesTable)
                     .index("by_quote_and_rateType_and_date", (q) => q.eq("quote", quote).eq("rateType", rateType))
                     .collect()
             ),
@@ -253,7 +269,7 @@ const exchangeRatesQuery = FunctionImpl.make(databaseSchema, spec, "exchangeRate
     }).pipe(Effect.orDie)
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
     Layer.provide(transactionsQuery),
     Layer.provide(transfersQuery),
     Layer.provide(appMetaQuery),

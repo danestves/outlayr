@@ -1,4 +1,3 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import { isoDay } from "@outlayr/money/ledger-zone";
 import { offerPrice, planOfProduct, webPriceKey } from "@outlayr/money/pro-catalog";
 import * as Clock from "effect/Clock";
@@ -8,7 +7,7 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
 import refs from "./_generated/refs";
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl, GroupImpl } from "./_generated/server";
 import { ActionCtx, MutationRunner, QueryRunner } from "./_generated/services";
 import spec from "./billing.spec";
 import { sessionUser } from "./lib/authUser";
@@ -102,7 +101,6 @@ const addOnOf = Effect.fn("Billing.addOnOf")(function* addOnOf(banking: ProTerm,
 });
 
 const createCheckout = FunctionImpl.make(
-    databaseSchema,
     spec,
     "createCheckout",
     Effect.fn("Billing.createCheckout")(
@@ -147,7 +145,6 @@ const createCheckout = FunctionImpl.make(
 );
 
 const confirmCheckout = FunctionImpl.make(
-    databaseSchema,
     spec,
     "confirmCheckout",
     Effect.fn("Billing.confirmCheckout")(
@@ -172,7 +169,6 @@ const confirmCheckout = FunctionImpl.make(
 );
 
 const restore = FunctionImpl.make(
-    databaseSchema,
     spec,
     "restore",
     Effect.fn("Billing.restore")(
@@ -197,7 +193,6 @@ const restore = FunctionImpl.make(
 );
 
 const openPortal = FunctionImpl.make(
-    databaseSchema,
     spec,
     "openPortal",
     Effect.fn("Billing.openPortal")(
@@ -225,7 +220,6 @@ const openPortal = FunctionImpl.make(
 );
 
 const plan = FunctionImpl.make(
-    databaseSchema,
     spec,
     "plan",
     Effect.fn("Billing.plan")(
@@ -284,7 +278,6 @@ const plan = FunctionImpl.make(
 
 // The paywall has no ledger to read, so the server names the day with the same zone rule Settings uses.
 const ledgerDay = FunctionImpl.make(
-    databaseSchema,
     spec,
     "ledgerDay",
     Effect.fn("Billing.ledgerDay")(function* ledgerDay({ atMs, nowMs, userId }) {
@@ -293,7 +286,7 @@ const ledgerDay = FunctionImpl.make(
     }, Effect.orDie)
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
     Layer.provide(createCheckout),
     Layer.provide(confirmCheckout),
     Layer.provide(restore),

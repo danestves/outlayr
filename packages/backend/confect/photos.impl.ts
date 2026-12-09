@@ -1,11 +1,10 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import { ConvexError } from "convex/values";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
 import { components } from "../convex/_generated/api";
 import refs from "./_generated/refs";
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl, GroupImpl } from "./_generated/server";
 import {
     ActionCtx,
     DatabaseReader,
@@ -17,6 +16,10 @@ import {
     StorageReader,
     StorageWriter,
 } from "./_generated/services";
+import photoObjectsTable from "./_generated/tables/photoObjects";
+import photoSizesTable from "./_generated/tables/photoSizes";
+import profileMembersTable from "./_generated/tables/profileMembers";
+import profilesTable from "./_generated/tables/profiles";
 import { requireUserId } from "./lib/auth";
 import { dieAsConvexError } from "./lib/convexError";
 import { isPhotoName, merchantLogoUrl, ownsPhotoKey, photoKeyFor, photoOwnerFromKey } from "./lib/photoKeys";
@@ -41,7 +44,7 @@ import { syncOwner } from "./sync";
 const storageIdFor = Effect.fn("Photos.storageIdFor")(function* storageIdFor(key: string) {
     const reader = yield* DatabaseReader;
     const row = yield* reader
-        .table("photoObjects")
+        .table(photoObjectsTable)
         .get("by_key", key)
         .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
     return row ? row.storageId : null;
@@ -76,7 +79,7 @@ const legacyUrls = Effect.fn("Photos.legacyUrls")(function* legacyUrls(keys: rea
 const checkPhotoQuota = Effect.fn("Photos.checkPhotoQuota")(function* checkPhotoQuota(userId: string) {
     const reader = yield* DatabaseReader;
     const stored = yield* reader
-        .table("photoSizes")
+        .table(photoSizesTable)
         .index("by_user", (q) => q.eq("userId", userId))
         .collect();
     const used = stored.reduce((total, row) => total + row.bytes, 0);
@@ -90,27 +93,26 @@ const reserveUploadKey = Effect.fn("Photos.reserveUploadKey")(function* reserveU
     const reader = yield* DatabaseReader;
     const writer = yield* DatabaseWriter;
     const existing = yield* reader
-        .table("photoSizes")
+        .table(photoSizesTable)
         .get("by_key", key)
         .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
     if (existing) {
         return;
     }
     const unweighed = yield* reader
-        .table("photoSizes")
+        .table(photoSizesTable)
         .index("by_user_and_bytes", (q) => q.eq("userId", userId).eq("bytes", 0))
         .take(UNCONFIRMED_UPLOAD_LIMIT);
     if (unweighed.length >= UNCONFIRMED_UPLOAD_LIMIT) {
         return yield* new PhotoUploadsUnconfirmed({ limit: UNCONFIRMED_UPLOAD_LIMIT });
     }
-    yield* writer.table("photoSizes").insert({ bytes: 0, key, userId });
+    yield* writer.table(photoSizesTable).insert({ bytes: 0, key, userId });
 });
 
 // The key derives from the file name, so a retried upload lands on the same key and a bucket has nothing to roll
 // back. It is recorded at 0 bytes before the url goes out, so a never-confirmed upload stays findable for purge and
 // quota.
 const requestUpload = FunctionImpl.make(
-    databaseSchema,
     spec,
     "requestUpload",
     Effect.fn("Photos.requestUpload")(
@@ -150,7 +152,6 @@ const requestUpload = FunctionImpl.make(
 );
 
 const callerId = FunctionImpl.make(
-    databaseSchema,
     spec,
     "callerId",
     Effect.fn("Photos.callerId")(
@@ -166,7 +167,6 @@ const callerId = FunctionImpl.make(
 // An action because the component reads the object back out of the bucket. A crash before this call leaves a durable
 // photo with no accounting, which the next upload of the same key repairs.
 const confirmUpload = FunctionImpl.make(
-    databaseSchema,
     spec,
     "confirmUpload",
     Effect.fn("Photos.confirmUpload")(
@@ -210,30 +210,29 @@ const writePhotoSize = Effect.fn("Photos.writePhotoSize")(function* writePhotoSi
     const reader = yield* DatabaseReader;
     const writer = yield* DatabaseWriter;
     const existing = yield* reader
-        .table("photoSizes")
+        .table(photoSizesTable)
         .get("by_key", key)
         .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
     if (existing) {
-        yield* writer.table("photoSizes").patch(existing._id, { bytes });
+        yield* writer.table(photoSizesTable).patch(existing._id, { bytes });
         return;
     }
-    yield* writer.table("photoSizes").insert({ bytes, key, userId });
+    yield* writer.table(photoSizesTable).insert({ bytes, key, userId });
 });
 
 const forgetPhotoSize = Effect.fn("Photos.forgetPhotoSize")(function* forgetPhotoSize(key: string) {
     const reader = yield* DatabaseReader;
     const writer = yield* DatabaseWriter;
     const row = yield* reader
-        .table("photoSizes")
+        .table(photoSizesTable)
         .get("by_key", key)
         .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
     if (row) {
-        yield* writer.table("photoSizes").delete(row._id);
+        yield* writer.table(photoSizesTable).delete(row._id);
     }
 });
 
 const recordPhotoSize = FunctionImpl.make(
-    databaseSchema,
     spec,
     "recordPhotoSize",
     Effect.fn("Photos.recordPhotoSize")(function* recordPhotoSize(args) {
@@ -245,7 +244,6 @@ const recordPhotoSize = FunctionImpl.make(
 // A mutation though it writes nothing: Convex caches a query until its read set changes, so an expired url would
 // be served forever. An unowned key is dropped, not refused, so one stale key does not cost the whole batch.
 const readUrls = FunctionImpl.make(
-    databaseSchema,
     spec,
     "readUrls",
     Effect.fn("Photos.readUrls")(
@@ -323,7 +321,6 @@ const sharedPhotoKeys = Effect.fn("Photos.sharedPhotoKeys")(function* sharedPhot
 // A bucket cannot share a transaction with the tombstone, so the reference goes before the bytes: a crash leaks a
 // reclaimable object instead of leaving a row naming missing bytes. A device mid-download gets a 404 and retries.
 const releaseUnreferenced = FunctionImpl.make(
-    databaseSchema,
     spec,
     "releaseUnreferenced",
     Effect.fn("Photos.releaseUnreferenced")(
@@ -337,12 +334,12 @@ const releaseUnreferenced = FunctionImpl.make(
                 return yield* new PhotoNotOwned();
             }
             const profiles = yield* reader
-                .table("profiles")
+                .table(profilesTable)
                 .index("by_user_and_localId", (q) => q.eq("userId", userId))
                 .collect();
             // Every membership, past ones too: entries stay in a profile after their author leaves it.
             const memberships = yield* reader
-                .table("profileMembers")
+                .table(profileMembersTable)
                 .index("by_memberId_and_leftAt", (q) => q.eq("memberId", userId))
                 .collect();
             const owners = new Set([
@@ -357,11 +354,11 @@ const releaseUnreferenced = FunctionImpl.make(
                 }
             }
             const mapping = yield* reader
-                .table("photoObjects")
+                .table(photoObjectsTable)
                 .get("by_key", args.key)
                 .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
             if (mapping) {
-                yield* writer.table("photoObjects").delete(mapping._id);
+                yield* writer.table(photoObjectsTable).delete(mapping._id);
                 yield* storage.delete(mapping.storageId);
                 yield* forgetPhotoSize(args.key);
                 return { released: true };
@@ -381,7 +378,7 @@ const releaseUnreferenced = FunctionImpl.make(
     )
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
     Layer.provide(requestUpload),
     Layer.provide(callerId),
     Layer.provide(confirmUpload),

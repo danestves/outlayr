@@ -1,4 +1,3 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import * as Clock from "effect/Clock";
 import * as Console from "effect/Console";
 import * as Duration from "effect/Duration";
@@ -7,7 +6,7 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 
 import refs from "./_generated/refs";
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl, GroupImpl } from "./_generated/server";
 import { MutationCtx, MutationRunner, Scheduler } from "./_generated/services";
 import { forgetUsage } from "./accountDeletion";
 import spec from "./guests.spec";
@@ -34,7 +33,6 @@ const settled = (label: string) => (error: { readonly reason: string }) =>
 // the delete, so it repeats until a 404 confirms it, and each pass sweeps the mirror again: the TRANSFER webhook from
 // the device's sync can recreate the guest there.
 const retire = FunctionImpl.make(
-    databaseSchema,
     spec,
     "retire",
     Effect.fn("Guests.retire")(function* retire({ attempt = 0, guestId }) {
@@ -93,7 +91,6 @@ const retire = FunctionImpl.make(
 );
 
 const forget = FunctionImpl.make(
-    databaseSchema,
     spec,
     "forget",
     Effect.fn("Guests.forget")(function* forget({ guestId }) {
@@ -114,7 +111,6 @@ const forget = FunctionImpl.make(
 
 // Every allowed guest sign-in schedules this, so only the job after the caller's last one finds the bucket refilled.
 const forgetCaller = FunctionImpl.make(
-    databaseSchema,
     spec,
     "forgetCaller",
     Effect.fn("Guests.forgetCaller")(function* forgetCaller({ key }) {
@@ -128,7 +124,7 @@ const forgetCaller = FunctionImpl.make(
     }, Effect.orDie)
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
     Layer.provide(retire),
     Layer.provide(forget),
     Layer.provide(forgetCaller),

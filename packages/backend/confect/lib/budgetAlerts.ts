@@ -12,6 +12,10 @@ import * as Option from "effect/Option";
 
 import refs from "../_generated/refs";
 import { DatabaseReader, DatabaseWriter, Scheduler } from "../_generated/services";
+import budgetAlertChecksTable from "../_generated/tables/budgetAlertChecks";
+import budgetAlertMarksTable from "../_generated/tables/budgetAlertMarks";
+import budgetAlertTargetsTable from "../_generated/tables/budgetAlertTargets";
+import profilesTable from "../_generated/tables/profiles";
 import { syncOwner } from "../sync";
 import type { BudgetAlertLevel } from "../tables/budgetAlertMarks";
 import type { ApnsEnvironment } from "../tables/captureKeys";
@@ -285,14 +289,14 @@ export const scheduleBudgetAlertCheck = Effect.fn("BudgetAlerts.scheduleCheck")(
             Effect.all(
                 recipients.map((userId) =>
                     reader
-                        .table("budgetAlertTargets")
+                        .table(budgetAlertTargetsTable)
                         .index("by_user_and_device", (q) => q.eq("userId", userId))
                         .first()
                 ),
                 { concurrency: "unbounded" }
             ),
             reader
-                .table("budgetAlertChecks")
+                .table(budgetAlertChecksTable)
                 .index("by_ledger", (q) => q.eq("ledgerKey", ledgerKey))
                 .first(),
         ],
@@ -309,8 +313,8 @@ export const scheduleBudgetAlertCheck = Effect.fn("BudgetAlerts.scheduleCheck")(
     const writer = yield* DatabaseWriter;
     const dueAt = now + CHECK_DELAY_MS;
     yield* existing
-        ? writer.table("budgetAlertChecks").patch(existing._id, { dueAt })
-        : writer.table("budgetAlertChecks").insert({ dueAt, ledgerKey });
+        ? writer.table(budgetAlertChecksTable).patch(existing._id, { dueAt })
+        : writer.table(budgetAlertChecksTable).insert({ dueAt, ledgerKey });
     yield* (yield* Scheduler).runAfter(BUDGET_ALERT_CHECK_DELAY, refs.internal.budgetAlerts.check, { ledgerKey });
 });
 
@@ -320,7 +324,7 @@ export const seedBudgetAlerts = Effect.fn("BudgetAlerts.seed")(function* seedBud
     const [profiles, joined] = yield* Effect.all(
         [
             reader
-                .table("profiles")
+                .table(profilesTable)
                 .index("by_user_and_localId", (q) => q.eq("userId", userId))
                 .collect(),
             joinedProfiles(userId),
@@ -341,7 +345,7 @@ export const seedBudgetAlerts = Effect.fn("BudgetAlerts.seed")(function* seedBud
         [...keys].map((ledgerKey) =>
             Effect.gen(function* seedLedger() {
                 const marked = yield* reader
-                    .table("budgetAlertMarks")
+                    .table(budgetAlertMarksTable)
                     .index("by_ledger_and_budget", (q) => q.eq("ledgerKey", ledgerKey))
                     .first();
                 if (Option.isNone(marked)) {

@@ -1,4 +1,3 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { TextModel } from "@outlayr/ai/model";
 import { route } from "@outlayr/model-router/route";
 import { knowledgeKeys } from "@outlayr/money/merchant-key";
@@ -11,7 +10,7 @@ import * as Layer from "effect/Layer";
 
 import { components } from "../convex/_generated/api";
 import refs from "./_generated/refs";
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl, GroupImpl } from "./_generated/server";
 import { ActionCtx, MutationCtx, QueryCtx, QueryRunner, Scheduler } from "./_generated/services";
 import { classify, MAX_LABELS, scheduleImportGrounded } from "./csvImport";
 import type { LabelSuggestion } from "./csvImport.spec";
@@ -73,7 +72,6 @@ const scheduleSweep = Effect.fn("PdfImport.scheduleSweep")(function* scheduleSwe
 });
 
 const requestUpload = FunctionImpl.make(
-    databaseSchema,
     spec,
     "requestUpload",
     Effect.fn("PdfImport.requestUpload")(function* requestUpload() {
@@ -91,7 +89,6 @@ const requestUpload = FunctionImpl.make(
 // Statements stay in Convex file storage whatever the deployment's bucket is: the privacy policy keeps them on
 // our servers. Their own component instance lets the sweep drop any unconfirmed file without touching photos.
 const startUpload = FunctionImpl.make(
-    databaseSchema,
     spec,
     "startUpload",
     Effect.fn("PdfImport.startUpload")(function* startUpload() {
@@ -110,7 +107,6 @@ const startUpload = FunctionImpl.make(
 );
 
 const uploadContentType = FunctionImpl.make(
-    databaseSchema,
     spec,
     "uploadContentType",
     Effect.fn("PdfImport.uploadContentType")(function* uploadContentType({ storageId }) {
@@ -122,7 +118,6 @@ const uploadContentType = FunctionImpl.make(
 
 // App storage gets no new photos, so a PDF there is a statement; the statement instance holds nothing else.
 const sweepUploads = FunctionImpl.make(
-    databaseSchema,
     spec,
     "sweepUploads",
     Effect.fn("PdfImport.sweepUploads")(function* sweepUploads({ from, key, to: windowEnd }) {
@@ -259,7 +254,6 @@ function cleanupUpload(
 }
 
 const extract = FunctionImpl.make(
-    databaseSchema,
     spec,
     "extract",
     Effect.fn("PdfImport.extract")(
@@ -335,7 +329,7 @@ const extract = FunctionImpl.make(
     )
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
     Layer.provide(requestUpload),
     Layer.provide(startUpload),
     Layer.provide(uploadContentType),

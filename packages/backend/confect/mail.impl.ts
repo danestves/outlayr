@@ -1,4 +1,3 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { Language } from "@outlayr/email/language";
 import { PRO_ENTITLEMENT_ID } from "@outlayr/money/contract";
 import * as Clock from "effect/Clock";
@@ -11,7 +10,7 @@ import * as Schema from "effect/Schema";
 
 import { components } from "../convex/_generated/api";
 import refs from "./_generated/refs";
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl, GroupImpl } from "./_generated/server";
 import { QueryCtx, Scheduler } from "./_generated/services";
 import { authUserById } from "./lib/authUser";
 import { saveState, stateOf } from "./lib/mailState";
@@ -37,7 +36,6 @@ const verifiedUser = Effect.fn("Mail.verifiedUser")(function* verifiedUser(userI
 });
 
 const claimWelcome = FunctionImpl.make(
-    databaseSchema,
     spec,
     "claimWelcome",
     Effect.fn("Mail.claimWelcome")(function* claimWelcome({ language, userId }) {
@@ -53,7 +51,6 @@ const claimWelcome = FunctionImpl.make(
 );
 
 const rememberLanguage = FunctionImpl.make(
-    databaseSchema,
     spec,
     "rememberLanguage",
     Effect.fn("Mail.rememberLanguage")(function* rememberLanguage({ language, userId }) {
@@ -66,7 +63,6 @@ const rememberLanguage = FunctionImpl.make(
 );
 
 const welcomeRecipient = FunctionImpl.make(
-    databaseSchema,
     spec,
     "welcomeRecipient",
     Effect.fn("Mail.welcomeRecipient")(function* welcomeRecipient({ userId }) {
@@ -93,7 +89,6 @@ const welcomeRecipient = FunctionImpl.make(
 );
 
 const claimPro = FunctionImpl.make(
-    databaseSchema,
     spec,
     "claimPro",
     Effect.fn("Mail.claimPro")(function* claimPro(args) {
@@ -120,7 +115,6 @@ const claimPro = FunctionImpl.make(
 );
 
 const recipient = FunctionImpl.make(
-    databaseSchema,
     spec,
     "recipient",
     Effect.fn("Mail.recipient")(function* recipient({ userId }) {
@@ -134,7 +128,6 @@ const recipient = FunctionImpl.make(
 );
 
 const noticeRecipients = FunctionImpl.make(
-    databaseSchema,
     spec,
     "noticeRecipients",
     Effect.fn("Mail.noticeRecipients")(function* noticeRecipients({ cursor, keys }) {
@@ -158,7 +151,7 @@ const noticeRecipients = FunctionImpl.make(
     }, Effect.orDie)
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
     Layer.provide(claimWelcome),
     Layer.provide(rememberLanguage),
     Layer.provide(welcomeRecipient),

@@ -6,6 +6,8 @@ import { internal } from "../../convex/_generated/api";
 import type { MutationCtx as ConvexMutationCtx } from "../../convex/_generated/server";
 import type { Id } from "../_generated/id";
 import { DatabaseReader, DatabaseWriter, MutationCtx } from "../_generated/services";
+import appMetaTable from "../_generated/tables/appMeta";
+import enrichmentJobsTable from "../_generated/tables/enrichmentJobs";
 import {
     GROUNDED_LOOKUP_META_KEY,
     MAX_NAME_LENGTH,
@@ -52,7 +54,7 @@ export const insertJob = Effect.fn("EnrichmentQueue.insertJob")(function* insert
     const reader = yield* DatabaseReader;
     const writer = yield* DatabaseWriter;
     const groundedOff = yield* reader
-        .table("appMeta")
+        .table(appMetaTable)
         .get("by_user_and_key", userId, GROUNDED_LOOKUP_META_KEY)
         .pipe(
             Effect.map((row) => row.value === "false"),
@@ -60,13 +62,13 @@ export const insertJob = Effect.fn("EnrichmentQueue.insertJob")(function* insert
         );
     const grounded = args.groundedLookup && !groundedOff && pro;
     const existing = yield* reader
-        .table("enrichmentJobs")
+        .table(enrichmentJobsTable)
         .get("by_user_and_localId", userId, args.localId)
         .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
     if (existing !== null) {
-        yield* writer.table("enrichmentJobs").delete(existing._id);
+        yield* writer.table(enrichmentJobsTable).delete(existing._id);
     }
-    return yield* writer.table("enrichmentJobs").insert({
+    return yield* writer.table(enrichmentJobsTable).insert({
         categoryTree: args.categoryTree,
         currency: sanitizeCurrencyCode(args.currency),
         deviceId: args.deviceId,

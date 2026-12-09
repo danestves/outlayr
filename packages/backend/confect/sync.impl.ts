@@ -1,4 +1,3 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { Document } from "@confect/server";
 import { ERASED_DATE } from "@outlayr/money/erase";
 import { utcDayStart } from "@outlayr/money/ledger-zone";
@@ -11,8 +10,12 @@ import * as Layer from "effect/Layer";
 import type { MutationCtx as ConvexMutationCtx, QueryCtx as ConvexQueryCtx } from "../convex/_generated/server";
 import type { Docs, TransactionsDoc } from "./_generated/docs";
 import type { Id } from "./_generated/id";
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl, GroupImpl } from "./_generated/server";
 import { DatabaseReader, DatabaseWriter, MutationCtx, QueryCtx } from "./_generated/services";
+import appMetaTable from "./_generated/tables/appMeta";
+import convertedPaymentsTable from "./_generated/tables/convertedPayments";
+import syncStateTable from "./_generated/tables/syncState";
+import transactionsTable from "./_generated/tables/transactions";
 import { optionalUserId, requireUserId } from "./lib/auth";
 import { scheduleBudgetAlertCheck } from "./lib/budgetAlerts";
 import { dieAsConvexError } from "./lib/convexError";
@@ -21,8 +24,11 @@ import type { MoneyTable } from "./lib/ledgerCells";
 import { ownsPhotoKey, photoNameFromKey } from "./lib/photoKeys";
 import { dieNotProfileMember, endSharing, isReferenced, resolveLedger } from "./lib/profileLedger";
 import { refuseWhileDeleting, seqCounter } from "./lib/syncGuards";
+import { SYNCED_TABLE_HANDLES } from "./lib/syncTableHandles";
+import type { SyncedHandle } from "./lib/syncTableHandles";
 import { incomingWins, SYNCED_TABLES } from "./lib/syncTables";
 import type { SyncedTable } from "./lib/syncTables";
+import { readUnion, writeUnion } from "./lib/tableUnion";
 import { emitEntriesFiled } from "./lib/webhookEvents";
 import type { FiledEntry } from "./lib/webhookEvents";
 import { noteLoggedDay } from "./referrals";
@@ -43,12 +49,11 @@ const findExisting = Effect.fn("Sync.findExisting")(function* findExisting(userI
     const reader = yield* DatabaseReader;
     if (row.table === "appMeta") {
         return yield* reader
-            .table("appMeta")
+            .table(appMetaTable)
             .get("by_user_and_key", userId, row.localId)
             .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
     }
-    return yield* reader
-        .table(row.table)
+    return yield* (yield* readUnion(SYNCED_TABLE_HANDLES[row.table]))
         .get("by_user_and_localId", userId, row.localId)
         .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
 });
@@ -58,7 +63,7 @@ const writeRow = Effect.fn("Sync.writeRow")(function* writeRow<T extends SyncedT
     existing: SyncedDoc | null,
     doc: Document.WithoutSystemFields<Docs[T]>
 ) {
-    const rows = (yield* DatabaseWriter).table<SyncedTable>(table);
+    const rows = yield* writeUnion<SyncedHandle>(SYNCED_TABLE_HANDLES[table]);
     yield* existing ? rows.patch(existing._id, doc) : rows.insert(doc);
 });
 
@@ -90,7 +95,7 @@ const convertedTransfer = Effect.fn("Sync.convertedTransfer")(function* converte
     localId: string
 ) {
     const record = yield* (yield* DatabaseReader)
-        .table("convertedPayments")
+        .table(convertedPaymentsTable)
         .get("by_userId_and_localId", userId, localId)
         .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
     return record?.transferId ?? null;
@@ -107,7 +112,7 @@ const reEmitConvertedTombstone = Effect.fn("Sync.reEmitConvertedTombstone")(func
     const incomingEra = Math.max(incoming.deletedAt ?? 0, incoming.restoredAt ?? 0);
     // Never lower the stored era: a device that already pulled a later one would reject the undo's restore.
     const storedEra = Math.max(stored.deletedAt ?? 0, stored.restoredAt ?? 0);
-    yield* (yield* DatabaseWriter).table("transactions").patch(stored._id, {
+    yield* (yield* DatabaseWriter).table(transactionsTable).patch(stored._id, {
         deletedAt: Math.max(stamp.now, incomingEra, storedEra),
         seq: stamp.seq,
         transferId,
@@ -136,8 +141,8 @@ const upsert = Effect.fn("Sync.upsert")(function* upsert(
         };
         // SAFETY: `existing` was looked up by `row.table`, which this case matched against "appMeta".
         yield* existing
-            ? writer.table("appMeta").patch(existing._id as Id<"appMeta">, doc)
-            : writer.table("appMeta").insert(doc);
+            ? writer.table(appMetaTable).patch(existing._id as Id<"appMeta">, doc)
+            : writer.table(appMetaTable).insert(doc);
         return;
     }
 
@@ -300,7 +305,7 @@ const pushFor = Effect.fn("Sync.pushFor")(function* pushFor(ctx: ConvexMutationC
             const transferId = yield* convertedTransfer(userId, row.localId);
             if (transferId !== null) {
                 const stored = yield* (yield* DatabaseReader)
-                    .table("transactions")
+                    .table(transactionsTable)
                     .get("by_user_and_localId", userId, row.localId)
                     .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
                 if (stored !== null) {
@@ -330,7 +335,7 @@ const pushFor = Effect.fn("Sync.pushFor")(function* pushFor(ctx: ConvexMutationC
                 // SAFETY: the tie decision is null for every table but "transactions", where `existing`
                 // came from.
                 const winner = existing as Docs["transactions"];
-                yield* writer.table("transactions").patch(winner._id, { seq: nextSeq });
+                yield* writer.table(transactionsTable).patch(winner._id, { seq: nextSeq });
                 movedCells.push(winner.date);
                 nextSeq += 1;
                 reEmittedPolicyWinners.add(key);
@@ -393,7 +398,6 @@ const pushFor = Effect.fn("Sync.pushFor")(function* pushFor(ctx: ConvexMutationC
 });
 
 const push = FunctionImpl.make(
-    databaseSchema,
     spec,
     "push",
     Effect.fn("Sync.push")(
@@ -415,7 +419,6 @@ const push = FunctionImpl.make(
 
 // A dead session answers null, so the device keeps its queue instead of reading the refusal as an accepted push.
 const pushV2 = FunctionImpl.make(
-    databaseSchema,
     spec,
     "pushV2",
     Effect.fn("Sync.pushV2")(
@@ -445,8 +448,7 @@ const readSeqRange = Effect.fn("Sync.readSeqRange")(function* readSeqRange(
     userId: string,
     range: { after: number; through: number | null; take: number }
 ) {
-    const docs = yield* (yield* DatabaseReader)
-        .table(table)
+    const docs = yield* (yield* readUnion(SYNCED_TABLE_HANDLES[table]))
         .index("by_user_and_seq", (q) => {
             const from = q.eq("userId", userId).gt("seq", range.after);
             return range.through === null ? from : from.lte("seq", range.through);
@@ -503,7 +505,6 @@ const pullSinceFor = Effect.fn("Sync.pullSinceFor")(function* pullSinceFor(
 });
 
 const pullSince = FunctionImpl.make(
-    databaseSchema,
     spec,
     "pullSince",
     Effect.fn("Sync.pullSince")(
@@ -523,7 +524,6 @@ const pullSince = FunctionImpl.make(
 
 // A dead session answers null, never an empty page a device would read as having nothing left to pull.
 const pullSinceV2 = FunctionImpl.make(
-    databaseSchema,
     spec,
     "pullSinceV2",
     Effect.fn("Sync.pullSinceV2")(
@@ -544,7 +544,6 @@ const pullSinceV2 = FunctionImpl.make(
 );
 
 const pullRecent = FunctionImpl.make(
-    databaseSchema,
     spec,
     "pullRecent",
     Effect.fn("Sync.pullRecent")(
@@ -567,11 +566,12 @@ const pullRecent = FunctionImpl.make(
                         args.tables
                             .filter((table) => !moneyTables.has(table))
                             .map((table) =>
-                                reader
-                                    .table(table)
-                                    .index("by_user_and_seq", (q) => q.eq("userId", userId))
-                                    .collect()
-                                    .pipe(Effect.map((docs) => docs.map((doc) => toWire(table, doc))))
+                                readUnion(SYNCED_TABLE_HANDLES[table]).pipe(
+                                    Effect.flatMap((rows) =>
+                                        rows.index("by_user_and_seq", (q) => q.eq("userId", userId)).collect()
+                                    ),
+                                    Effect.map((docs) => docs.map((doc) => toWire(table, doc)))
+                                )
                             ),
                         { concurrency: "unbounded" }
                     ),
@@ -580,7 +580,7 @@ const pullRecent = FunctionImpl.make(
                     recent.transactions.collect(),
                     recent.transfers.collect(),
                     reader
-                        .table("transactions")
+                        .table(transactionsTable)
                         .index("by_user_and_deletedAt_and_recurringType", (q) =>
                             q.eq("userId", userId).eq("deletedAt", null).gt("recurringType", RECURRING_TYPE.none)
                         )
@@ -611,7 +611,6 @@ const pullRecent = FunctionImpl.make(
 );
 
 const currentSeq = FunctionImpl.make(
-    databaseSchema,
     spec,
     "currentSeq",
     Effect.fn("Sync.currentSeq")(function* currentSeq(args) {
@@ -628,14 +627,14 @@ const currentSeq = FunctionImpl.make(
             return 0;
         }
         const state = yield* reader
-            .table("syncState")
+            .table(syncStateTable)
             .get("by_user", ledger.key)
             .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
         return state?.nextSeq ?? 0;
     }, Effect.orDie)
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
     Layer.provide(push),
     Layer.provide(pushV2),
     Layer.provide(pullSince),

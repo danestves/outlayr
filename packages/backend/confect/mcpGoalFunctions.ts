@@ -1,4 +1,3 @@
-import { FunctionImpl } from "@confect/server";
 import { frozenUsd } from "@outlayr/money/canonical-usd";
 import { decimalsFor, isUsdValued } from "@outlayr/money/currency";
 import { isoDay, wallMidnight } from "@outlayr/money/ledger-zone";
@@ -12,8 +11,9 @@ import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 
 import type { SavingsGoalsDoc } from "./_generated/docs";
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl } from "./_generated/server";
 import { DatabaseReader, DatabaseWriter } from "./_generated/services";
+import savingsGoalsTable from "./_generated/tables/savingsGoals";
 import { createId, handleErrors, localDayInstant, managementError, requirePro, writeRates } from "./lib/mcpManagement";
 import { MAX_AMOUNT } from "./lib/sanitizeLimits";
 import { seqCounter } from "./lib/syncGuards";
@@ -29,7 +29,7 @@ type GoalRow = Omit<SavingsGoalsDoc, "_id" | "_creationTime">;
 const goalRows = Effect.fn("McpGoals.rows")(function* goalRows(userId: string) {
     const reader = yield* DatabaseReader;
     return yield* reader
-        .table("savingsGoals")
+        .table(savingsGoalsTable)
         .index("by_user_and_seq", (q) => q.eq("userId", userId))
         .collect();
 });
@@ -93,7 +93,7 @@ const goalViews = Effect.fn("McpGoals.views")(function* goalViews(userId: string
     return rows.map((row) => goalView(row, lookup.get(row.accountId), rates, now, offsetAt));
 });
 
-export const listGoals = FunctionImpl.make(databaseSchema, spec, "listGoals", ({ accountId, user }) =>
+export const listGoals = FunctionImpl.make(spec, "listGoals", ({ accountId, user }) =>
     Effect.gen(function* run() {
         const rows = yield* goalRows(user.userId);
         const live = rows
@@ -145,7 +145,7 @@ function targetDateOf(date: string, now: number, offsetAt: OffsetAt) {
     return instant === undefined ? invalid : Effect.succeed(instant);
 }
 
-export const createGoal = FunctionImpl.make(databaseSchema, spec, "createGoal", (args) =>
+export const createGoal = FunctionImpl.make(spec, "createGoal", (args) =>
     Effect.gen(function* run() {
         const {
             accountId,
@@ -230,7 +230,7 @@ export const createGoal = FunctionImpl.make(databaseSchema, spec, "createGoal", 
             updatedAt: now,
             userId,
         };
-        yield* writer.table("savingsGoals").insert(row);
+        yield* writer.table(savingsGoalsTable).insert(row);
         yield* counter.advanceTo(counter.nextSeq + 1);
         return yield* savedGoal(userId, row);
     }).pipe(handleErrors, Effect.orDie)
@@ -255,7 +255,7 @@ const refreezeTarget = Effect.fn("McpGoals.refreezeTarget")(function* refreezeTa
     return amountUsd;
 });
 
-export const updateGoal = FunctionImpl.make(databaseSchema, spec, "updateGoal", (args) =>
+export const updateGoal = FunctionImpl.make(spec, "updateGoal", (args) =>
     Effect.gen(function* run() {
         const {
             expectedVersion,
@@ -298,7 +298,7 @@ export const updateGoal = FunctionImpl.make(databaseSchema, spec, "updateGoal", 
             targetDate,
             updatedAt: Math.max(now, row.updatedAt + 1),
         };
-        yield* writer.table("savingsGoals").patch(row._id, update);
+        yield* writer.table(savingsGoalsTable).patch(row._id, update);
         yield* counter.advanceTo(counter.nextSeq + 1);
         return yield* savedGoal(userId, { ...row, ...update });
     }).pipe(handleErrors, Effect.orDie)

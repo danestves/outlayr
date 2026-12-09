@@ -1,11 +1,19 @@
 import { ConvexFunctionDefinitions, RegisteredConvexFunction, type RegisteredFunctions } from "@confect/server";
-import databaseSchema from "../schema";
+import tableNames from "../tableNames";
 import groupLayer from "../../ledger.impl";
 
 const forward = <Ctx, Args, Returns>(handler: (ctx: Ctx, args: Args) => Promise<Returns>) => (ctx: Ctx, args: Args) => handler(ctx, args);
 
-const definitions = ConvexFunctionDefinitions.buildForGroup<typeof import("../../ledger.spec")["default"]>(databaseSchema, groupLayer);
+const definitions = ConvexFunctionDefinitions.buildForGroup<typeof import("../../ledger.spec")["default"]>(tableNames, groupLayer);
 
+/**
+ * Registration tree consumed by the generated Convex entry point. Implement
+ * handlers with `FunctionImpl.make` from `confect/_generated/server`. To invoke
+ * a function, pass a leaf from `confect/_generated/refs` to a client or runner
+ * rather than importing this tree.
+ *
+ * @internal
+ */
 export default {
 ["installments"]: RegisteredConvexFunction.register({ ...definitions["installments"], handler: forward(definitions["installments"].handler) }),
 ["installmentAllocations"]: RegisteredConvexFunction.register({ ...definitions["installmentAllocations"], handler: forward(definitions["installmentAllocations"].handler) }),
@@ -24,4 +32,4 @@ export default {
 ["mainBudget"]: RegisteredConvexFunction.register({ ...definitions["mainBudget"], handler: forward(definitions["mainBudget"].handler) }),
 ["outsideMoves"]: RegisteredConvexFunction.register({ ...definitions["outsideMoves"], handler: forward(definitions["outsideMoves"].handler) }),
 ["outsidePayments"]: RegisteredConvexFunction.register({ ...definitions["outsidePayments"], handler: forward(definitions["outsidePayments"].handler) }),
-} as RegisteredFunctions.RegisteredFunctionsForGroupSpec<typeof import("../../ledger.spec")["default"]>;
+} as RegisteredFunctions.FromGroupSpec<typeof import("../../ledger.spec")["default"]>;

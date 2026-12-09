@@ -1,10 +1,9 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import { route } from "@outlayr/model-router/route";
 import type { UserIdentity } from "convex/server";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl, GroupImpl } from "./_generated/server";
 import { ActionCtx } from "./_generated/services";
 import { sanitizeLocale } from "./enrichment";
 import { openAiGate, refuse, withinLimit } from "./lib/aiGate";
@@ -14,7 +13,6 @@ import spec from "./notificationRead.spec";
 
 // Free, like the rest of auto-log: the device's monthly auto-log cap already bounds how many notifications land.
 const read = FunctionImpl.make(
-    databaseSchema,
     spec,
     "read",
     Effect.fn("NotificationRead.read")(
@@ -44,4 +42,4 @@ const read = FunctionImpl.make(
     )
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(Layer.provide(read), GroupImpl.finalize);
+export default GroupImpl.make(spec).pipe(Layer.provide(read), GroupImpl.finalize);

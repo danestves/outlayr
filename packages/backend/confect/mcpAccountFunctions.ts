@@ -1,4 +1,3 @@
-import { FunctionImpl } from "@confect/server";
 import { toAccountKind } from "@outlayr/money/account-kind";
 import { frozenUsd } from "@outlayr/money/canonical-usd";
 import { decimalsFor, isPickableCurrency } from "@outlayr/money/currency";
@@ -12,8 +11,10 @@ import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 
 import type { AccountsDoc, TransfersDoc } from "./_generated/docs";
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl } from "./_generated/server";
 import { DatabaseReader, DatabaseWriter } from "./_generated/services";
+import accountsTable from "./_generated/tables/accounts";
+import transfersTable from "./_generated/tables/transfers";
 import { scheduleBudgetAlertCheck } from "./lib/budgetAlerts";
 import { scheduleCellRefresh } from "./lib/ledgerCells";
 import { handleErrors, managementError, requirePro, writeRates } from "./lib/mcpManagement";
@@ -28,7 +29,7 @@ const MAX_NAME_LENGTH = 120;
 const accountRows = Effect.fn("McpAccounts.rows")(function* accountRows(userId: string) {
     const reader = yield* DatabaseReader;
     return yield* reader
-        .table("accounts")
+        .table(accountsTable)
         .index("by_user_and_seq", (q) => q.eq("userId", userId))
         .collect();
 });
@@ -110,7 +111,7 @@ function transferMatches(
     );
 }
 
-export const createAccount = FunctionImpl.make(databaseSchema, spec, "createAccount", (args) =>
+export const createAccount = FunctionImpl.make(spec, "createAccount", (args) =>
     Effect.gen(function* run() {
         const {
             user: { userId },
@@ -158,7 +159,7 @@ export const createAccount = FunctionImpl.make(databaseSchema, spec, "createAcco
         const opening = yield* frozenUsd(lookup, initialBalance, currency, DateTime.toDate(DateTime.makeUnsafe(now)));
         const counter = yield* seqCounter(userId);
         const writer = yield* DatabaseWriter;
-        yield* writer.table("accounts").insert({
+        yield* writer.table(accountsTable).insert({
             archivedAt: null,
             checkedAt: null,
             creditLimit: null,
@@ -196,7 +197,7 @@ export const createAccount = FunctionImpl.make(databaseSchema, spec, "createAcco
     }).pipe(handleErrors, Effect.orDie)
 );
 
-export const updateAccount = FunctionImpl.make(databaseSchema, spec, "updateAccount", (args) =>
+export const updateAccount = FunctionImpl.make(spec, "updateAccount", (args) =>
     Effect.gen(function* run() {
         const {
             accountId,
@@ -238,13 +239,13 @@ export const updateAccount = FunctionImpl.make(databaseSchema, spec, "updateAcco
             seq: counter.nextSeq,
             updatedAt: Math.max(now, row.updatedAt + 1),
         };
-        yield* writer.table("accounts").patch(row._id, change);
+        yield* writer.table(accountsTable).patch(row._id, change);
         yield* counter.advanceTo(counter.nextSeq + 1);
         return accountView({ ...row, ...change });
     }).pipe(handleErrors, Effect.orDie)
 );
 
-export const logTransfer = FunctionImpl.make(databaseSchema, spec, "logTransfer", (args) =>
+export const logTransfer = FunctionImpl.make(spec, "logTransfer", (args) =>
     Effect.gen(function* run() {
         const {
             user: { userId },
@@ -292,7 +293,7 @@ export const logTransfer = FunctionImpl.make(databaseSchema, spec, "logTransfer"
             ? yield* keyedLocalId(userId, args.idempotencyKey)
             : SecureRandom.uuidV4Unsafe();
         const logged = yield* (yield* DatabaseReader)
-            .table("transfers")
+            .table(transfersTable)
             .get("by_user_and_localId", userId, localId)
             .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
         const values = {
@@ -333,7 +334,7 @@ export const logTransfer = FunctionImpl.make(databaseSchema, spec, "logTransfer"
         });
         const counter = yield* seqCounter(userId);
         const writer = yield* DatabaseWriter;
-        yield* writer.table("transfers").insert({
+        yield* writer.table(transfersTable).insert({
             ...legs,
             createdBy: userId,
             date,

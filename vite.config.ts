@@ -30,7 +30,6 @@ const projectIgnores = [
     "packages/backend/convex/*.ts",
     "!packages/backend/convex/auth.config.ts",
     "!packages/backend/convex/convex.config.ts",
-    "!packages/backend/convex/crons.ts",
     "!packages/backend/convex/http.ts",
 ];
 

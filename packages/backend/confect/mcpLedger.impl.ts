@@ -1,4 +1,3 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import { isUsdValued } from "@outlayr/money/currency";
 import {
     accountBalances as accountBalancesFrom,
@@ -30,8 +29,22 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 
 import type { TransactionTagsDoc } from "./_generated/docs";
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl, GroupImpl } from "./_generated/server";
 import { DatabaseReader } from "./_generated/services";
+import accountsTable from "./_generated/tables/accounts";
+import appMetaTable from "./_generated/tables/appMeta";
+import budgetsTable from "./_generated/tables/budgets";
+import categoriesTable from "./_generated/tables/categories";
+import exchangeRatesTable from "./_generated/tables/exchangeRates";
+import installmentPlansTable from "./_generated/tables/installmentPlans";
+import mainBudgetTable from "./_generated/tables/mainBudget";
+import outsideMovesTable from "./_generated/tables/outsideMoves";
+import outsidePaymentsTable from "./_generated/tables/outsidePayments";
+import tagsTable from "./_generated/tables/tags";
+import transactionsTable from "./_generated/tables/transactions";
+import transactionSplitsTable from "./_generated/tables/transactionSplits";
+import transactionTagsTable from "./_generated/tables/transactionTags";
+import transfersTable from "./_generated/tables/transfers";
 import { dieAsConvexError } from "./lib/convexError";
 import { tagKey } from "./mcpEntries";
 import { EXPORT_ROW_LIMIT, InvalidExportRange, SCAN_WINDOW } from "./mcpLedger";
@@ -40,7 +53,7 @@ import spec from "./mcpLedger.spec";
 export const setting = Effect.fn("McpLedger.setting")(function* setting(userId: string, key: string) {
     const reader = yield* DatabaseReader;
     const row = yield* reader
-        .table("appMeta")
+        .table(appMetaTable)
         .get("by_user_and_key", userId, key)
         .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
     return row?.value ?? null;
@@ -58,7 +71,7 @@ export const zoneOffset = Effect.fn("McpLedger.zoneOffset")(function* zoneOffset
     }
     const reader = yield* DatabaseReader;
     const latest = yield* reader
-        .table("transactions")
+        .table(transactionsTable)
         .index(
             "by_user_and_deletedAt_and_date",
             (q) => q.eq("userId", userId).eq("deletedAt", null).lte("date", now),
@@ -79,7 +92,7 @@ export const ratesIn = Effect.fn("McpLedger.ratesIn")(function* ratesIn(...codes
             Effect.all(
                 indices.map((code) =>
                     reader
-                        .table("exchangeRates")
+                        .table(exchangeRatesTable)
                         .index("by_quote_and_rateType_and_date", (q) => q.eq("quote", code).eq("rateType", "official"))
                         .collect()
                 ),
@@ -88,7 +101,7 @@ export const ratesIn = Effect.fn("McpLedger.ratesIn")(function* ratesIn(...codes
             Effect.all(
                 p2pTypes.map((rateType) =>
                     reader
-                        .table("exchangeRates")
+                        .table(exchangeRatesTable)
                         .index("by_quote_and_rateType_and_date", (q) =>
                             q.eq("quote", P2P_QUOTE).eq("rateType", rateType)
                         )
@@ -116,7 +129,7 @@ export const recentTransactionsOf = Effect.fn("McpLedger.recentTransactions")(fu
     const timeZone = yield* setting(userId, "timeZone");
     const now = yield* Clock.currentTimeMillis;
     const transactions = yield* reader
-        .table("transactions")
+        .table(transactionsTable)
         .index("by_user_and_seq", (q) => q.eq("userId", userId), "desc")
         .take(SCAN_WINDOW);
     const shown = new Set(
@@ -127,12 +140,12 @@ export const recentTransactionsOf = Effect.fn("McpLedger.recentTransactions")(fu
     const picked = transactions.filter((row) => shown.has(row.localId));
     const readCategories = (localId: string) =>
         reader
-            .table("categories")
+            .table(categoriesTable)
             .get("by_user_and_localId", userId, localId)
             .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
     const readAccounts = (localId: string) =>
         reader
-            .table("accounts")
+            .table(accountsTable)
             .get("by_user_and_localId", userId, localId)
             .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
     const [categories, accounts] = yield* Effect.all(
@@ -208,15 +221,15 @@ export const searchTransactionsOf = Effect.fn("McpLedger.searchTransactions")(fu
     const [categories, accounts, tags] = yield* Effect.all(
         [
             reader
-                .table("categories")
+                .table(categoriesTable)
                 .index("by_user_and_seq", (q) => q.eq("userId", userId))
                 .collect(),
             reader
-                .table("accounts")
+                .table(accountsTable)
                 .index("by_user_and_seq", (q) => q.eq("userId", userId))
                 .collect(),
             reader
-                .table("tags")
+                .table(tagsTable)
                 .index("by_user_and_seq", (q) => q.eq("userId", userId))
                 .collect(),
         ],
@@ -233,7 +246,7 @@ export const searchTransactionsOf = Effect.fn("McpLedger.searchTransactions")(fu
     const fromMs = from === undefined ? Number.NaN : Date.parse(from);
     const toMs = to === undefined ? Number.NaN : Date.parse(to);
     const { page, isDone, continueCursor } = yield* reader
-        .table("transactions")
+        .table(transactionsTable)
         .index(
             "by_user_and_deletedAt_and_date",
             (q) => {
@@ -248,7 +261,7 @@ export const searchTransactionsOf = Effect.fn("McpLedger.searchTransactions")(fu
     const pageLinks: readonly (readonly TransactionTagsDoc[])[] = yield* Effect.all(
         page.map((row) =>
             reader
-                .table("transactionTags")
+                .table(transactionTagsTable)
                 .index("by_user_and_transactionId", (q) => q.eq("userId", userId).eq("transactionId", row.localId))
                 .collect()
         ),
@@ -330,7 +343,7 @@ export const spendingSummaryOf = Effect.fn("McpLedger.spendingSummary")(function
     const [transactions, transactionSplits, categories, rates] = yield* Effect.all(
         [
             reader
-                .table("transactions")
+                .table(transactionsTable)
                 .index("by_user_and_deletedAt_and_date", (q) =>
                     q
                         .eq("userId", userId)
@@ -340,11 +353,11 @@ export const spendingSummaryOf = Effect.fn("McpLedger.spendingSummary")(function
                 )
                 .collect(),
             reader
-                .table("transactionSplits")
+                .table(transactionSplitsTable)
                 .index("by_user_and_seq", (q) => q.eq("userId", userId))
                 .collect(),
             reader
-                .table("categories")
+                .table(categoriesTable)
                 .index("by_user_and_seq", (q) => q.eq("userId", userId))
                 .collect(),
             ratesIn(currency),
@@ -377,7 +390,7 @@ export const spendingTrendOf = Effect.fn("McpLedger.spendingTrend")(function* sp
     const [transactions, transactionSplits, categories, rates] = yield* Effect.all(
         [
             reader
-                .table("transactions")
+                .table(transactionsTable)
                 .index("by_user_and_deletedAt_and_date", (q) =>
                     q
                         .eq("userId", userId)
@@ -387,11 +400,11 @@ export const spendingTrendOf = Effect.fn("McpLedger.spendingTrend")(function* sp
                 )
                 .collect(),
             reader
-                .table("transactionSplits")
+                .table(transactionSplitsTable)
                 .index("by_user_and_seq", (q) => q.eq("userId", userId))
                 .collect(),
             reader
-                .table("categories")
+                .table(categoriesTable)
                 .index("by_user_and_seq", (q) => q.eq("userId", userId))
                 .collect(),
             ratesIn(currency),
@@ -444,27 +457,27 @@ export const netWorthHistoryOf = Effect.fn("McpLedger.netWorthHistory")(function
     const [accounts, transactions, transfers, installmentPlans, outsidePayments, outsideMoves] = yield* Effect.all(
         [
             reader
-                .table("accounts")
+                .table(accountsTable)
                 .index("by_user_and_seq", (q) => q.eq("userId", userId))
                 .collect(),
             reader
-                .table("transactions")
+                .table(transactionsTable)
                 .index("by_user_and_deletedAt_and_date", (q) => q.eq("userId", userId).eq("deletedAt", null))
                 .collect(),
             reader
-                .table("transfers")
+                .table(transfersTable)
                 .index("by_user_and_deletedAt_and_date", (q) => q.eq("userId", userId).eq("deletedAt", null))
                 .collect(),
             reader
-                .table("installmentPlans")
+                .table(installmentPlansTable)
                 .index("by_user_and_seq", (q) => q.eq("userId", userId))
                 .collect(),
             reader
-                .table("outsidePayments")
+                .table(outsidePaymentsTable)
                 .index("by_user_and_seq", (q) => q.eq("userId", userId))
                 .collect(),
             reader
-                .table("outsideMoves")
+                .table(outsideMovesTable)
                 .index("by_user_and_seq", (q) => q.eq("userId", userId))
                 .collect(),
         ],
@@ -511,31 +524,31 @@ export const accountBalancesOf = Effect.fn("McpLedger.accountBalances")(function
     const [accounts, transactions, transfers, installmentPlans, outsidePayments, outsideMoves] = yield* Effect.all(
         [
             reader
-                .table("accounts")
+                .table(accountsTable)
                 .index("by_user_and_seq", (q) => q.eq("userId", userId))
                 .collect(),
             reader
-                .table("transactions")
+                .table(transactionsTable)
                 .index("by_user_and_deletedAt_and_date", (q) =>
                     q.eq("userId", userId).eq("deletedAt", null).lte("date", clock.now)
                 )
                 .collect(),
             reader
-                .table("transfers")
+                .table(transfersTable)
                 .index("by_user_and_deletedAt_and_date", (q) =>
                     q.eq("userId", userId).eq("deletedAt", null).lte("date", clock.now)
                 )
                 .collect(),
             reader
-                .table("installmentPlans")
+                .table(installmentPlansTable)
                 .index("by_user_and_seq", (q) => q.eq("userId", userId))
                 .collect(),
             reader
-                .table("outsidePayments")
+                .table(outsidePaymentsTable)
                 .index("by_user_and_seq", (q) => q.eq("userId", userId))
                 .collect(),
             reader
-                .table("outsideMoves")
+                .table(outsideMovesTable)
                 .index("by_user_and_seq", (q) => q.eq("userId", userId))
                 .collect(),
         ],
@@ -568,25 +581,25 @@ export const budgetStatusOf = Effect.fn("McpLedger.budgetStatus")(function* budg
     const [mainBudget, budgets, transactions, transactionSplits, categories, rates] = yield* Effect.all(
         [
             reader
-                .table("mainBudget")
+                .table(mainBudgetTable)
                 .index("by_user_and_seq", (q) => q.eq("userId", userId))
                 .collect(),
             reader
-                .table("budgets")
+                .table(budgetsTable)
                 .index("by_user_and_seq", (q) => q.eq("userId", userId))
                 .collect(),
             reader
-                .table("transactions")
+                .table(transactionsTable)
                 .index("by_user_and_deletedAt_and_date", (q) =>
                     q.eq("userId", userId).eq("deletedAt", null).lte("date", clock.now)
                 )
                 .collect(),
             reader
-                .table("transactionSplits")
+                .table(transactionSplitsTable)
                 .index("by_user_and_seq", (q) => q.eq("userId", userId))
                 .collect(),
             reader
-                .table("categories")
+                .table(categoriesTable)
                 .index("by_user_and_seq", (q) => q.eq("userId", userId))
                 .collect(),
             ratesIn(currency),
@@ -614,19 +627,19 @@ export const upcomingChargesOf = Effect.fn("McpLedger.upcomingCharges")(function
     const [recurring, future, categories, rates] = yield* Effect.all(
         [
             reader
-                .table("transactions")
+                .table(transactionsTable)
                 .index("by_user_and_deletedAt_and_recurringType", (q) =>
                     q.eq("userId", userId).eq("deletedAt", null).gt("recurringType", RECURRING_TYPE.none)
                 )
                 .collect(),
             reader
-                .table("transactions")
+                .table(transactionsTable)
                 .index("by_user_and_deletedAt_and_date", (q) =>
                     q.eq("userId", userId).eq("deletedAt", null).gt("date", clock.now)
                 )
                 .collect(),
             reader
-                .table("categories")
+                .table(categoriesTable)
                 .index("by_user_and_seq", (q) => q.eq("userId", userId))
                 .collect(),
             ratesIn(currency),
@@ -665,11 +678,11 @@ export const exportCsvOf = Effect.fn("McpLedger.exportCsv")(function* exportCsv(
     const [categories, rows] = yield* Effect.all(
         [
             reader
-                .table("categories")
+                .table(categoriesTable)
                 .index("by_user_and_seq", (q) => q.eq("userId", userId))
                 .collect(),
             reader
-                .table("transactions")
+                .table(transactionsTable)
                 .index(
                     "by_user_and_deletedAt_and_date",
                     (q) => q.eq("userId", userId).eq("deletedAt", null).gte("date", startMs).lt("date", endMs),
@@ -708,15 +721,15 @@ export const exportCsvOf = Effect.fn("McpLedger.exportCsv")(function* exportCsv(
     };
 });
 
-const recentTransactions = FunctionImpl.make(databaseSchema, spec, "recentTransactions", ({ user, ...args }) =>
+const recentTransactions = FunctionImpl.make(spec, "recentTransactions", ({ user, ...args }) =>
     recentTransactionsOf(user.userId, args)
 );
 
-const spendingSummary = FunctionImpl.make(databaseSchema, spec, "spendingSummary", ({ user, ...args }) =>
+const spendingSummary = FunctionImpl.make(spec, "spendingSummary", ({ user, ...args }) =>
     spendingSummaryOf(user.userId, args)
 );
 
-const accountBalances = FunctionImpl.make(databaseSchema, spec, "accountBalances", ({ user }) =>
+const accountBalances = FunctionImpl.make(spec, "accountBalances", ({ user }) =>
     accountBalancesOf(user.userId).pipe(
         Effect.map((view) => ({
             ...view,
@@ -725,29 +738,27 @@ const accountBalances = FunctionImpl.make(databaseSchema, spec, "accountBalances
     )
 );
 
-const budgetStatus = FunctionImpl.make(databaseSchema, spec, "budgetStatus", ({ user }) => budgetStatusOf(user.userId));
+const budgetStatus = FunctionImpl.make(spec, "budgetStatus", ({ user }) => budgetStatusOf(user.userId));
 
-const upcomingCharges = FunctionImpl.make(databaseSchema, spec, "upcomingCharges", ({ user }) =>
-    upcomingChargesOf(user.userId)
-);
+const upcomingCharges = FunctionImpl.make(spec, "upcomingCharges", ({ user }) => upcomingChargesOf(user.userId));
 
-const searchTransactions = FunctionImpl.make(databaseSchema, spec, "searchTransactions", ({ user, ...args }) =>
+const searchTransactions = FunctionImpl.make(spec, "searchTransactions", ({ user, ...args }) =>
     searchTransactionsOf(user.userId, args)
 );
 
-const exportCsv = FunctionImpl.make(databaseSchema, spec, "exportCsv", ({ user, ...args }) =>
+const exportCsv = FunctionImpl.make(spec, "exportCsv", ({ user, ...args }) =>
     exportCsvOf(user.userId, args).pipe(Effect.catchTags({ InvalidExportRange: dieAsConvexError }), Effect.orDie)
 );
 
-const spendingTrend = FunctionImpl.make(databaseSchema, spec, "spendingTrend", ({ user, ...args }) =>
+const spendingTrend = FunctionImpl.make(spec, "spendingTrend", ({ user, ...args }) =>
     spendingTrendOf(user.userId, args)
 );
 
-const netWorthHistory = FunctionImpl.make(databaseSchema, spec, "netWorthHistory", ({ user, ...args }) =>
+const netWorthHistory = FunctionImpl.make(spec, "netWorthHistory", ({ user, ...args }) =>
     netWorthHistoryOf(user.userId, args)
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
     Layer.provide(recentTransactions),
     Layer.provide(spendingSummary),
     Layer.provide(accountBalances),

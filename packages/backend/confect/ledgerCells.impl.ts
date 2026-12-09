@@ -1,8 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl, GroupImpl } from "./_generated/server";
 import { MutationCtx } from "./_generated/services";
 import spec from "./ledgerCells.spec";
 import { requireUserId } from "./lib/auth";
@@ -13,7 +12,6 @@ import { refuseWhileDeleting } from "./lib/syncGuards";
 import { requirePro } from "./revenuecat";
 
 const build = FunctionImpl.make(
-    databaseSchema,
     spec,
     "build",
     Effect.fn("LedgerCells.build")(
@@ -40,7 +38,6 @@ const build = FunctionImpl.make(
 );
 
 const refresh = FunctionImpl.make(
-    databaseSchema,
     spec,
     "refresh",
     Effect.fn("LedgerCells.refresh")(function* refresh({ days, userId }) {
@@ -50,7 +47,6 @@ const refresh = FunctionImpl.make(
 );
 
 const rebuild = FunctionImpl.make(
-    databaseSchema,
     spec,
     "rebuild",
     Effect.fn("LedgerCells.rebuild")(function* rebuild({ step, userId }) {
@@ -59,7 +55,7 @@ const rebuild = FunctionImpl.make(
     }, Effect.orDie)
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
     Layer.provide(build),
     Layer.provide(refresh),
     Layer.provide(rebuild),
