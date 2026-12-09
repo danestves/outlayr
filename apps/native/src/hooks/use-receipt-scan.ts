@@ -51,6 +51,8 @@ export interface ScanPhoto {
 type ScanPhase<Context, Draft> =
     | { kind: "idle" }
     | { kind: "picking"; source: ScanSource }
+    // Held until consent, so no bytes leave the device first.
+    | { kind: "asking"; more: readonly ScanPhoto[]; photo: ScanPhoto }
     | { kind: "scanning"; more: readonly ScanPhoto[]; photo: ScanPhoto }
     | {
           context: Context;
@@ -69,6 +71,8 @@ type ScanSend<Draft> = (
 ) => Effect.Effect<ScanOutcome<Draft>, CloudError>;
 
 interface UseImageScanArgs<Context, Draft> {
+    /** Hold a picked photo until `allow()`, so nothing reaches the AI before consent. */
+    askFirst?: boolean;
     context: Context;
     initialPhotos?: readonly ScanPhoto[];
     onReview?: (draft: Draft) => void;
@@ -79,6 +83,7 @@ interface UseImageScanArgs<Context, Draft> {
 }
 
 interface UseReceiptScanArgs<Context> {
+    askFirst?: boolean;
     context: Context;
     pool?: CapturePool;
     request: Omit<ScanRequest, "image" | "today">;
@@ -86,6 +91,7 @@ interface UseReceiptScanArgs<Context> {
 }
 
 export interface UseImageScanResult<Context, Draft> {
+    allow: () => void;
     chooseFromLibrary: () => void;
     phase: ScanPhase<Context, Draft>;
     reset: () => void;
@@ -256,9 +262,10 @@ const pickPhotoFromLibrary = Effect.fn("ReceiptScan.pickFromLibrary")(function* 
     ports.adopt(result.value, take);
 });
 
-export function useReceiptScan<Context>({ context, pool, request, transport }: UseReceiptScanArgs<Context>) {
+export function useReceiptScan<Context>({ askFirst, context, pool, request, transport }: UseReceiptScanArgs<Context>) {
     const [api] = useState(() => transport ?? receiptScanTransport());
     return useImageScan<Context, ReceiptDraft>({
+        askFirst,
         context,
         owner: "receipt-scan",
         pool,
@@ -267,6 +274,7 @@ export function useReceiptScan<Context>({ context, pool, request, transport }: U
 }
 
 export function useImageScan<Context, Draft>({
+    askFirst = false,
     context,
     initialPhotos = [],
     onReview,
@@ -276,9 +284,15 @@ export function useImageScan<Context, Draft>({
     send,
 }: UseImageScanArgs<Context, Draft>): UseImageScanResult<Context, Draft> {
     const [[firstPhoto, ...firstMore]] = useState(initialPhotos);
-    const [phase, setPhase] = useState<ScanPhase<Context, Draft>>(
-        firstPhoto === undefined ? { kind: "idle" } : { kind: "scanning", more: firstMore, photo: firstPhoto }
-    );
+    const [phase, setPhase] = useState<ScanPhase<Context, Draft>>(() => {
+        if (firstPhoto === undefined) {
+            return { kind: "idle" };
+        }
+        return askFirst
+            ? { kind: "asking", more: firstMore, photo: firstPhoto }
+            : { kind: "scanning", more: firstMore, photo: firstPhoto };
+    });
+    const askFirstLatest = useLatest(askFirst);
     const takeRef = useRef(0);
     const scanAbortRef = useRef<AbortController | null>(null);
     const [scanCommand] = useState(() =>
@@ -305,6 +319,10 @@ export function useImageScan<Context, Draft>({
             setPhase({ kind: "idle" });
             return;
         }
+        if (askFirstLatest.current) {
+            setPhase({ kind: "asking", more, photo });
+            return;
+        }
         start(readPhoto(ports, photo, more, take));
     };
 
@@ -329,7 +347,7 @@ export function useImageScan<Context, Draft>({
     // Android can tear the app down under the picker: that launch never resolves, so its photo is picked up here.
     useOnMount(() => {
         const startMounted = () => {
-            if (firstPhoto !== undefined) {
+            if (firstPhoto !== undefined && !askFirstLatest.current) {
                 start(readPhoto(ports, firstPhoto, firstMore, supersedeTake()));
             }
             const take = takeRef.current;
@@ -374,6 +392,13 @@ export function useImageScan<Context, Draft>({
         start(readPhoto(ports, photo, more, supersedeTake()));
     };
 
+    const allow = () => {
+        if (phase.kind !== "asking") {
+            return;
+        }
+        scan(phase.photo, phase.more);
+    };
+
     const retry = () => {
         if (phase.kind === "failed" && phase.photo !== null) {
             scan(phase.photo, phase.more);
@@ -385,5 +410,5 @@ export function useImageScan<Context, Draft>({
         setPhase({ kind: "idle" });
     };
 
-    return { chooseFromLibrary, phase, reset, retry, scan, takePhoto };
+    return { allow, chooseFromLibrary, phase, reset, retry, scan, takePhoto };
 }

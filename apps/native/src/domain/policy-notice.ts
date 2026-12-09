@@ -28,7 +28,6 @@ const mergeChanges = (newer: Changes, older: Changes): Changes => [
 ];
 
 export interface PolicyNoticeDue {
-    consentDue: boolean;
     covered: boolean;
     hasPending: boolean;
     lockOpen: boolean;
@@ -38,7 +37,7 @@ export interface PolicyNoticeDue {
 
 /** One notice at a time, on the tabs, with nothing else taking the same screen. */
 export function policyNoticeDue(due: PolicyNoticeDue): boolean {
-    return due.hasPending && due.onTabs && due.lockOpen && !due.covered && !due.consentDue && !due.updateDue;
+    return due.hasPending && due.onTabs && due.lockOpen && !due.covered && !due.updateDue;
 }
 
 export function pendingNotices(

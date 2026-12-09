@@ -889,7 +889,7 @@ export function VoiceEntryScreen() {
     const gate = useAiGate();
     const consent = useAiConsent(useDatabase());
     if (gate === "signed-in") {
-        return consent === "allowed" ? <VoiceThreadScreen /> : <AiConsentGate />;
+        return consent === "allowed" ? <VoiceThreadScreen /> : <AiConsentGate ask="voice" />;
     }
     return <VoiceGateScreen gate={gate} />;
 }

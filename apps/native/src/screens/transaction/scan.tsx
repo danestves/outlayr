@@ -8,13 +8,13 @@ import { Image } from "expo-image";
 import { useNavigation, useRouter } from "expo-router";
 import { Button } from "panelui-native/components/button";
 import { Shimmer } from "panelui-native/components/shimmer";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type React from "react";
 import { ScrollView, Text, View } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { AiConsentGate } from "@/components/ai-consent";
+import { AiConsentPromptSheet, useRecordAiConsent } from "@/components/ai-consent";
 import { LimitToast } from "@/components/limit-toast";
 import { ModalClose } from "@/components/modal-close";
 import { PhotoStage } from "@/components/receipt/photo-stage";
@@ -51,6 +51,7 @@ import { isLimitRefusal, useLimitNotice } from "@/hooks/use-usage-limits";
 import type { TranslatableKey } from "@/i18n/catalog";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import type { Language } from "@/i18n/languages";
+import { useMirror } from "@/lib/lifecycle";
 import { persistAttachmentBytes } from "@/lib/photo-storage";
 import { useHaptics } from "@/lib/use-haptics";
 import { useScreenSize } from "@/navigation/screen-frame";
@@ -509,8 +510,15 @@ export function ScanFlowScreen({ limitFallback, onNeedsForm, onSaved }: ScanFlow
         regionCode,
     };
 
+    const consent = useAiConsent(db);
+    const recordAiConsent = useRecordAiConsent();
     const pool = useCapturePool();
-    const { phase, takePhoto, chooseFromLibrary, retry, reset } = useReceiptScan({ context, pool, request });
+    const { allow, phase, takePhoto, chooseFromLibrary, retry, reset } = useReceiptScan({
+        askFirst: consent !== "allowed",
+        context,
+        pool,
+        request,
+    });
     const limit = useLimitNotice(
         "receiptScan",
         phase.kind === "failed" && isLimitRefusal(phase.reason) ? phase.reason : null
@@ -592,6 +600,26 @@ export function ScanFlowScreen({ limitFallback, onNeedsForm, onSaved }: ScanFlow
         );
     };
 
+    // One answer per held photo: the sheet closing must not count as a second, declining one.
+    const consentAnswered = useRef(false);
+    useMirror([phase.kind === "asking"], ([asking]) => {
+        if (asking) {
+            consentAnswered.current = false;
+        }
+    });
+    const answerConsent = (allowed: boolean) => {
+        if (consentAnswered.current) {
+            return;
+        }
+        consentAnswered.current = true;
+        recordAiConsent(db, allowed);
+        if (allowed) {
+            allow();
+        } else {
+            reset();
+        }
+    };
+
     const stageBox = useStageBox();
 
     const cameraAction: BarAction = { icon: Camera01Icon, label: t("receipt.action.camera"), onPress: takePhoto };
@@ -601,8 +629,22 @@ export function ScanFlowScreen({ limitFallback, onNeedsForm, onSaved }: ScanFlow
         onPress: chooseFromLibrary,
     };
 
-    if (phase.kind === "review" && receipt) {
-        return (
+    let screen: React.ReactElement;
+    // The photo is already taken: it stays here, dimmed, and nothing is read until the person says yes.
+    if (phase.kind === "asking") {
+        screen = (
+            <ScanShell bottom={null} onClose={close} overlay={limitToast}>
+                <PhotoStage
+                    box={stageBox(phase.photo)}
+                    dimmed
+                    scanning={false}
+                    tint={colors.tint}
+                    uri={phase.photo.uri}
+                />
+            </ScanShell>
+        );
+    } else if (phase.kind === "review" && receipt) {
+        screen = (
             <ScanShell
                 bottom={
                     <BottomBar
@@ -640,10 +682,8 @@ export function ScanFlowScreen({ limitFallback, onNeedsForm, onSaved }: ScanFlow
                 />
             </ScanShell>
         );
-    }
-
-    if (phase.kind === "scanning") {
-        return (
+    } else if (phase.kind === "scanning") {
+        screen = (
             <ScanShell
                 bottom={
                     <Button className="rounded-full" onPress={reset} size="md" variant="ghost">
@@ -659,9 +699,7 @@ export function ScanFlowScreen({ limitFallback, onNeedsForm, onSaved }: ScanFlow
                 </StatusLine>
             </ScanShell>
         );
-    }
-
-    if (phase.kind === "failed") {
+    } else if (phase.kind === "failed") {
         let primary: BarAction | null = libraryAction;
         let secondary: BarAction | null = null;
         if (phase.reason === "notEntitled" && !entitled) {
@@ -684,7 +722,7 @@ export function ScanFlowScreen({ limitFallback, onNeedsForm, onSaved }: ScanFlow
             primary = cameraAction;
             secondary = libraryAction;
         }
-        return (
+        screen = (
             <ScanShell
                 bottom={<BottomBar primary={primary} secondary={secondary} />}
                 onClose={close}
@@ -710,36 +748,45 @@ export function ScanFlowScreen({ limitFallback, onNeedsForm, onSaved }: ScanFlow
                 {isLimitRefusal(phase.reason) ? null : <StatusLine>{t(FAILURE_KEY[phase.reason])}</StatusLine>}
             </ScanShell>
         );
+    } else {
+        const picking = phase.kind === "picking";
+        screen = (
+            <ScanShell
+                bottom={<BottomBar disabled={picking} primary={cameraAction} secondary={libraryAction} />}
+                onClose={close}
+                overlay={limitToast}
+            >
+                <ReceiptFrame
+                    height={FRAME_HEIGHT}
+                    ink={colors.foreground}
+                    paper={colors.surface}
+                    tint={colors.tint}
+                    width={FRAME_WIDTH}
+                />
+                <Animated.View className="items-center gap-2 px-4" entering={FadeIn.duration(260)}>
+                    <Text className="font-sans-semibold text-foreground text-title text-center">
+                        {t("receipt.title")}
+                    </Text>
+                    <Text className="text-muted text-center font-sans text-base">{t("receipt.intro")}</Text>
+                </Animated.View>
+            </ScanShell>
+        );
     }
 
-    const picking = phase.kind === "picking";
+    // Mounted in every phase so an answer closes it with its exit animation instead of unmounting it.
     return (
-        <ScanShell
-            bottom={<BottomBar disabled={picking} primary={cameraAction} secondary={libraryAction} />}
-            onClose={close}
-            overlay={limitToast}
-        >
-            <ReceiptFrame
-                height={FRAME_HEIGHT}
-                ink={colors.foreground}
-                paper={colors.surface}
-                tint={colors.tint}
-                width={FRAME_WIDTH}
-            />
-            <Animated.View className="items-center gap-2 px-4" entering={FadeIn.duration(260)}>
-                <Text className="font-sans-semibold text-foreground text-title text-center">{t("receipt.title")}</Text>
-                <Text className="text-muted text-center font-sans text-base">{t("receipt.intro")}</Text>
-            </Animated.View>
-        </ScanShell>
+        <>
+            {screen}
+            <AiConsentPromptSheet ask="receipt" onAnswer={answerConsent} open={phase.kind === "asking"} />
+        </>
     );
 }
 
-/** An account or a Pro guest: the action authenticates on that session. Consent precedes the camera. */
+/** An account or a Pro guest: the action authenticates on that session. Consent is asked over the photo. */
 export function ReceiptScanScreen() {
     const gate = useAiGate();
-    const consent = useAiConsent(useDatabase());
-    if (gate === "signed-in") {
-        return consent === "allowed" ? <ScanFlowScreen /> : <AiConsentGate />;
+    if (gate !== "signed-in") {
+        return <ScanGateScreen gate={gate} />;
     }
-    return <ScanGateScreen gate={gate} />;
+    return <ScanFlowScreen />;
 }

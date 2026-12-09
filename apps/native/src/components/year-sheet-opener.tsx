@@ -4,14 +4,12 @@ import { useRouter, useSegments } from "expo-router";
 
 import { useUpdateWaiting } from "@/components/update-sheet";
 import { useMeta } from "@/data/app-meta";
-import { useAiConsent } from "@/data/settings";
 import { useYearSavings } from "@/data/use-month-savings";
 import { useNow } from "@/data/use-now";
 import type { Database } from "@/db/client";
 import { pendingNotices } from "@/domain/policy-notice";
 import { yearSheetRenewal } from "@/domain/year-sheet";
 import { useHeldSubscription } from "@/hooks/use-held-subscription";
-import { useAuthSession } from "@/lib/auth-session";
 import { useMirror } from "@/lib/lifecycle";
 import { policyNoticesAtom } from "@/lib/policy-notices";
 import { SILENT } from "@/state/atom-command";
@@ -26,16 +24,13 @@ export function YearSheetOpener({ db, ready }: { db: Database; ready: boolean })
     const seenMs = useMeta(db, "yearSheetSeen");
     const nowMs = useNow();
     const segments = useSegments();
-    const { gate } = useAuthSession();
-    const consent = useAiConsent(db);
-    const consentDue = gate === "signed-in" && consent === "unanswered";
     const updateDue = useUpdateWaiting();
     const notices = useAtomValue(policyNoticesAtom);
     const privacySeen = useMeta(db, "privacyNoticeSeen");
     const termsSeen = useMeta(db, "termsNoticeSeen");
     const noticeDue = pendingNotices(notices, { privacy: privacySeen, terms: termsSeen }).length > 0;
     const renewal = yearSheetRenewal({ held, now: new Date(nowMs), seenMs });
-    const due = ready && segments[0] === "(tabs)" && !consentDue && !updateDue && !noticeDue;
+    const due = ready && segments[0] === "(tabs)" && !updateDue && !noticeDue;
 
     return due && renewal !== null ? <YearSheetProbe db={db} renewal={renewal} /> : null;
 }

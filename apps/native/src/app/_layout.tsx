@@ -20,7 +20,6 @@ import { Pressable, useWindowDimensions, View } from "react-native";
 import { SafeAreaListener, SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Uniwind, useCSSVariable } from "uniwind";
 
-import { AiConsentSheet } from "@/components/ai-consent";
 import { AppLockGate, useAppLockOpen } from "@/components/app-lock-gate";
 import { AuthCover, useAuthCovered } from "@/components/auth-cover";
 import { CelebrationConfetti } from "@/components/confetti";
@@ -231,7 +230,6 @@ function RootNavigator({ fontsLoaded }: { fontsLoaded: boolean }) {
                                 <RootStack />
                                 <Analytics />
                                 <UpdateSheet />
-                                <AiConsentSheet />
                                 <PolicyNoticeSheet />
                                 <PaymentAlertsSheet />
                                 <CelebrationConfetti />

@@ -3,11 +3,9 @@ import { Stack, useRouter } from "expo-router";
 import { View } from "react-native";
 
 import { ProviderSignInButtons } from "@/components/account/provider-sign-in-buttons";
-import { AiConsentGate } from "@/components/ai-consent";
 import { FirstRun } from "@/components/first-run";
 import { useDatabase } from "@/contexts/local-data-context";
 import { useGlobalCurrency } from "@/data/app-meta";
-import { useAiConsent } from "@/data/settings";
 import { useAiGate } from "@/hooks/use-ai-gate";
 import { useTranslation } from "@/i18n/context";
 import { authClient } from "@/lib/auth-client";
@@ -63,20 +61,8 @@ function ScanAdoptionGate() {
     return (
         <>
             <Stack.Screen options={{ headerShown: false }} />
-            <ScanConsentFlow />
+            <ScanEntry />
         </>
-    );
-}
-
-function ScanConsentFlow() {
-    const consent = useAiConsent(useDatabase());
-    if (consent === "allowed") {
-        return <ScanEntry />;
-    }
-    return (
-        <View className="pt-safe flex-1">
-            <AiConsentGate />
-        </View>
     );
 }
 

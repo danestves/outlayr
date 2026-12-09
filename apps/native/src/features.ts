@@ -163,6 +163,17 @@ export const features = {
         says: ["add by voice", "dictate an expense", "voice entry"],
         steps: [{ see: "Done speaking" }],
     },
+    "voice-consent": {
+        link: "/dev/sheets?sheet=voice-consent",
+        proves: "Dictation asks first over a still backdrop, and Not now leaves without recording.",
+        says: ["the voice consent ask", "dictate this expense", "allow AI for voice"],
+        steps: [
+            { see: "Dictate this expense?" },
+            { see: "See what's sent" },
+            { press: 'label="Not now" role="button"' },
+            { see: "Log" },
+        ],
+    },
     "log-list": {
         link: "/",
         proves: "The Log tab opens on the ledger and renders its own title.",
@@ -577,9 +588,25 @@ export const features = {
     },
     "ai-consent-sheet": {
         link: "/dev/sheets?sheet=ai-consent",
-        proves: "The last button of the AI consent sheet sits above the navigation bar even with long content.",
-        says: ["the AI consent sheet", "allow smart features", "send data to AI providers"],
-        steps: [{ see: "Send data to third-party AI providers?" }, { see: "Not now" }],
+        proves: "The two answers stay side by side above the navigation bar.",
+        says: ["the AI consent sheet", "turn on AI features", "see what's sent"],
+        steps: [{ see: "Turn on AI features?" }, { see: "See what's sent" }, { see: "Not now" }],
+    },
+    "receipt-consent": {
+        link: "/dev/sheets?sheet=receipt-consent",
+        proves: "The receipt ask keeps both answers side by side above the navigation bar.",
+        says: ["the receipt consent ask", "read this receipt"],
+        steps: [{ see: "Read this receipt?" }, { see: "See what's sent" }, { see: "Yes, read it" }],
+    },
+    "log-suggest-prompt": {
+        link: "/dev/sheets?sheet=log-suggest",
+        proves: "The inline suggestion ask expands its details and keeps both answers in reach.",
+        says: ["the category suggestion ask", "suggest categories like this"],
+        steps: [
+            { see: "Want me to suggest categories" },
+            { press: 'label="See what\'s sent"' },
+            { see: "Yes, suggest" },
+        ],
     },
 } as const satisfies Record<string, Feature>;
 

@@ -6,19 +6,26 @@ import type { Dictionary } from "intlayer";
 const aiConsent = {
     content: {
         "aiConsent.allow": t({
-            en: "Allow",
-            de: "Erlauben",
-            es: "Permitir",
-            fr: "Autoriser",
-            pt: "Permitir",
+            en: "Yes, turn on",
+            de: "Ja, aktivieren",
+            es: "Sí, activar",
+            fr: "Oui, activer",
+            pt: "Sim, ativar",
         }),
-        "aiConsent.eyebrow": t({
-            en: "Smart features",
-            de: "Intelligente Funktionen",
-            es: "Funciones inteligentes",
-            fr: "Fonctions intelligentes",
-            pt: "Recursos inteligentes",
-            "pt-PT": "Funcionalidades inteligentes",
+        "aiConsent.alsoOn": t({
+            en: "This also turns on the other AI features.",
+            de: "Damit sind auch die anderen KI-Funktionen an.",
+            es: "También activa las otras funciones con IA.",
+            fr: "Cela active aussi les autres fonctions d'IA.",
+            pt: "Isso também ativa os outros recursos de IA.",
+            "pt-PT": "Isto também ativa as outras funcionalidades de IA.",
+        }),
+        "aiConsent.details": t({
+            en: "See what's sent",
+            de: "Sieh, was gesendet wird",
+            es: "Ver qué se envía",
+            fr: "Voir ce qui est envoyé",
+            pt: "Ver o que é enviado",
         }),
         "aiConsent.fine": t({
             en: "Category suggestions never include amounts, dates, or accounts. We don't keep recordings, photos, screenshots, or notifications.",
@@ -32,13 +39,13 @@ const aiConsent = {
                 "As sugestões de categoria nunca incluem valores, datas ou contas. Não guardamos gravações, fotos, capturas de ecrã nem notificações.",
         }),
         "aiConsent.lead": t({
-            en: "These features need an account or Pro and go through our server to third-party AI providers, which turn recordings into text, read receipts and bank notifications, and suggest categories. Apart from what a statement you import shows, they never get your name, email, or account ID.",
-            de: "Diese Funktionen brauchen ein Konto oder Pro und laufen über unseren Server zu KI-Anbietern von Drittanbietern, die Aufnahmen in Text umwandeln, Belege und Banknachrichten lesen und Kategorien vorschlagen. Abgesehen von dem, was ein importierter Kontoauszug zeigt, erhalten sie nie deinen Namen, deine E-Mail-Adresse oder deine Konto-ID.",
-            es: "Estas funciones necesitan una cuenta o Pro y pasan por nuestro servidor hacia proveedores de IA externos, que convierten las grabaciones en texto, leen recibos y notificaciones del banco, y sugieren categorías. Salvo lo que muestre un estado de cuenta que importes, nunca reciben tu nombre, tu correo ni el ID de tu cuenta.",
-            fr: "Ces fonctions nécessitent un compte ou Pro et passent par notre serveur vers des fournisseurs d'IA tiers, qui transcrivent les enregistrements, lisent les tickets et les notifications bancaires, et suggèrent des catégories. Hormis ce que montre un relevé que vous importez, ils ne reçoivent jamais votre nom, votre e-mail ni l'identifiant de votre compte.",
-            pt: "Estes recursos precisam de uma conta ou do Pro e passam pelo nosso servidor até provedores de IA terceiros, que transformam gravações em texto, leem recibos e notificações do banco e sugerem categorias. Fora o que aparece num extrato que você importar, eles nunca recebem seu nome, e-mail ou ID da conta.",
+            en: "To dictate, read receipts and suggest categories, Outlayr uses a third-party AI. It never gets your Outlayr account.",
+            de: "Zum Diktieren, Belege zu lesen und Kategorien vorzuschlagen, nutzt Outlayr eine externe KI. Sie erhält nie dein Outlayr-Konto.",
+            es: "Para dictar, leer recibos y sugerir categorías, Outlayr usa una IA externa. Nunca recibe tu cuenta de Outlayr.",
+            fr: "Pour dicter, lire les tickets et suggérer des catégories, Outlayr utilise une IA externe. Elle ne reçoit jamais votre compte Outlayr.",
+            pt: "Para ditar, ler recibos e sugerir categorias, o Outlayr usa uma IA externa. Ela nunca recebe sua conta do Outlayr.",
             "pt-PT":
-                "Estas funcionalidades precisam de uma conta ou do Pro e passam pelo nosso servidor até fornecedores de IA terceiros, que transformam gravações em texto, leem talões e notificações do banco e sugerem categorias. Fora o que aparece num extrato que importar, nunca recebem o seu nome, e-mail ou ID da conta.",
+                "Para ditar, ler talões e sugerir categorias, o Outlayr usa uma IA externa. Nunca recebe a sua conta do Outlayr.",
         }),
         "aiConsent.lookup": t({
             en: "Web lookup",
@@ -79,6 +86,31 @@ const aiConsent = {
             fr: "Pas maintenant",
             pt: "Agora não",
         }),
+        "aiConsent.plan.allow": t({
+            en: "Yes, read it",
+            de: "Ja, lesen",
+            es: "Sí, leer",
+            fr: "Oui, lire",
+            pt: "Sim, ler",
+        }),
+        "aiConsent.plan.lead": t({
+            en: "The screenshot goes to a third-party AI that pulls out the installments and their amounts. We don't keep it.",
+            de: "Der Screenshot geht an eine externe KI, die die Raten und ihre Beträge ausliest. Wir behalten ihn nicht.",
+            es: "La captura pasa por una IA externa que saca las cuotas y sus montos. No la guardamos.",
+            "es-ES": "La captura pasa por una IA externa que saca las cuotas y sus importes. No la guardamos.",
+            fr: "La capture passe par une IA externe qui en extrait les échéances et leurs montants. Nous ne la conservons pas.",
+            pt: "A captura passa por uma IA externa que extrai as parcelas e seus valores. Não a guardamos.",
+            "pt-PT":
+                "A captura de ecrã passa por uma IA externa que extrai as prestações e os seus valores. Não a guardamos.",
+        }),
+        "aiConsent.plan.title": t({
+            en: "Read your installment plan?",
+            de: "Deinen Ratenplan lesen?",
+            es: "¿Leemos tu plan de cuotas?",
+            fr: "Lire votre échéancier ?",
+            pt: "Ler seu plano de parcelas?",
+            "pt-PT": "Ler o seu plano de prestações?",
+        }),
         "aiConsent.planScan": t({
             en: "Installment plan import",
             de: "Import von Ratenplänen",
@@ -101,6 +133,31 @@ const aiConsent = {
             es: "Política de privacidad",
             fr: "Politique de confidentialité",
             pt: "Política de privacidade",
+        }),
+        "aiConsent.receipt.allow": t({
+            en: "Yes, read it",
+            de: "Ja, lesen",
+            es: "Sí, leer",
+            fr: "Oui, lire",
+            pt: "Sim, ler",
+        }),
+        "aiConsent.receipt.lead": t({
+            en: "The photo goes to a third-party AI that pulls out the merchant, amount and date. We don't keep the photo.",
+            de: "Das Foto geht an eine externe KI, die Händler, Betrag und Datum ausliest. Wir behalten das Foto nicht.",
+            es: "La foto pasa por una IA externa que saca el comercio, el monto y la fecha. No guardamos la foto.",
+            "es-ES":
+                "La foto pasa por una IA externa que saca el comercio, el importe y la fecha. No guardamos la foto.",
+            fr: "La photo passe par une IA externe qui en extrait le commerçant, le montant et la date. Nous ne conservons pas la photo.",
+            pt: "A foto passa por uma IA externa que extrai o estabelecimento, o valor e a data. Não guardamos a foto.",
+        }),
+        "aiConsent.receipt.title": t({
+            en: "Read this receipt?",
+            de: "Diesen Beleg lesen?",
+            es: "¿Leemos este recibo?",
+            "es-ES": "¿Leemos este ticket?",
+            fr: "Lire ce ticket ?",
+            pt: "Ler este recibo?",
+            "pt-PT": "Ler este talão?",
         }),
         "aiConsent.scan": t({
             en: "Receipt scan",
@@ -137,6 +194,24 @@ const aiConsent = {
             "pt-PT":
                 "O texto do extrato em PDF que escolher importar, com os números longos de conta e cartão ocultos. Inclui o seu nome e morada se aparecerem. Apagamos o ficheiro depois de o ler",
         }),
+        "aiConsent.suggest.allow": t({
+            en: "Yes, suggest",
+            de: "Ja, vorschlagen",
+            es: "Sí, sugerir",
+            fr: "Oui, suggérer",
+            pt: "Sim, sugerir",
+        }),
+        "aiConsent.suggest.prompt": t({
+            en: "Want me to suggest categories like this? I use a third-party AI with the merchant's name, never amounts or dates.",
+            de: "Soll ich dir Kategorien wie diese vorschlagen? Ich nutze dafür eine externe KI mit dem Händlernamen, nie mit Beträgen oder Daten.",
+            es: "¿Te sugiero categorías como esta? Uso una IA externa con el nombre del comercio, nunca montos ni fechas.",
+            "es-ES":
+                "¿Te sugiero categorías como esta? Uso una IA externa con el nombre del comercio, nunca importes ni fechas.",
+            fr: "Je vous suggère des catégories comme celle-ci ? J'utilise une IA externe avec le nom du commerçant, jamais les montants ni les dates.",
+            pt: "Quer que eu sugira categorias como esta? Uso uma IA externa com o nome do estabelecimento, nunca valores nem datas.",
+            "pt-PT":
+                "Quer que sugira categorias como esta? Uso uma IA externa com o nome do estabelecimento, nunca valores nem datas.",
+        }),
         "aiConsent.suggestions": t({
             en: "Category suggestions",
             de: "Kategorievorschläge",
@@ -152,12 +227,12 @@ const aiConsent = {
             pt: "Nomes de estabelecimentos, se é despesa ou receita, a moeda, o idioma, a região e os nomes das suas categorias. Na importação, as descrições do CSV sem os números longos.",
         }),
         "aiConsent.title": t({
-            en: "Send data to third-party AI providers?",
-            de: "Daten an KI-Anbieter von Drittanbietern senden?",
-            es: "¿Enviar datos a proveedores de IA externos?",
-            fr: "Envoyer des données à des fournisseurs d'IA tiers ?",
-            pt: "Enviar dados a provedores de IA terceiros?",
-            "pt-PT": "Enviar dados a fornecedores de IA terceiros?",
+            en: "Turn on AI features?",
+            de: "KI-Funktionen aktivieren?",
+            es: "¿Activamos las funciones con IA?",
+            fr: "Activer les fonctions d'IA ?",
+            pt: "Ativar os recursos de IA?",
+            "pt-PT": "Ativar as funcionalidades de IA?",
         }),
         "aiConsent.voice": t({
             en: "Voice entry",
@@ -166,6 +241,28 @@ const aiConsent = {
             fr: "Saisie vocale",
             pt: "Ditar um lançamento",
             "pt-PT": "Ditar um registo",
+        }),
+        "aiConsent.voice.allow": t({
+            en: "Yes, dictate",
+            de: "Ja, diktieren",
+            es: "Sí, dictar",
+            fr: "Oui, dicter",
+            pt: "Sim, ditar",
+        }),
+        "aiConsent.voice.lead": t({
+            en: "Your audio goes to a third-party AI that turns it into text. We don't keep it.",
+            de: "Dein Audio geht an eine externe KI, die es in Text umwandelt. Wir behalten es nicht.",
+            es: "Tu audio pasa por una IA externa que lo convierte en texto. No lo guardamos.",
+            fr: "Votre audio passe par une IA externe qui le transcrit. Nous ne le conservons pas.",
+            pt: "Seu áudio passa por uma IA externa que o transforma em texto. Não o guardamos.",
+            "pt-PT": "O seu áudio passa por uma IA externa que o transforma em texto. Não o guardamos.",
+        }),
+        "aiConsent.voice.title": t({
+            en: "Dictate this expense?",
+            de: "Diese Ausgabe diktieren?",
+            es: "¿Dictamos este gasto?",
+            fr: "Dicter cette dépense ?",
+            pt: "Ditar este gasto?",
         }),
         "aiConsent.voiceSends": t({
             en: "The recording, your account and category names, currency, language, and today's date",

@@ -1,6 +1,4 @@
 export interface PaymentAlertAsk {
-    /** The AI consent sheet is unanswered. */
-    consentDue: boolean;
     covered: boolean;
     hasPayments: boolean;
     /** The Log tab is the one in front. */
@@ -34,7 +32,7 @@ export function mayAskPaymentAlerts(ask: PaymentAlertAsk): boolean {
     if (!ask.onTabs || !ask.lockOpen || ask.covered) {
         return false;
     }
-    if (ask.updateDue || ask.consentDue || ask.noticeDue || ask.tourRunning || ask.onboardingPending) {
+    if (ask.updateDue || ask.noticeDue || ask.tourRunning || ask.onboardingPending) {
         return false;
     }
     if (ask.reviewPending || ask.reminderPending) {

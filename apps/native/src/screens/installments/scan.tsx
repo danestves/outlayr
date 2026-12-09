@@ -284,7 +284,7 @@ export function InstallmentScanScreen({ accountId, photo }: { accountId?: string
         return <ScanGateScreen failures={FAILURES} gate={gate} />;
     }
     if (consent !== "allowed") {
-        return <AiConsentGate />;
+        return <AiConsentGate ask="plan" />;
     }
     if (account === null) {
         return <AccountChoice photos={picked} />;
