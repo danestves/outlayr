@@ -26,13 +26,14 @@ Last assessed: 2026-12-09, by Daniel Esteves.
 
 | Risk | Likelihood | Impact | Current controls | Action |
 |---|---|---|---|---|
-| Bank access tokens leak from the database | Low | High | Plaid and Stripe bank grants are encrypted at rest with the auth secret (`packages/backend/confect/lib/bankGrant.ts`); account deletion disconnects them with the provider | Accepted, 2026-12-09 |
+| Bank access tokens leak from the database | Low | High | Plaid and Stripe bank grants are encrypted at rest with the auth secret (`packages/backend/confect/lib/bankGrant.ts`); account deletion disconnects them with the provider, except a grant it can't decrypt, which it logs and skips | Accepted, 2026-12-09 |
+| The auth secret leaks and must be rotated | Low | High | Secret kept in 1Password and the server's environment | Build an operator task that disconnects every bank grant and revokes stored provider tokens, so the secret can be rotated without stranding them, by 2027-03-31 |
 | A secret is committed to the repo | Medium | High | GitHub secret scanning and push protection are on; secrets live in 1Password, and deploy secrets in GitHub Actions environment secrets | Accepted, 2026-12-09 |
-| A dependency or our code ships a known vulnerability | Medium | Medium | Dependabot alerts; CodeQL scans every pull request and runs weekly | Accepted, 2026-12-09 |
+| A dependency or our code ships a known vulnerability | Medium | Medium | Dependabot alerts; CodeQL default setup (repo settings) scans every pull request and runs weekly | Accepted, 2026-12-09 |
 | A user account is taken over with a reused password | Medium | High | Email verification required, sessions revoked on password reset, Apple and Google sign-in | Offer multi-factor authentication in the apps, by 2027-04-30 |
 | A change ships without a second look | Medium | Medium | Automated lint and tests in CI; automated AI review on pull requests | Require a pull request and passing checks on `main`, by 2027-01-31 |
 | An admin account is taken over | Low | High | Production admin key kept in 1Password; dev box reachable only over Tailscale | Require 2FA on every GitHub account that can push to the repo, and protect the `production` environment, by 2026-12-31 |
-| A Convex action is used to reach internal hosts (SSRF) | Low | High | Every action `fetch` goes through the egress proxy, which refuses private and local addresses | Accepted, 2026-12-09 |
+| A Convex action is used to reach internal hosts (SSRF) | Low | High | Every action `fetch` goes through the egress proxy, which refuses private and local addresses unless a deployment allows a range with `EGRESS_ALLOW_RANGES` | Accepted, 2026-12-09 |
 | Production data is lost | Medium | High | Manual backup and restore steps in `self-hosting.md`; no scheduled off-host copy yet | Schedule an off-host backup by 2027-01-31, then test a restore once a year |
 | A laptop with production access is lost or stolen | Low | High | Disk encryption and screen lock on the laptop; secrets behind 1Password | Accepted, 2026-12-09 |
 
