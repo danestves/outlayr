@@ -14,21 +14,20 @@ const { locale } = useLocale();
 const { hub } = useIntlayer("countries");
 const pages = await answerPages("countries", locale);
 const rows = pages.filter(({ slug }) => isPublished(`/countries/${slug}`, locale));
-const trail = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-        { "@type": "ListItem", item: pageUrl("/", locale), name: "Outlayr", position: 1 },
-        { "@type": "ListItem", item: pageUrl("/countries", locale), name: hub.name, position: 2 },
-    ],
-};
 ---
 
 <Base
     meta={pageMeta(hub.meta.title, hub.meta.description, { kind: "country", locale })}
     scripts={[
         ldJson(itemList(rows.map(({ country, slug }) => ({ name: country, url: pageUrl(`/countries/${slug}`, locale) })))),
-        ldJson(trail),
+        ldJson({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+                { "@type": "ListItem", item: pageUrl("/", locale), name: "Outlayr", position: 1 },
+                { "@type": "ListItem", item: pageUrl("/countries", locale), name: hub.name, position: 2 },
+            ],
+        }),
     ]}
 >
     <CountriesHub rows={rows} />
