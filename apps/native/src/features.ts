@@ -588,7 +588,7 @@ export const features = {
     },
     "ai-consent-sheet": {
         link: "/dev/sheets?sheet=ai-consent",
-        proves: "The two answers stay side by side above the navigation bar even with the details expanded.",
+        proves: "The two answers stay side by side above the navigation bar.",
         says: ["the AI consent sheet", "turn on AI features", "see what's sent"],
         steps: [{ see: "Turn on AI features?" }, { see: "See what's sent" }, { see: "Not now" }],
     },

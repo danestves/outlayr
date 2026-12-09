@@ -600,7 +600,7 @@ export function ScanFlowScreen({ limitFallback, onNeedsForm, onSaved }: ScanFlow
         );
     };
 
-    // One answer per held photo: a sheet unmounting must not count as a second, declining one.
+    // One answer per held photo: the sheet closing must not count as a second, declining one.
     const consentAnswered = useRef(false);
     useMirror([phase.kind === "asking"], ([asking]) => {
         if (asking) {
@@ -629,9 +629,10 @@ export function ScanFlowScreen({ limitFallback, onNeedsForm, onSaved }: ScanFlow
         onPress: chooseFromLibrary,
     };
 
+    let screen: React.ReactElement;
     // The photo is already taken: it stays here, dimmed, and nothing is read until the person says yes.
     if (phase.kind === "asking") {
-        return (
+        screen = (
             <ScanShell bottom={null} onClose={close} overlay={limitToast}>
                 <PhotoStage
                     box={stageBox(phase.photo)}
@@ -640,13 +641,10 @@ export function ScanFlowScreen({ limitFallback, onNeedsForm, onSaved }: ScanFlow
                     tint={colors.tint}
                     uri={phase.photo.uri}
                 />
-                <AiConsentPromptSheet ask="receipt" onAnswer={answerConsent} open />
             </ScanShell>
         );
-    }
-
-    if (phase.kind === "review" && receipt) {
-        return (
+    } else if (phase.kind === "review" && receipt) {
+        screen = (
             <ScanShell
                 bottom={
                     <BottomBar
@@ -684,10 +682,8 @@ export function ScanFlowScreen({ limitFallback, onNeedsForm, onSaved }: ScanFlow
                 />
             </ScanShell>
         );
-    }
-
-    if (phase.kind === "scanning") {
-        return (
+    } else if (phase.kind === "scanning") {
+        screen = (
             <ScanShell
                 bottom={
                     <Button className="rounded-full" onPress={reset} size="md" variant="ghost">
@@ -703,9 +699,7 @@ export function ScanFlowScreen({ limitFallback, onNeedsForm, onSaved }: ScanFlow
                 </StatusLine>
             </ScanShell>
         );
-    }
-
-    if (phase.kind === "failed") {
+    } else if (phase.kind === "failed") {
         let primary: BarAction | null = libraryAction;
         let secondary: BarAction | null = null;
         if (phase.reason === "notEntitled" && !entitled) {
@@ -728,7 +722,7 @@ export function ScanFlowScreen({ limitFallback, onNeedsForm, onSaved }: ScanFlow
             primary = cameraAction;
             secondary = libraryAction;
         }
-        return (
+        screen = (
             <ScanShell
                 bottom={<BottomBar primary={primary} secondary={secondary} />}
                 onClose={close}
@@ -754,27 +748,37 @@ export function ScanFlowScreen({ limitFallback, onNeedsForm, onSaved }: ScanFlow
                 {isLimitRefusal(phase.reason) ? null : <StatusLine>{t(FAILURE_KEY[phase.reason])}</StatusLine>}
             </ScanShell>
         );
+    } else {
+        const picking = phase.kind === "picking";
+        screen = (
+            <ScanShell
+                bottom={<BottomBar disabled={picking} primary={cameraAction} secondary={libraryAction} />}
+                onClose={close}
+                overlay={limitToast}
+            >
+                <ReceiptFrame
+                    height={FRAME_HEIGHT}
+                    ink={colors.foreground}
+                    paper={colors.surface}
+                    tint={colors.tint}
+                    width={FRAME_WIDTH}
+                />
+                <Animated.View className="items-center gap-2 px-4" entering={FadeIn.duration(260)}>
+                    <Text className="font-sans-semibold text-foreground text-title text-center">
+                        {t("receipt.title")}
+                    </Text>
+                    <Text className="text-muted text-center font-sans text-base">{t("receipt.intro")}</Text>
+                </Animated.View>
+            </ScanShell>
+        );
     }
 
-    const picking = phase.kind === "picking";
+    // Mounted in every phase so an answer closes it with its exit animation instead of unmounting it.
     return (
-        <ScanShell
-            bottom={<BottomBar disabled={picking} primary={cameraAction} secondary={libraryAction} />}
-            onClose={close}
-            overlay={limitToast}
-        >
-            <ReceiptFrame
-                height={FRAME_HEIGHT}
-                ink={colors.foreground}
-                paper={colors.surface}
-                tint={colors.tint}
-                width={FRAME_WIDTH}
-            />
-            <Animated.View className="items-center gap-2 px-4" entering={FadeIn.duration(260)}>
-                <Text className="font-sans-semibold text-foreground text-title text-center">{t("receipt.title")}</Text>
-                <Text className="text-muted text-center font-sans text-base">{t("receipt.intro")}</Text>
-            </Animated.View>
-        </ScanShell>
+        <>
+            {screen}
+            <AiConsentPromptSheet ask="receipt" onAnswer={answerConsent} open={phase.kind === "asking"} />
+        </>
     );
 }
 

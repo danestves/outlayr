@@ -1,7 +1,8 @@
 import { Button } from "panelui-native/components/button";
 import { View } from "react-native";
+import Animated, { FadeOut } from "react-native-reanimated";
 
-import { AiConsentDetailsDisclosure } from "@/components/ai-consent";
+import { AiConsentAlsoOn, AiConsentDetailsDisclosure } from "@/components/ai-consent";
 import { Ori } from "@/components/ori";
 import { Text } from "@/components/text";
 import { useTranslation } from "@/i18n/context";
@@ -15,13 +16,14 @@ const ORI_SIZE = 28;
 export function LogSuggestPrompt({ onAnswer }: { onAnswer: (allowed: boolean) => void }) {
     const t = useTranslation();
     return (
-        <View className="gap-1 pb-2 pl-11">
+        <Animated.View className="gap-1 pb-2 pl-11" exiting={FadeOut.duration(160)}>
             <View className="flex-row items-start gap-2">
                 <Ori pose="happy" size={ORI_SIZE} />
                 <Text className="text-footnote text-muted flex-1 pt-1 leading-snug">
                     {t("aiConsent.suggest.prompt")}
                 </Text>
             </View>
+            <AiConsentAlsoOn />
             <AiConsentDetailsDisclosure />
             <View className="flex-row gap-2">
                 <View className="flex-1">
@@ -47,6 +49,6 @@ export function LogSuggestPrompt({ onAnswer }: { onAnswer: (allowed: boolean) =>
                     </Button>
                 </View>
             </View>
-        </View>
+        </Animated.View>
     );
 }

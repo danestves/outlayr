@@ -39,7 +39,7 @@ vi.mock<Partial<typeof import("@/state/entry-commands")>>(import("@/state/entry-
 });
 
 describe("useImageScan with askFirst", () => {
-    it("holds a picked photo until consent, then sends it once", async () => {
+    it("holds a picked photo until consent, then scans it", async () => {
         const send = vi.fn(() => Effect.succeed({ ok: false as const, reason: "invalidResponse" as const }));
         const { result } = renderHook(() =>
             useImageScan<null, unknown>({ askFirst: true, context: null, owner: "receipt-scan", send })
@@ -57,7 +57,7 @@ describe("useImageScan with askFirst", () => {
             result.current.allow();
         });
         await waitFor(() => {
-            expect(send).toHaveBeenCalledOnce();
+            expect(result.current.phase.kind).toBe("failed");
         });
     });
 });

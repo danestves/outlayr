@@ -39,13 +39,13 @@ const aiConsent = {
                 "As sugestões de categoria nunca incluem valores, datas ou contas. Não guardamos gravações, fotos, capturas de ecrã nem notificações.",
         }),
         "aiConsent.lead": t({
-            en: "To dictate, read receipts and suggest categories, Outlayr uses a third-party AI. It never gets your email or your Outlayr account.",
-            de: "Zum Diktieren, Belege zu lesen und Kategorien vorzuschlagen, nutzt Outlayr eine externe KI. Sie erhält nie deine E-Mail-Adresse oder dein Outlayr-Konto.",
-            es: "Para dictar, leer recibos y sugerir categorías, Outlayr usa una IA externa. Nunca recibe tu correo ni tu cuenta de Outlayr.",
-            fr: "Pour dicter, lire les tickets et suggérer des catégories, Outlayr utilise une IA externe. Elle ne reçoit jamais votre e-mail ni votre compte Outlayr.",
-            pt: "Para ditar, ler recibos e sugerir categorias, o Outlayr usa uma IA externa. Ela nunca recebe seu e-mail nem sua conta do Outlayr.",
+            en: "To dictate, read receipts and suggest categories, Outlayr uses a third-party AI. It never gets your Outlayr account.",
+            de: "Zum Diktieren, Belege zu lesen und Kategorien vorzuschlagen, nutzt Outlayr eine externe KI. Sie erhält nie dein Outlayr-Konto.",
+            es: "Para dictar, leer recibos y sugerir categorías, Outlayr usa una IA externa. Nunca recibe tu cuenta de Outlayr.",
+            fr: "Pour dicter, lire les tickets et suggérer des catégories, Outlayr utilise une IA externe. Elle ne reçoit jamais votre compte Outlayr.",
+            pt: "Para ditar, ler recibos e sugerir categorias, o Outlayr usa uma IA externa. Ela nunca recebe sua conta do Outlayr.",
             "pt-PT":
-                "Para ditar, ler talões e sugerir categorias, o Outlayr usa uma IA externa. Nunca recebe o seu e-mail nem a sua conta do Outlayr.",
+                "Para ditar, ler talões e sugerir categorias, o Outlayr usa uma IA externa. Nunca recebe a sua conta do Outlayr.",
         }),
         "aiConsent.lookup": t({
             en: "Web lookup",

@@ -52,8 +52,8 @@ const ASK_COPY = {
 
 export type AiConsentAsk = keyof typeof ASK_COPY;
 
-// A voice or a receipt answer also turns on the rest of the AI features; say so where the person is not expecting it.
-const ALSO_ON: ReadonlySet<AiConsentAsk> = new Set(["receipt", "voice"]);
+// A voice, receipt or plan answer also turns on the rest of the AI features; say so where nobody expects it.
+const ALSO_ON: ReadonlySet<AiConsentAsk> = new Set(["plan", "receipt", "voice"]);
 
 const ORI_SIZE = 44;
 const BACKDROP_CIRCLE = 176;
@@ -135,7 +135,7 @@ export function AiConsentDetailsDisclosure({ className }: { className?: string }
     );
 }
 
-function AiConsentAlsoOn() {
+export function AiConsentAlsoOn() {
     const t = useTranslation();
     const colors = useColors();
     return (
