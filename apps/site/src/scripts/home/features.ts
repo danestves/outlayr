@@ -56,6 +56,7 @@ export function startFeatures(root: HTMLElement) {
     let started = false;
     let focused = false;
     let hovered = false;
+    let request = 0;
 
     const track = document.createElement("span");
     track.ariaHidden = "true";
@@ -79,8 +80,11 @@ export function startFeatures(root: HTMLElement) {
 
     const showPhone = async () => {
         const button = current;
+        request += 1;
+        const own = request;
         const html = await phoneHtml(button.dataset.feature ?? "").catch(() => null);
-        if (button !== current) {
+        // A theme change asks for the same feature again, so the button alone can't tell which reply is newest.
+        if (own !== request) {
             return;
         }
         if (html === null) {
