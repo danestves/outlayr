@@ -8,7 +8,7 @@
 **What it does:** You log a purchase by typing one sentence, saying it, or scanning the receipt. Budgets, savings goals, subscriptions, accounts, and insights update as you log. In the mobile app, entries live on the phone first and sync is optional; the web app works from the synced ledger. Linking a bank is optional: Pro + Banking links US and Canada bank accounts, wherever the user lives, so those accounts log themselves.
 **Product category:** Expense tracker / budget app / money manager (App Store: Finance, Productivity).
 **Product type:** Consumer app on iPhone and Android, with a web app at app.tryoutlayr.com.
-**Business model:** Freemium. Free tracker; Outlayr Pro and Pro + Banking as monthly or yearly subscriptions. Prices vary by country and are not published on the site.
+**Business model:** Freemium. Free tracker; Outlayr Pro and Pro + Banking as monthly or yearly subscriptions. Prices vary by country; tryoutlayr.com/pricing and the app stores show each country's price.
 
 ## Target Audience
 **Target users:** Anyone, wherever they live, who wants to know where their money goes but quit trackers because logging is tedious. Outlayr is for everyone. No market is the default.
@@ -84,7 +84,7 @@
 | Expense tracker / budget app | Combinations across name, subtitle, keywords (long game: medians 16k to 19k) | Home, /guides/budget-planner |
 | "<rival> alternative" | No App Store demand; Apple Ads brand keywords only | /compare/<rival>, titled "<Rival> Alternative" |
 | Spanish | "control de gastos", "presupuesto y suscripciones" | "app para controlar gastos gratis" (es home title) |
-Bank-optional queries ("budget app without bank linking", "no bank account needed") are fair targets: answer them with "with or without your bank". Never pitch Outlayr as anti-bank or knock apps that link banks, since Pro + Banking links them too.
+Searches like "budget app without bank linking" or "no bank account needed" are worth targeting: answer them with "with or without your bank". Never pitch Outlayr as anti-bank or knock apps that link banks, since Pro + Banking links them too.
 
 ## Customer Language
 **Words to use:** log, entry, ledger, the month, what is left, pace, one sentence.
@@ -116,6 +116,7 @@ Bank-optional queries ("budget app without bank linking", "no bank account neede
 
 ## Changelog
 *Newest first. One line per revision: what changed and why.*
+- v4 (2026-12-09): Bank linking is optional now that Pro + Banking links US and Canada accounts, so bank-optional searches are worth targeting and the anti-persona names banks outside the US and Canada.
 - v3 (2026-11-26): Global first. The audience is everyone, a Markets section keeps any one country out of the general pitch, and the iPhone app is live.
 - v2.3 (2026-10-22): Google Play is public while Apple review is pending, so the site shows the App Store as coming soon.
 - v2.2 (2026-10-21): Android is live on Google Play, so the site and goals stop calling it coming soon.
