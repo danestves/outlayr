@@ -24,8 +24,9 @@ const OFFSET_BUCKET_MS = DAY_MS;
 const CACHED_RANGE_MS = 8_000_000_000_000_000;
 
 // One per zone for the life of the module: its day cache is what keeps revaluing a ledger cheap.
-// Only real zones are kept, so stored junk cannot grow the map on a long-lived server.
+// Capped, since Intl accepts endless spellings of a zone and a long-lived server reads them from user settings.
 const zones = new Map<string, OffsetAt>();
+const MAX_ZONES = 64;
 
 export function zoneOffsets(timeZone: string): OffsetAt | null {
     const kept = zones.get(timeZone);
@@ -34,6 +35,9 @@ export function zoneOffsets(timeZone: string): OffsetAt | null {
     }
     const zone = buildZoneOffsets(timeZone);
     if (zone !== null) {
+        if (zones.size >= MAX_ZONES) {
+            zones.clear();
+        }
         zones.set(timeZone, zone);
     }
     return zone;

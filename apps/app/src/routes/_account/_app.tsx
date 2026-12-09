@@ -404,10 +404,12 @@ function LiveDashboard({ bare, books, children }: { bare: boolean; books: Ledger
     const [landing, setLanding] = useState<"landed" | Error | null>(null);
     const opening = landing === "landed" ? null : loaded.opening;
     // Sync pages and writes repaint first; revaluing the ledger follows at low priority, so input never waits on it.
-    const settled = useDeferredValue(books);
-    const overview = useMemo(() => ledgerGlance(settled, asOf, opening), [settled, asOf, opening]);
+    // The opening defers with the rows: dropping it before the history arrives would paint balances without it.
+    const live = useMemo(() => ({ books, opening }), [books, opening]);
+    const settled = useDeferredValue(live);
+    const overview = useMemo(() => ledgerGlance(settled.books, asOf, settled.opening), [settled, asOf]);
     useTurnover(overview.nextChangeAt, setAsOf);
-    const ledger = useMemo(() => prepareLedger(settled, asOf, opening), [settled, asOf, opening]);
+    const ledger = useMemo(() => prepareLedger(settled.books, asOf, settled.opening), [settled, asOf]);
     const retryLanding = useLiveLedger(loaded.userId, setLanding);
     const [retrying, setRetrying] = useState(false);
     const retryStale = () => {
@@ -419,7 +421,7 @@ function LiveDashboard({ bare, books, children }: { bare: boolean; books: Ledger
     const pageSearch = useLocation({ select: (location) => location.search });
     const [stranded, setStranded] = useState(false);
     const waiting =
-        opening !== null &&
+        ledger.opening !== null &&
         (stranded || !viewCovered(ledger, pathname === "/" ? filters.range : filters.period, pathname, pageSearch));
     let content: ReactNode = children;
     if (waiting) {

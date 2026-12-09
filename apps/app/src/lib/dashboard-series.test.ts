@@ -1,6 +1,7 @@
 import type { Doc, TableNames } from "@outlayr/backend/convex/_generated/dataModel";
 import { BUDGET_TYPE } from "@outlayr/money/budget-window";
 import { accountBalances, ledgerGlance, ledgerOverview } from "@outlayr/money/ledger-view";
+import type { LedgerOpening } from "@outlayr/money/ledger-view";
 import { RECURRING_TYPE } from "@outlayr/money/recurrence";
 import { describe, expect, it } from "vite-plus/test";
 
@@ -809,11 +810,42 @@ describe("a ledger rebuilt after one table changes", () => {
             rateType: "official",
             source: "openexchangerates",
         });
+    const outsidePayment = (amount: number) =>
+        docOf<"outsidePayments">({
+            ...envelope("paid"),
+            amount,
+            amountUsd: amount,
+            date: at("2026-10-04T16:00:00Z"),
+            planId: "plan",
+        });
     const base = (): LedgerBooks => ({
         ...october(),
         appMeta: [...caracas, { key: "currency", value: "EUR" }],
         exchangeRates: [eurRate("2026-01-01", 0.9)],
+        installmentPlans: [
+            docOf<"installmentPlans">({
+                ...envelope("plan"),
+                accountId: "chase",
+                dateCreated: 0,
+                transactionId: "rent",
+            }),
+        ],
+        outsidePayments: [outsidePayment(30)],
     });
+    const opening: LedgerOpening = {
+        cells: [
+            {
+                accountId: "chase",
+                amount: 500,
+                amountUsd: 500,
+                count: 1,
+                currencyCode: "USD",
+                dateKey: "2026-06-01",
+                income: true,
+            },
+        ],
+        cutoff: at("2026-07-01T04:00:00Z"),
+    };
     // Copies of every table share no cache entry with the edited books, so they compute from scratch.
     const fromScratch = (shelf: LedgerBooks): LedgerBooks =>
         Object.fromEntries(Object.entries(shelf).map(([table, rows]) => [table, [...rows]])) as unknown as LedgerBooks;
@@ -858,6 +890,30 @@ describe("a ledger rebuilt after one table changes", () => {
             "a transfer",
             (shelf: LedgerBooks) => ({ ...shelf, transfers: [transfer("move", "2026-10-12T16:00:00Z", 300)] }),
         ],
+        [
+            "an installment plan",
+            (shelf: LedgerBooks) => ({
+                ...shelf,
+                installmentPlans: shelf.installmentPlans.map((row) => ({ ...row, accountId: "cash" })),
+            }),
+        ],
+        ["an outside payment", (shelf: LedgerBooks) => ({ ...shelf, outsidePayments: [outsidePayment(45)] })],
+        [
+            "an outside move",
+            (shelf: LedgerBooks) => ({
+                ...shelf,
+                outsideMoves: [
+                    docOf<"outsideMoves">({
+                        ...envelope("move"),
+                        accountId: "cash",
+                        amount: 12,
+                        amountUsd: 12,
+                        date: at("2026-10-07T16:00:00Z"),
+                        note: "",
+                    }),
+                ],
+            }),
+        ],
         ["the ledger currency", (shelf: LedgerBooks) => ({ ...shelf, appMeta: caracas })],
         [
             "the time zone",
@@ -887,5 +943,26 @@ describe("a ledger rebuilt after one table changes", () => {
 
         expect(figures(prepareLedger(shelf, later))).toStrictEqual(figures(prepareLedger(fromScratch(shelf), later)));
         expect(ledgerGlance(shelf, later)).toStrictEqual(ledgerGlance(fromScratch(shelf), later));
+    });
+
+    it("follows the opening while every table stays the same", () => {
+        const shelf = base();
+        prepareLedger(shelf, NOW);
+        ledgerGlance(shelf, NOW);
+
+        expect(figures(prepareLedger(shelf, NOW, opening))).toStrictEqual(
+            figures(prepareLedger(fromScratch(shelf), NOW, opening))
+        );
+        expect(ledgerGlance(shelf, NOW, opening)).toStrictEqual(ledgerGlance(fromScratch(shelf), NOW, opening));
+    });
+
+    it("keeps the valued entries and the balances when only a budget changes", () => {
+        const shelf = base();
+        const before = prepareLedger(shelf, NOW);
+        const glance = ledgerGlance(shelf, NOW);
+        const budgeted = { ...shelf, budgets: [budget("rent", 2000)] };
+
+        expect(prepareLedger(budgeted, NOW).rows).toBe(before.rows);
+        expect(ledgerGlance(budgeted, NOW).balances).toBe(glance.balances);
     });
 });

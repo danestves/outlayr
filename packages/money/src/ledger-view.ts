@@ -809,6 +809,17 @@ const glanceUpcoming = lastBy(
     ) => ledgerUpcoming({ categories, transactions }, currency, rates, { now, offsetAt })
 );
 
+const glanceChange = lastBy(
+    (
+        transactions: readonly Transaction[],
+        transfers: readonly Transfer[],
+        outsidePayments: readonly OutsidePayment[],
+        outsideMoves: readonly OutsideMove[],
+        now: number,
+        offsetAt: OffsetAt
+    ) => nextChangeAt({ outsideMoves, outsidePayments, transactions, transfers }, { now, offsetAt })
+);
+
 function glanceOf(
     books: LedgerRows,
     { clock, currency, rates }: ReturnType<typeof viewOf>,
@@ -829,7 +840,14 @@ function glanceOf(
             offsetAt,
             opening
         ),
-        nextChangeAt: nextChangeAt(books, clock),
+        nextChangeAt: glanceChange(
+            books.transactions,
+            books.transfers,
+            books.outsidePayments,
+            books.outsideMoves,
+            now,
+            offsetAt
+        ),
         upcoming: glanceUpcoming(books.transactions, books.categories, currency, rates, now, offsetAt),
     };
 }
