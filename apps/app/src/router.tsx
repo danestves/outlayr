@@ -9,6 +9,7 @@ import { ConvexHttpClient } from "convex/browser";
 
 import { CrashPage } from "@/components/error-page";
 import { guardProfiles } from "@/lib/account-state";
+import { guardChunkLoads } from "@/lib/chunk-reload";
 import { convexClient, convexConfigured, serverConvexUrl } from "@/lib/convex";
 import { ledgerDependencies, serverDependencies } from "@/lib/db";
 import { shieldError } from "@/lib/error-ref";
@@ -69,6 +70,8 @@ export function getRouter() {
     });
     if (import.meta.env.SSR) {
         shieldRouteErrors(router);
+    } else {
+        guardChunkLoads(router);
     }
     setupRouterSsrQueryIntegration({ queryClient, router });
     return routerWithDbClient(router, dbClient);
