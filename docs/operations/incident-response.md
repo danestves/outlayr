@@ -23,7 +23,7 @@ When unsure, treat it as an incident. Closing a false alarm costs little.
 
 1. **Record.** Open a private note with the time, what was seen and where. Keep adding to it as you go; it becomes the review.
 2. **Contain.** Revoke sessions, provider tokens and deploy keys that may be compromised, and rotate any exposed secret. The auth secret is the exception: it seals every bank grant and stored Apple, Google and Notion token, nothing re-seals them, and no tool yet disconnects every user's grants at once (open item in `security-program.md`). Rotating it would leave those connections live at the providers with no way to close them, and signs everyone out. If it leaks, pause new bank links and let any in progress finish, revoke the grants and tokens with their providers, confirm that finished, and only then rotate. Take a service offline if it is leaking data.
-3. **Assess.** Work out which users, which data and which time window, from Convex logs, provider dashboards, the GitHub security log and GitHub Actions run history.
+3. **Assess.** Work out which users, which data and which time window, from live Convex logs (no history is kept yet, see `security-program.md`), provider dashboards, the GitHub security log and GitHub Actions run history.
 4. **Notify.**
    - Plaid, when bank data or Plaid credentials may be involved, as soon as possible and within the window the Plaid agreement sets.
    - Other providers whose credentials or data are involved, per their terms.
