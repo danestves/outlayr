@@ -1,8 +1,8 @@
-title: "Cómo pagar Cashea: cuotas, métodos y atrasos"
-lead: Cashea cobra una inicial al comprar y el resto en cuotas sin intereses que vencen cada 14 días. Cada una la pagas desde la app de Cashea con Pago Móvil, transferencia o depósito, a la cuenta que te muestra la app, y luego la reportas con su número de referencia.
+title: "Cómo llevar el control de tus cuotas de Cashea y pagarlas"
+lead: "Para llevar el control de tus cuotas de Cashea, anota por cada compra el monto de cada cuota y su fecha: vencen cada 14 días desde el día de la compra, después de una inicial. La app de Cashea te las muestra en Mis Compras y en el calendario, pero solo las de Cashea. Para verlas junto al resto de tus gastos, con un aviso el día antes de cada pago, regístralas en una app de gastos como Outlayr. Cada cuota la pagas en la app de Cashea con Pago Móvil, transferencia o depósito, y luego la reportas con su referencia."
 meta:
-    description: "Cómo pagar una cuota de Cashea paso a paso: métodos de pago, reportar la referencia, adelantar cuotas y cuánto cuesta un atraso."
-    title: "Cómo pagar Cashea: cuotas, métodos de pago y atrasos"
+    description: "Cómo llevar el control de las cuotas de Cashea: qué anotar de cada compra, cuándo vence cada cuota, cómo pagarla y reportarla, y cuánto cuesta un atraso."
+    title: "Cómo llevar el control de las cuotas de Cashea"
 facts:
     - label: Cómo pagas
       source: https://intercom.help/cashea/es/articles/6198516-como-funciona-el-pago-inicial
@@ -35,6 +35,8 @@ facts:
       source: https://intercom.help/cashea/es/articles/8526833-atraso-y-periodo-de-gracia
       text: 2 días de gracia, luego $4 por cada cuota vencida, y tu línea de compra queda bloqueada hasta que pagues
 faq:
+    - answer: "Anota cada compra con su inicial, el monto de cada cuota y la fecha en que vence. Las cuotas vencen cada 14 días desde el día de la compra. Antes de comprar otra cosa, suma lo que vence en los próximos 14 días. En la app de Cashea las ves en Mis Compras y en el calendario. En Outlayr las ves junto a tus otros gastos, con un aviso el día antes de cada una."
+      question: ¿Cómo llevo el control de mis cuotas de Cashea?
     - answer: En la app de Cashea. Toca Mis Compras o el calendario de abajo, elige la cuota en Próximos pagos o Pagar, y paga con uno de los métodos que te muestra la app, a la cuenta que te muestra. Después toca Ya pagué, escribe la fecha, el monto y el número de referencia, y sube una foto del comprobante.
       question: ¿Cómo pago una cuota de Cashea?
     - answer: Pago Móvil, transferencia bancaria en bolívares, o depósito en bolívares o dólares. Los métodos disponibles dependen de la tienda donde compraste. En una compra en tienda física, la inicial se paga en caja con lo que acepte la tienda.
@@ -48,6 +50,13 @@ faq:
     - answer: "No. Outlayr no está afiliada a Cashea y no recibe pagos para ella. Lleva tus compras de Cashea junto al resto de tus gastos: la inicial, cada cuota, los recargos por atraso y un aviso el día antes de cada pago."
       question: ¿Puedo pagar Cashea desde Outlayr?
 more:
+    - body:
+          - "Por cada compra, anota cuatro datos: qué compraste, la inicial que pagaste, cuántas cuotas quedan y la fecha de cada una. Las fechas salen solas: la primera cuota vence 14 días después de la compra, y cada una de las siguientes 14 días después de la anterior."
+          - Cuando pagues, marca la cuota como pagada y guarda el número de referencia junto a ella. Si Cashea te pide el comprobante otra vez, lo tienes a mano.
+          - Con dos o tres compras abiertas, las fechas se cruzan. Antes de comprar otra cosa, suma lo que vence en los próximos 14 días y compáralo con lo que vas a cobrar en ese tiempo.
+          - La app de Cashea muestra tus cuotas en Mis Compras y en el calendario, pero no tus otros gastos. Una libreta, una hoja de cálculo o una app de gastos te deja verlas al lado del mercado, la renta y el resto de lo que pagas.
+      id: control
+      title: Qué anotar para llevar el control
     - body:
           - Después de pagar, toca Ya pagué y luego Sí, continuar. Si la app te pide los datos del pago, escribe el número desde donde pagaste, la fecha y los dígitos de la referencia, y sube el comprobante con Subir comprobante.
           - En el comprobante de un depósito en efectivo, el número que reportas es el Serial y no la referencia. En un comprobante del Banco de Venezuela es el número de Operación. Un Pago Móvil desde una cuenta de Banesco se reporta como Transferencia.
@@ -76,7 +85,7 @@ steps:
     - text: Toca Ya pagué, escribe la fecha, el monto y el número de referencia, y sube el comprobante.
       title: Repórtalo
 takeaways:
-    - Cashea cobra una inicial al comprar y el resto en cuotas sin intereses que vencen cada 14 días.
-    - Cada una la pagas desde la app de Cashea con Pago Móvil, transferencia o depósito, solo a la cuenta que te muestra la app, y luego tocas Ya pagué.
+    - "Para llevar el control de tus cuotas de Cashea, anota por cada compra el monto de cada cuota y su fecha: vencen cada 14 días desde la compra. Antes de comprar otra cosa, suma lo que vence en los próximos 14 días."
+    - Cada cuota la pagas desde la app de Cashea con Pago Móvil, transferencia o depósito, solo a la cuenta que te muestra la app, y luego tocas Ya pagué.
     - Después de 2 días de gracia, Cashea cobra $4 por cada cuota atrasada y bloquea tu línea de compra hasta que pagues.
-    - Outlayr lleva la inicial, cada cuota y cualquier recargo, con un aviso el día antes de cada una. No está afiliada a Cashea.
+    - Outlayr lleva la inicial, cada cuota y cualquier recargo junto a tus otros gastos, con un aviso el día antes de cada una. No está afiliada a Cashea.

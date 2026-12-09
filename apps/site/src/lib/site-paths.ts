@@ -55,6 +55,7 @@ export const SITE_PATHS = [
     "/guides/free-open-source-ynab-alternatives",
     "/guides/income-and-expense-tracker",
     "/guides/meses-sin-intereses",
+    "/guides/plata-prestada-a-un-amigo",
     "/guides/split-expenses",
     "/countries/venezuela",
     "/countries/mexico",

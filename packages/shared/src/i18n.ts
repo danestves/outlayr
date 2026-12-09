@@ -150,6 +150,7 @@ export const LOCAL_GUIDES = {
         "/guides/cuotas-o-contado",
         "/guides/fintonic-alternatives",
         "/guides/meses-sin-intereses",
+        "/guides/plata-prestada-a-un-amigo",
     ],
     pt: ["/guides/split-expenses"],
 } as const satisfies Partial<Record<Locale, readonly string[]>>;
