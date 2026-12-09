@@ -76,6 +76,16 @@ function ipadStarter(): Slide[] {
   ];
 }
 
+// Landscape iPad shares the Duo landscape composition: caption across the top,
+// device as the hero.
+function ipadLandscapeStarter(): Slide[] {
+  return [
+    { id: nid(), layout: "hero", label: en("MEET YOUR APP"), headline: en("Made for the wide view."), screenshot: "" },
+    { id: nid(), layout: "device-bottom", label: en("FEATURE 01"), headline: en("One idea\nper screen."), screenshot: "" },
+    { id: nid(), layout: "device-top", label: en("FEATURE 02"), headline: en("Flip the contrast."), screenshot: "", inverted: true },
+  ];
+}
+
 function tvStarter(): Slide[] {
   return [
     { id: nid(), layout: "hero", label: en("MEET YOUR APP"), headline: en("Made for\nthe living room."), screenshot: "" },
@@ -212,6 +222,7 @@ export const DEFAULT_PROJECT: ProjectState = {
     iphone: makeStarterSlides(),
     android: makeStarterSlides(),
     ipad: ipadStarter(),
+    "ipad-landscape": ipadLandscapeStarter(),
     tvos: tvStarter(),
     watchos: watchStarter(),
     carplay: carplayStarter(),

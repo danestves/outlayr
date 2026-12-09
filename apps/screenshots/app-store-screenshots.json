@@ -1558,6 +1558,579 @@
         "inverted": true
       }
     ],
+    "ipad-landscape": [
+      {
+        "id": "ipad-ls-outlayr",
+        "layout": "hero",
+        "label": {
+          "en": "",
+          "es": "",
+          "es-ES": "",
+          "fr": "",
+          "pt-BR": "",
+          "pt-PT": "",
+          "de": ""
+        },
+        "headline": {
+          "en": "Expense tracker.\nOne calm place.",
+          "es": "Control de gastos.\nEn un solo lugar.",
+          "es-ES": "Control de gastos.\nEn un solo lugar.",
+          "fr": "Suivi des dépenses.\nUn seul endroit.",
+          "pt-BR": "Controle de gastos.\nEm um só lugar.",
+          "pt-PT": "Controlo de despesas.\nNum só lugar.",
+          "de": "Dein Haushaltsbuch.\nAn einem Ort."
+        },
+        "screenshot": "/screenshots/apple/ipad-landscape/{locale}/01.png",
+        "backgroundColor": "#F7F2E9",
+        "headlineAccentColor": "#C2371B",
+        "transforms": {
+          "caption": {
+            "x": 176,
+            "y": 130,
+            "width": 2000,
+            "height": 520
+          },
+          "device": {
+            "x": 1130,
+            "y": 690,
+            "width": 2320,
+            "height": 1766.7,
+            "rotation": -5
+          }
+        },
+        "glow": {
+          "color": "#FFC9B3",
+          "x": 0.545,
+          "y": 0.56,
+          "size": 0.72
+        },
+        "imageElements": [
+          {
+            "id": "ori-0",
+            "src": "/mascot/ori-happy.png",
+            "transform": {
+              "x": 140,
+              "y": 1095.7,
+              "width": 1000,
+              "height": 908.3
+            },
+            "fit": "contain"
+          },
+          {
+            "id": "flag-eu",
+            "src": "/flags/eu.png",
+            "transform": {
+              "x": 1500,
+              "y": 540,
+              "width": 292.5,
+              "height": 292.5
+            },
+            "fit": "contain"
+          },
+          {
+            "id": "flag-us",
+            "src": "/flags/us.png",
+            "transform": {
+              "x": 2230,
+              "y": 410,
+              "width": 351,
+              "height": 351,
+              "rotation": 10
+            },
+            "fit": "contain"
+          },
+          {
+            "id": "flag-gb",
+            "src": "/flags/gb.png",
+            "transform": {
+              "x": 900,
+              "y": 1700,
+              "width": 304.2,
+              "height": 304.2,
+              "rotation": -8
+            },
+            "fit": "contain"
+          }
+        ]
+      },
+      {
+        "id": "ipad-ls-budgets",
+        "layout": "hero",
+        "label": {
+          "en": "",
+          "es": "",
+          "es-ES": "",
+          "fr": "",
+          "pt-BR": "",
+          "pt-PT": "",
+          "de": ""
+        },
+        "headline": {
+          "en": "Every category.\nIts own pace.",
+          "es": "Cada categoría.\nA su ritmo.",
+          "es-ES": "Cada categoría.\nA su ritmo.",
+          "fr": "Chaque catégorie.\nSon rythme.",
+          "pt-BR": "Cada categoria.\nNo seu ritmo.",
+          "pt-PT": "Cada categoria.\nAo seu ritmo.",
+          "de": "Jede Kategorie.\nIhr eigenes Tempo."
+        },
+        "screenshot": "/screenshots/apple/ipad-landscape/{locale}/02.png",
+        "backgroundColor": "#F7F2E9",
+        "headlineAccentColor": "#C2371B",
+        "transforms": {
+          "caption": {
+            "x": 176,
+            "y": 130,
+            "width": 2000,
+            "height": 520
+          },
+          "device": {
+            "x": 1130,
+            "y": 690,
+            "width": 2320,
+            "height": 1766.7,
+            "rotation": -5
+          }
+        },
+        "glow": {
+          "color": "#BFE6CC",
+          "x": 0.545,
+          "y": 0.56,
+          "size": 0.72
+        },
+        "imageElements": [
+          {
+            "id": "ori-0",
+            "src": "/mascot/ori-thinking.png",
+            "transform": {
+              "x": 140,
+              "y": 1052.6,
+              "width": 1000,
+              "height": 951.4
+            },
+            "fit": "contain"
+          }
+        ],
+        "cardElements": [
+          {
+            "id": "card-pace",
+            "variant": "stat",
+            "transform": {
+              "x": 1800,
+              "y": 1510,
+              "width": 860,
+              "height": 375,
+              "rotation": 4
+            },
+            "label": {
+              "en": "A DAY",
+              "es": "AL DÍA",
+              "es-ES": "AL DÍA",
+              "fr": "PAR JOUR",
+              "pt-BR": "POR DIA",
+              "pt-PT": "POR DIA",
+              "de": "PRO TAG"
+            },
+            "title": {
+              "en": "$7.92",
+              "es": "MX$142",
+              "es-ES": "€7,92",
+              "fr": "€7,92",
+              "pt-BR": "R$40",
+              "pt-PT": "€7,92",
+              "de": "€7,92"
+            },
+            "body": {
+              "en": "to stay on pace",
+              "es": "para ir a buen ritmo",
+              "es-ES": "para ir a buen ritmo",
+              "fr": "pour garder le rythme",
+              "pt-BR": "para manter o ritmo",
+              "pt-PT": "para manter o ritmo",
+              "de": "um im Plan zu bleiben"
+            }
+          }
+        ]
+      },
+      {
+        "id": "ipad-ls-insights",
+        "layout": "hero",
+        "label": {
+          "en": "",
+          "es": "",
+          "es-ES": "",
+          "fr": "",
+          "pt-BR": "",
+          "pt-PT": "",
+          "de": ""
+        },
+        "headline": {
+          "en": "See the month\nbefore it ends.",
+          "es": "Mira el mes\nantes del final.",
+          "es-ES": "Mira el mes\nantes del final.",
+          "fr": "Voyez le mois\navant la fin.",
+          "pt-BR": "Veja o mês\nantes do fim.",
+          "pt-PT": "Veja o mês\nantes de acabar.",
+          "de": "Sieh den Monat,\nbevor er endet."
+        },
+        "screenshot": "/screenshots/apple/ipad-landscape/{locale}/03.png",
+        "backgroundColor": "#F7F2E9",
+        "headlineAccentColor": "#C2371B",
+        "transforms": {
+          "caption": {
+            "x": 176,
+            "y": 130,
+            "width": 2000,
+            "height": 520
+          },
+          "device": {
+            "x": 1130,
+            "y": 690,
+            "width": 2320,
+            "height": 1766.7,
+            "rotation": -5
+          }
+        },
+        "glow": {
+          "color": "#D8CCF5",
+          "x": 0.545,
+          "y": 0.56,
+          "size": 0.72
+        },
+        "imageElements": [
+          {
+            "id": "ori-0",
+            "src": "/mascot/ori-idea.png",
+            "transform": {
+              "x": 140,
+              "y": 949.7,
+              "width": 800,
+              "height": 1054.3
+            },
+            "fit": "contain"
+          }
+        ],
+        "cardElements": [
+          {
+            "id": "card-insights",
+            "variant": "stat",
+            "transform": {
+              "x": 1710,
+              "y": 1510,
+              "width": 1000,
+              "height": 375,
+              "rotation": 4
+            },
+            "label": {
+              "en": "ON PACE",
+              "es": "VAS BIEN",
+              "es-ES": "VAS BIEN",
+              "fr": "DANS LES CLOUS",
+              "pt-BR": "NO RITMO",
+              "pt-PT": "NO RITMO",
+              "de": "IM PLAN"
+            },
+            "title": {
+              "en": "$623",
+              "es": "MX$11,583",
+              "es-ES": "€623",
+              "fr": "€623",
+              "pt-BR": "R$3.118",
+              "pt-PT": "€623",
+              "de": "€623"
+            },
+            "body": {
+              "en": "under your limit",
+              "es": "por debajo de tu límite",
+              "es-ES": "por debajo de tu límite",
+              "fr": "sous votre limite",
+              "pt-BR": "abaixo do limite",
+              "pt-PT": "abaixo do limite",
+              "de": "unter deinem Limit"
+            }
+          }
+        ]
+      },
+      {
+        "id": "ipad-ls-log",
+        "layout": "hero",
+        "label": {
+          "en": "",
+          "es": "",
+          "es-ES": "",
+          "fr": "",
+          "pt-BR": "",
+          "pt-PT": "",
+          "de": ""
+        },
+        "headline": {
+          "en": "Talk to it.\nIt listens.",
+          "es": "Háblale.\nTe escucha.",
+          "es-ES": "Háblale.\nTe escucha.",
+          "fr": "Parlez-lui.\nIl vous écoute.",
+          "pt-BR": "Fale com ele.\nEle escuta.",
+          "pt-PT": "Fale com ele.\nEle ouve.",
+          "de": "Sag es einfach.\nEs hört zu."
+        },
+        "screenshot": "/screenshots/apple/ipad-landscape/{locale}/04.png",
+        "backgroundColor": "#F7F2E9",
+        "headlineAccentColor": "#C2371B",
+        "transforms": {
+          "caption": {
+            "x": 176,
+            "y": 130,
+            "width": 2000,
+            "height": 520
+          },
+          "device": {
+            "x": 1130,
+            "y": 690,
+            "width": 2320,
+            "height": 1766.7,
+            "rotation": -5
+          }
+        },
+        "glow": {
+          "color": "#BFE6CC",
+          "x": 0.545,
+          "y": 0.56,
+          "size": 0.72
+        },
+        "imageElements": [
+          {
+            "id": "ori-0",
+            "src": "/mascot/ori-mic.png",
+            "transform": {
+              "x": 50,
+              "y": 964.1,
+              "width": 1300,
+              "height": 1039.9
+            },
+            "fit": "contain"
+          }
+        ],
+        "cardElements": [
+          {
+            "id": "card-voice",
+            "variant": "bubble",
+            "transform": {
+              "x": 700,
+              "y": 790,
+              "width": 800,
+              "height": 320,
+              "rotation": -3
+            },
+            "body": {
+              "en": "“Trader Joe’s,\n42.50”",
+              "es": "“Soriana,\n842.50”",
+              "es-ES": "“Lidl,\n42,50”",
+              "fr": "« Picard,\n42,50 »",
+              "pt-BR": "“Assaí,\n142,50”",
+              "pt-PT": "“Lidl,\n42,50”",
+              "de": "„Lidl,\n42,50“"
+            }
+          }
+        ]
+      },
+      {
+        "id": "ipad-ls-goals",
+        "layout": "hero",
+        "label": {
+          "en": "",
+          "es": "",
+          "es-ES": "",
+          "fr": "",
+          "pt-BR": "",
+          "pt-PT": "",
+          "de": ""
+        },
+        "headline": {
+          "en": "Goals that\nactually happen.",
+          "es": "Metas que\nsí se cumplen.",
+          "es-ES": "Metas que\nsí se cumplen.",
+          "fr": "Des objectifs\nvraiment atteints.",
+          "pt-BR": "Metas que\nviram realidade.",
+          "pt-PT": "Metas que\nse concretizam.",
+          "de": "Ziele, die du\nwirklich erreichst."
+        },
+        "screenshot": "/screenshots/apple/ipad-landscape/{locale}/05.png",
+        "backgroundColor": "#F7F2E9",
+        "headlineAccentColor": "#C2371B",
+        "transforms": {
+          "caption": {
+            "x": 176,
+            "y": 130,
+            "width": 2000,
+            "height": 520
+          },
+          "device": {
+            "x": 1130,
+            "y": 690,
+            "width": 2320,
+            "height": 1766.7,
+            "rotation": -5
+          }
+        },
+        "glow": {
+          "color": "#FFC9B3",
+          "x": 0.545,
+          "y": 0.56,
+          "size": 0.72
+        },
+        "imageElements": [
+          {
+            "id": "ori-0",
+            "src": "/mascot/ori-cheer.png",
+            "transform": {
+              "x": 140,
+              "y": 979.6,
+              "width": 1150,
+              "height": 1024.4
+            },
+            "fit": "contain"
+          }
+        ],
+        "cardElements": [
+          {
+            "id": "card-goals",
+            "variant": "stat",
+            "transform": {
+              "x": 1600,
+              "y": 1510,
+              "width": 1060,
+              "height": 375,
+              "rotation": 4
+            },
+            "label": {
+              "en": "SAVED",
+              "es": "AHORRADO",
+              "es-ES": "AHORRADO",
+              "fr": "ÉPARGNÉ",
+              "pt-BR": "GUARDADO",
+              "pt-PT": "POUPADO",
+              "de": "GESPART"
+            },
+            "title": {
+              "en": "83%",
+              "es": "82%",
+              "es-ES": "83%",
+              "fr": "83 %",
+              "pt-BR": "83%",
+              "pt-PT": "83%",
+              "de": "83 %"
+            },
+            "body": {
+              "en": "of your emergency fund",
+              "es": "de tu fondo de emergencia",
+              "es-ES": "de tu fondo de emergencia",
+              "fr": "de votre fonds d’urgence",
+              "pt-BR": "da reserva de emergência",
+              "pt-PT": "do fundo de emergência",
+              "de": "deines Notgroschens"
+            }
+          }
+        ]
+      },
+      {
+        "id": "ipad-ls-balances",
+        "layout": "hero",
+        "label": {
+          "en": "",
+          "es": "",
+          "es-ES": "",
+          "fr": "",
+          "pt-BR": "",
+          "pt-PT": "",
+          "de": ""
+        },
+        "headline": {
+          "en": "Every account.\nOne page.",
+          "es": "Cada cuenta.\nUna página.",
+          "es-ES": "Cada cuenta.\nUna página.",
+          "fr": "Tous vos comptes.\nUne seule page.",
+          "pt-BR": "Todas as contas.\nUma página.",
+          "pt-PT": "Todas as contas.\nUma página.",
+          "de": "Jedes Konto.\nEine Seite."
+        },
+        "screenshot": "/screenshots/apple/ipad-landscape/{locale}/06.png",
+        "backgroundColor": "#F7F2E9",
+        "headlineAccentColor": "#C2371B",
+        "transforms": {
+          "caption": {
+            "x": 176,
+            "y": 130,
+            "width": 2000,
+            "height": 520
+          },
+          "device": {
+            "x": 1130,
+            "y": 690,
+            "width": 2320,
+            "height": 1766.7,
+            "rotation": -5
+          }
+        },
+        "glow": {
+          "color": "#BFDBF5",
+          "x": 0.545,
+          "y": 0.56,
+          "size": 0.72
+        },
+        "imageElements": [
+          {
+            "id": "ori-0",
+            "src": "/mascot/ori-proud.png",
+            "transform": {
+              "x": 140,
+              "y": 1132.5,
+              "width": 1000,
+              "height": 871.5
+            },
+            "fit": "contain"
+          }
+        ],
+        "cardElements": [
+          {
+            "id": "card-balances",
+            "variant": "stat",
+            "transform": {
+              "x": 1640,
+              "y": 1510,
+              "width": 1070,
+              "height": 375,
+              "rotation": 4
+            },
+            "label": {
+              "en": "IN TOTAL",
+              "es": "EN TOTAL",
+              "es-ES": "EN TOTAL",
+              "fr": "AU TOTAL",
+              "pt-BR": "NO TOTAL",
+              "pt-PT": "NO TOTAL",
+              "de": "INSGESAMT"
+            },
+            "title": {
+              "en": "$31,025",
+              "es": "MX$372,916",
+              "es-ES": "€31.025",
+              "fr": "€31 025",
+              "pt-BR": "R$150.094",
+              "pt-PT": "€31 025",
+              "de": "€31.025"
+            },
+            "body": {
+              "en": "across six accounts",
+              "es": "en seis cuentas",
+              "es-ES": "en seis cuentas",
+              "fr": "sur six comptes",
+              "pt-BR": "em seis contas",
+              "pt-PT": "em seis contas",
+              "de": "auf sechs Konten"
+            }
+          }
+        ]
+      }
+    ],
     "tvos": [
       {
         "id": "s_mv1m471m_d",
