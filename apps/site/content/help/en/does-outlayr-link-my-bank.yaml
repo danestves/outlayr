@@ -1,7 +1,7 @@
 title: Does Outlayr link my bank?
 lead: Only if you choose to. With Pro + Banking, you can link accounts at banks in the US and Canada through Stripe. Pro bought before November 30, 2026 and a bank sync add-on bought before December 1, 2026 keep linked banks too. Outlayr never sees your bank login, and files transactions into your synced ledger as entries. Without a link, you log purchases yourself or import a file. {{bestOf.outlayr}}
 meta:
-    description: Linking a bank is optional and needs Pro + Banking, earlier Pro or an earlier bank sync add-on. How to log purchases without a bank connection and import past spending from a CSV or a PDF.
+    description: Linking a bank is optional and needs Pro + Banking, or an earlier Pro or bank sync add-on. Otherwise, log purchases yourself or import spending from a CSV or PDF.
     title: Does Outlayr link my bank account?
 faq:
     - answer: Your entries are stored on your phone first. They reach Outlayr's servers only if you sign in and turn on sync, or use a feature that needs the server, such as voice entry or receipt scanning.

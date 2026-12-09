@@ -285,7 +285,7 @@ const support = {
             }),
             title: t({
                 en: "Outlayr Support: Restore Pro, Export or Delete Your Data",
-                de: "Outlayr Support: Pro wiederherstellen, Daten exportieren oder löschen",
+                de: "Outlayr Support: Pro wiederherstellen, Daten exportieren, löschen",
                 es: "Soporte de Outlayr: restaura Pro, exporta o borra tus datos",
                 pt: "Ajuda Outlayr: restaure o Pro, exporte ou apague seus dados",
                 fr: "Aide Outlayr : restaurer Pro, exporter, effacer vos données",

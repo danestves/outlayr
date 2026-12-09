@@ -15,6 +15,11 @@ it.each([
     ["//example.com/A", "/example.com/a"],
     ["/en//example.com", "/example.com"],
     ["/app/settings", "https://app.tryoutlayr.com/settings"],
+    ["/index.html", "/"],
+    ["/index", "/"],
+    ["/es/index.html", "/es"],
+    ["/es.html", "/es"],
+    ["/en/pricing.html", "/pricing"],
 ])("moves %s to %s in one hop", (from, to) => {
     const response = ask(from);
     expect(response?.status).toBe(301);

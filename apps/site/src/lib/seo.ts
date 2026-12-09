@@ -175,7 +175,7 @@ export function proProduct(locale: Locale, description: string): WithContext<Pro
         "@context": "https://schema.org",
         "@id": `${SITE_URL}/pricing#pro`,
         "@type": "Product",
-        brand: { "@id": ORGANIZATION_ID },
+        brand: { "@id": ORGANIZATION_ID, "@type": "Organization", name: "Outlayr" },
         description,
         image: `${SITE_URL}${LANGUAGES[locale].image}`,
         isRelatedTo: { "@id": APP_ID },

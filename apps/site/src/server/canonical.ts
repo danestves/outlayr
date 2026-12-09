@@ -8,6 +8,8 @@ const WWW = /^www\./u;
 // A path starting with two slashes would redirect to another host.
 const REPEATED_SLASHES = /\/{2,}/gu;
 const TRAILING_SLASH = /(.)\/+$/u;
+// Astro also answers /index.html and /es.html with the page itself, a duplicate under another URL.
+const PAGE_FILE = /(?:\/index)?\.html$|\/index$/u;
 const APP_PAGE = /^\/(?:app(?:\/|$)|login$|connect$)/u;
 const APP_PREFIX = /^\/app/u;
 const DEFAULT_PREFIX = new RegExp(`^/${defaultLocale}(?=/|$)`, "u");
@@ -35,7 +37,9 @@ function publishedPath(path: string): string {
 }
 
 function canonicalPath(pathname: string): string {
-    const lower = pathname.toLowerCase().replaceAll(REPEATED_SLASHES, "/").replace(TRAILING_SLASH, "$1");
+    const lower =
+        pathname.toLowerCase().replaceAll(REPEATED_SLASHES, "/").replace(TRAILING_SLASH, "$1").replace(PAGE_FILE, "") ||
+        "/";
     // English has no prefix, so /en/... moves to where the English page lives, endpoints included.
     const unprefixed = DEFAULT_PREFIX.test(lower)
         ? servedPath(lower.replace(DEFAULT_PREFIX, "") || "/", defaultLocale)

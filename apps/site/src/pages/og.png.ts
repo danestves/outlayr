@@ -47,6 +47,7 @@ function remember(key: string, render: () => Promise<Uint8Array<ArrayBuffer>>): 
     return png;
 }
 
+// The server entry answers a redirect to a static /og/*.png with the file itself.
 const redirect = (location: string, cacheControl: string) =>
     new Response(null, { headers: { "cache-control": cacheControl, location }, status: 302 });
 

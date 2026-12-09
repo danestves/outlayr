@@ -17,7 +17,7 @@ facts:
       source: https://intercom.help/cashea/es/articles/8526831-como-pagar-por-la-app
       text: Only to the account the app shows for that installment
     - label: Reporting
-      source: https://intercom.help/cashea/es/articles/15330725-como-puedo-reportar-el-pago-por-la-app
+      source: https://intercom.help/cashea/es/articles/8526798-como-reportar-el-comprobante-de-pago-por-la-app
       text: Ya pagué, then the date, amount, reference, and receipt. A Pago Móvil from Banesco counts as Transferencia
     - label: One purchase per payment
       source: https://intercom.help/cashea/es/articles/8526826-como-encuentro-los-datos-de-pago
