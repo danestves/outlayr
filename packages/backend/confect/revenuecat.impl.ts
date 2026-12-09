@@ -1,4 +1,3 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import { PRO_ENTITLEMENT_ID } from "@outlayr/money/contract";
 import { Entitlement } from "@outlayr/money/pro-catalog";
 import type { RevenueCatSubscriber } from "convex-revenuecat";
@@ -8,7 +7,7 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
 import refs from "./_generated/refs";
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl, GroupImpl } from "./_generated/server";
 import { ActionCtx, Auth, MutationCtx, MutationRunner, QueryCtx, QueryRunner } from "./_generated/services";
 import { optionalBillingId } from "./lib/auth";
 import { revenueCatSecretKey } from "./lib/config";
@@ -21,7 +20,6 @@ const decodeSubscriber = Schema.decodeUnknownSync(Schema.fromJsonString(Schema.U
 const encodeSubscriber = Schema.encodeSync(Schema.fromJsonString(Schema.Unknown));
 
 const mirrorSubscriber = FunctionImpl.make(
-    databaseSchema,
     spec,
     "mirrorSubscriber",
     Effect.fn("RevenueCat.mirrorSubscriber")(function* mirrorSubscriber(args) {
@@ -52,7 +50,6 @@ const mirrorSubscriber = FunctionImpl.make(
 );
 
 const mirroredEntitlement = FunctionImpl.make(
-    databaseSchema,
     spec,
     "mirroredEntitlement",
     Effect.fn("RevenueCat.mirroredEntitlement")(function* mirroredEntitlement({ appUserId }) {
@@ -62,7 +59,6 @@ const mirroredEntitlement = FunctionImpl.make(
 );
 
 const sessionUserId = FunctionImpl.make(
-    databaseSchema,
     spec,
     "sessionUserId",
     Effect.fn("RevenueCat.sessionUserId")(function* sessionUserId() {
@@ -74,7 +70,6 @@ const sessionUserId = FunctionImpl.make(
 // The store is asked whenever possible: only it can remove an entitlement whose refund webhook was missed. The
 // mirror is the fallback when it cannot be asked, since refusing would strand a customer the webhook covered.
 const syncFromStore = FunctionImpl.make(
-    databaseSchema,
     spec,
     "syncFromStore",
     Effect.fn("RevenueCat.syncFromStore")(function* syncFromStore() {
@@ -113,7 +108,7 @@ const syncFromStore = FunctionImpl.make(
     }, Effect.orDie)
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
     Layer.provide(mirrorSubscriber),
     Layer.provide(mirroredEntitlement),
     Layer.provide(sessionUserId),

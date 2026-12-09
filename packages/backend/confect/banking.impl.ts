@@ -1,5 +1,4 @@
 import { Ref } from "@confect/core";
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { Document, QueryInitializer } from "@confect/server";
 import type { PatchValue } from "@confect/server/DatabaseWriter";
 import { Workpool } from "@convex-dev/workpool";
@@ -37,7 +36,8 @@ import type { QueryCtx as ConvexQueryCtx } from "../convex/_generated/server";
 import type { AccountsDoc, BankAccountsDoc, BankEntriesDoc, TransactionsDoc } from "./_generated/docs";
 import type { Id } from "./_generated/id";
 import refs from "./_generated/refs";
-import databaseSchema from "./_generated/schema";
+import type databaseSchema from "./_generated/schema";
+import { FunctionImpl, GroupImpl } from "./_generated/server";
 import {
     ActionCtx,
     DatabaseReader,
@@ -48,6 +48,24 @@ import {
     QueryRunner,
     Scheduler,
 } from "./_generated/services";
+import accountsTable from "./_generated/tables/accounts";
+import bankAccountsTable from "./_generated/tables/bankAccounts";
+import bankEntriesTable from "./_generated/tables/bankEntries";
+import bankHoldersTable from "./_generated/tables/bankHolders";
+import bankInstitutionLogosTable from "./_generated/tables/bankInstitutionLogos";
+import bankInstitutionsTable from "./_generated/tables/bankInstitutions";
+import bankInstitutionSyncsTable from "./_generated/tables/bankInstitutionSyncs";
+import categoriesTable from "./_generated/tables/categories";
+import convertedPaymentsTable from "./_generated/tables/convertedPayments";
+import installmentPlansTable from "./_generated/tables/installmentPlans";
+import reviewPushTargetsTable from "./_generated/tables/reviewPushTargets";
+import syncStateTable from "./_generated/tables/syncState";
+import transactionAttachmentsTable from "./_generated/tables/transactionAttachments";
+import transactionPhotosTable from "./_generated/tables/transactionPhotos";
+import transactionsTable from "./_generated/tables/transactions";
+import transactionSplitsTable from "./_generated/tables/transactionSplits";
+import transactionTagsTable from "./_generated/tables/transactionTags";
+import transfersTable from "./_generated/tables/transfers";
 import { BANK_DEVICE_ID, configuredClients, isAlreadyDisconnected, toBankEntry } from "./banking";
 import type { BankEntry } from "./banking";
 import spec from "./banking.spec";
@@ -313,7 +331,7 @@ const transferLegsFor = Effect.fn("Banking.transferLegsFor")(function* transferL
 ) {
     const reader = yield* DatabaseReader;
     const entries = yield* reader
-        .table("bankEntries")
+        .table(bankEntriesTable)
         .index("by_bankAccountId_and_transferId", (q) => q.eq("bankAccountId", bankAccountId).gte("transferId", ""))
         .take(TRANSFER_LEG_ROWS);
     const legs: { convertedDate: number; date: number; transferId: string }[] = [];
@@ -340,7 +358,7 @@ const overviewFor = Effect.fn("Banking.overviewFor")(function* overviewFor(ctx: 
     const configured = yield* configuredClients();
     const reader = yield* DatabaseReader;
     const rows = yield* reader
-        .table("bankAccounts")
+        .table(bankAccountsTable)
         .index("by_userId", (q) => q.eq("userId", userId))
         .collect();
     const accounts = yield* Effect.all(
@@ -348,7 +366,7 @@ const overviewFor = Effect.fn("Banking.overviewFor")(function* overviewFor(ctx: 
             Effect.gen(function* accountView() {
                 const balance = row.balance ?? null;
                 const pending = yield* reader
-                    .table("bankEntries")
+                    .table(bankEntriesTable)
                     .index("by_bankAccountId_and_status", (q) => q.eq("bankAccountId", row._id).eq("status", "pending"))
                     .collect();
                 // A charge pending at the snapshot posts later with its original date, so the ledger total
@@ -356,7 +374,7 @@ const overviewFor = Effect.fn("Banking.overviewFor")(function* overviewFor(ctx: 
                 let postedLater: readonly BankEntriesDoc[] = [];
                 if (balance !== null) {
                     const posted = yield* reader
-                        .table("bankEntries")
+                        .table(bankEntriesTable)
                         .index("by_bankAccountId_and_postedAt", (q) =>
                             q.eq("bankAccountId", row._id).gt("postedAt", balance.asOf)
                         )
@@ -395,7 +413,6 @@ const overviewFor = Effect.fn("Banking.overviewFor")(function* overviewFor(ctx: 
 });
 
 const overview = FunctionImpl.make(
-    databaseSchema,
     spec,
     "overview",
     Effect.fn("Banking.overview")(
@@ -410,7 +427,6 @@ const overview = FunctionImpl.make(
 );
 
 const overviewV2 = FunctionImpl.make(
-    databaseSchema,
     spec,
     "overviewV2",
     Effect.fn("Banking.overviewV2")(function* overviewV2() {
@@ -424,7 +440,6 @@ const overviewV2 = FunctionImpl.make(
 );
 
 const refreshBalances = FunctionImpl.make(
-    databaseSchema,
     spec,
     "refreshBalances",
     Effect.fn("Banking.refreshBalances")(
@@ -443,7 +458,7 @@ const refreshBalances = FunctionImpl.make(
             const scheduler = yield* Scheduler;
             const now = yield* Clock.currentTimeMillis;
             const rows = yield* reader
-                .table("bankAccounts")
+                .table(bankAccountsTable)
                 .index("by_userId", (q) => q.eq("userId", userId))
                 .collect();
             let scheduled = 0;
@@ -454,7 +469,7 @@ const refreshBalances = FunctionImpl.make(
                 if (row.balanceRequestedAt !== undefined && now - row.balanceRequestedAt < BALANCE_REFRESH_MS) {
                     continue;
                 }
-                yield* writer.table("bankAccounts").patch(row._id, { balanceRequestedAt: now });
+                yield* writer.table(bankAccountsTable).patch(row._id, { balanceRequestedAt: now });
                 yield* scheduler.runAfter(Duration.zero, refs.internal.banking.requestBalance, { id: row._id });
                 scheduled += 1;
             }
@@ -466,7 +481,6 @@ const refreshBalances = FunctionImpl.make(
 );
 
 const searchInstitutions = FunctionImpl.make(
-    databaseSchema,
     spec,
     "searchInstitutions",
     Effect.fn("Banking.searchInstitutions")(
@@ -480,7 +494,7 @@ const searchInstitutions = FunctionImpl.make(
             for (const provider of wanted) {
                 catchAllPages.push(
                     yield* reader
-                        .table("bankInstitutions")
+                        .table(bankInstitutionsTable)
                         .index("by_retired_and_catchAll_and_provider", (range) =>
                             range.eq("retired", false).eq("catchAll", true).eq("provider", provider)
                         )
@@ -496,7 +510,7 @@ const searchInstitutions = FunctionImpl.make(
                     for (const provider of wanted) {
                         localPages.push(
                             yield* reader
-                                .table("bankInstitutions")
+                                .table(bankInstitutionsTable)
                                 .search("search_name", (search) =>
                                     search
                                         .search("name", text)
@@ -514,7 +528,7 @@ const searchInstitutions = FunctionImpl.make(
                 for (const provider of wanted) {
                     globalPages.push(
                         yield* reader
-                            .table("bankInstitutions")
+                            .table(bankInstitutionsTable)
                             .search("search_name", (search) =>
                                 search
                                     .search("name", text)
@@ -538,7 +552,7 @@ const searchInstitutions = FunctionImpl.make(
                     regionalPages.push(
                         yield* (
                             reader
-                                .table("bankInstitutions")
+                                .table(bankInstitutionsTable)
                                 .index(
                                     "by_retired_and_provider_and_country_and_popularity",
                                     (range) =>
@@ -562,7 +576,6 @@ const searchInstitutions = FunctionImpl.make(
 );
 
 const startLink = FunctionImpl.make(
-    databaseSchema,
     spec,
     "startLink",
     Effect.fn("Banking.startLink")(
@@ -665,7 +678,6 @@ const startLink = FunctionImpl.make(
 );
 
 const finishLink = FunctionImpl.make(
-    databaseSchema,
     spec,
     "finishLink",
     Effect.fn("Banking.finishLink")(
@@ -770,7 +782,6 @@ const finishLink = FunctionImpl.make(
 );
 
 const unlink = FunctionImpl.make(
-    databaseSchema,
     spec,
     "unlink",
     Effect.fn("Banking.unlink")(
@@ -816,7 +827,6 @@ const unlink = FunctionImpl.make(
 );
 
 const accessFor = FunctionImpl.make(
-    databaseSchema,
     spec,
     "accessFor",
     Effect.fn("Banking.accessFor")(function* accessFor({ userId }) {
@@ -826,7 +836,6 @@ const accessFor = FunctionImpl.make(
 );
 
 const holderFor = FunctionImpl.make(
-    databaseSchema,
     spec,
     "holderFor",
     Effect.fn("Banking.holderFor")(function* holderFor({ provider, userId }) {
@@ -834,14 +843,13 @@ const holderFor = FunctionImpl.make(
             return { kind: "deleting" as const };
         }
         const row = yield* getByIndex(
-            (yield* DatabaseReader).table("bankHolders").get("by_userId_and_provider", userId, provider)
+            (yield* DatabaseReader).table(bankHoldersTable).get("by_userId_and_provider", userId, provider)
         );
         return row === null ? { kind: "none" as const } : { holder: row.holder, kind: "holder" as const };
     }, Effect.orDie)
 );
 
 const deleting = FunctionImpl.make(
-    databaseSchema,
     spec,
     "deleting",
     Effect.fn("Banking.deleting")(function* deleting({ userId }) {
@@ -850,12 +858,11 @@ const deleting = FunctionImpl.make(
 );
 
 const holdersOf = FunctionImpl.make(
-    databaseSchema,
     spec,
     "holdersOf",
     Effect.fn("Banking.holdersOf")(function* holdersOf({ userId }) {
         const rows = yield* (yield* DatabaseReader)
-            .table("bankHolders")
+            .table(bankHoldersTable)
             .index("by_userId_and_provider", (q) => q.eq("userId", userId))
             .collect();
         return rows.map(({ holder, provider }) => ({ holder, provider }));
@@ -863,7 +870,6 @@ const holdersOf = FunctionImpl.make(
 );
 
 const saveHolder = FunctionImpl.make(
-    databaseSchema,
     spec,
     "saveHolder",
     Effect.fn("Banking.saveHolder")(function* saveHolder({ holder, provider, userId }) {
@@ -877,17 +883,18 @@ const saveHolder = FunctionImpl.make(
             return { kind: "deleting" as const };
         }
         const reader = yield* DatabaseReader;
-        const existing = yield* getByIndex(reader.table("bankHolders").get("by_userId_and_provider", userId, provider));
+        const existing = yield* getByIndex(
+            reader.table(bankHoldersTable).get("by_userId_and_provider", userId, provider)
+        );
         if (existing !== null) {
             return { holder: existing.holder, kind: "saved" as const };
         }
-        yield* (yield* DatabaseWriter).table("bankHolders").insert({ holder, provider, userId });
+        yield* (yield* DatabaseWriter).table(bankHoldersTable).insert({ holder, provider, userId });
         return { holder, kind: "saved" as const };
     }, Effect.orDie)
 );
 
 const saveLinkIntent = FunctionImpl.make(
-    databaseSchema,
     spec,
     "saveLinkIntent",
     Effect.fn("Banking.saveLinkIntent")(function* saveLinkIntent({ intent, provider, repair, sessionId, userId }) {
@@ -895,12 +902,12 @@ const saveLinkIntent = FunctionImpl.make(
             return false;
         }
         const row = yield* getByIndex(
-            (yield* DatabaseReader).table("bankHolders").get("by_userId_and_provider", userId, provider)
+            (yield* DatabaseReader).table(bankHoldersTable).get("by_userId_and_provider", userId, provider)
         );
         if (row === null) {
             return false;
         }
-        yield* (yield* DatabaseWriter).table("bankHolders").patch(row._id, {
+        yield* (yield* DatabaseWriter).table(bankHoldersTable).patch(row._id, {
             pendingLink: { intent, repair, sessionId },
         });
         return true;
@@ -908,12 +915,11 @@ const saveLinkIntent = FunctionImpl.make(
 );
 
 const linkIntentFor = FunctionImpl.make(
-    databaseSchema,
     spec,
     "linkIntentFor",
     Effect.fn("Banking.linkIntentFor")(function* linkIntentFor({ provider, sessionId, userId }) {
         const row = yield* getByIndex(
-            (yield* DatabaseReader).table("bankHolders").get("by_userId_and_provider", userId, provider)
+            (yield* DatabaseReader).table(bankHoldersTable).get("by_userId_and_provider", userId, provider)
         );
         const pending = row?.pendingLink ?? null;
         // A second sign-in replaces the first, so only the session that started this link speaks for it.
@@ -925,18 +931,17 @@ const linkIntentFor = FunctionImpl.make(
 );
 
 const dropHolders = FunctionImpl.make(
-    databaseSchema,
     spec,
     "dropHolders",
     Effect.fn("Banking.dropHolders")(function* dropHolders({ userId }) {
         const reader = yield* DatabaseReader;
         const writer = yield* DatabaseWriter;
         const rows = yield* reader
-            .table("bankHolders")
+            .table(bankHoldersTable)
             .index("by_userId_and_provider", (q) => q.eq("userId", userId))
             .collect();
         for (const row of rows) {
-            yield* writer.table("bankHolders").delete(row._id);
+            yield* writer.table(bankHoldersTable).delete(row._id);
         }
         return null;
     }, Effect.orDie)
@@ -944,17 +949,16 @@ const dropHolders = FunctionImpl.make(
 
 // Account deletion keeps these rows until `forgetBankUser` has read their grants, then clears them here.
 const dropAccounts = FunctionImpl.make(
-    databaseSchema,
     spec,
     "dropAccounts",
     Effect.fn("Banking.dropAccounts")(function* dropAccounts({ userId }) {
         const writer = yield* DatabaseWriter;
         const rows = yield* (yield* DatabaseReader)
-            .table("bankAccounts")
+            .table(bankAccountsTable)
             .index("by_userId", (q) => q.eq("userId", userId))
             .take(PURGE_BATCH);
         for (const row of rows) {
-            yield* writer.table("bankAccounts").delete(row._id);
+            yield* writer.table(bankAccountsTable).delete(row._id);
         }
         return rows.length < PURGE_BATCH;
     }, Effect.orDie)
@@ -1015,12 +1019,12 @@ const filesIntoFor = Effect.fn("Banking.filesIntoFor")(function* filesIntoFor(
     }
     const localId = yield* keyedLocalId(userId, `bank-account:${provider}:${account.id}`);
     const known = yield* getByIndex(
-        (yield* DatabaseReader).table("accounts").get("by_user_and_localId", userId, localId)
+        (yield* DatabaseReader).table(accountsTable).get("by_user_and_localId", userId, localId)
     );
     if (known !== null) {
         return { created: false, filesInto: known.deletedAt === null ? localId : null };
     }
-    yield* (yield* DatabaseWriter).table("accounts").insert({
+    yield* (yield* DatabaseWriter).table(accountsTable).insert({
         currency,
         customColor: null,
         dateCreated: now,
@@ -1049,7 +1053,7 @@ const filesIntoFor = Effect.fn("Banking.filesIntoFor")(function* filesIntoFor(
 // later would land outside an opening that already absorbed them.
 const anchorOpening = Effect.fn("Banking.anchorOpening")(function* anchorOpening(id: Id<"bankAccounts">) {
     const reader = yield* DatabaseReader;
-    const row = yield* getById(reader.table("bankAccounts").get(id));
+    const row = yield* getById(reader.table(bankAccountsTable).get(id));
     const balance = row?.balance ?? null;
     const filesInto = row?.filesInto ?? null;
     if (
@@ -1065,11 +1069,13 @@ const anchorOpening = Effect.fn("Banking.anchorOpening")(function* anchorOpening
     ) {
         return null;
     }
-    const account = yield* getByIndex(reader.table("accounts").get("by_user_and_localId", row.userId, filesInto));
+    const account = yield* getByIndex(reader.table(accountsTable).get("by_user_and_localId", row.userId, filesInto));
     const created = yield* keyedLocalId(row.userId, `bank-account:${row.provider}:${row.accountId}`);
     // A matched account or one already funded is the user's own, so its opening is theirs; stop looking at it.
     if (account !== null && (account.localId !== created || account.initialBalance !== 0)) {
-        yield* (yield* DatabaseWriter).table("bankAccounts").patch(id, { anchoredAt: yield* Clock.currentTimeMillis });
+        yield* (yield* DatabaseWriter)
+            .table(bankAccountsTable)
+            .patch(id, { anchoredAt: yield* Clock.currentTimeMillis });
         return null;
     }
     // The entries read below are this card's alone, so skip reading them for a balance that can never apply.
@@ -1077,7 +1083,7 @@ const anchorOpening = Effect.fn("Banking.anchorOpening")(function* anchorOpening
         return null;
     }
     const entries = yield* reader
-        .table("bankEntries")
+        .table(bankEntriesTable)
         .index("by_bankAccountId", (q) => q.eq("bankAccountId", id))
         .collect();
     let history = 0;
@@ -1087,7 +1093,7 @@ const anchorOpening = Effect.fn("Banking.anchorOpening")(function* anchorOpening
             continue;
         }
         const ledger = yield* getByIndex(
-            reader.table("transactions").get("by_user_and_localId", row.userId, entry.localId)
+            reader.table(transactionsTable).get("by_user_and_localId", row.userId, entry.localId)
         );
         if (ledger === null) {
             continue;
@@ -1106,7 +1112,7 @@ const anchorOpening = Effect.fn("Banking.anchorOpening")(function* anchorOpening
     const now = yield* Clock.currentTimeMillis;
     const counter = yield* seqCounter(row.userId);
     const assignedSeq = counter.nextSeq;
-    yield* (yield* DatabaseWriter).table("accounts").patch(account._id, {
+    yield* (yield* DatabaseWriter).table(accountsTable).patch(account._id, {
         initialBalance: opening,
         initialBalanceUsd: null,
         seq: assignedSeq,
@@ -1114,12 +1120,11 @@ const anchorOpening = Effect.fn("Banking.anchorOpening")(function* anchorOpening
         updatedAt: account.updatedAt + 1,
     });
     yield* counter.advanceTo(assignedSeq + 1);
-    yield* (yield* DatabaseWriter).table("bankAccounts").patch(id, { anchoredAt: now, filedSeq: assignedSeq });
+    yield* (yield* DatabaseWriter).table(bankAccountsTable).patch(id, { anchoredAt: now, filedSeq: assignedSeq });
     return null;
 });
 
 const saveAccounts = FunctionImpl.make(
-    databaseSchema,
     spec,
     "saveAccounts",
     Effect.fn("Banking.saveAccounts")(function* saveAccounts({ accounts, grant, provider, repair, userId }) {
@@ -1140,13 +1145,13 @@ const saveAccounts = FunctionImpl.make(
         const { runMutation } = yield* MutationRunner;
         const sealed = grant === null ? null : yield* runMutation(refs.internal.bankGrants.seal, { grant });
         const ledgerAccounts = (yield* reader
-            .table("accounts")
+            .table(accountsTable)
             .index("by_user_and_seq", (q) => q.eq("userId", userId))
             .collect()).filter((row) => row.deletedAt === null);
         // A live feed claims its ledger account, so another feed with the same name and mask gets its own.
         const fed = new Set<string>();
         for (const row of yield* reader
-            .table("bankAccounts")
+            .table(bankAccountsTable)
             .index("by_userId", (q) => q.eq("userId", userId))
             .collect()) {
             if (row.status !== "disconnected" && row.filesInto !== null && row.filesInto !== undefined) {
@@ -1161,7 +1166,7 @@ const saveAccounts = FunctionImpl.make(
         const touched: Id<"bankAccounts">[] = [];
         for (const account of accounts) {
             const existing = yield* getByIndex(
-                reader.table("bankAccounts").get("by_provider_and_accountId", provider, account.id)
+                reader.table(bankAccountsTable).get("by_provider_and_accountId", provider, account.id)
             );
             if (existing !== null && existing.userId !== userId) {
                 continue;
@@ -1210,12 +1215,12 @@ const saveAccounts = FunctionImpl.make(
                     userId,
                 };
                 const inserted = yield* writer
-                    .table("bankAccounts")
+                    .table(bankAccountsTable)
                     .insert(sealed === null ? fields : { ...fields, grant: sealed });
                 id = inserted;
                 added.push(inserted);
                 if (filedSeq !== null) {
-                    yield* writer.table("bankAccounts").patch(inserted, { filedSeq });
+                    yield* writer.table(bankAccountsTable).patch(inserted, { filedSeq });
                 }
             } else {
                 const fields = {
@@ -1229,7 +1234,7 @@ const saveAccounts = FunctionImpl.make(
                     status: account.status,
                 };
                 yield* writer
-                    .table("bankAccounts")
+                    .table(bankAccountsTable)
                     .patch(existing._id, sealed === null ? fields : { ...fields, grant: sealed });
             }
             // Claim it now, or a second account of this link matches the same ledger account.
@@ -1244,7 +1249,7 @@ const saveAccounts = FunctionImpl.make(
             }
             // The link's prefetch already spent today's balance ask, and its webhook can arrive before this row exists.
             if (id !== undefined && justGranted) {
-                yield* writer.table("bankAccounts").patch(id, { balanceRequestedAt: now });
+                yield* writer.table(bankAccountsTable).patch(id, { balanceRequestedAt: now });
                 yield* scheduler.runAfter(Duration.minutes(5), refs.internal.banking.refreshAccount, { id });
             }
         }
@@ -1260,26 +1265,25 @@ const saveAccounts = FunctionImpl.make(
 );
 
 const setFilesInto = FunctionImpl.make(
-    databaseSchema,
     spec,
     "setFilesInto",
     Effect.fn("Banking.setFilesInto")(
         function* setFilesInto({ accountId, id }) {
             const userId = yield* requireUserId(yield* MutationCtx);
             const reader = yield* DatabaseReader;
-            const row = yield* getById(reader.table("bankAccounts").get(id));
+            const row = yield* getById(reader.table(bankAccountsTable).get(id));
             if (row === null || row.userId !== userId) {
                 return false;
             }
             if (accountId !== null) {
                 const account = yield* getByIndex(
-                    reader.table("accounts").get("by_user_and_localId", userId, accountId)
+                    reader.table(accountsTable).get("by_user_and_localId", userId, accountId)
                 );
                 if (account === null || account.deletedAt !== null) {
                     return false;
                 }
             }
-            yield* (yield* DatabaseWriter).table("bankAccounts").patch(id, { filesInto: accountId });
+            yield* (yield* DatabaseWriter).table(bankAccountsTable).patch(id, { filesInto: accountId });
             return true;
         },
         Effect.catchTags({ Unauthenticated: dieAsConvexError }),
@@ -1288,11 +1292,10 @@ const setFilesInto = FunctionImpl.make(
 );
 
 const pullTarget = FunctionImpl.make(
-    databaseSchema,
     spec,
     "pullTarget",
     Effect.fn("Banking.pullTarget")(function* pullTarget({ id }) {
-        const row = yield* getById((yield* DatabaseReader).table("bankAccounts").get(id));
+        const row = yield* getById((yield* DatabaseReader).table(bankAccountsTable).get(id));
         if (row === null) {
             return null;
         }
@@ -1312,12 +1315,11 @@ const pullTarget = FunctionImpl.make(
 
 // Account deletion calls this to end each provider connection with its own credential.
 const accountsOf = FunctionImpl.make(
-    databaseSchema,
     spec,
     "accountsOf",
     Effect.fn("Banking.accountsOf")(function* accountsOf({ userId }) {
         const rows = yield* (yield* DatabaseReader)
-            .table("bankAccounts")
+            .table(bankAccountsTable)
             .index("by_userId", (q) => q.eq("userId", userId))
             .collect();
         return rows.map((row) => ({
@@ -1330,23 +1332,22 @@ const accountsOf = FunctionImpl.make(
 );
 
 const claimPull = FunctionImpl.make(
-    databaseSchema,
     spec,
     "claimPull",
     Effect.fn("Banking.claimPull")(function* claimPull({ id }) {
         const reader = yield* DatabaseReader;
-        const row = yield* getById(reader.table("bankAccounts").get(id));
+        const row = yield* getById(reader.table(bankAccountsTable).get(id));
         if (row === null || (yield* deletingAccount(row.userId))) {
             return null;
         }
         const writer = yield* DatabaseWriter;
         const now = yield* Clock.currentTimeMillis;
         if (row.pullLease !== undefined && row.pullLease.until > now) {
-            yield* writer.table("bankAccounts").patch(id, { pullAgain: true });
+            yield* writer.table(bankAccountsTable).patch(id, { pullAgain: true });
             return null;
         }
         const token = SecureRandom.uuidV4Unsafe();
-        yield* writer.table("bankAccounts").patch(id, {
+        yield* writer.table(bankAccountsTable).patch(id, {
             pullAgain: false,
             pullLease: { token, until: now + PULL_LEASE_MS },
         });
@@ -1356,7 +1357,7 @@ const claimPull = FunctionImpl.make(
 
 const newestRowOffset = Effect.fn("Banking.newestRowOffset")(function* newestRowOffset(userId: string) {
     const latest = yield* (yield* DatabaseReader)
-        .table("transactions")
+        .table(transactionsTable)
         .index("by_user_and_seq", (q) => q.eq("userId", userId), "desc")
         .first();
     return fixedOffset(Option.match(latest, { onNone: () => 0, onSome: (row) => utcOffsetOf(row.day) }));
@@ -1493,11 +1494,11 @@ const writeBankRecord = Effect.fn("Banking.writeBankRecord")(function* writeBank
             written,
         };
         yield* (yield* DatabaseWriter)
-            .table("bankEntries")
+            .table(bankEntriesTable)
             .patch(record._id, userEdited ? { ...patch, userEdited } : patch);
         return;
     }
-    yield* (yield* DatabaseWriter).table("bankEntries").insert({
+    yield* (yield* DatabaseWriter).table(bankEntriesTable).insert({
         amount: entry.amount,
         bankAccountId: filing.bankAccountId,
         date: entry.date,
@@ -1562,7 +1563,7 @@ const rewriteRow = Effect.fn("Banking.rewriteRow")(function* rewriteRow(
                   updatedAt,
               };
     yield* (yield* DatabaseWriter)
-        .table("transactions")
+        .table(transactionsTable)
         .patch(existing._id, attachAccountId === undefined ? fields : { ...fields, accountId: attachAccountId });
     filing.filed.written += 1;
     if (next.amount !== existing.amount || next.date !== existing.date) {
@@ -1582,7 +1583,7 @@ interface LinkTarget {
 const linkTarget = Effect.fn("Banking.linkTarget")(function* linkTarget(filing: Filing, entry: BankEntry) {
     const reader = yield* DatabaseReader;
     const rows = yield* reader
-        .table("transactions")
+        .table(transactionsTable)
         .index("by_user_and_deletedAt_and_date", (q) =>
             q
                 .eq("userId", filing.userId)
@@ -1594,7 +1595,7 @@ const linkTarget = Effect.fn("Banking.linkTarget")(function* linkTarget(filing: 
     // A split expense's rows hold only my share; the bank charges the whole table. One bounded read per new
     // entry, since each entry has its own window and the filing has no ledger copy to cache.
     const loans = yield* reader
-        .table("transfers")
+        .table(transfersTable)
         .index("by_user_and_deletedAt_and_date", (q) =>
             q
                 .eq("userId", filing.userId)
@@ -1632,7 +1633,7 @@ const linkTarget = Effect.fn("Banking.linkTarget")(function* linkTarget(filing: 
             return Effect.succeed(false);
         }
         reads += 1;
-        return getByIndex(reader.table("bankEntries").get("by_userId_and_localId", filing.userId, row.localId)).pipe(
+        return getByIndex(reader.table(bankEntriesTable).get("by_userId_and_localId", filing.userId, row.localId)).pipe(
             Effect.map((linked) => {
                 filing.linkedIds.set(row.localId, linked !== null);
                 return linked === null;
@@ -1693,7 +1694,7 @@ const linkEntry = Effect.fn("Banking.linkEntry")(function* linkEntry(
     }
     if (attach !== undefined) {
         // Two ticks, as in rewriteRow: a confirm made on the unlinked row ties at one and would drop the link.
-        yield* (yield* DatabaseWriter).table("transactions").patch(row._id, {
+        yield* (yield* DatabaseWriter).table(transactionsTable).patch(row._id, {
             accountId: attach,
             seq: filing.seq + filing.filed.written,
             updatedAt: row.updatedAt + 2,
@@ -1708,7 +1709,7 @@ const createCategory = Effect.fn("Banking.createCategory")(function* createCateg
     const localId = yield* keyedLocalId(filing.userId, `bank-category:${income ? "income" : "expense"}`);
     const name = income ? "Income" : "Expenses";
     const known = yield* getByIndex(
-        (yield* DatabaseReader).table("categories").get("by_user_and_localId", filing.userId, localId)
+        (yield* DatabaseReader).table(categoriesTable).get("by_user_and_localId", filing.userId, localId)
     );
     // The id is the row's sync key, so a second row with it would collide; a live one is reused as the user left it.
     if (known !== null && known.deletedAt === null) {
@@ -1741,8 +1742,8 @@ const createCategory = Effect.fn("Banking.createCategory")(function* createCateg
     };
     const writer = yield* DatabaseWriter;
     yield* known === null
-        ? writer.table("categories").insert(row)
-        : writer.table("categories").patch(known._id, {
+        ? writer.table(categoriesTable).insert(row)
+        : writer.table(categoriesTable).patch(known._id, {
               deletedAt: null,
               deviceId: BANK_DEVICE_ID,
               income,
@@ -1804,7 +1805,7 @@ const fileNewEntry = Effect.fn("Banking.fileNewEntry")(function* fileNewEntry(
         }
     );
     const unreviewed = needsReview(entry.date, filing.now);
-    yield* (yield* DatabaseWriter).table("transactions").insert({
+    yield* (yield* DatabaseWriter).table(transactionsTable).insert({
         accountId: written.accountId,
         amount: written.amount,
         amountUsd: written.amountUsd,
@@ -1922,12 +1923,14 @@ const undoCardPayment = Effect.fn("Banking.undoCardPayment")(function* undoCardP
         return null;
     }
     const reader = yield* DatabaseReader;
-    const transfer = yield* getByIndex(reader.table("transfers").get("by_user_and_localId", filing.userId, transferId));
+    const transfer = yield* getByIndex(
+        reader.table(transfersTable).get("by_user_and_localId", filing.userId, transferId)
+    );
     if (transfer === null || transfer.deletedAt !== null || transfer.updatedAt !== record.pairedAt) {
         return null;
     }
     const records = yield* reader
-        .table("bankEntries")
+        .table(bankEntriesTable)
         .index("by_userId_and_transferId", (q) => q.eq("userId", filing.userId).eq("transferId", transferId))
         .take(3);
     if (records.length !== 2) {
@@ -1935,7 +1938,7 @@ const undoCardPayment = Effect.fn("Banking.undoCardPayment")(function* undoCardP
     }
     const rows = yield* Effect.all(
         records.map((entry) =>
-            getByIndex(reader.table("transactions").get("by_user_and_localId", filing.userId, entry.localId))
+            getByIndex(reader.table(transactionsTable).get("by_user_and_localId", filing.userId, entry.localId))
         ),
         { concurrency: "unbounded" }
     );
@@ -1949,7 +1952,7 @@ const undoCardPayment = Effect.fn("Banking.undoCardPayment")(function* undoCardP
     const writer = yield* DatabaseWriter;
     const nextSeq = () => filing.seq + filing.filed.written;
     for (const row of restored) {
-        yield* writer.table("transactions").patch(row._id, {
+        yield* writer.table(transactionsTable).patch(row._id, {
             deletedAt: null,
             restoredAt: restoreStamp(row, filing.now),
             seq: nextSeq(),
@@ -1959,7 +1962,7 @@ const undoCardPayment = Effect.fn("Banking.undoCardPayment")(function* undoCardP
         filing.filed.written += 1;
         filing.filed.instants.push(row.date);
     }
-    yield* writer.table("transfers").patch(transfer._id, {
+    yield* writer.table(transfersTable).patch(transfer._id, {
         deletedAt: filing.now,
         seq: nextSeq(),
         updatedAt: transfer.updatedAt + 2,
@@ -1971,7 +1974,7 @@ const undoCardPayment = Effect.fn("Banking.undoCardPayment")(function* undoCardP
         // The undo bumped each row itself, so the record must move its stamp too or the next report would read the
         // server's own write as a user edit.
         const stamp = stamps.get(entry.localId);
-        yield* writer.table("bankEntries").patch(entry._id, {
+        yield* writer.table(bankEntriesTable).patch(entry._id, {
             pairedAt: undefined,
             pairedDate: undefined,
             transferId: undefined,
@@ -1979,10 +1982,10 @@ const undoCardPayment = Effect.fn("Banking.undoCardPayment")(function* undoCardP
         });
         // The rows are the user's again, so the push guard must stop answering for them.
         const converted = yield* getByIndex(
-            reader.table("convertedPayments").get("by_userId_and_localId", filing.userId, entry.localId)
+            reader.table(convertedPaymentsTable).get("by_userId_and_localId", filing.userId, entry.localId)
         );
         if (converted !== null) {
-            yield* writer.table("convertedPayments").delete(converted._id);
+            yield* writer.table(convertedPaymentsTable).delete(converted._id);
         }
     }
     return { bankAccountIds: [...new Set(records.map((entry) => entry.bankAccountId))] };
@@ -1998,7 +2001,7 @@ const alertReviewQueue = Effect.fn("Banking.alertReviewQueue")(function* alertRe
     // A Convex query reads once, so each pass opens its own.
     const targets = () =>
         reader
-            .table("reviewPushTargets")
+            .table(reviewPushTargetsTable)
             .index("by_user_and_device", (q) => q.eq("userId", userId))
             .stream();
     const writer = yield* DatabaseWriter;
@@ -2006,7 +2009,7 @@ const alertReviewQueue = Effect.fn("Banking.alertReviewQueue")(function* alertRe
     yield* targets().pipe(
         Stream.filter((target) => target.token === undefined && needsReviewAlert(target.alertedAt, now)),
         Stream.take(REVIEW_TARGET_PAGE),
-        Stream.runForEach((target) => writer.table("reviewPushTargets").delete(target._id))
+        Stream.runForEach((target) => writer.table(reviewPushTargetsTable).delete(target._id))
     );
     // Filtered while reading so switched-off rows still inside their day can't crowd a live phone off the page.
     const due = yield* targets().pipe(
@@ -2018,7 +2021,7 @@ const alertReviewQueue = Effect.fn("Banking.alertReviewQueue")(function* alertRe
         return;
     }
     for (const target of due) {
-        yield* writer.table("reviewPushTargets").patch(target._id, { alertedAt: now });
+        yield* writer.table(reviewPushTargetsTable).patch(target._id, { alertedAt: now });
     }
     const language = (yield* stateOf(userId))?.language ?? "en";
     yield* (yield* Scheduler).runAfter(Duration.zero, refs.internal.reviewPush.deliver, {
@@ -2071,7 +2074,7 @@ const editedLocally = Effect.fn("Banking.editedLocally")(function* editedLocally
         !surveyRead(reads) ||
         found(
             yield* reader
-                .table("transactionSplits")
+                .table(transactionSplitsTable)
                 .index("by_user_and_transactionId", (q) => q.eq("userId", userId).eq("transactionId", row.localId))
                 .take(DEPENDENT_ROWS)
         )
@@ -2082,7 +2085,7 @@ const editedLocally = Effect.fn("Banking.editedLocally")(function* editedLocally
         !surveyRead(reads) ||
         found(
             yield* reader
-                .table("transactionTags")
+                .table(transactionTagsTable)
                 .index("by_user_and_transactionId", (q) => q.eq("userId", userId).eq("transactionId", row.localId))
                 .take(DEPENDENT_ROWS)
         )
@@ -2093,7 +2096,7 @@ const editedLocally = Effect.fn("Banking.editedLocally")(function* editedLocally
         !surveyRead(reads) ||
         found(
             yield* reader
-                .table("transactionAttachments")
+                .table(transactionAttachmentsTable)
                 .index("by_user_and_transactionId", (q) => q.eq("userId", userId).eq("transactionId", row.localId))
                 .take(DEPENDENT_ROWS)
         )
@@ -2104,7 +2107,7 @@ const editedLocally = Effect.fn("Banking.editedLocally")(function* editedLocally
         !surveyRead(reads) ||
         found(
             yield* reader
-                .table("transactionPhotos")
+                .table(transactionPhotosTable)
                 .index("by_user_and_transactionId", (q) => q.eq("userId", userId).eq("transactionId", row.localId))
                 .take(DEPENDENT_ROWS)
         )
@@ -2115,7 +2118,7 @@ const editedLocally = Effect.fn("Banking.editedLocally")(function* editedLocally
         !surveyRead(reads) ||
         found(
             yield* reader
-                .table("installmentPlans")
+                .table(installmentPlansTable)
                 .index("by_user_and_transactionId", (q) => q.eq("userId", userId).eq("transactionId", row.localId))
                 .take(DEPENDENT_ROWS)
         )
@@ -2126,7 +2129,7 @@ const editedLocally = Effect.fn("Banking.editedLocally")(function* editedLocally
         !surveyRead(reads) ||
         found(
             yield* reader
-                .table("transactions")
+                .table(transactionsTable)
                 .index("by_user_and_feeForId", (q) => q.eq("userId", userId).eq("feeForId", row.localId))
                 .take(DEPENDENT_ROWS)
         )
@@ -2224,7 +2227,7 @@ const surveyCardPayments = Effect.fn("Banking.surveyCardPayments")(function* sur
     const reader = yield* DatabaseReader;
     const reads: SurveyReads = { exhausted: false, reads: 0 };
     const bankRows = yield* reader
-        .table("bankAccounts")
+        .table(bankAccountsTable)
         .index("by_userId", (q) => q.eq("userId", userId))
         .take(CARD_PAYMENT_BANKS);
     // The account page filled: a link it left out could change any pair, so no suggestion is safe.
@@ -2232,7 +2235,7 @@ const surveyCardPayments = Effect.fn("Banking.surveyCardPayments")(function* sur
         return [];
     }
     const accountRows = yield* reader
-        .table("accounts")
+        .table(accountsTable)
         .index("by_user_and_seq", (q) => q.eq("userId", userId))
         .collect();
     const accounts = new Map(
@@ -2246,7 +2249,7 @@ const surveyCardPayments = Effect.fn("Banking.surveyCardPayments")(function* sur
             continue;
         }
         const entries = yield* reader
-            .table("bankEntries")
+            .table(bankEntriesTable)
             .index("by_bankAccountId_and_date", (q) => q.eq("bankAccountId", bank._id).gte("date", since), "desc")
             .take(CARD_PAYMENT_ROWS);
         // A filled page may hide the twin that made or broke any pair, so no suggestion is safe for any account.
@@ -2280,7 +2283,7 @@ const surveyCardPayments = Effect.fn("Banking.surveyCardPayments")(function* sur
                     return null;
                 }
                 const row = yield* getByIndex(
-                    reader.table("transactions").get("by_user_and_localId", userId, entry.localId)
+                    reader.table(transactionsTable).get("by_user_and_localId", userId, entry.localId)
                 );
                 return yield* cardPaymentSide({
                     account: accounts.get(bank.filesInto ?? "") ?? null,
@@ -2391,7 +2394,7 @@ const convertCardPayment = Effect.fn("Banking.convertCardPayment")(function* con
     );
     let written = 0;
     for (const side of [outflow, inflow]) {
-        yield* writer.table("transactions").patch(side.row._id, {
+        yield* writer.table(transactionsTable).patch(side.row._id, {
             deletedAt: now,
             seq: seq + written,
             transferId: localId,
@@ -2399,15 +2402,15 @@ const convertCardPayment = Effect.fn("Banking.convertCardPayment")(function* con
         });
         // Backend-only, so a disconnect that deletes the bank entry cannot take the conversion with it.
         const converted = yield* getByIndex(
-            (yield* DatabaseReader).table("convertedPayments").get("by_userId_and_localId", userId, side.row.localId)
+            (yield* DatabaseReader).table(convertedPaymentsTable).get("by_userId_and_localId", userId, side.row.localId)
         );
         yield* converted === null
-            ? writer.table("convertedPayments").insert({
+            ? writer.table(convertedPaymentsTable).insert({
                   localId: side.row.localId,
                   transferId: localId,
                   userId,
               })
-            : writer.table("convertedPayments").patch(converted._id, { transferId: localId });
+            : writer.table(convertedPaymentsTable).patch(converted._id, { transferId: localId });
         written += 1;
     }
     const transfer = {
@@ -2426,22 +2429,21 @@ const convertCardPayment = Effect.fn("Banking.convertCardPayment")(function* con
     };
     // An undone conversion leaves its transfer tombstoned under the same key, so a second confirm revives it.
     const known = yield* getByIndex(
-        (yield* DatabaseReader).table("transfers").get("by_user_and_localId", userId, localId)
+        (yield* DatabaseReader).table(transfersTable).get("by_user_and_localId", userId, localId)
     );
     const fields =
         known === null || known.deletedAt === null ? transfer : { ...transfer, restoredAt: restoreStamp(known, now) };
     yield* known === null
-        ? writer.table("transfers").insert(transfer)
-        : writer.table("transfers").patch(known._id, fields);
+        ? writer.table(transfersTable).insert(transfer)
+        : writer.table(transfersTable).patch(known._id, fields);
     written += 1;
     const paired = { pairedAt: now, pairedDate: legs.date.getTime(), transferId: localId };
-    yield* writer.table("bankEntries").patch(outflow.entry._id, paired);
-    yield* writer.table("bankEntries").patch(inflow.entry._id, paired);
+    yield* writer.table(bankEntriesTable).patch(outflow.entry._id, paired);
+    yield* writer.table(bankEntriesTable).patch(inflow.entry._id, paired);
     return { highestSeq: seq + written - 1, instants: [outflow.date, inflow.date], written };
 });
 
 const cardPayments = FunctionImpl.make(
-    databaseSchema,
     spec,
     "cardPayments",
     Effect.fn("Banking.cardPayments")(
@@ -2473,7 +2475,6 @@ const cardPayments = FunctionImpl.make(
 );
 
 const confirmCardPayment = FunctionImpl.make(
-    databaseSchema,
     spec,
     "confirmCardPayment",
     Effect.fn("Banking.confirmCardPayment")(
@@ -2513,7 +2514,7 @@ const confirmCardPayment = FunctionImpl.make(
             yield* counter.advanceTo(counter.nextSeq + converted.written);
             const writer = yield* DatabaseWriter;
             for (const bankAccountId of new Set([pair.outflow.bankAccountId, pair.inflow.bankAccountId])) {
-                yield* writer.table("bankAccounts").patch(bankAccountId, { filedSeq: converted.highestSeq });
+                yield* writer.table(bankAccountsTable).patch(bankAccountId, { filedSeq: converted.highestSeq });
             }
             yield* scheduleCellRefresh(userId, counter.cells, converted.instants);
             yield* scheduleBudgetAlertCheck(userId);
@@ -2525,7 +2526,6 @@ const confirmCardPayment = FunctionImpl.make(
 );
 
 const dismissCardPayment = FunctionImpl.make(
-    databaseSchema,
     spec,
     "dismissCardPayment",
     Effect.fn("Banking.dismissCardPayment")(
@@ -2539,7 +2539,7 @@ const dismissCardPayment = FunctionImpl.make(
             const records: BankEntriesDoc[] = [];
             for (const localId of [outflowId, inflowId]) {
                 const record = yield* getByIndex(
-                    reader.table("bankEntries").get("by_userId_and_localId", userId, localId)
+                    reader.table(bankEntriesTable).get("by_userId_and_localId", userId, localId)
                 );
                 if (record === null || record.origin !== "filed" || record.transferId !== undefined) {
                     return false;
@@ -2549,7 +2549,7 @@ const dismissCardPayment = FunctionImpl.make(
             const now = yield* Clock.currentTimeMillis;
             const writer = yield* DatabaseWriter;
             for (const record of records) {
-                yield* writer.table("bankEntries").patch(record._id, { dismissedAt: now });
+                yield* writer.table(bankEntriesTable).patch(record._id, { dismissedAt: now });
             }
             return true;
         },
@@ -2569,7 +2569,7 @@ const pairedLegOutOfSpan = Effect.fn("Banking.pairedLegOutOfSpan")(function* pai
         return false;
     }
     const sibling = (yield* (yield* DatabaseReader)
-        .table("bankEntries")
+        .table(bankEntriesTable)
         .index("by_userId_and_transferId", (q) => q.eq("userId", filing.userId).eq("transferId", record.transferId))
         .take(3)).find((candidate) => candidate.localId !== record.localId);
     return sibling !== undefined && Math.abs(entry.date - sibling.date) > CARD_PAYMENT_SPAN_MS;
@@ -2598,7 +2598,7 @@ const reopenIfInvalidated = Effect.fn("Banking.reopenIfInvalidated")(function* r
     const reader = yield* DatabaseReader;
     return {
         bankAccountIds: undone.bankAccountIds,
-        existing: yield* getByIndex(reader.table("transactions").get("by_user_and_localId", filing.userId, localId)),
+        existing: yield* getByIndex(reader.table(transactionsTable).get("by_user_and_localId", filing.userId, localId)),
         kind: "reopened" as const,
         record: { ...record, pairedAt: undefined, pairedDate: undefined, transferId: undefined },
     };
@@ -2614,7 +2614,7 @@ const finishFiling = Effect.fn("Banking.finishFiling")(function* finishFiling(
         yield* counter.advanceTo(counter.nextSeq + filing.filed.written);
         for (const bankAccountId of affected) {
             yield* (yield* DatabaseWriter)
-                .table("bankAccounts")
+                .table(bankAccountsTable)
                 .patch(bankAccountId, { filedSeq: filing.seq + filing.filed.written - 1 });
         }
         yield* scheduleCellRefresh(filing.userId, counter.cells, filing.filed.instants);
@@ -2627,29 +2627,28 @@ const finishFiling = Effect.fn("Banking.finishFiling")(function* finishFiling(
 });
 
 const fileTransactions = FunctionImpl.make(
-    databaseSchema,
     spec,
     "fileTransactions",
     Effect.fn("Banking.fileTransactions")(function* fileTransactions({ id, lease, txs }) {
         const ctx = yield* MutationCtx;
         const reader = yield* DatabaseReader;
-        const row = yield* getById(reader.table("bankAccounts").get(id));
+        const row = yield* getById(reader.table(bankAccountsTable).get(id));
         if (row === null || row.pullLease?.token !== lease || (yield* deletingAccount(row.userId))) {
             return false;
         }
         // No synced ledger means no categories or accounts to file into; the cursor stays so a link finishes later.
-        const state = yield* getByIndex(reader.table("syncState").get("by_user", row.userId));
+        const state = yield* getByIndex(reader.table(syncStateTable).get("by_user", row.userId));
         if (state === null) {
             return false;
         }
         const [categoryRows, accountRows] = yield* Effect.all(
             [
                 reader
-                    .table("categories")
+                    .table(categoriesTable)
                     .index("by_user_and_seq", (q) => q.eq("userId", row.userId))
                     .collect(),
                 reader
-                    .table("accounts")
+                    .table(accountsTable)
                     .index("by_user_and_seq", (q) => q.eq("userId", row.userId))
                     .collect(),
             ],
@@ -2662,7 +2661,7 @@ const fileTransactions = FunctionImpl.make(
         }
         const remembered = categoryMemory(
             (yield* reader
-                .table("transactions")
+                .table(transactionsTable)
                 .index("by_user_and_seq", (q) => q.eq("userId", row.userId), "desc")
                 .take(MEMORY_WINDOW)).filter(
                 (entry) =>
@@ -2705,14 +2704,14 @@ const fileTransactions = FunctionImpl.make(
             if (entry === null) {
                 continue;
             }
-            let record = yield* getByIndex(reader.table("bankEntries").get("by_userId", row.userId, entry.key));
+            let record = yield* getByIndex(reader.table(bankEntriesTable).get("by_userId", row.userId, entry.key));
             if (record !== null && recordMatches(record, entry)) {
                 continue;
             }
             // A linked record names the user's own row; only a row the server filed lives under the key's id.
             const localId = record === null ? yield* keyedLocalId(row.userId, entry.key) : record.localId;
             let existing = yield* getByIndex(
-                reader.table("transactions").get("by_user_and_localId", row.userId, localId)
+                reader.table(transactionsTable).get("by_user_and_localId", row.userId, localId)
             );
             const reopened = yield* reopenIfInvalidated(filing, record, entry, localId);
             if (reopened.kind === "kept") {
@@ -2730,7 +2729,7 @@ const fileTransactions = FunctionImpl.make(
             if (entry.status === "void") {
                 const tombstone = record === null || record.origin !== "linked";
                 if (tombstone && existing !== null && existing.deletedAt === null) {
-                    yield* (yield* DatabaseWriter).table("transactions").patch(existing._id, {
+                    yield* (yield* DatabaseWriter).table(transactionsTable).patch(existing._id, {
                         deletedAt: filing.now,
                         seq: filing.seq + filing.filed.written,
                     });
@@ -2766,17 +2765,16 @@ const fileTransactions = FunctionImpl.make(
 );
 
 const releasePull = FunctionImpl.make(
-    databaseSchema,
     spec,
     "releasePull",
     Effect.fn("Banking.releasePull")(function* releasePull({ id, lease }) {
         const reader = yield* DatabaseReader;
-        const row = yield* getById(reader.table("bankAccounts").get(id));
+        const row = yield* getById(reader.table(bankAccountsTable).get(id));
         if (row === null || row.pullLease?.token !== lease) {
             return null;
         }
         const again = row.pullAgain === true;
-        yield* (yield* DatabaseWriter).table("bankAccounts").patch(id, {
+        yield* (yield* DatabaseWriter).table(bankAccountsTable).patch(id, {
             pullAgain: undefined,
             pullLease: undefined,
         });
@@ -2788,12 +2786,11 @@ const releasePull = FunctionImpl.make(
 );
 
 const advanceCursor = FunctionImpl.make(
-    databaseSchema,
     spec,
     "advanceCursor",
     Effect.fn("Banking.advanceCursor")(function* advanceCursor({ from, historyComplete, id, lease, refreshedAt, to }) {
         const reader = yield* DatabaseReader;
-        const row = yield* getById(reader.table("bankAccounts").get(id));
+        const row = yield* getById(reader.table(bankAccountsTable).get(id));
         if (row === null || row.pullLease?.token !== lease || (row.cursor ?? null) !== from) {
             return false;
         }
@@ -2808,7 +2805,7 @@ const advanceCursor = FunctionImpl.make(
         if (refreshedAt !== null) {
             patch = { ...patch, transactionsAsOf: refreshedAt };
         }
-        yield* (yield* DatabaseWriter).table("bankAccounts").patch(id, patch);
+        yield* (yield* DatabaseWriter).table(bankAccountsTable).patch(id, patch);
         yield* anchorOpening(id);
         if (again) {
             yield* (yield* Scheduler).runAfter(Duration.zero, refs.internal.banking.pull, { id });
@@ -2818,26 +2815,24 @@ const advanceCursor = FunctionImpl.make(
 );
 
 const setStatus = FunctionImpl.make(
-    databaseSchema,
     spec,
     "setStatus",
     Effect.fn("Banking.setStatus")(function* setStatus({ id, status }) {
-        const row = yield* getById((yield* DatabaseReader).table("bankAccounts").get(id));
+        const row = yield* getById((yield* DatabaseReader).table(bankAccountsTable).get(id));
         if (row !== null) {
-            yield* (yield* DatabaseWriter).table("bankAccounts").patch(id, { status });
+            yield* (yield* DatabaseWriter).table(bankAccountsTable).patch(id, { status });
         }
         return null;
     }, Effect.orDie)
 );
 
 const saveAccountState = FunctionImpl.make(
-    databaseSchema,
     spec,
     "saveAccountState",
     Effect.fn("Banking.saveAccountState")(function* saveAccountState({ balance, balances, id, status }) {
-        const row = yield* getById((yield* DatabaseReader).table("bankAccounts").get(id));
+        const row = yield* getById((yield* DatabaseReader).table(bankAccountsTable).get(id));
         if (row !== null) {
-            yield* (yield* DatabaseWriter).table("bankAccounts").patch(id, {
+            yield* (yield* DatabaseWriter).table(bankAccountsTable).patch(id, {
                 balance: nextBalance(row.balance ?? null, balance, { balances, status }),
                 balances,
                 status,
@@ -2854,11 +2849,11 @@ const dropBankEntriesBatch = Effect.fn("Banking.dropBankEntriesBatch")(function*
     const reader = yield* DatabaseReader;
     const writer = yield* DatabaseWriter;
     const queued = yield* reader
-        .table("bankEntries")
+        .table(bankEntriesTable)
         .index("by_bankAccountId", (q) => q.eq("bankAccountId", bankAccountId))
         .take(PURGE_BATCH);
     for (const entry of queued) {
-        yield* writer.table("bankEntries").delete(entry._id);
+        yield* writer.table(bankEntriesTable).delete(entry._id);
     }
     if (queued.length >= PURGE_BATCH) {
         yield* (yield* Scheduler).runAfter(Duration.zero, refs.internal.banking.dropBankEntries, {
@@ -2868,7 +2863,6 @@ const dropBankEntriesBatch = Effect.fn("Banking.dropBankEntriesBatch")(function*
 });
 
 const dropBankEntries = FunctionImpl.make(
-    databaseSchema,
     spec,
     "dropBankEntries",
     Effect.fn("Banking.dropBankEntries")(function* dropBankEntries({ bankAccountId }) {
@@ -2878,13 +2872,12 @@ const dropBankEntries = FunctionImpl.make(
 );
 
 const removeAccount = FunctionImpl.make(
-    databaseSchema,
     spec,
     "removeAccount",
     Effect.fn("Banking.removeAccount")(function* removeAccount({ id }) {
-        const row = yield* getById((yield* DatabaseReader).table("bankAccounts").get(id));
+        const row = yield* getById((yield* DatabaseReader).table(bankAccountsTable).get(id));
         if (row !== null) {
-            yield* (yield* DatabaseWriter).table("bankAccounts").delete(id);
+            yield* (yield* DatabaseWriter).table(bankAccountsTable).delete(id);
         }
         yield* dropBankEntriesBatch(id);
         return null;
@@ -2894,17 +2887,16 @@ const removeAccount = FunctionImpl.make(
 // Check and removal commit together: a racing unlink of the last sibling sees this row gone and calls the provider.
 // Worst case is an extra call if a link lands between check and call, never a missed one.
 const detachAccount = FunctionImpl.make(
-    databaseSchema,
     spec,
     "detachAccount",
     Effect.fn("Banking.detachAccount")(function* detachAccount({ id }) {
         const reader = yield* DatabaseReader;
-        const row = yield* getById(reader.table("bankAccounts").get(id));
+        const row = yield* getById(reader.table(bankAccountsTable).get(id));
         if (row === null || row.connection === undefined) {
             return true;
         }
         const siblings = yield* reader
-            .table("bankAccounts")
+            .table(bankAccountsTable)
             .index("by_provider_and_connection", (q) =>
                 q.eq("provider", row.provider).eq("connection", row.connection ?? "")
             )
@@ -2913,14 +2905,13 @@ const detachAccount = FunctionImpl.make(
         if (!siblings.some((sibling) => sibling._id !== id && sibling.status !== "disconnected")) {
             return true;
         }
-        yield* (yield* DatabaseWriter).table("bankAccounts").delete(id);
+        yield* (yield* DatabaseWriter).table(bankAccountsTable).delete(id);
         yield* dropBankEntriesBatch(id);
         return false;
     }, Effect.orDie)
 );
 
 const onEvent = FunctionImpl.make(
-    databaseSchema,
     spec,
     "onEvent",
     Effect.fn("Banking.onEvent")(function* onEvent({ accountId, connection, kind, provider }) {
@@ -2928,11 +2919,13 @@ const onEvent = FunctionImpl.make(
         let rows: readonly (BankAccountsDoc | null)[] = [];
         if (accountId !== undefined) {
             rows = [
-                yield* getByIndex(reader.table("bankAccounts").get("by_provider_and_accountId", provider, accountId)),
+                yield* getByIndex(
+                    reader.table(bankAccountsTable).get("by_provider_and_accountId", provider, accountId)
+                ),
             ];
         } else if (connection !== undefined) {
             rows = yield* reader
-                .table("bankAccounts")
+                .table(bankAccountsTable)
                 .index("by_provider_and_connection", (q) => q.eq("provider", provider).eq("connection", connection))
                 .take(CONNECTION_ROWS);
         }
@@ -2950,7 +2943,6 @@ const onEvent = FunctionImpl.make(
 );
 
 const pull = FunctionImpl.make(
-    databaseSchema,
     spec,
     "pull",
     Effect.fn("Banking.pull")(
@@ -3036,7 +3028,6 @@ const pull = FunctionImpl.make(
 );
 
 const refreshAccount = FunctionImpl.make(
-    databaseSchema,
     spec,
     "refreshAccount",
     Effect.fn("Banking.refreshAccount")(
@@ -3105,7 +3096,6 @@ const refreshMirror = Effect.fn("Banking.refreshMirror")(function* refreshMirror
 });
 
 const requestBalance = FunctionImpl.make(
-    databaseSchema,
     spec,
     "requestBalance",
     Effect.fn("Banking.requestBalance")(
@@ -3160,13 +3150,12 @@ const requestBalance = FunctionImpl.make(
 );
 
 const lapsed = FunctionImpl.make(
-    databaseSchema,
     spec,
     "lapsed",
     Effect.fn("Banking.lapsed")(function* lapsed({ cursor }) {
         const ctx = yield* QueryCtx;
         const page = yield* (yield* DatabaseReader)
-            .table("bankAccounts")
+            .table(bankAccountsTable)
             .index("by_creation_time")
             .paginate({ cursor, numItems: LAPSED_SCAN });
         const configured = yield* configuredClients();
@@ -3188,7 +3177,6 @@ const lapsed = FunctionImpl.make(
 );
 
 const sweep = FunctionImpl.make(
-    databaseSchema,
     spec,
     "sweep",
     Effect.fn("Banking.sweep")(
@@ -3247,12 +3235,11 @@ const sweep = FunctionImpl.make(
 );
 
 const linkedUsers = FunctionImpl.make(
-    databaseSchema,
     spec,
     "linkedUsers",
     Effect.fn("Banking.linkedUsers")(function* linkedUsers({ cursor }) {
         const page = yield* (yield* DatabaseReader)
-            .table("bankAccounts")
+            .table(bankAccountsTable)
             .index("by_creation_time")
             .paginate({ cursor, numItems: LAPSED_SCAN });
         const linked = page.page.filter((row) => row.status !== "disconnected").map((row) => row.userId);
@@ -3263,7 +3250,6 @@ const linkedUsers = FunctionImpl.make(
 // Run once RevenueCat grants `banking`, before BANKING_ENTITLEMENT is set, so bank access is right in the app
 // from the flip. The sweep reads RevenueCat again itself before it cuts any link.
 const remirrorLinked = FunctionImpl.make(
-    databaseSchema,
     spec,
     "remirrorLinked",
     Effect.fn("Banking.remirrorLinked")(
@@ -3286,11 +3272,10 @@ const remirrorLinked = FunctionImpl.make(
 );
 
 const institutionFor = FunctionImpl.make(
-    databaseSchema,
     spec,
     "institutionFor",
     Effect.fn("Banking.institutionFor")(function* institutionFor({ id }) {
-        const row = yield* getById((yield* DatabaseReader).table("bankInstitutions").get(id));
+        const row = yield* getById((yield* DatabaseReader).table(bankInstitutionsTable).get(id));
         if (row === null) {
             return null;
         }
@@ -3309,43 +3294,40 @@ const institutionFor = FunctionImpl.make(
 );
 
 const countInstitutionUse = FunctionImpl.make(
-    databaseSchema,
     spec,
     "countInstitutionUse",
     Effect.fn("Banking.countInstitutionUse")(function* countInstitutionUse({ id }) {
-        const row = yield* getById((yield* DatabaseReader).table("bankInstitutions").get(id));
+        const row = yield* getById((yield* DatabaseReader).table(bankInstitutionsTable).get(id));
         if (row !== null) {
-            yield* (yield* DatabaseWriter).table("bankInstitutions").patch(id, { popularity: row.popularity + 1 });
+            yield* (yield* DatabaseWriter).table(bankInstitutionsTable).patch(id, { popularity: row.popularity + 1 });
         }
         return null;
     }, Effect.orDie)
 );
 
 const beginInstitutionSync = FunctionImpl.make(
-    databaseSchema,
     spec,
     "beginInstitutionSync",
     Effect.fn("Banking.beginInstitutionSync")(function* beginInstitutionSync({ provider, seenAt }) {
         const reader = yield* DatabaseReader;
-        const existing = yield* getByIndex(reader.table("bankInstitutionSyncs").get("by_provider", provider));
+        const existing = yield* getByIndex(reader.table(bankInstitutionSyncsTable).get("by_provider", provider));
         if (existing !== null && existing.seenAt >= seenAt) {
             return false;
         }
         const writer = yield* DatabaseWriter;
         yield* existing === null
-            ? writer.table("bankInstitutionSyncs").insert({ provider, seenAt })
-            : writer.table("bankInstitutionSyncs").patch(existing._id, { seenAt });
+            ? writer.table(bankInstitutionSyncsTable).insert({ provider, seenAt })
+            : writer.table(bankInstitutionSyncsTable).patch(existing._id, { seenAt });
         return true;
     }, Effect.orDie)
 );
 
 const saveInstitutions = FunctionImpl.make(
-    databaseSchema,
     spec,
     "saveInstitutions",
     Effect.fn("Banking.saveInstitutions")(function* saveInstitutions({ institutions, provider, seenAt }) {
         const reader = yield* DatabaseReader;
-        const generation = yield* getByIndex(reader.table("bankInstitutionSyncs").get("by_provider", provider));
+        const generation = yield* getByIndex(reader.table(bankInstitutionSyncsTable).get("by_provider", provider));
         if (generation !== null && generation.seenAt > seenAt) {
             return false;
         }
@@ -3353,11 +3335,11 @@ const saveInstitutions = FunctionImpl.make(
         for (const institution of institutions) {
             const existing = yield* getByIndex(
                 reader
-                    .table("bankInstitutions")
+                    .table(bankInstitutionsTable)
                     .get("by_provider_and_externalId_and_country", provider, institution.id, institution.country)
             );
             if (existing === null) {
-                yield* writer.table("bankInstitutions").insert({
+                yield* writer.table(bankInstitutionsTable).insert({
                     catchAll: institution.catchAll,
                     country: institution.country,
                     externalId: institution.id,
@@ -3374,7 +3356,7 @@ const saveInstitutions = FunctionImpl.make(
             if (existing.seenAt > seenAt) {
                 continue;
             }
-            yield* writer.table("bankInstitutions").patch(existing._id, {
+            yield* writer.table(bankInstitutionsTable).patch(existing._id, {
                 catchAll: institution.catchAll,
                 country: institution.country,
                 logo: institution.logo,
@@ -3388,37 +3370,35 @@ const saveInstitutions = FunctionImpl.make(
 );
 
 const retireInstitutions = FunctionImpl.make(
-    databaseSchema,
     spec,
     "retireInstitutions",
     Effect.fn("Banking.retireInstitutions")(function* retireInstitutions({ cursor, provider, seenAt }) {
         const reader = yield* DatabaseReader;
-        const generation = yield* getByIndex(reader.table("bankInstitutionSyncs").get("by_provider", provider));
+        const generation = yield* getByIndex(reader.table(bankInstitutionSyncsTable).get("by_provider", provider));
         if (generation !== null && generation.seenAt > seenAt) {
             return null;
         }
         const writer = yield* DatabaseWriter;
         const page = yield* reader
-            .table("bankInstitutions")
+            .table(bankInstitutionsTable)
             .index("by_provider_and_retired_and_seenAt", (q) =>
                 q.eq("provider", provider).eq("retired", false).lt("seenAt", seenAt)
             )
             .paginate({ cursor, numItems: INSTITUTION_PAGE });
         for (const row of page.page) {
-            yield* writer.table("bankInstitutions").patch(row._id, { retired: true });
+            yield* writer.table(bankInstitutionsTable).patch(row._id, { retired: true });
         }
         return page.isDone ? null : page.continueCursor;
     }, Effect.orDie)
 );
 
 const institutionLogo = FunctionImpl.make(
-    databaseSchema,
     spec,
     "institutionLogo",
     Effect.fn("Banking.institutionLogo")(function* institutionLogo({ externalId, provider }) {
         const row = yield* getByIndex(
             (yield* DatabaseReader)
-                .table("bankInstitutionLogos")
+                .table(bankInstitutionLogosTable)
                 .get("by_provider_and_externalId", provider, externalId)
         );
         return row === null ? null : { contentType: row.contentType, data: row.data };
@@ -3426,7 +3406,6 @@ const institutionLogo = FunctionImpl.make(
 );
 
 const institutionLogoHashes = FunctionImpl.make(
-    databaseSchema,
     spec,
     "institutionLogoHashes",
     Effect.fn("Banking.institutionLogoHashes")(function* institutionLogoHashes({ externalIds, provider }) {
@@ -3434,7 +3413,7 @@ const institutionLogoHashes = FunctionImpl.make(
         const stored: { externalId: string; hash: string }[] = [];
         for (const externalId of externalIds) {
             const row = yield* getByIndex(
-                reader.table("bankInstitutionLogos").get("by_provider_and_externalId", provider, externalId)
+                reader.table(bankInstitutionLogosTable).get("by_provider_and_externalId", provider, externalId)
             );
             if (row !== null) {
                 stored.push({ externalId, hash: row.hash });
@@ -3445,35 +3424,33 @@ const institutionLogoHashes = FunctionImpl.make(
 );
 
 const saveInstitutionLogos = FunctionImpl.make(
-    databaseSchema,
     spec,
     "saveInstitutionLogos",
     Effect.fn("Banking.saveInstitutionLogos")(function* saveInstitutionLogos({ logos, provider, seenAt }) {
         const reader = yield* DatabaseReader;
-        const generation = yield* getByIndex(reader.table("bankInstitutionSyncs").get("by_provider", provider));
+        const generation = yield* getByIndex(reader.table(bankInstitutionSyncsTable).get("by_provider", provider));
         if (generation !== null && generation.seenAt > seenAt) {
             return false;
         }
         const writer = yield* DatabaseWriter;
         for (const logo of logos) {
             const existing = yield* getByIndex(
-                reader.table("bankInstitutionLogos").get("by_provider_and_externalId", provider, logo.externalId)
+                reader.table(bankInstitutionLogosTable).get("by_provider_and_externalId", provider, logo.externalId)
             );
             if (existing === null) {
-                yield* writer.table("bankInstitutionLogos").insert({ ...logo, provider });
+                yield* writer.table(bankInstitutionLogosTable).insert({ ...logo, provider });
                 continue;
             }
             if (existing.hash === logo.hash) {
                 continue;
             }
-            yield* writer.table("bankInstitutionLogos").patch(existing._id, logo);
+            yield* writer.table(bankInstitutionLogosTable).patch(existing._id, logo);
         }
         return true;
     }, Effect.orDie)
 );
 
 const syncInstitutions = FunctionImpl.make(
-    databaseSchema,
     spec,
     "syncInstitutions",
     Effect.fn("Banking.syncInstitutions")(
@@ -3569,7 +3546,6 @@ const bankSyncPool = new Workpool(components.bankSyncPool, {
 
 // Deploys queue the sync so the CLI does not hold a request open past the proxy's timeout.
 const queueInstitutionSync = FunctionImpl.make(
-    databaseSchema,
     spec,
     "queueInstitutionSync",
     Effect.fn("Banking.queueInstitutionSync")(function* queueInstitutionSync() {
@@ -3581,7 +3557,7 @@ const queueInstitutionSync = FunctionImpl.make(
     }, Effect.orDie)
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
     Layer.provide(
         Layer.mergeAll(overview, overviewV2, refreshBalances, cardPayments, confirmCardPayment, dismissCardPayment)
     ),

@@ -1,4 +1,3 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import * as Clock from "effect/Clock";
 import * as Console from "effect/Console";
 import * as Duration from "effect/Duration";
@@ -8,7 +7,7 @@ import * as Option from "effect/Option";
 
 import type { Id } from "./_generated/id";
 import refs from "./_generated/refs";
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl, GroupImpl } from "./_generated/server";
 import {
     DatabaseReader,
     DatabaseWriter,
@@ -18,6 +17,11 @@ import {
     QueryRunner,
     Scheduler,
 } from "./_generated/services";
+import inboundWritesTable from "./_generated/tables/inboundWrites";
+import webhookDeliveriesTable from "./_generated/tables/webhookDeliveries";
+import webhookEndpointsTable from "./_generated/tables/webhookEndpoints";
+import webhookEventsTable from "./_generated/tables/webhookEvents";
+import webhookTokensTable from "./_generated/tables/webhookTokens";
 import { WEBHOOKS_EFFECTIVE_AT_MS } from "./legal";
 import { requireUserId } from "./lib/auth";
 import { dieAsConvexError } from "./lib/convexError";
@@ -67,14 +71,14 @@ const accountDeleting = (userId: string) =>
 
 const endpointById = Effect.fn("Webhooks.endpointById")(function* endpointById(endpointId: Id<"webhookEndpoints">) {
     return yield* (yield* DatabaseReader)
-        .table("webhookEndpoints")
+        .table(webhookEndpointsTable)
         .get(endpointId)
         .pipe(Effect.catchTags({ GetByIdFailure: () => Effect.succeed(null) }));
 });
 
 const deliveryById = Effect.fn("Webhooks.deliveryById")(function* deliveryById(deliveryId: Id<"webhookDeliveries">) {
     return yield* (yield* DatabaseReader)
-        .table("webhookDeliveries")
+        .table(webhookDeliveriesTable)
         .get(deliveryId)
         .pipe(Effect.catchTags({ GetByIdFailure: () => Effect.succeed(null) }));
 });
@@ -84,26 +88,26 @@ const dropDelivery = Effect.fn("Webhooks.dropDelivery")(function* dropDelivery(d
     readonly eventRef: Id<"webhookEvents">;
 }) {
     const writer = yield* DatabaseWriter;
-    yield* writer.table("webhookDeliveries").delete(delivery._id);
+    yield* writer.table(webhookDeliveriesTable).delete(delivery._id);
     const sibling = yield* (yield* DatabaseReader)
-        .table("webhookDeliveries")
+        .table(webhookDeliveriesTable)
         .index("by_eventRef", (q) => q.eq("eventRef", delivery.eventRef))
         .first();
     if (Option.isNone(sibling)) {
-        yield* writer.table("webhookEvents").delete(delivery.eventRef);
+        yield* writer.table(webhookEventsTable).delete(delivery.eventRef);
     }
 });
 
 const userTokens = Effect.fn("Webhooks.userTokens")(function* userTokens(userId: string) {
     return yield* (yield* DatabaseReader)
-        .table("webhookTokens")
+        .table(webhookTokensTable)
         .index("by_userId", (q) => q.eq("userId", userId))
         .collect();
 });
 
 const userEndpoints = Effect.fn("Webhooks.userEndpoints")(function* userEndpoints(userId: string) {
     return yield* (yield* DatabaseReader)
-        .table("webhookEndpoints")
+        .table(webhookEndpointsTable)
         .index("by_userId", (q) => q.eq("userId", userId))
         .collect();
 });
@@ -117,7 +121,6 @@ const ownEndpoint = Effect.fn("Webhooks.ownEndpoint")(function* ownEndpoint(
 });
 
 const webhookStatus = FunctionImpl.make(
-    databaseSchema,
     spec,
     "status",
     Effect.fn("Webhooks.status")(
@@ -146,7 +149,6 @@ const webhookStatus = FunctionImpl.make(
 );
 
 const setInboundToken = FunctionImpl.make(
-    databaseSchema,
     spec,
     "setInboundToken",
     Effect.fn("Webhooks.setInboundToken")(
@@ -157,7 +159,7 @@ const setInboundToken = FunctionImpl.make(
             }
             const tokenHash = yield* sha256Hex(token);
             const taken = yield* (yield* DatabaseReader)
-                .table("webhookTokens")
+                .table(webhookTokensTable)
                 .index("by_tokenHash", (q) => q.eq("tokenHash", tokenHash))
                 .first();
             if (Option.isSome(taken) && taken.value.userId !== userId) {
@@ -165,9 +167,9 @@ const setInboundToken = FunctionImpl.make(
             }
             const writer = yield* DatabaseWriter;
             for (const old of yield* userTokens(userId)) {
-                yield* writer.table("webhookTokens").delete(old._id);
+                yield* writer.table(webhookTokensTable).delete(old._id);
             }
-            yield* writer.table("webhookTokens").insert({
+            yield* writer.table(webhookTokensTable).insert({
                 createdAt: yield* Clock.currentTimeMillis,
                 hint: token.slice(-HINT_LENGTH),
                 tokenHash,
@@ -181,7 +183,6 @@ const setInboundToken = FunctionImpl.make(
 );
 
 const revokeInboundToken = FunctionImpl.make(
-    databaseSchema,
     spec,
     "revokeInboundToken",
     Effect.fn("Webhooks.revokeInboundToken")(
@@ -189,7 +190,7 @@ const revokeInboundToken = FunctionImpl.make(
             const userId = yield* requireUserId(yield* MutationCtx);
             const writer = yield* DatabaseWriter;
             for (const old of yield* userTokens(userId)) {
-                yield* writer.table("webhookTokens").delete(old._id);
+                yield* writer.table(webhookTokensTable).delete(old._id);
             }
             return null;
         },
@@ -199,7 +200,6 @@ const revokeInboundToken = FunctionImpl.make(
 );
 
 const addEndpoint = FunctionImpl.make(
-    databaseSchema,
     spec,
     "addEndpoint",
     Effect.fn("Webhooks.addEndpoint")(
@@ -218,7 +218,7 @@ const addEndpoint = FunctionImpl.make(
             if ((yield* userEndpoints(userId)).length >= MAX_ENDPOINTS) {
                 return { kind: "tooMany" as const };
             }
-            const endpointId = yield* (yield* DatabaseWriter).table("webhookEndpoints").insert({
+            const endpointId = yield* (yield* DatabaseWriter).table(webhookEndpointsTable).insert({
                 createdAt: yield* Clock.currentTimeMillis,
                 failures: 0,
                 secret: args.secret,
@@ -233,7 +233,6 @@ const addEndpoint = FunctionImpl.make(
 );
 
 const removeEndpoint = FunctionImpl.make(
-    databaseSchema,
     spec,
     "removeEndpoint",
     Effect.fn("Webhooks.removeEndpoint")(
@@ -241,7 +240,7 @@ const removeEndpoint = FunctionImpl.make(
             const userId = yield* requireUserId(yield* MutationCtx);
             const endpoint = yield* ownEndpoint(userId, endpointId);
             if (endpoint !== null) {
-                yield* (yield* DatabaseWriter).table("webhookEndpoints").delete(endpointId);
+                yield* (yield* DatabaseWriter).table(webhookEndpointsTable).delete(endpointId);
             }
             return null;
         },
@@ -251,7 +250,6 @@ const removeEndpoint = FunctionImpl.make(
 );
 
 const setEndpointSecret = FunctionImpl.make(
-    databaseSchema,
     spec,
     "setEndpointSecret",
     Effect.fn("Webhooks.setEndpointSecret")(
@@ -261,7 +259,7 @@ const setEndpointSecret = FunctionImpl.make(
             if (endpoint === null) {
                 return false;
             }
-            yield* (yield* DatabaseWriter).table("webhookEndpoints").patch(endpointId, { secret });
+            yield* (yield* DatabaseWriter).table(webhookEndpointsTable).patch(endpointId, { secret });
             return true;
         },
         Effect.catchTags(refusals),
@@ -270,7 +268,6 @@ const setEndpointSecret = FunctionImpl.make(
 );
 
 const testEndpoint = FunctionImpl.make(
-    databaseSchema,
     spec,
     "testEndpoint",
     Effect.fn("Webhooks.testEndpoint")(
@@ -286,7 +283,7 @@ const testEndpoint = FunctionImpl.make(
             }
             const live = { ...endpoint, disabledAt: undefined, failures: 0, testedAt: now };
             yield* (yield* DatabaseWriter)
-                .table("webhookEndpoints")
+                .table(webhookEndpointsTable)
                 .patch(endpointId, { disabledAt: undefined, failures: 0, testedAt: now });
             yield* queueEvent([live], { createdAt: isoAt(now), data: {}, id: `evt_ping_${now}`, type: "ping" }, now);
             yield* wakePump(Duration.zero);
@@ -298,7 +295,6 @@ const testEndpoint = FunctionImpl.make(
 );
 
 const inbox = FunctionImpl.make(
-    databaseSchema,
     spec,
     "inbox",
     Effect.fn("Webhooks.inbox")(
@@ -306,7 +302,7 @@ const inbox = FunctionImpl.make(
             const ctx = yield* QueryCtx;
             const userId = yield* requireUserId(ctx);
             const rows = yield* (yield* DatabaseReader)
-                .table("inboundWrites")
+                .table(inboundWritesTable)
                 .index("by_userId", (q) => q.eq("userId", userId))
                 .take(MAX_INBOX);
             return rows.map(({ _id, receivedAt, write }) => ({ id: _id, receivedAt, write }));
@@ -317,7 +313,6 @@ const inbox = FunctionImpl.make(
 );
 
 const ackInbox = FunctionImpl.make(
-    databaseSchema,
     spec,
     "ackInbox",
     Effect.fn("Webhooks.ackInbox")(
@@ -327,11 +322,11 @@ const ackInbox = FunctionImpl.make(
             const writer = yield* DatabaseWriter;
             for (const id of ids) {
                 const row = yield* reader
-                    .table("inboundWrites")
+                    .table(inboundWritesTable)
                     .get(id)
                     .pipe(Effect.catchTags({ GetByIdFailure: () => Effect.succeed(null) }));
                 if (row?.userId === userId) {
-                    yield* writer.table("inboundWrites").delete(id);
+                    yield* writer.table(inboundWritesTable).delete(id);
                 }
             }
             return null;
@@ -342,13 +337,12 @@ const ackInbox = FunctionImpl.make(
 );
 
 const receive = FunctionImpl.make(
-    databaseSchema,
     spec,
     "receive",
     Effect.fn("Webhooks.receive")(function* receive({ tokenHash, write }) {
         const reader = yield* DatabaseReader;
         const found = yield* reader
-            .table("webhookTokens")
+            .table(webhookTokensTable)
             .index("by_tokenHash", (q) => q.eq("tokenHash", tokenHash))
             .first();
         if (Option.isNone(found)) {
@@ -360,7 +354,7 @@ const receive = FunctionImpl.make(
             return { kind: "refused" as const };
         }
         const queued = yield* reader
-            .table("inboundWrites")
+            .table(inboundWritesTable)
             .index("by_userId", (q) => q.eq("userId", token.userId))
             .take(MAX_INBOX);
         if (queued.length >= MAX_INBOX) {
@@ -368,14 +362,13 @@ const receive = FunctionImpl.make(
         }
         const now = yield* Clock.currentTimeMillis;
         const writer = yield* DatabaseWriter;
-        yield* writer.table("webhookTokens").patch(token._id, { lastUsedAt: now });
-        const id = yield* writer.table("inboundWrites").insert({ receivedAt: now, userId: token.userId, write });
+        yield* writer.table(webhookTokensTable).patch(token._id, { lastUsedAt: now });
+        const id = yield* writer.table(inboundWritesTable).insert({ receivedAt: now, userId: token.userId, write });
         return { id, kind: "queued" as const };
     }, Effect.orDie)
 );
 
 const pump = FunctionImpl.make(
-    databaseSchema,
     spec,
     "pump",
     Effect.fn("Webhooks.pump")(function* pump() {
@@ -384,7 +377,7 @@ const pump = FunctionImpl.make(
         }
         const now = yield* Clock.currentTimeMillis;
         const due = yield* (yield* DatabaseReader)
-            .table("webhookDeliveries")
+            .table(webhookDeliveriesTable)
             .index("by_dueAt", (q) => q.lte("dueAt", now))
             .take(PUMP_BATCH);
         const writer = yield* DatabaseWriter;
@@ -414,7 +407,7 @@ const pump = FunctionImpl.make(
                 continue;
             }
             const attempt = row.attempt + 1;
-            yield* writer.table("webhookDeliveries").patch(row._id, { attempt, dueAt: now + CLAIM_MS });
+            yield* writer.table(webhookDeliveriesTable).patch(row._id, { attempt, dueAt: now + CLAIM_MS });
             yield* scheduler.runAfter(Duration.zero, refs.internal.webhooks.deliver, { attempt, deliveryId: row._id });
         }
         if (due.length === PUMP_BATCH) {
@@ -425,7 +418,6 @@ const pump = FunctionImpl.make(
 );
 
 const delivery = FunctionImpl.make(
-    databaseSchema,
     spec,
     "delivery",
     Effect.fn("Webhooks.delivery")(function* delivery({ attempt, deliveryId }) {
@@ -435,7 +427,7 @@ const delivery = FunctionImpl.make(
         }
         const endpoint = yield* endpointById(row.endpointId);
         const event = yield* (yield* DatabaseReader)
-            .table("webhookEvents")
+            .table(webhookEventsTable)
             .get(row.eventRef)
             .pipe(Effect.catchTags({ GetByIdFailure: () => Effect.succeed(null) }));
         if (endpoint === null || endpoint.disabledAt !== undefined || event === null) {
@@ -456,7 +448,6 @@ const delivery = FunctionImpl.make(
 );
 
 const settleDelivery = FunctionImpl.make(
-    databaseSchema,
     spec,
     "settleDelivery",
     Effect.fn("Webhooks.settleDelivery")(function* settleDelivery({ attempt, deliveryId, status }) {
@@ -473,13 +464,13 @@ const settleDelivery = FunctionImpl.make(
         const now = yield* Clock.currentTimeMillis;
         const lastDelivery = { at: now, status };
         if (isOk(status)) {
-            yield* writer.table("webhookEndpoints").patch(endpoint._id, { failures: 0, lastDelivery });
+            yield* writer.table(webhookEndpointsTable).patch(endpoint._id, { failures: 0, lastDelivery });
             yield* dropDelivery(row);
             return null;
         }
         const failures = endpoint.failures + 1;
         const disabled = failures >= MAX_FAILURES;
-        yield* writer.table("webhookEndpoints").patch(endpoint._id, {
+        yield* writer.table(webhookEndpointsTable).patch(endpoint._id, {
             ...(disabled && { disabledAt: now }),
             failures,
             lastDelivery,
@@ -489,7 +480,7 @@ const settleDelivery = FunctionImpl.make(
             yield* dropDelivery(row);
             return null;
         }
-        yield* writer.table("webhookDeliveries").patch(deliveryId, { dueAt: now + wait });
+        yield* writer.table(webhookDeliveriesTable).patch(deliveryId, { dueAt: now + wait });
         yield* wakePump(Duration.millis(wait));
         return null;
     }, Effect.orDie)
@@ -498,7 +489,6 @@ const settleDelivery = FunctionImpl.make(
 const post = (url: string, init: Parameters<typeof fetch>[1]) => fetch(url, init);
 
 const deliver = FunctionImpl.make(
-    databaseSchema,
     spec,
     "deliver",
     Effect.fn("Webhooks.deliver")(
@@ -535,7 +525,7 @@ const deliver = FunctionImpl.make(
     )
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
     Layer.provide(webhookStatus),
     Layer.provide(setInboundToken),
     Layer.provide(revokeInboundToken),

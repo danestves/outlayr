@@ -1,4 +1,3 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import { USD_PEGGED_CODES } from "@outlayr/money/currency";
 import type { UsdPeggedCode } from "@outlayr/money/currency";
 import { utcDateString } from "@outlayr/money/dates";
@@ -10,7 +9,7 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 
 import refs from "./_generated/refs";
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl, GroupImpl } from "./_generated/server";
 import { MutationRunner } from "./_generated/services";
 import { bestMerchantBid, requestSellAds } from "./binance";
 import type { BinanceError } from "./binance";
@@ -47,7 +46,6 @@ const upsertCoinRate = Effect.fn("Binance.upsertCoinRate")(function* upsertCoinR
 });
 
 const fetchRates = FunctionImpl.make(
-    databaseSchema,
     spec,
     "fetchRates",
     Effect.fn("Binance.fetchRates")(function* fetchRates() {
@@ -59,4 +57,4 @@ const fetchRates = FunctionImpl.make(
     }, Effect.orDie)
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(Layer.provide(fetchRates), GroupImpl.finalize);
+export default GroupImpl.make(spec).pipe(Layer.provide(fetchRates), GroupImpl.finalize);

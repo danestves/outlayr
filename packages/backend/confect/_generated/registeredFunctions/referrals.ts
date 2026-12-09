@@ -1,11 +1,19 @@
 import { ConvexFunctionDefinitions, RegisteredConvexFunction, type RegisteredFunctions } from "@confect/server";
-import databaseSchema from "../schema";
+import tableNames from "../tableNames";
 import groupLayer from "../../referrals.impl";
 
 const forward = <Ctx, Args, Returns>(handler: (ctx: Ctx, args: Args) => Promise<Returns>) => (ctx: Ctx, args: Args) => handler(ctx, args);
 
-const definitions = ConvexFunctionDefinitions.buildForGroup<typeof import("../../referrals.spec")["default"]>(databaseSchema, groupLayer);
+const definitions = ConvexFunctionDefinitions.buildForGroup<typeof import("../../referrals.spec")["default"]>(tableNames, groupLayer);
 
+/**
+ * Registration tree consumed by the generated Convex entry point. Implement
+ * handlers with `FunctionImpl.make` from `confect/_generated/server`. To invoke
+ * a function, pass a leaf from `confect/_generated/refs` to a client or runner
+ * rather than importing this tree.
+ *
+ * @internal
+ */
 export default {
 ["inviter"]: RegisteredConvexFunction.register({ ...definitions["inviter"], handler: forward(definitions["inviter"].handler) }),
 ["ensureCode"]: RegisteredConvexFunction.register({ ...definitions["ensureCode"], handler: forward(definitions["ensureCode"].handler) }),
@@ -20,4 +28,4 @@ export default {
 ["sweepGrants"]: RegisteredConvexFunction.register({ ...definitions["sweepGrants"], handler: forward(definitions["sweepGrants"].handler) }),
 ["rewardPaidFriends"]: RegisteredConvexFunction.register({ ...definitions["rewardPaidFriends"], handler: forward(definitions["rewardPaidFriends"].handler) }),
 ["creditBanked"]: RegisteredConvexFunction.register({ ...definitions["creditBanked"], handler: forward(definitions["creditBanked"].handler) }),
-} as RegisteredFunctions.RegisteredFunctionsForGroupSpec<typeof import("../../referrals.spec")["default"]>;
+} as RegisteredFunctions.FromGroupSpec<typeof import("../../referrals.spec")["default"]>;

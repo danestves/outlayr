@@ -1,4 +1,3 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import { decimalsFor, isPickableCurrency } from "@outlayr/money/currency";
 import { deletionPlan } from "@outlayr/money/entry-deletion";
 import { entryRow } from "@outlayr/money/entry-row";
@@ -15,8 +14,18 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 
 import type { AccountsDoc, CategoriesDoc, TagsDoc, TransactionTagsDoc, TransactionsDoc } from "./_generated/docs";
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl, GroupImpl } from "./_generated/server";
 import { DatabaseReader, DatabaseWriter, MutationCtx } from "./_generated/services";
+import accountsTable from "./_generated/tables/accounts";
+import categoriesTable from "./_generated/tables/categories";
+import installmentAllocationsTable from "./_generated/tables/installmentAllocations";
+import installmentPlansTable from "./_generated/tables/installmentPlans";
+import installmentsTable from "./_generated/tables/installments";
+import outsidePaymentsTable from "./_generated/tables/outsidePayments";
+import tagsTable from "./_generated/tables/tags";
+import transactionsTable from "./_generated/tables/transactions";
+import transactionTagsTable from "./_generated/tables/transactionTags";
+import transfersTable from "./_generated/tables/transfers";
 import { scheduleBudgetAlertCheck } from "./lib/budgetAlerts";
 import { dieAsConvexError } from "./lib/convexError";
 import { scheduleCellRefresh } from "./lib/ledgerCells";
@@ -67,7 +76,7 @@ const filedBefore = Effect.fn("McpEntries.filedBefore")(function* filedBefore(
     const reader = yield* DatabaseReader;
     // ponytail: merchant memory reads the newest 500 rows; add a by_user_and_note index if that misses old merchants.
     const recent = yield* reader
-        .table("transactions")
+        .table(transactionsTable)
         .index("by_user_and_seq", (q) => q.eq("userId", userId), "desc")
         .take(MEMORY_WINDOW);
     const newest = recent
@@ -86,7 +95,7 @@ const filedBefore = Effect.fn("McpEntries.filedBefore")(function* filedBefore(
 const newestRowOffset = Effect.fn("McpEntries.newestRowOffset")(function* newestRowOffset(userId: string) {
     const reader = yield* DatabaseReader;
     const latest = yield* reader
-        .table("transactions")
+        .table(transactionsTable)
         .index("by_user_and_seq", (q) => q.eq("userId", userId), "desc")
         .first();
     return fixedOffset(Option.match(latest, { onNone: () => 0, onSome: (row) => utcOffsetOf(row.day) }));
@@ -250,7 +259,7 @@ const writeTags = Effect.fn("McpEntries.writeTags")(function* writeTags(
     let next = start;
     for (const tag of tags) {
         if (tag.created) {
-            yield* writer.table("tags").insert({
+            yield* writer.table(tagsTable).insert({
                 color: null,
                 deletedAt: null,
                 deviceId: MCP_DEVICE_ID,
@@ -265,7 +274,7 @@ const writeTags = Effect.fn("McpEntries.writeTags")(function* writeTags(
         }
     }
     for (const tag of tags) {
-        yield* writer.table("transactionTags").insert({
+        yield* writer.table(transactionTagsTable).insert({
             deletedAt: null,
             deviceId: MCP_DEVICE_ID,
             localId: SecureRandom.uuidV4Unsafe(),
@@ -288,28 +297,28 @@ const entryTagNames = Effect.fn("McpEntries.entryTagNames")(function* entryTagNa
 ) {
     const reader = yield* DatabaseReader;
     const links: readonly TransactionTagsDoc[] = yield* reader
-        .table("transactionTags")
+        .table(transactionTagsTable)
         .index("by_user_and_transactionId", (q) => q.eq("userId", userId).eq("transactionId", entryId))
         .collect();
     return linkedTagNames(tags, links);
 });
 
-const listTags = FunctionImpl.make(databaseSchema, spec, "listTags", ({ user }) =>
+const listTags = FunctionImpl.make(spec, "listTags", ({ user }) =>
     Effect.gen(function* listTagsOf() {
         const reader = yield* DatabaseReader;
         const { userId } = user;
         const [tags, links, transactions] = yield* Effect.all(
             [
                 reader
-                    .table("tags")
+                    .table(tagsTable)
                     .index("by_user_and_seq", (q) => q.eq("userId", userId))
                     .collect(),
                 reader
-                    .table("transactionTags")
+                    .table(transactionTagsTable)
                     .index("by_user_and_seq", (q) => q.eq("userId", userId))
                     .collect(),
                 reader
-                    .table("transactions")
+                    .table(transactionsTable)
                     .index("by_user_and_deletedAt_and_date", (q) => q.eq("userId", userId).eq("deletedAt", null))
                     .collect(),
             ],
@@ -352,7 +361,6 @@ const entryAmount = Effect.fn("McpEntries.entryAmount")(function* entryAmount(ra
 });
 
 const logEntry = FunctionImpl.make(
-    databaseSchema,
     spec,
     "logEntry",
     Effect.fn("McpEntries.logEntry")(
@@ -379,15 +387,15 @@ const logEntry = FunctionImpl.make(
             const [categoryRows, accountRows, tagRows] = yield* Effect.all(
                 [
                     reader
-                        .table("categories")
+                        .table(categoriesTable)
                         .index("by_user_and_seq", (q) => q.eq("userId", userId))
                         .collect(),
                     reader
-                        .table("accounts")
+                        .table(accountsTable)
                         .index("by_user_and_seq", (q) => q.eq("userId", userId))
                         .collect(),
                     reader
-                        .table("tags")
+                        .table(tagsTable)
                         .index("by_user_and_seq", (q) => q.eq("userId", userId))
                         .collect(),
                 ],
@@ -400,7 +408,7 @@ const logEntry = FunctionImpl.make(
             const { idempotencyKey } = args;
             const localId = idempotencyKey ? yield* keyedLocalId(userId, idempotencyKey) : SecureRandom.uuidV4Unsafe();
             const logged = yield* reader
-                .table("transactions")
+                .table(transactionsTable)
                 .get("by_user_and_localId", userId, localId)
                 .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
             if (logged) {
@@ -483,7 +491,7 @@ const logEntry = FunctionImpl.make(
                     now: DateTime.toDate(DateTime.makeUnsafe(now)),
                 }
             );
-            yield* writer.table("transactions").insert({
+            yield* writer.table(transactionsTable).insert({
                 accountId: row.accountId,
                 amount: row.amount,
                 amountUsd: row.amountUsd,
@@ -628,11 +636,11 @@ const linkedRowRefusal = Effect.fn("McpEntries.linkedRowRefusal")(function* link
     const [fees, plans] = yield* Effect.all(
         [
             reader
-                .table("transactions")
+                .table(transactionsTable)
                 .index("by_user_and_feeForId", (q) => q.eq("userId", userId).eq("feeForId", row.localId))
                 .collect(),
             reader
-                .table("installmentPlans")
+                .table(installmentPlansTable)
                 .index("by_user_and_transactionId", (q) => q.eq("userId", userId).eq("transactionId", row.localId))
                 .collect(),
         ],
@@ -720,11 +728,11 @@ const resolveEntryEdit = Effect.fn("McpEntries.resolveEntryEdit")(function* reso
     const [categoryRows, accountRows] = yield* Effect.all(
         [
             reader
-                .table("categories")
+                .table(categoriesTable)
                 .index("by_user_and_seq", (q) => q.eq("userId", userId))
                 .collect(),
             reader
-                .table("accounts")
+                .table(accountsTable)
                 .index("by_user_and_seq", (q) => q.eq("userId", userId))
                 .collect(),
         ],
@@ -799,7 +807,6 @@ const entryPatch = (row: TransactionsDoc, edit: EntryEdit, frozen: FrozenEdit | 
 });
 
 const updateEntry = FunctionImpl.make(
-    databaseSchema,
     spec,
     "updateEntry",
     Effect.fn("McpEntries.updateEntry")(
@@ -809,7 +816,7 @@ const updateEntry = FunctionImpl.make(
             const reader = yield* DatabaseReader;
             const writer = yield* DatabaseWriter;
             const row = yield* reader
-                .table("transactions")
+                .table(transactionsTable)
                 .get("by_user_and_localId", userId, args.entryId)
                 .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
             if (!row) {
@@ -823,7 +830,7 @@ const updateEntry = FunctionImpl.make(
             const offsetAt = (yield* storedZone(userId)) ?? (yield* newestRowOffset(userId));
             const edit = yield* resolveEntryEdit(row, args, userId, now, offsetAt);
             const tagRows = yield* reader
-                .table("tags")
+                .table(tagsTable)
                 .index("by_user_and_seq", (q) => q.eq("userId", userId))
                 .collect();
             const tags = yield* entryTagNames(userId, row.localId, tagRows);
@@ -862,7 +869,7 @@ const updateEntry = FunctionImpl.make(
                 };
             }
             const counter = yield* seqCounter(userId);
-            yield* writer.table("transactions").patch(row._id, entryPatch(row, edit, frozen, counter.nextSeq, now));
+            yield* writer.table(transactionsTable).patch(row._id, entryPatch(row, edit, frozen, counter.nextSeq, now));
             yield* counter.advanceTo(counter.nextSeq + 1);
             yield* scheduleCellRefresh(userId, counter.cells, [row.date, edit.date]);
             yield* scheduleBudgetAlertCheck(userId);
@@ -885,27 +892,27 @@ const entryDeletionBooks = Effect.fn("McpEntries.deletionBooks")(function* entry
         yield* Effect.all(
             [
                 reader
-                    .table("transactions")
+                    .table(transactionsTable)
                     .index("by_user_and_seq", (q) => q.eq("userId", userId))
                     .collect(),
                 reader
-                    .table("transfers")
+                    .table(transfersTable)
                     .index("by_user_and_seq", (q) => q.eq("userId", userId))
                     .collect(),
                 reader
-                    .table("installmentPlans")
+                    .table(installmentPlansTable)
                     .index("by_user_and_seq", (q) => q.eq("userId", userId))
                     .collect(),
                 reader
-                    .table("installments")
+                    .table(installmentsTable)
                     .index("by_user_and_seq", (q) => q.eq("userId", userId))
                     .collect(),
                 reader
-                    .table("outsidePayments")
+                    .table(outsidePaymentsTable)
                     .index("by_user_and_seq", (q) => q.eq("userId", userId))
                     .collect(),
                 reader
-                    .table("installmentAllocations")
+                    .table(installmentAllocationsTable)
                     .index("by_user_and_seq", (q) => q.eq("userId", userId))
                     .collect(),
             ],
@@ -925,7 +932,6 @@ const entryDeletionBooks = Effect.fn("McpEntries.deletionBooks")(function* entry
 });
 
 const deleteEntry = FunctionImpl.make(
-    databaseSchema,
     spec,
     "deleteEntry",
     Effect.fn("McpEntries.deleteEntry")(
@@ -935,7 +941,7 @@ const deleteEntry = FunctionImpl.make(
             const reader = yield* DatabaseReader;
             const writer = yield* DatabaseWriter;
             const row = yield* reader
-                .table("transactions")
+                .table(transactionsTable)
                 .get("by_user_and_localId", userId, args.entryId)
                 .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
             if (!row || row.deletedAt !== null) {
@@ -974,40 +980,40 @@ const deleteEntry = FunctionImpl.make(
             };
             for (const item of documents.transactions) {
                 if (item.deletedAt === null && gone.transactions.has(item.localId)) {
-                    yield* writer.table("transactions").patch(item._id, tombstone(item));
+                    yield* writer.table(transactionsTable).patch(item._id, tombstone(item));
                     dates.push(item.date);
                     removed.transactions += 1;
                 }
             }
             for (const item of documents.transfers) {
                 if (item.deletedAt === null && gone.transfers.has(item.localId)) {
-                    yield* writer.table("transfers").patch(item._id, tombstone(item));
+                    yield* writer.table(transfersTable).patch(item._id, tombstone(item));
                     dates.push(item.date);
                     removed.transfers += 1;
                 }
             }
             for (const item of documents.installments) {
                 if (item.deletedAt === null && gone.installments.has(item.localId)) {
-                    yield* writer.table("installments").patch(item._id, tombstone(item));
+                    yield* writer.table(installmentsTable).patch(item._id, tombstone(item));
                     removed.installments += 1;
                 }
             }
             for (const item of documents.outsidePayments) {
                 if (item.deletedAt === null && gone.outsidePayments.has(item.localId)) {
-                    yield* writer.table("outsidePayments").patch(item._id, tombstone(item));
+                    yield* writer.table(outsidePaymentsTable).patch(item._id, tombstone(item));
                     dates.push(item.date);
                     removed.outsidePayments += 1;
                 }
             }
             for (const item of documents.installmentAllocations) {
                 if (item.deletedAt === null && gone.installmentAllocations.has(item.localId)) {
-                    yield* writer.table("installmentAllocations").patch(item._id, tombstone(item));
+                    yield* writer.table(installmentAllocationsTable).patch(item._id, tombstone(item));
                     removed.installmentAllocations += 1;
                 }
             }
             for (const item of documents.installmentPlans) {
                 if (item.deletedAt === null && gone.installmentPlans.has(item.localId)) {
-                    yield* writer.table("installmentPlans").patch(item._id, tombstone(item));
+                    yield* writer.table(installmentPlansTable).patch(item._id, tombstone(item));
                     removed.installmentPlans += 1;
                 }
             }
@@ -1021,7 +1027,7 @@ const deleteEntry = FunctionImpl.make(
     )
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
     Layer.provide(logEntry),
     Layer.provide(listTags),
     Layer.provide(updateEntry),

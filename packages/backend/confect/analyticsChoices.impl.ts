@@ -1,12 +1,12 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
 import { components } from "../convex/_generated/api";
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl, GroupImpl } from "./_generated/server";
 import { DatabaseReader, DatabaseWriter, MutationCtx, QueryCtx } from "./_generated/services";
+import analyticsChoicesTable from "./_generated/tables/analyticsChoices";
 import spec, { SharedBy } from "./analyticsChoices.spec";
 import { MAX_ID_LENGTH } from "./captureLookup.spec";
 import { requireUserId } from "./lib/auth";
@@ -24,13 +24,12 @@ const choiceFor = Effect.fn("AnalyticsChoices.choiceFor")(function* choiceFor(
 ) {
     const reader = yield* DatabaseReader;
     return yield* reader
-        .table("analyticsChoices")
+        .table(analyticsChoicesTable)
         .get("by_user_device_and_profile", userId, deviceId, profileId)
         .pipe(Effect.catchTags(nullOnMissing));
 });
 
 const set = FunctionImpl.make(
-    databaseSchema,
     spec,
     "set",
     Effect.fn("AnalyticsChoices.set")(
@@ -50,11 +49,11 @@ const set = FunctionImpl.make(
             const existing = yield* choiceFor(userId, deviceId, profileId);
             if (existing !== null) {
                 if (existing.share !== share) {
-                    yield* (yield* DatabaseWriter).table("analyticsChoices").patch(existing._id, { share });
+                    yield* (yield* DatabaseWriter).table(analyticsChoicesTable).patch(existing._id, { share });
                 }
                 return true;
             }
-            yield* (yield* DatabaseWriter).table("analyticsChoices").insert({ deviceId, profileId, share, userId });
+            yield* (yield* DatabaseWriter).table(analyticsChoicesTable).insert({ deviceId, profileId, share, userId });
             return true;
         },
         Effect.catchTags({ Unauthenticated: dieAsConvexError }),
@@ -63,7 +62,6 @@ const set = FunctionImpl.make(
 );
 
 const clear = FunctionImpl.make(
-    databaseSchema,
     spec,
     "clear",
     Effect.fn("AnalyticsChoices.clear")(
@@ -71,12 +69,12 @@ const clear = FunctionImpl.make(
             const ctx = yield* MutationCtx;
             const userId = yield* requireUserId(ctx);
             const rows = yield* (yield* DatabaseReader)
-                .table("analyticsChoices")
+                .table(analyticsChoicesTable)
                 .index("by_user_device_and_profile", (q) => q.eq("userId", userId).eq("deviceId", deviceId))
                 .collect();
             const writer = yield* DatabaseWriter;
             for (const row of rows) {
-                yield* writer.table("analyticsChoices").delete(row._id);
+                yield* writer.table(analyticsChoicesTable).delete(row._id);
             }
             return null;
         },
@@ -86,13 +84,12 @@ const clear = FunctionImpl.make(
 );
 
 const sharedBy = FunctionImpl.make(
-    databaseSchema,
     spec,
     "sharedBy",
     Effect.fn("AnalyticsChoices.sharedBy")(function* sharedBy({ userId }) {
         const reader = yield* DatabaseReader;
         const rows = yield* reader
-            .table("analyticsChoices")
+            .table(analyticsChoicesTable)
             .index("by_userId", (q) => q.eq("userId", userId))
             .collect();
         if (rows.length === 0 || rows.some((row) => !row.share)) {
@@ -109,7 +106,7 @@ const sharedBy = FunctionImpl.make(
     }, Effect.orDie)
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
     Layer.provide(set),
     Layer.provide(clear),
     Layer.provide(sharedBy),

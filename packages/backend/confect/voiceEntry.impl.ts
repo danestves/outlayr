@@ -1,4 +1,3 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import { generateObject } from "@outlayr/ai/generate";
 import type { TextModel } from "@outlayr/ai/model";
 import { resolveSpeechModel } from "@outlayr/ai/speech";
@@ -12,7 +11,7 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
 import refs from "./_generated/refs";
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl, GroupImpl } from "./_generated/server";
 import {
     ActionCtx,
     DatabaseReader,
@@ -22,6 +21,8 @@ import {
     QueryCtx,
     Scheduler,
 } from "./_generated/services";
+import voiceStreamCreditsTable from "./_generated/tables/voiceStreamCredits";
+import voiceTurnsTable from "./_generated/tables/voiceTurns";
 import { openAiGate, refuse } from "./lib/aiGate";
 import { liveIdentity } from "./lib/auth";
 import { admitCapture, withinCaptureAllowance } from "./lib/captures";
@@ -97,7 +98,6 @@ const parseTurn = Effect.fn("VoiceEntry.parseTurn")(function* parseTurn(turn: {
 });
 
 const startThread = FunctionImpl.make(
-    databaseSchema,
     spec,
     "startThread",
     Effect.fn("VoiceEntry.startThread")(function* startThread() {
@@ -130,7 +130,6 @@ const startThread = FunctionImpl.make(
 );
 
 const expireThread = FunctionImpl.make(
-    databaseSchema,
     spec,
     "expireThread",
     Effect.fn("VoiceEntry.expireThread")(function* expireThread({ idleLimitMs = THREAD_TTL_MS, threadId }) {
@@ -168,7 +167,6 @@ const expireThread = FunctionImpl.make(
 );
 
 const endThread = FunctionImpl.make(
-    databaseSchema,
     spec,
     "endThread",
     Effect.fn("VoiceEntry.endThread")(function* endThread({ threadId }) {
@@ -186,7 +184,6 @@ const endThread = FunctionImpl.make(
 );
 
 const admit = FunctionImpl.make(
-    databaseSchema,
     spec,
     "admit",
     Effect.fn("VoiceEntry.admit")(function* admit() {
@@ -204,7 +201,6 @@ const admit = FunctionImpl.make(
 );
 
 const speak = FunctionImpl.make(
-    databaseSchema,
     spec,
     "speak",
     Effect.fn("VoiceEntry.speak")(
@@ -255,7 +251,6 @@ const speak = FunctionImpl.make(
 );
 
 const grantStream = FunctionImpl.make(
-    databaseSchema,
     spec,
     "grantStream",
     Effect.fn("VoiceEntry.grantStream")(function* grantStream({ threadId }) {
@@ -263,22 +258,21 @@ const grantStream = FunctionImpl.make(
         const writer = yield* DatabaseWriter;
         const now = yield* Clock.currentTimeMillis;
         const credits = yield* reader
-            .table("voiceStreamCredits")
+            .table(voiceStreamCreditsTable)
             .index("by_threadId", (q) => q.eq("threadId", threadId))
             .take(MAX_STREAM_CREDITS);
         const overflow = credits.length + 1 - MAX_STREAM_CREDITS;
         for (const [at, credit] of credits.entries()) {
             if (at < overflow || now - credit._creationTime >= THREAD_TTL_MS) {
-                yield* writer.table("voiceStreamCredits").delete(credit._id);
+                yield* writer.table(voiceStreamCreditsTable).delete(credit._id);
             }
         }
-        yield* writer.table("voiceStreamCredits").insert({ threadId });
+        yield* writer.table(voiceStreamCreditsTable).insert({ threadId });
         return null;
     }, Effect.orDie)
 );
 
 const spendStream = FunctionImpl.make(
-    databaseSchema,
     spec,
     "spendStream",
     Effect.fn("VoiceEntry.spendStream")(function* spendStream({ threadId }) {
@@ -286,20 +280,19 @@ const spendStream = FunctionImpl.make(
         const writer = yield* DatabaseWriter;
         const now = yield* Clock.currentTimeMillis;
         const credits = yield* reader
-            .table("voiceStreamCredits")
+            .table(voiceStreamCreditsTable)
             .index("by_threadId", (q) => q.eq("threadId", threadId))
             .take(MAX_STREAM_CREDITS);
         const oldest = credits.find((credit) => now - credit._creationTime < THREAD_TTL_MS);
         if (oldest === undefined) {
             return false;
         }
-        yield* writer.table("voiceStreamCredits").delete(oldest._id);
+        yield* writer.table(voiceStreamCreditsTable).delete(oldest._id);
         return true;
     }, Effect.orDie)
 );
 
 const openStream = FunctionImpl.make(
-    databaseSchema,
     spec,
     "openStream",
     Effect.fn("VoiceEntry.openStream")(
@@ -354,7 +347,6 @@ const openStream = FunctionImpl.make(
 );
 
 const speakText = FunctionImpl.make(
-    databaseSchema,
     spec,
     "speakText",
     Effect.fn("VoiceEntry.speakText")(
@@ -392,7 +384,6 @@ const speakText = FunctionImpl.make(
 );
 
 const turns = FunctionImpl.make(
-    databaseSchema,
     spec,
     "turns",
     Effect.fn("VoiceEntry.turns")(function* turns({ threadId }) {
@@ -401,7 +392,6 @@ const turns = FunctionImpl.make(
 );
 
 const threadOwnerQuery = FunctionImpl.make(
-    databaseSchema,
     spec,
     "threadOwner",
     Effect.fn("VoiceEntry.threadOwnerQuery")(function* threadOwnerQuery({ threadId }) {
@@ -410,7 +400,6 @@ const threadOwnerQuery = FunctionImpl.make(
 );
 
 const beginTurnMutation = FunctionImpl.make(
-    databaseSchema,
     spec,
     "beginTurn",
     Effect.fn("VoiceEntry.beginTurnMutation")(function* beginTurnMutation(turn) {
@@ -419,20 +408,18 @@ const beginTurnMutation = FunctionImpl.make(
 );
 
 const answerTurn = FunctionImpl.make(
-    databaseSchema,
     spec,
     "answerTurn",
     Effect.fn("VoiceEntry.answerTurn")(function* answerTurn({ proposed, reply, turnId }) {
-        const turn = yield* (yield* DatabaseReader).table("voiceTurns").get(turnId).pipe(Effect.option);
+        const turn = yield* (yield* DatabaseReader).table(voiceTurnsTable).get(turnId).pipe(Effect.option);
         if (Option.isSome(turn)) {
-            yield* (yield* DatabaseWriter).table("voiceTurns").patch(turnId, { proposed, reply });
+            yield* (yield* DatabaseWriter).table(voiceTurnsTable).patch(turnId, { proposed, reply });
         }
         return null;
     }, Effect.orDie)
 );
 
 const forgetUser = FunctionImpl.make(
-    databaseSchema,
     spec,
     "forgetUser",
     Effect.fn("VoiceEntry.forgetUser")(function* forgetUser({ userId }) {
@@ -453,10 +440,10 @@ const forgetUser = FunctionImpl.make(
     }, Effect.orDie)
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
     Layer.provide(startThread),
     Layer.provide(expireThread),
-    Layer.provide(FunctionImpl.make(databaseSchema, spec, "listTurns", listTurns)),
+    Layer.provide(FunctionImpl.make(spec, "listTurns", listTurns)),
     Layer.provide(endThread),
     Layer.provide(admit),
     Layer.provide(speak),

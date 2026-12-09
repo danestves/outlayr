@@ -17,7 +17,9 @@ import * as Effect from "effect/Effect";
 import { components } from "../convex/_generated/api";
 import refs from "./_generated/refs";
 import { DatabaseReader, DatabaseWriter, MutationCtx, Scheduler } from "./_generated/services";
+import referralRewardsTable from "./_generated/tables/referralRewards";
 import type referrals from "./_generated/tables/referrals";
+import referralsTable from "./_generated/tables/referrals";
 import { revenuecat } from "./revenuecat";
 
 export const NEW_ACCOUNT_MS = 7 * DAY_MS;
@@ -168,7 +170,10 @@ export const creditMonths = Effect.fn("Referrals.creditMonths")(function* credit
     if (reward === "none") {
         return reward;
     }
-    const row = yield* reader.table("referralRewards").get("by_userId", userId).pipe(Effect.catchTags(nullOnMissing));
+    const row = yield* reader
+        .table(referralRewardsTable)
+        .get("by_userId", userId)
+        .pipe(Effect.catchTags(nullOnMissing));
     const bankedMonths = row?.bankedMonths ?? 0;
     const promoEndsAt = row?.promoEndsAt ?? null;
     const grantedEnd =
@@ -178,8 +183,8 @@ export const creditMonths = Effect.fn("Referrals.creditMonths")(function* credit
             ? { bankedMonths: bankedMonths + months, promoEndsAt }
             : { bankedMonths, promoEndsAt: stackedEnd(now, grantedEnd, months) };
     yield* row
-        ? writer.table("referralRewards").patch(row._id, next)
-        : writer.table("referralRewards").insert({ ...next, userId });
+        ? writer.table(referralRewardsTable).patch(row._id, next)
+        : writer.table(referralRewardsTable).insert({ ...next, userId });
     if (reward === "bank" && bankedMonths === 0 && active?.expiresAtMs !== undefined) {
         const scheduler = yield* Scheduler;
         const delay = Duration.sum(Duration.millis(Math.max(0, active.expiresAtMs - now)), RELEASE_AFTER_EXPIRY);
@@ -206,14 +211,20 @@ export const forgetRevokedGrant = Effect.fn("Referrals.forgetRevokedGrant")(func
     const reader = yield* DatabaseReader;
     const writer = yield* DatabaseWriter;
     const userId = entitlement.appUserId;
-    const rewardEffect = reader.table("referralRewards").get("by_userId", userId).pipe(Effect.catchTags(nullOnMissing));
-    const inviteEffect = reader.table("referrals").get("by_referredId", userId).pipe(Effect.catchTags(nullOnMissing));
+    const rewardEffect = reader
+        .table(referralRewardsTable)
+        .get("by_userId", userId)
+        .pipe(Effect.catchTags(nullOnMissing));
+    const inviteEffect = reader
+        .table(referralsTable)
+        .get("by_referredId", userId)
+        .pipe(Effect.catchTags(nullOnMissing));
     const [reward, invite] = yield* Effect.all([rewardEffect, inviteEffect]);
     if (reward !== null) {
-        yield* writer.table("referralRewards").patch(reward._id, { bankedMonths: 0, promoEndsAt: null });
+        yield* writer.table(referralRewardsTable).patch(reward._id, { bankedMonths: 0, promoEndsAt: null });
     }
     if (invite?.status === "counting") {
-        yield* writer.table("referrals").patch(invite._id, { status: "capped" });
+        yield* writer.table(referralsTable).patch(invite._id, { status: "capped" });
     }
 });
 
@@ -235,21 +246,21 @@ export const rewardReferrer = Effect.fn("Referrals.rewardReferrer")(function* re
     const writer = yield* DatabaseWriter;
     const now = yield* Clock.currentTimeMillis;
     const earnedThisYear = yield* reader
-        .table("referrals")
+        .table(referralsTable)
         .index("by_referrerId_and_rewardedAt", (q) =>
             q.eq("referrerId", referral.referrerId).gt("rewardedAt", yearStart(now))
         )
         .take(REFERRAL_YEARLY_CAP);
     if (earnedThisYear.length >= REFERRAL_YEARLY_CAP) {
-        yield* writer.table("referrals").patch(referral._id, { ...progress, status: "capped" });
+        yield* writer.table(referralsTable).patch(referral._id, { ...progress, status: "capped" });
         return;
     }
     const reward = yield* creditMonths(referral.referrerId, 1);
     if (reward === "none") {
-        yield* writer.table("referrals").patch(referral._id, { ...progress, status: "lifetime" });
+        yield* writer.table(referralsTable).patch(referral._id, { ...progress, status: "lifetime" });
         return;
     }
-    yield* writer.table("referrals").patch(referral._id, { ...progress, rewardedAt: now, status: "rewarded" });
+    yield* writer.table(referralsTable).patch(referral._id, { ...progress, rewardedAt: now, status: "rewarded" });
     if (reward === "grant") {
         yield* scheduleGrant(referral.referrerId);
     }
@@ -261,7 +272,7 @@ export const noteLoggedDay = Effect.fn("Referrals.noteLoggedDay")(function* note
         return;
     }
     const referral = yield* (yield* DatabaseReader)
-        .table("referrals")
+        .table(referralsTable)
         .get("by_referredId", userId)
         .pipe(Effect.catchTags(nullOnMissing));
     if (referral === null || referral.status !== "counting") {
@@ -272,7 +283,7 @@ export const noteLoggedDay = Effect.fn("Referrals.noteLoggedDay")(function* note
         return;
     }
     if (counted.daysLogged < REFERRAL_DAYS_TO_EARN) {
-        yield* (yield* DatabaseWriter).table("referrals").patch(referral._id, counted);
+        yield* (yield* DatabaseWriter).table(referralsTable).patch(referral._id, counted);
         return;
     }
     yield* rewardReferrer(referral, counted);

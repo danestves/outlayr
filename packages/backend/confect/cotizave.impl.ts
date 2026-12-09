@@ -1,4 +1,3 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import { utcDateString } from "@outlayr/money/dates";
 import * as Clock from "effect/Clock";
 import * as Console from "effect/Console";
@@ -7,7 +6,7 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 
 import refs from "./_generated/refs";
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl, GroupImpl } from "./_generated/server";
 import { MutationRunner } from "./_generated/services";
 import { extractRates, requestRates } from "./cotizave";
 import type { CotizaveError } from "./cotizave";
@@ -19,7 +18,6 @@ const logFetchFailure = (error: CotizaveError) =>
     error.reason === "transport" ? Console.error(error.message, error.cause) : Console.error(error.message);
 
 const fetchRates = FunctionImpl.make(
-    databaseSchema,
     spec,
     "fetchRates",
     Effect.fn("Cotizave.fetchRates")(function* fetchRates() {
@@ -55,4 +53,4 @@ const fetchRates = FunctionImpl.make(
     }, Effect.orDie)
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(Layer.provide(fetchRates), GroupImpl.finalize);
+export default GroupImpl.make(spec).pipe(Layer.provide(fetchRates), GroupImpl.finalize);

@@ -34,7 +34,7 @@
         "@tanstack/ai": "1.0.0",
         "@tanstack/ai-mcp": "1.0.0",
         "astro": "7.4.13",
-        "astro-intlayer": "9.7.0",
+        "astro-intlayer": "9.11.0",
         "convex": "catalog:",
         "effect": "catalog:",
         "intlayer": "catalog:",

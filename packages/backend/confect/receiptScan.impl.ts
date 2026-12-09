@@ -1,11 +1,10 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import { route } from "@outlayr/model-router/route";
 import type { UserIdentity } from "convex/server";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
 
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl, GroupImpl } from "./_generated/server";
 import { ActionCtx, MutationCtx } from "./_generated/services";
 import { openAiGate, refuse } from "./lib/aiGate";
 import { liveIdentity } from "./lib/auth";
@@ -16,7 +15,6 @@ import spec, { ReceiptScanInput } from "./receiptScan.spec";
 const isReceiptScanInput = Schema.is(ReceiptScanInput);
 
 const admit = FunctionImpl.make(
-    databaseSchema,
     spec,
     "admit",
     Effect.fn("ReceiptScan.admit")(function* admit() {
@@ -34,7 +32,6 @@ const admit = FunctionImpl.make(
 );
 
 const scan = FunctionImpl.make(
-    databaseSchema,
     spec,
     "scan",
     Effect.fn("ReceiptScan.scan")(
@@ -64,4 +61,4 @@ const scan = FunctionImpl.make(
     )
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(Layer.provide(admit), Layer.provide(scan), GroupImpl.finalize);
+export default GroupImpl.make(spec).pipe(Layer.provide(admit), Layer.provide(scan), GroupImpl.finalize);

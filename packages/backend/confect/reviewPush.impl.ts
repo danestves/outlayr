@@ -1,4 +1,3 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import * as Clock from "effect/Clock";
 import * as Console from "effect/Console";
 import * as Duration from "effect/Duration";
@@ -11,8 +10,9 @@ import * as Redacted from "effect/Redacted";
 
 import type { ReviewPushTargetsDoc } from "./_generated/docs";
 import refs from "./_generated/refs";
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl, GroupImpl } from "./_generated/server";
 import { DatabaseReader, DatabaseWriter, MutationCtx, MutationRunner, QueryRunner } from "./_generated/services";
+import reviewPushTargetsTable from "./_generated/tables/reviewPushTargets";
 import { MAX_ID_LENGTH } from "./captureLookup.spec";
 import { requireBillingId } from "./lib/auth";
 import { DEVICE_TOKEN, isDeadToken, rejectionReason } from "./lib/capturePush";
@@ -29,7 +29,7 @@ const APNS_TIMEOUT = Duration.seconds(10);
 const targetFor = Effect.fn("ReviewPush.targetFor")(function* targetFor(userId: string, deviceId: string) {
     const reader = yield* DatabaseReader;
     return yield* reader
-        .table("reviewPushTargets")
+        .table(reviewPushTargetsTable)
         .get("by_user_and_device", userId, deviceId)
         .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
 });
@@ -39,8 +39,8 @@ const retireTarget = Effect.fn("ReviewPush.retireTarget")(function* retireTarget
     const writer = yield* DatabaseWriter;
     const { alertedAt, deviceId, environment, userId } = row;
     yield* needsReviewAlert(alertedAt, yield* Clock.currentTimeMillis)
-        ? writer.table("reviewPushTargets").delete(row._id)
-        : writer.table("reviewPushTargets").replace(row._id, { alertedAt, deviceId, environment, userId });
+        ? writer.table(reviewPushTargetsTable).delete(row._id)
+        : writer.table(reviewPushTargetsTable).replace(row._id, { alertedAt, deviceId, environment, userId });
 });
 
 // A sign-out whose clear never reached us leaves the old account's row on this phone; the next account on it retires
@@ -57,7 +57,6 @@ const retireOtherAccounts = Effect.fn("ReviewPush.retireOtherAccounts")(function
 });
 
 const setTarget = FunctionImpl.make(
-    databaseSchema,
     spec,
     "setTarget",
     Effect.fn("ReviewPush.setTarget")(
@@ -79,15 +78,15 @@ const setTarget = FunctionImpl.make(
             yield* retireOtherAccounts(
                 userId,
                 yield* reader
-                    .table("reviewPushTargets")
+                    .table(reviewPushTargetsTable)
                     .index("by_token", (q) => q.eq("token", target.token))
                     .collect()
             );
             const existing = yield* targetFor(userId, deviceId);
             const writer = yield* DatabaseWriter;
             yield* existing === null
-                ? writer.table("reviewPushTargets").insert({ ...target, deviceId, userId })
-                : writer.table("reviewPushTargets").patch(existing._id, target);
+                ? writer.table(reviewPushTargetsTable).insert({ ...target, deviceId, userId })
+                : writer.table(reviewPushTargetsTable).patch(existing._id, target);
             return true;
         },
         Effect.catchTags({ Unauthenticated: dieAsConvexError }),
@@ -96,7 +95,6 @@ const setTarget = FunctionImpl.make(
 );
 
 const clearTarget = FunctionImpl.make(
-    databaseSchema,
     spec,
     "clearTarget",
     Effect.fn("ReviewPush.clearTarget")(
@@ -115,7 +113,6 @@ const clearTarget = FunctionImpl.make(
 );
 
 const claimDevice = FunctionImpl.make(
-    databaseSchema,
     spec,
     "claimDevice",
     Effect.fn("ReviewPush.claimDevice")(
@@ -126,7 +123,7 @@ const claimDevice = FunctionImpl.make(
             yield* retireOtherAccounts(
                 userId,
                 yield* reader
-                    .table("reviewPushTargets")
+                    .table(reviewPushTargetsTable)
                     .index("by_device", (q) => q.eq("deviceId", deviceId))
                     .collect()
             );
@@ -138,7 +135,6 @@ const claimDevice = FunctionImpl.make(
 );
 
 const targets = FunctionImpl.make(
-    databaseSchema,
     spec,
     "targets",
     Effect.fn("ReviewPush.targets")(function* targets({ ids }) {
@@ -146,7 +142,7 @@ const targets = FunctionImpl.make(
         const rows = yield* Effect.all(
             ids.map((id) =>
                 reader
-                    .table("reviewPushTargets")
+                    .table(reviewPushTargetsTable)
                     .get(id)
                     .pipe(Effect.catchTags({ GetByIdFailure: () => Effect.succeed(null) }))
             ),
@@ -157,24 +153,22 @@ const targets = FunctionImpl.make(
 );
 
 const dropTarget = FunctionImpl.make(
-    databaseSchema,
     spec,
     "dropTarget",
     Effect.fn("ReviewPush.dropTarget")(function* dropTarget({ id, token }) {
         const reader = yield* DatabaseReader;
         const row = yield* reader
-            .table("reviewPushTargets")
+            .table(reviewPushTargetsTable)
             .get(id)
             .pipe(Effect.catchTags({ GetByIdFailure: () => Effect.succeed(null) }));
         if (row?.token === token) {
-            yield* (yield* DatabaseWriter).table("reviewPushTargets").delete(row._id);
+            yield* (yield* DatabaseWriter).table(reviewPushTargetsTable).delete(row._id);
         }
         return null;
     }, Effect.orDie)
 );
 
 const deliver = FunctionImpl.make(
-    databaseSchema,
     spec,
     "deliver",
     Effect.fn("ReviewPush.deliver")(
@@ -226,7 +220,7 @@ const deliver = FunctionImpl.make(
     )
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
     Layer.provide(setTarget),
     Layer.provide(clearTarget),
     Layer.provide(claimDevice),

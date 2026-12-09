@@ -1,4 +1,3 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import { route } from "@outlayr/model-router/route";
 import { CANONICAL_CATEGORY_NAMES } from "@outlayr/money/contract";
 import { isMatchableKey, knowledgeKeys, merchantKey } from "@outlayr/money/merchant-key";
@@ -12,8 +11,9 @@ import * as HttpClientRequest from "effect/http/HttpClientRequest";
 import * as Layer from "effect/Layer";
 
 import refs from "./_generated/refs";
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl, GroupImpl } from "./_generated/server";
 import { ActionCtx, DatabaseReader, MutationRunner, QueryCtx, QueryRunner } from "./_generated/services";
+import appMetaTable from "./_generated/tables/appMeta";
 import {
     applyToTree,
     EMPTY,
@@ -93,7 +93,6 @@ const sharedCategory = Effect.fn("Enrichment.sharedCategory")(
  * false.
  */
 const groundedConsent = FunctionImpl.make(
-    databaseSchema,
     spec,
     "groundedConsent",
     Effect.fn("Enrichment.groundedConsent")(function* groundedConsent() {
@@ -104,7 +103,7 @@ const groundedConsent = FunctionImpl.make(
         }
         const reader = yield* DatabaseReader;
         const row = yield* reader
-            .table("appMeta")
+            .table(appMetaTable)
             .get("by_user_and_key", userId, GROUNDED_LOOKUP_META_KEY)
             .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
         return row === null || row.value !== "false";
@@ -113,7 +112,6 @@ const groundedConsent = FunctionImpl.make(
 
 /** The synced renames, read with the caller's own session; a lost session reads as none. */
 const merchantNames = FunctionImpl.make(
-    databaseSchema,
     spec,
     "merchantNames",
     Effect.fn("Enrichment.merchantNames")(function* merchantNames() {
@@ -124,7 +122,7 @@ const merchantNames = FunctionImpl.make(
         }
         const reader = yield* DatabaseReader;
         const row = yield* reader
-            .table("appMeta")
+            .table(appMetaTable)
             .get("by_user_and_key", userId, MERCHANT_NAMES_KEY)
             .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
         return row?.value ?? null;
@@ -132,7 +130,6 @@ const merchantNames = FunctionImpl.make(
 );
 
 const suggest = FunctionImpl.make(
-    databaseSchema,
     spec,
     "suggest",
     Effect.fn("Enrichment.suggest")(
@@ -239,7 +236,6 @@ const suggest = FunctionImpl.make(
 );
 
 const submitWebsite = FunctionImpl.make(
-    databaseSchema,
     spec,
     "submitWebsite",
     Effect.fn("Enrichment.submitWebsite")(function* submitWebsite(args) {
@@ -288,7 +284,7 @@ const submitWebsite = FunctionImpl.make(
     }, Effect.orDie)
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
     Layer.provide(groundedConsent),
     Layer.provide(merchantNames),
     Layer.provide(suggest),

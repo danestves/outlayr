@@ -1,5 +1,5 @@
 diff --git a/android/build.gradle b/android/build.gradle
-index 9639055..937e345 100644
+index 00c83a5..2370882 100644
 --- a/android/build.gradle
 +++ b/android/build.gradle
 @@ -1,10 +1,21 @@
@@ -22,7 +22,7 @@ index 9639055..937e345 100644
 +apply plugin: 'org.jetbrains.kotlin.plugin.compose'
 +
  group = 'expo.modules.widgets'
- version = '58.0.30'
+ version = '58.0.31'
  
 @@ -64,6 +75,7 @@ android {
  

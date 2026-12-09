@@ -1,4 +1,3 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import * as Clock from "effect/Clock";
 import * as Console from "effect/Console";
 import * as Duration from "effect/Duration";
@@ -8,8 +7,10 @@ import * as Option from "effect/Option";
 
 import type { OpenStatsDoc } from "./_generated/docs";
 import refs from "./_generated/refs";
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl, GroupImpl } from "./_generated/server";
 import { DatabaseReader, DatabaseWriter, MutationRunner, QueryRunner } from "./_generated/services";
+import openStatsTable from "./_generated/tables/openStats";
+import syncStateTable from "./_generated/tables/syncState";
 import { gitHubToken, postHogConfig, revenueCatMetricsConfig } from "./lib/config";
 import { outboundHttp } from "./lib/http";
 import { BACKEND_DISTINCT_ID, capturePostHogEvent } from "./lib/posthog";
@@ -31,11 +32,10 @@ const toSnapshot = ({ _creationTime: _created, _id, ...snapshot }: OpenStatsDoc)
 
 const latestDoc = Effect.gen(function* latestDoc() {
     const reader = yield* DatabaseReader;
-    return yield* reader.table("openStats").index("by_creation_time", "desc").first();
+    return yield* reader.table(openStatsTable).index("by_creation_time", "desc").first();
 });
 
 const refresh = FunctionImpl.make(
-    databaseSchema,
     spec,
     "refresh",
     Effect.fn("OpenStats.refresh")(function* refresh() {
@@ -87,12 +87,11 @@ const refresh = FunctionImpl.make(
 );
 
 const inputs = FunctionImpl.make(
-    databaseSchema,
     spec,
     "inputs",
     Effect.fn("OpenStats.inputs")(function* inputs() {
         const reader = yield* DatabaseReader;
-        const states = yield* reader.table("syncState").index("by_creation_time").collect();
+        const states = yield* reader.table(syncStateTable).index("by_creation_time").collect();
         const previous = yield* latestDoc;
         return {
             previous: Option.match(previous, { onNone: () => null, onSome: toSnapshot }),
@@ -102,21 +101,19 @@ const inputs = FunctionImpl.make(
 );
 
 const save = FunctionImpl.make(
-    databaseSchema,
     spec,
     "save",
     Effect.fn("OpenStats.save")(function* save({ snapshot }) {
         const writer = yield* DatabaseWriter;
         const existing = yield* latestDoc;
         yield* Option.isSome(existing)
-            ? writer.table("openStats").patch(existing.value._id, snapshot)
-            : writer.table("openStats").insert(snapshot);
+            ? writer.table(openStatsTable).patch(existing.value._id, snapshot)
+            : writer.table(openStatsTable).insert(snapshot);
         return null;
     }, Effect.orDie)
 );
 
 const latest = FunctionImpl.make(
-    databaseSchema,
     spec,
     "latest",
     Effect.fn("OpenStats.latest")(function* latest() {
@@ -124,7 +121,7 @@ const latest = FunctionImpl.make(
     }, Effect.orDie)
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
     Layer.provide(refresh),
     Layer.provide(inputs),
     Layer.provide(save),

@@ -4,9 +4,15 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
 import { DatabaseReader, DatabaseWriter } from "../_generated/services";
+import merchantRulesTable from "../_generated/tables/merchantRules";
+import profileInvitesTable from "../_generated/tables/profileInvites";
+import profileMembersTable from "../_generated/tables/profileMembers";
+import profilesTable from "../_generated/tables/profiles";
 import { syncOwner } from "../sync";
+import { SYNCED_TABLE_HANDLES } from "./syncTableHandles";
 import { IMAGE_KEY_TABLES } from "./syncTables";
 import type { SharedProfileLook } from "./syncTables";
+import { readUnion } from "./tableUnion";
 
 export class NotProfileMember extends Schema.TaggedError<NotProfileMember>()("NotProfileMember", {
     message: Schema.String.pipe(
@@ -25,7 +31,7 @@ export const membership = Effect.fn("ProfileLedger.membership")(function* member
 ) {
     const reader = yield* DatabaseReader;
     return yield* reader
-        .table("profileMembers")
+        .table(profileMembersTable)
         .get("by_profileId_and_memberId", profileId, memberId)
         .pipe(Effect.catchTags(nullOnMissing));
 });
@@ -56,7 +62,7 @@ export const currentLook = Effect.fn("ProfileLedger.currentLook")(function* curr
 ) {
     const reader = yield* DatabaseReader;
     const row = yield* reader
-        .table("profiles")
+        .table(profilesTable)
         .get("by_user_and_localId", ownerId, profileId)
         .pipe(Effect.catchTags(nullOnMissing));
     if (row === null) {
@@ -78,7 +84,7 @@ export const currentLook = Effect.fn("ProfileLedger.currentLook")(function* curr
 export const activeMembers = Effect.fn("ProfileLedger.activeMembers")(function* activeMembers(profileId: string) {
     const reader = yield* DatabaseReader;
     return yield* reader
-        .table("profileMembers")
+        .table(profileMembersTable)
         .index("by_profileId_and_leftAt", (q) => q.eq("profileId", profileId).eq("leftAt", null))
         .collect();
 });
@@ -89,11 +95,11 @@ export const sharingOwner = Effect.fn("ProfileLedger.sharingOwner")(function* sh
     const reader = yield* DatabaseReader;
     const [member, invite] = yield* Effect.all([
         reader
-            .table("profileMembers")
+            .table(profileMembersTable)
             .index("by_profileId_and_leftAt", (q) => q.eq("profileId", profileId))
             .first(),
         reader
-            .table("profileInvites")
+            .table(profileInvitesTable)
             .index("by_profileId_and_claimedAt", (q) => q.eq("profileId", profileId))
             .first(),
     ]);
@@ -106,7 +112,7 @@ export const sharingOwner = Effect.fn("ProfileLedger.sharingOwner")(function* sh
 export const joinedProfiles = Effect.fn("ProfileLedger.joinedProfiles")(function* joinedProfiles(memberId: string) {
     const reader = yield* DatabaseReader;
     return yield* reader
-        .table("profileMembers")
+        .table(profileMembersTable)
         .index("by_memberId_and_leftAt", (q) => q.eq("memberId", memberId).eq("leftAt", null))
         .collect();
 });
@@ -116,11 +122,11 @@ export const isReferenced = Effect.fn("ProfileLedger.isReferenced")(function* is
     userId: string,
     key: string
 ) {
-    const reader = yield* DatabaseReader;
     // The first table that names the key answers the question; running them all would read rows nobody needs.
     for (const table of [...IMAGE_KEY_TABLES, "merchantRules"] as const) {
-        const row = yield* reader
-            .table(table)
+        const row = yield* (yield* readUnion(
+            table === "merchantRules" ? merchantRulesTable : SYNCED_TABLE_HANDLES[table]
+        ))
             .index("by_user_and_imageKey", (q) => q.eq("userId", userId).eq("imageKey", key))
             .first();
         if (Option.isSome(row)) {
@@ -137,7 +143,7 @@ export const sharedLedgers = Effect.fn("ProfileLedger.sharedLedgers")(function* 
     const [joined, owned] = yield* Effect.all([
         joinedProfiles(accountId),
         reader
-            .table("profileMembers")
+            .table(profileMembersTable)
             .index("by_ownerId_and_leftAt", (q) => q.eq("ownerId", accountId))
             .collect(),
     ]);
@@ -145,7 +151,7 @@ export const sharedLedgers = Effect.fn("ProfileLedger.sharedLedgers")(function* 
     const ledgers = yield* Effect.all(
         [...profiles].map(([key, { ownerId, profileId }]) =>
             reader
-                .table("profileMembers")
+                .table(profileMembersTable)
                 .index("by_profileId_and_leftAt", (q) => q.eq("profileId", profileId))
                 .collect()
                 .pipe(
@@ -173,7 +179,7 @@ export const endSharing = Effect.fn("ProfileLedger.endSharing")(function* endSha
     const [members, invites] = yield* Effect.all([
         activeMembers(profileId),
         reader
-            .table("profileInvites")
+            .table(profileInvitesTable)
             .index("by_profileId_and_claimedAt", (q) => q.eq("profileId", profileId).eq("claimedAt", null))
             .collect(),
     ]);
@@ -181,10 +187,10 @@ export const endSharing = Effect.fn("ProfileLedger.endSharing")(function* endSha
         [
             ...members
                 .filter((row) => row.ownerId === ownerId)
-                .map((row) => writer.table("profileMembers").patch(row._id, { leftAt: now })),
+                .map((row) => writer.table(profileMembersTable).patch(row._id, { leftAt: now })),
             ...invites
                 .filter((row) => row.ownerId === ownerId)
-                .map((row) => writer.table("profileInvites").delete(row._id)),
+                .map((row) => writer.table(profileInvitesTable).delete(row._id)),
         ],
         { concurrency: "unbounded", discard: true }
     );

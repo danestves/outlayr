@@ -1,11 +1,10 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl, GroupImpl } from "./_generated/server";
 import { POLICY_NOTICES } from "./legal";
 import spec from "./legal.spec";
 
-const notices = FunctionImpl.make(databaseSchema, spec, "notices", () => Effect.succeed(POLICY_NOTICES));
+const notices = FunctionImpl.make(spec, "notices", () => Effect.succeed(POLICY_NOTICES));
 
-export default GroupImpl.make(databaseSchema, spec).pipe(Layer.provide(notices), GroupImpl.finalize);
+export default GroupImpl.make(spec).pipe(Layer.provide(notices), GroupImpl.finalize);

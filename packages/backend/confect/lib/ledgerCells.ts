@@ -9,6 +9,14 @@ import * as Option from "effect/Option";
 import type { Docs } from "../_generated/docs";
 import refs from "../_generated/refs";
 import { DatabaseReader, DatabaseWriter, Scheduler } from "../_generated/services";
+import accountsTable from "../_generated/tables/accounts";
+import installmentPlansTable from "../_generated/tables/installmentPlans";
+import ledgerCellsTable from "../_generated/tables/ledgerCells";
+import outsideMovesTable from "../_generated/tables/outsideMoves";
+import outsidePaymentsTable from "../_generated/tables/outsidePayments";
+import syncStateTable from "../_generated/tables/syncState";
+import transactionsTable from "../_generated/tables/transactions";
+import transfersTable from "../_generated/tables/transfers";
 
 export const MONEY_TABLES = ["transactions", "transfers", "outsidePayments", "outsideMoves"] as const;
 
@@ -34,7 +42,7 @@ function monthBounds(instant: number) {
 const syncStateOf = Effect.fn("LedgerCells.syncStateOf")(function* syncStateOf(userId: string) {
     const reader = yield* DatabaseReader;
     return yield* reader
-        .table("syncState")
+        .table(syncStateTable)
         .get("by_user", userId)
         .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
 });
@@ -42,7 +50,7 @@ const syncStateOf = Effect.fn("LedgerCells.syncStateOf")(function* syncStateOf(u
 const monthDoc = Effect.fn("LedgerCells.monthDoc")(function* monthDoc(userId: string, month: string) {
     const reader = yield* DatabaseReader;
     return yield* reader
-        .table("ledgerCells")
+        .table(ledgerCellsTable)
         .get("by_user_and_month", userId, month)
         .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
 });
@@ -51,22 +59,22 @@ export const liveRows = Effect.fn("LedgerCells.liveRows")(function* liveRows(use
     const reader = yield* DatabaseReader;
     return {
         outsideMoves: reader
-            .table("outsideMoves")
+            .table(outsideMovesTable)
             .index("by_user_and_deletedAt_and_date", (q) =>
                 q.eq("userId", userId).eq("deletedAt", null).gte("date", from).lt("date", to)
             ),
         outsidePayments: reader
-            .table("outsidePayments")
+            .table(outsidePaymentsTable)
             .index("by_user_and_deletedAt_and_date", (q) =>
                 q.eq("userId", userId).eq("deletedAt", null).gte("date", from).lt("date", to)
             ),
         transactions: reader
-            .table("transactions")
+            .table(transactionsTable)
             .index("by_user_and_deletedAt_and_date", (q) =>
                 q.eq("userId", userId).eq("deletedAt", null).gte("date", from).lt("date", to)
             ),
         transfers: reader
-            .table("transfers")
+            .table(transfersTable)
             .index("by_user_and_deletedAt_and_date", (q) =>
                 q.eq("userId", userId).eq("deletedAt", null).gte("date", from).lt("date", to)
             ),
@@ -94,7 +102,7 @@ const writeMonth = Effect.fn("LedgerCells.writeMonth")(function* writeMonth(
     existing: Docs["ledgerCells"] | null,
     cells: LedgerCell[]
 ) {
-    const months = (yield* DatabaseWriter).table("ledgerCells");
+    const months = (yield* DatabaseWriter).table(ledgerCellsTable);
     if (cells.length > MONTH_CELLS_MAX) {
         return false;
     }
@@ -113,7 +121,7 @@ const setCells = Effect.fn("LedgerCells.setCells")(function* setCells(
     state: Docs["syncState"] | null,
     { building, run }: { building: boolean; run: number }
 ) {
-    const rows = (yield* DatabaseWriter).table("syncState");
+    const rows = (yield* DatabaseWriter).table(syncStateTable);
     const cells = { building, run, version: LEDGER_CELLS_VERSION };
     yield* state ? rows.patch(state._id, { cells }) : rows.insert({ cells, nextSeq: 1, userId });
 });
@@ -193,11 +201,11 @@ export const rebuildCells = Effect.fn("LedgerCells.rebuildCells")(function* rebu
         const reader = yield* DatabaseReader;
         const writer = yield* DatabaseWriter;
         const stale = yield* reader
-            .table("ledgerCells")
+            .table(ledgerCellsTable)
             .index("by_user_and_month", (q) => q.eq("userId", userId))
             .collect();
         yield* Effect.all(
-            stale.map((doc) => writer.table("ledgerCells").delete(doc._id)),
+            stale.map((doc) => writer.table(ledgerCellsTable).delete(doc._id)),
             { concurrency: "unbounded", discard: true }
         );
         yield* setCells(userId, state, { building: true, run });
@@ -241,15 +249,15 @@ export const openingBefore = Effect.fn("LedgerCells.openingBefore")(function* op
     const [months, accounts, plans] = yield* Effect.all(
         [
             reader
-                .table("ledgerCells")
+                .table(ledgerCellsTable)
                 .index("by_user_and_month", (q) => q.eq("userId", userId).lte("month", monthKey(cutoff)))
                 .collect(),
             reader
-                .table("accounts")
+                .table(accountsTable)
                 .index("by_user_and_seq", (q) => q.eq("userId", userId))
                 .collect(),
             reader
-                .table("installmentPlans")
+                .table(installmentPlansTable)
                 .index("by_user_and_seq", (q) => q.eq("userId", userId))
                 .collect(),
         ],

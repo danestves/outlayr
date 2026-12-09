@@ -1,4 +1,3 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import { utcDateString } from "@outlayr/money/dates";
 import * as Clock from "effect/Clock";
 import * as Duration from "effect/Duration";
@@ -8,8 +7,9 @@ import * as Layer from "effect/Layer";
 
 import type { ExchangeRatesDoc } from "./_generated/docs";
 import refs from "./_generated/refs";
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl, GroupImpl } from "./_generated/server";
 import { DatabaseReader, DatabaseWriter, MutationRunner, Scheduler } from "./_generated/services";
+import exchangeRatesTable from "./_generated/tables/exchangeRates";
 import {
     ANCHOR_PAIR_CATALOG,
     CATALOG_PAIR_KEYS,
@@ -36,7 +36,6 @@ const toRateWire = ({ date, fetchedAt, quote, rate, rateType, source }: Exchange
 });
 
 const upsertRates = FunctionImpl.make(
-    databaseSchema,
     spec,
     "upsertRates",
     Effect.fn("ExchangeRates.upsertRates")(function* upsertRates(args) {
@@ -50,7 +49,7 @@ const upsertRates = FunctionImpl.make(
             }
 
             const existing = yield* reader
-                .table("exchangeRates")
+                .table(exchangeRatesTable)
                 .get("by_quote_and_rateType_and_date", entry.quote, entry.rateType, args.date)
                 .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
 
@@ -58,13 +57,13 @@ const upsertRates = FunctionImpl.make(
                 if (entry.rateType === "official" && existing.source === "cotizave" && args.source !== "cotizave") {
                     continue;
                 }
-                yield* writer.table("exchangeRates").patch(existing._id, {
+                yield* writer.table(exchangeRatesTable).patch(existing._id, {
                     fetchedAt: args.fetchedAt,
                     rate: entry.rate,
                     source: args.source,
                 });
             } else {
-                yield* writer.table("exchangeRates").insert({
+                yield* writer.table(exchangeRatesTable).insert({
                     date: args.date,
                     fetchedAt: args.fetchedAt,
                     quote: entry.quote,
@@ -80,7 +79,6 @@ const upsertRates = FunctionImpl.make(
 
 // Schedules nothing: a mutation that throws rolls back its own `runAfter`, so the chain lives in `pruneStale`.
 const pruneStaleBatch = FunctionImpl.make(
-    databaseSchema,
     spec,
     "pruneStaleBatch",
     Effect.fn("ExchangeRates.pruneStaleBatch")(function* pruneStaleBatch({ cursor, windowStart }) {
@@ -88,7 +86,7 @@ const pruneStaleBatch = FunctionImpl.make(
         const writer = yield* DatabaseWriter;
 
         const page = yield* reader
-            .table("exchangeRates")
+            .table(exchangeRatesTable)
             .index("by_date", (q) => q.lt("date", windowStart))
             .paginate({ cursor, numItems: PRUNE_BATCH_SIZE });
 
@@ -99,14 +97,14 @@ const pruneStaleBatch = FunctionImpl.make(
             // An index range takes one upper bound per field, so the tighter of month end and window start is chosen.
             const monthEnd = monthEndBound(row.date);
             const newer = yield* reader
-                .table("exchangeRates")
+                .table(exchangeRatesTable)
                 .index("by_quote_and_rateType_and_date", (q) => {
                     const from = q.eq("quote", row.quote).eq("rateType", row.rateType).gt("date", row.date);
                     return monthEnd < windowStart ? from.lte("date", monthEnd) : from.lt("date", windowStart);
                 })
                 .take(1);
             if (newer.length > 0) {
-                yield* writer.table("exchangeRates").delete(row._id);
+                yield* writer.table(exchangeRatesTable).delete(row._id);
                 deleted += 1;
             }
         }
@@ -117,7 +115,6 @@ const pruneStaleBatch = FunctionImpl.make(
 
 // An action: a mutation's `runAfter` dies with a batch that hits the write-rate limit, and the pass never drains.
 const pruneStale = FunctionImpl.make(
-    databaseSchema,
     spec,
     "pruneStale",
     Effect.fn("ExchangeRates.pruneStale")(function* pruneStale(args) {
@@ -162,7 +159,6 @@ const pruneStale = FunctionImpl.make(
 
 // Deliberately unauthenticated: rates are market data that reveal nothing about a user.
 const pullRates = FunctionImpl.make(
-    databaseSchema,
     spec,
     "pullRates",
     Effect.fn("ExchangeRates.pullRates")(function* pullRates(args) {
@@ -176,14 +172,14 @@ const pullRates = FunctionImpl.make(
         const pairPages = yield* Effect.all(
             pagePairs.flatMap(({ quote, rateType }) => [
                 reader
-                    .table("exchangeRates")
+                    .table(exchangeRatesTable)
                     .index("by_quote_and_rateType_and_date", (q) =>
                         q.eq("quote", quote).eq("rateType", rateType).gte("date", windowStart)
                     )
                     .collect(),
                 // Pruning leaves one row per month, so an entry older than the window values at a rate from its time.
                 reader
-                    .table("exchangeRates")
+                    .table(exchangeRatesTable)
                     .index(
                         "by_quote_and_rateType_and_date",
                         (q) => q.eq("quote", quote).eq("rateType", rateType).lt("date", windowStart),
@@ -202,20 +198,19 @@ const pullRates = FunctionImpl.make(
 );
 
 const pullRecentRates = FunctionImpl.make(
-    databaseSchema,
     spec,
     "pullRecentRates",
     Effect.fn("ExchangeRates.pullRecentRates")(function* pullRecentRates({ at }) {
         const reader = yield* DatabaseReader;
         const rows = yield* reader
-            .table("exchangeRates")
+            .table(exchangeRatesTable)
             .index("by_date", (q) => q.gte("date", utcDateString(at - MS_PER_DAY)))
             .take(RECENT_ROWS_LIMIT);
         return rows.filter((row) => CATALOG_PAIR_KEYS.has(`${row.quote}:${row.rateType}`)).map(toRateWire);
     }, Effect.orDie)
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
     Layer.provide(upsertRates),
     Layer.provide(pruneStaleBatch),
     Layer.provide(pruneStale),

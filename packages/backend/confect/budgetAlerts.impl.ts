@@ -1,4 +1,3 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import { budgetStandings } from "@outlayr/money/ledger-view";
 import { isoDay } from "@outlayr/money/ledger-zone";
 import * as Clock from "effect/Clock";
@@ -13,7 +12,7 @@ import * as Redacted from "effect/Redacted";
 
 import type { BudgetAlertTargetsDoc } from "./_generated/docs";
 import refs from "./_generated/refs";
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl, GroupImpl } from "./_generated/server";
 import {
     DatabaseReader,
     DatabaseWriter,
@@ -22,6 +21,14 @@ import {
     QueryRunner,
     Scheduler,
 } from "./_generated/services";
+import budgetAlertChecksTable from "./_generated/tables/budgetAlertChecks";
+import budgetAlertMarksTable from "./_generated/tables/budgetAlertMarks";
+import budgetAlertTargetsTable from "./_generated/tables/budgetAlertTargets";
+import budgetsTable from "./_generated/tables/budgets";
+import categoriesTable from "./_generated/tables/categories";
+import mainBudgetTable from "./_generated/tables/mainBudget";
+import transactionsTable from "./_generated/tables/transactions";
+import transactionSplitsTable from "./_generated/tables/transactionSplits";
 import type { BudgetAlert } from "./budgetAlerts.spec";
 import spec from "./budgetAlerts.spec";
 import { MAX_ID_LENGTH } from "./captureLookup.spec";
@@ -51,7 +58,7 @@ const nullOnMissing = { GetByIndexFailure: () => Effect.succeed(null) } as const
 const targetFor = Effect.fn("BudgetAlerts.targetFor")(function* targetFor(userId: string, deviceId: string) {
     const reader = yield* DatabaseReader;
     return yield* reader
-        .table("budgetAlertTargets")
+        .table(budgetAlertTargetsTable)
         .get("by_user_and_device", userId, deviceId)
         .pipe(Effect.catchTags(nullOnMissing));
 });
@@ -65,13 +72,12 @@ const deleteOtherAccounts = Effect.fn("BudgetAlerts.deleteOtherAccounts")(functi
     const writer = yield* DatabaseWriter;
     for (const row of rows) {
         if (row.userId !== userId) {
-            yield* writer.table("budgetAlertTargets").delete(row._id);
+            yield* writer.table(budgetAlertTargetsTable).delete(row._id);
         }
     }
 });
 
 const setTarget = FunctionImpl.make(
-    databaseSchema,
     spec,
     "setTarget",
     Effect.fn("BudgetAlerts.setTarget")(
@@ -93,17 +99,17 @@ const setTarget = FunctionImpl.make(
             yield* deleteOtherAccounts(
                 userId,
                 yield* reader
-                    .table("budgetAlertTargets")
+                    .table(budgetAlertTargetsTable)
                     .index("by_token", (q) => q.eq("token", target.token))
                     .collect()
             );
             const existing = yield* targetFor(userId, deviceId);
             const writer = yield* DatabaseWriter;
             if (existing !== null) {
-                yield* writer.table("budgetAlertTargets").patch(existing._id, target);
+                yield* writer.table(budgetAlertTargetsTable).patch(existing._id, target);
                 return true;
             }
-            yield* writer.table("budgetAlertTargets").insert({ ...target, deviceId, userId });
+            yield* writer.table(budgetAlertTargetsTable).insert({ ...target, deviceId, userId });
             // A budget's first check is silent, so it runs now rather than on the write that crosses a line.
             yield* seedBudgetAlerts(userId);
             return true;
@@ -114,7 +120,6 @@ const setTarget = FunctionImpl.make(
 );
 
 const clearTarget = FunctionImpl.make(
-    databaseSchema,
     spec,
     "clearTarget",
     Effect.fn("BudgetAlerts.clearTarget")(
@@ -123,7 +128,7 @@ const clearTarget = FunctionImpl.make(
             const userId = yield* requireBillingId(ctx);
             const existing = yield* targetFor(userId, deviceId);
             if (existing !== null) {
-                yield* (yield* DatabaseWriter).table("budgetAlertTargets").delete(existing._id);
+                yield* (yield* DatabaseWriter).table(budgetAlertTargetsTable).delete(existing._id);
             }
             return null;
         },
@@ -133,7 +138,6 @@ const clearTarget = FunctionImpl.make(
 );
 
 const claimDevice = FunctionImpl.make(
-    databaseSchema,
     spec,
     "claimDevice",
     Effect.fn("BudgetAlerts.claimDevice")(
@@ -144,7 +148,7 @@ const claimDevice = FunctionImpl.make(
             yield* deleteOtherAccounts(
                 userId,
                 yield* reader
-                    .table("budgetAlertTargets")
+                    .table(budgetAlertTargetsTable)
                     .index("by_device", (q) => q.eq("deviceId", deviceId))
                     .collect()
             );
@@ -156,7 +160,6 @@ const claimDevice = FunctionImpl.make(
 );
 
 const targets = FunctionImpl.make(
-    databaseSchema,
     spec,
     "targets",
     Effect.fn("BudgetAlerts.targets")(function* targets({ ids }) {
@@ -164,7 +167,7 @@ const targets = FunctionImpl.make(
         const rows = yield* Effect.all(
             ids.map((id) =>
                 reader
-                    .table("budgetAlertTargets")
+                    .table(budgetAlertTargetsTable)
                     .get(id)
                     .pipe(Effect.catchTags({ GetByIdFailure: () => Effect.succeed(null) }))
             ),
@@ -175,24 +178,22 @@ const targets = FunctionImpl.make(
 );
 
 const dropTarget = FunctionImpl.make(
-    databaseSchema,
     spec,
     "dropTarget",
     Effect.fn("BudgetAlerts.dropTarget")(function* dropTarget({ id, token }) {
         const reader = yield* DatabaseReader;
         const row = yield* reader
-            .table("budgetAlertTargets")
+            .table(budgetAlertTargetsTable)
             .get(id)
             .pipe(Effect.catchTags({ GetByIdFailure: () => Effect.succeed(null) }));
         if (row?.token === token) {
-            yield* (yield* DatabaseWriter).table("budgetAlertTargets").delete(row._id);
+            yield* (yield* DatabaseWriter).table(budgetAlertTargetsTable).delete(row._id);
         }
         return null;
     }, Effect.orDie)
 );
 
 const check = FunctionImpl.make(
-    databaseSchema,
     spec,
     "check",
     Effect.fn("BudgetAlerts.check")(function* check({ ledgerKey }) {
@@ -204,23 +205,23 @@ const check = FunctionImpl.make(
         const [budgets, mainBudget, categories, marks, checks] = yield* Effect.all(
             [
                 reader
-                    .table("budgets")
+                    .table(budgetsTable)
                     .index("by_user_and_seq", (q) => q.eq("userId", ledgerKey))
                     .collect(),
                 reader
-                    .table("mainBudget")
+                    .table(mainBudgetTable)
                     .index("by_user_and_seq", (q) => q.eq("userId", ledgerKey))
                     .collect(),
                 reader
-                    .table("categories")
+                    .table(categoriesTable)
                     .index("by_user_and_seq", (q) => q.eq("userId", ledgerKey))
                     .collect(),
                 reader
-                    .table("budgetAlertMarks")
+                    .table(budgetAlertMarksTable)
                     .index("by_ledger_and_budget", (q) => q.eq("ledgerKey", ledgerKey))
                     .collect(),
                 reader
-                    .table("budgetAlertChecks")
+                    .table(budgetAlertChecksTable)
                     .index("by_ledger", (q) => q.eq("ledgerKey", ledgerKey))
                     .collect(),
             ],
@@ -234,7 +235,7 @@ const check = FunctionImpl.make(
                 from === null
                     ? Effect.succeed([])
                     : reader
-                          .table("transactions")
+                          .table(transactionsTable)
                           .index("by_user_and_deletedAt_and_date", (q) =>
                               q.eq("userId", ledgerKey).eq("deletedAt", null).gte("date", from).lte("date", now)
                           )
@@ -242,7 +243,7 @@ const check = FunctionImpl.make(
                 from === null
                     ? Effect.succeed([])
                     : reader
-                          .table("transactionSplits")
+                          .table(transactionSplitsTable)
                           .index("by_user_and_seq", (q) => q.eq("userId", ledgerKey))
                           .collect(),
             ],
@@ -258,7 +259,7 @@ const check = FunctionImpl.make(
         const marksByBudget = new Map<string, (typeof marks)[number]>();
         for (const mark of marks) {
             if (marksByBudget.has(mark.budgetId)) {
-                yield* writer.table("budgetAlertMarks").delete(mark._id);
+                yield* writer.table(budgetAlertMarksTable).delete(mark._id);
             } else {
                 marksByBudget.set(mark.budgetId, mark);
             }
@@ -279,9 +280,9 @@ const check = FunctionImpl.make(
                 windowFrom: standing.from,
             });
             if (existing === null) {
-                yield* writer.table("budgetAlertMarks").insert({ budgetId: standing.id, ledgerKey, ...mark });
+                yield* writer.table(budgetAlertMarksTable).insert({ budgetId: standing.id, ledgerKey, ...mark });
             } else if (existing.level !== mark.level || existing.windowFrom !== mark.windowFrom) {
-                yield* writer.table("budgetAlertMarks").patch(existing._id, mark);
+                yield* writer.table(budgetAlertMarksTable).patch(existing._id, mark);
             }
             if (alert !== null) {
                 const pushed = {
@@ -302,7 +303,7 @@ const check = FunctionImpl.make(
         yield* Effect.all(
             [...marksByBudget.values()]
                 .filter((mark) => !liveIds.has(mark.budgetId))
-                .map((mark) => writer.table("budgetAlertMarks").delete(mark._id)),
+                .map((mark) => writer.table(budgetAlertMarksTable).delete(mark._id)),
             { concurrency: "unbounded", discard: true }
         );
         if (alerts.length > 0) {
@@ -310,7 +311,7 @@ const check = FunctionImpl.make(
             const recipientsTargets = yield* Effect.all(
                 recipients.map((userId) =>
                     reader
-                        .table("budgetAlertTargets")
+                        .table(budgetAlertTargetsTable)
                         .index("by_user_and_device", (q) => q.eq("userId", userId))
                         .take(TARGETS_PER_ACCOUNT)
                 ),
@@ -325,7 +326,7 @@ const check = FunctionImpl.make(
             }
         }
         yield* Effect.all(
-            checks.map((row) => writer.table("budgetAlertChecks").delete(row._id)),
+            checks.map((row) => writer.table(budgetAlertChecksTable).delete(row._id)),
             { concurrency: "unbounded", discard: true }
         );
         return null;
@@ -333,7 +334,6 @@ const check = FunctionImpl.make(
 );
 
 const deliver = FunctionImpl.make(
-    databaseSchema,
     spec,
     "deliver",
     Effect.fn("BudgetAlerts.deliver")(
@@ -391,7 +391,7 @@ const deliver = FunctionImpl.make(
     )
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
     Layer.provide(setTarget),
     Layer.provide(clearTarget),
     Layer.provide(claimDevice),

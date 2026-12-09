@@ -1,145 +1,152 @@
-import { GroupSpec, Spec } from "@confect/core";
-import accountDeletion from "../accountDeletion.spec";
-import analyticsChoices from "../analyticsChoices.spec";
-import bankGrants from "../bankGrants.spec";
-import banking from "../banking.spec";
-import billing from "../billing.spec";
-import binance from "../binance.spec";
-import budgetAlerts from "../budgetAlerts.spec";
-import captureLookup from "../captureLookup.spec";
-import cotizave from "../cotizave.spec";
-import csvImport from "../csvImport.spec";
-import emailOutbox from "../emailOutbox.spec";
-import enrichment from "../enrichment.spec";
-import enrichmentQueue from "../enrichmentQueue.spec";
-import exchangeRates from "../exchangeRates.spec";
-import featureRequests from "../featureRequests.spec";
-import groundedLookup from "../groundedLookup.spec";
-import groundedSpend from "../groundedSpend.spec";
-import guests from "../guests.spec";
-import installmentScan from "../installmentScan.spec";
-import ledger from "../ledger.spec";
-import ledgerCells from "../ledgerCells.spec";
-import legal from "../legal.spec";
-import limits from "../limits.spec";
-import mail from "../mail.spec";
-import mailDelivery from "../mailDelivery.spec";
-import mcp from "../mcp.spec";
-import mcpEntries from "../mcpEntries.spec";
-import mcpLedger from "../mcpLedger.spec";
-import mcpManagement from "../mcpManagement.spec";
-import merchantKnowledge from "../merchantKnowledge.spec";
-import notificationRead from "../notificationRead.spec";
-import notion from "../notion.spec";
-import openStats from "../openStats.spec";
-import openexchangerates from "../openexchangerates.spec";
-import pdfImport from "../pdfImport.spec";
-import photos from "../photos.spec";
-import profileSharing from "../profileSharing.spec";
-import receiptScan from "../receiptScan.spec";
-import referrals from "../referrals.spec";
-import revenuecat from "../revenuecat.spec";
-import reviewPush from "../reviewPush.spec";
-import sharedReports from "../sharedReports.spec";
-import sync from "../sync.spec";
-import voiceEntry from "../voiceEntry.spec";
-import webPush from "../webPush.spec";
-import webhooks from "../webhooks.spec";
+import { GroupSpec as GroupSpec_, Spec } from "@confect/core";
+import accountDeletionSpec from "../accountDeletion.spec";
+import analyticsChoicesSpec from "../analyticsChoices.spec";
+import bankGrantsSpec from "../bankGrants.spec";
+import bankingSpec from "../banking.spec";
+import billingSpec from "../billing.spec";
+import binanceSpec from "../binance.spec";
+import budgetAlertsSpec from "../budgetAlerts.spec";
+import captureLookupSpec from "../captureLookup.spec";
+import cotizaveSpec from "../cotizave.spec";
+import csvImportSpec from "../csvImport.spec";
+import emailOutboxSpec from "../emailOutbox.spec";
+import enrichmentQueueSpec from "../enrichmentQueue.spec";
+import enrichmentSpec from "../enrichment.spec";
+import exchangeRatesSpec from "../exchangeRates.spec";
+import featureRequestsSpec from "../featureRequests.spec";
+import groundedLookupSpec from "../groundedLookup.spec";
+import groundedSpendSpec from "../groundedSpend.spec";
+import guestsSpec from "../guests.spec";
+import installmentScanSpec from "../installmentScan.spec";
+import ledgerCellsSpec from "../ledgerCells.spec";
+import ledgerSpec from "../ledger.spec";
+import legalSpec from "../legal.spec";
+import limitsSpec from "../limits.spec";
+import mailDeliverySpec from "../mailDelivery.spec";
+import mailSpec from "../mail.spec";
+import mcpEntriesSpec from "../mcpEntries.spec";
+import mcpLedgerSpec from "../mcpLedger.spec";
+import mcpManagementSpec from "../mcpManagement.spec";
+import mcpSpec from "../mcp.spec";
+import merchantKnowledgeSpec from "../merchantKnowledge.spec";
+import notificationReadSpec from "../notificationRead.spec";
+import notionSpec from "../notion.spec";
+import openStatsSpec from "../openStats.spec";
+import openexchangeratesSpec from "../openexchangerates.spec";
+import pdfImportSpec from "../pdfImport.spec";
+import photosSpec from "../photos.spec";
+import profileSharingSpec from "../profileSharing.spec";
+import receiptScanSpec from "../receiptScan.spec";
+import referralsSpec from "../referrals.spec";
+import revenuecatSpec from "../revenuecat.spec";
+import reviewPushSpec from "../reviewPush.spec";
+import sharedReportsSpec from "../sharedReports.spec";
+import syncSpec from "../sync.spec";
+import voiceEntrySpec from "../voiceEntry.spec";
+import webPushSpec from "../webPush.spec";
+import webhooksSpec from "../webhooks.spec";
 
+/**
+ * Function contract for the application, assembled from its group specs. Use it
+ * to inspect the complete function tree without loading handler implementations
+ * or evaluating the functions' schema factories.
+ *
+ * @category models
+ */
 const spec: Spec.Spec<{
-  readonly accountDeletion: GroupSpec.NamedAt<typeof accountDeletion, "accountDeletion">;
-  readonly analyticsChoices: GroupSpec.NamedAt<typeof analyticsChoices, "analyticsChoices">;
-  readonly bankGrants: GroupSpec.NamedAt<typeof bankGrants, "bankGrants">;
-  readonly banking: GroupSpec.NamedAt<typeof banking, "banking">;
-  readonly billing: GroupSpec.NamedAt<typeof billing, "billing">;
-  readonly binance: GroupSpec.NamedAt<typeof binance, "binance">;
-  readonly budgetAlerts: GroupSpec.NamedAt<typeof budgetAlerts, "budgetAlerts">;
-  readonly captureLookup: GroupSpec.NamedAt<typeof captureLookup, "captureLookup">;
-  readonly cotizave: GroupSpec.NamedAt<typeof cotizave, "cotizave">;
-  readonly csvImport: GroupSpec.NamedAt<typeof csvImport, "csvImport">;
-  readonly emailOutbox: GroupSpec.NamedAt<typeof emailOutbox, "emailOutbox">;
-  readonly enrichment: GroupSpec.NamedAt<typeof enrichment, "enrichment">;
-  readonly enrichmentQueue: GroupSpec.NamedAt<typeof enrichmentQueue, "enrichmentQueue">;
-  readonly exchangeRates: GroupSpec.NamedAt<typeof exchangeRates, "exchangeRates">;
-  readonly featureRequests: GroupSpec.NamedAt<typeof featureRequests, "featureRequests">;
-  readonly groundedLookup: GroupSpec.NamedAt<typeof groundedLookup, "groundedLookup">;
-  readonly groundedSpend: GroupSpec.NamedAt<typeof groundedSpend, "groundedSpend">;
-  readonly guests: GroupSpec.NamedAt<typeof guests, "guests">;
-  readonly installmentScan: GroupSpec.NamedAt<typeof installmentScan, "installmentScan">;
-  readonly ledger: GroupSpec.NamedAt<typeof ledger, "ledger">;
-  readonly ledgerCells: GroupSpec.NamedAt<typeof ledgerCells, "ledgerCells">;
-  readonly legal: GroupSpec.NamedAt<typeof legal, "legal">;
-  readonly limits: GroupSpec.NamedAt<typeof limits, "limits">;
-  readonly mail: GroupSpec.NamedAt<typeof mail, "mail">;
-  readonly mailDelivery: GroupSpec.NamedAt<typeof mailDelivery, "mailDelivery">;
-  readonly mcp: GroupSpec.NamedAt<typeof mcp, "mcp">;
-  readonly mcpEntries: GroupSpec.NamedAt<typeof mcpEntries, "mcpEntries">;
-  readonly mcpLedger: GroupSpec.NamedAt<typeof mcpLedger, "mcpLedger">;
-  readonly mcpManagement: GroupSpec.NamedAt<typeof mcpManagement, "mcpManagement">;
-  readonly merchantKnowledge: GroupSpec.NamedAt<typeof merchantKnowledge, "merchantKnowledge">;
-  readonly notificationRead: GroupSpec.NamedAt<typeof notificationRead, "notificationRead">;
-  readonly notion: GroupSpec.NamedAt<typeof notion, "notion">;
-  readonly openStats: GroupSpec.NamedAt<typeof openStats, "openStats">;
-  readonly openexchangerates: GroupSpec.NamedAt<typeof openexchangerates, "openexchangerates">;
-  readonly pdfImport: GroupSpec.NamedAt<typeof pdfImport, "pdfImport">;
-  readonly photos: GroupSpec.NamedAt<typeof photos, "photos">;
-  readonly profileSharing: GroupSpec.NamedAt<typeof profileSharing, "profileSharing">;
-  readonly receiptScan: GroupSpec.NamedAt<typeof receiptScan, "receiptScan">;
-  readonly referrals: GroupSpec.NamedAt<typeof referrals, "referrals">;
-  readonly revenuecat: GroupSpec.NamedAt<typeof revenuecat, "revenuecat">;
-  readonly reviewPush: GroupSpec.NamedAt<typeof reviewPush, "reviewPush">;
-  readonly sharedReports: GroupSpec.NamedAt<typeof sharedReports, "sharedReports">;
-  readonly sync: GroupSpec.NamedAt<typeof sync, "sync">;
-  readonly voiceEntry: GroupSpec.NamedAt<typeof voiceEntry, "voiceEntry">;
-  readonly webPush: GroupSpec.NamedAt<typeof webPush, "webPush">;
-  readonly webhooks: GroupSpec.NamedAt<typeof webhooks, "webhooks">;
+  readonly accountDeletion: GroupSpec_.NamedAt<typeof accountDeletionSpec, "accountDeletion">;
+  readonly analyticsChoices: GroupSpec_.NamedAt<typeof analyticsChoicesSpec, "analyticsChoices">;
+  readonly bankGrants: GroupSpec_.NamedAt<typeof bankGrantsSpec, "bankGrants">;
+  readonly banking: GroupSpec_.NamedAt<typeof bankingSpec, "banking">;
+  readonly billing: GroupSpec_.NamedAt<typeof billingSpec, "billing">;
+  readonly binance: GroupSpec_.NamedAt<typeof binanceSpec, "binance">;
+  readonly budgetAlerts: GroupSpec_.NamedAt<typeof budgetAlertsSpec, "budgetAlerts">;
+  readonly captureLookup: GroupSpec_.NamedAt<typeof captureLookupSpec, "captureLookup">;
+  readonly cotizave: GroupSpec_.NamedAt<typeof cotizaveSpec, "cotizave">;
+  readonly csvImport: GroupSpec_.NamedAt<typeof csvImportSpec, "csvImport">;
+  readonly emailOutbox: GroupSpec_.NamedAt<typeof emailOutboxSpec, "emailOutbox">;
+  readonly enrichment: GroupSpec_.NamedAt<typeof enrichmentSpec, "enrichment">;
+  readonly enrichmentQueue: GroupSpec_.NamedAt<typeof enrichmentQueueSpec, "enrichmentQueue">;
+  readonly exchangeRates: GroupSpec_.NamedAt<typeof exchangeRatesSpec, "exchangeRates">;
+  readonly featureRequests: GroupSpec_.NamedAt<typeof featureRequestsSpec, "featureRequests">;
+  readonly groundedLookup: GroupSpec_.NamedAt<typeof groundedLookupSpec, "groundedLookup">;
+  readonly groundedSpend: GroupSpec_.NamedAt<typeof groundedSpendSpec, "groundedSpend">;
+  readonly guests: GroupSpec_.NamedAt<typeof guestsSpec, "guests">;
+  readonly installmentScan: GroupSpec_.NamedAt<typeof installmentScanSpec, "installmentScan">;
+  readonly ledger: GroupSpec_.NamedAt<typeof ledgerSpec, "ledger">;
+  readonly ledgerCells: GroupSpec_.NamedAt<typeof ledgerCellsSpec, "ledgerCells">;
+  readonly legal: GroupSpec_.NamedAt<typeof legalSpec, "legal">;
+  readonly limits: GroupSpec_.NamedAt<typeof limitsSpec, "limits">;
+  readonly mail: GroupSpec_.NamedAt<typeof mailSpec, "mail">;
+  readonly mailDelivery: GroupSpec_.NamedAt<typeof mailDeliverySpec, "mailDelivery">;
+  readonly mcp: GroupSpec_.NamedAt<typeof mcpSpec, "mcp">;
+  readonly mcpEntries: GroupSpec_.NamedAt<typeof mcpEntriesSpec, "mcpEntries">;
+  readonly mcpLedger: GroupSpec_.NamedAt<typeof mcpLedgerSpec, "mcpLedger">;
+  readonly mcpManagement: GroupSpec_.NamedAt<typeof mcpManagementSpec, "mcpManagement">;
+  readonly merchantKnowledge: GroupSpec_.NamedAt<typeof merchantKnowledgeSpec, "merchantKnowledge">;
+  readonly notificationRead: GroupSpec_.NamedAt<typeof notificationReadSpec, "notificationRead">;
+  readonly notion: GroupSpec_.NamedAt<typeof notionSpec, "notion">;
+  readonly openStats: GroupSpec_.NamedAt<typeof openStatsSpec, "openStats">;
+  readonly openexchangerates: GroupSpec_.NamedAt<typeof openexchangeratesSpec, "openexchangerates">;
+  readonly pdfImport: GroupSpec_.NamedAt<typeof pdfImportSpec, "pdfImport">;
+  readonly photos: GroupSpec_.NamedAt<typeof photosSpec, "photos">;
+  readonly profileSharing: GroupSpec_.NamedAt<typeof profileSharingSpec, "profileSharing">;
+  readonly receiptScan: GroupSpec_.NamedAt<typeof receiptScanSpec, "receiptScan">;
+  readonly referrals: GroupSpec_.NamedAt<typeof referralsSpec, "referrals">;
+  readonly revenuecat: GroupSpec_.NamedAt<typeof revenuecatSpec, "revenuecat">;
+  readonly reviewPush: GroupSpec_.NamedAt<typeof reviewPushSpec, "reviewPush">;
+  readonly sharedReports: GroupSpec_.NamedAt<typeof sharedReportsSpec, "sharedReports">;
+  readonly sync: GroupSpec_.NamedAt<typeof syncSpec, "sync">;
+  readonly voiceEntry: GroupSpec_.NamedAt<typeof voiceEntrySpec, "voiceEntry">;
+  readonly webPush: GroupSpec_.NamedAt<typeof webPushSpec, "webPush">;
+  readonly webhooks: GroupSpec_.NamedAt<typeof webhooksSpec, "webhooks">;
 }> = Spec.fromGroups({
-  ["accountDeletion"]: accountDeletion,
-  ["analyticsChoices"]: analyticsChoices,
-  ["bankGrants"]: bankGrants,
-  ["banking"]: banking,
-  ["billing"]: billing,
-  ["binance"]: binance,
-  ["budgetAlerts"]: budgetAlerts,
-  ["captureLookup"]: captureLookup,
-  ["cotizave"]: cotizave,
-  ["csvImport"]: csvImport,
-  ["emailOutbox"]: emailOutbox,
-  ["enrichment"]: enrichment,
-  ["enrichmentQueue"]: enrichmentQueue,
-  ["exchangeRates"]: exchangeRates,
-  ["featureRequests"]: featureRequests,
-  ["groundedLookup"]: groundedLookup,
-  ["groundedSpend"]: groundedSpend,
-  ["guests"]: guests,
-  ["installmentScan"]: installmentScan,
-  ["ledger"]: ledger,
-  ["ledgerCells"]: ledgerCells,
-  ["legal"]: legal,
-  ["limits"]: limits,
-  ["mail"]: mail,
-  ["mailDelivery"]: mailDelivery,
-  ["mcp"]: mcp,
-  ["mcpEntries"]: mcpEntries,
-  ["mcpLedger"]: mcpLedger,
-  ["mcpManagement"]: mcpManagement,
-  ["merchantKnowledge"]: merchantKnowledge,
-  ["notificationRead"]: notificationRead,
-  ["notion"]: notion,
-  ["openStats"]: openStats,
-  ["openexchangerates"]: openexchangerates,
-  ["pdfImport"]: pdfImport,
-  ["photos"]: photos,
-  ["profileSharing"]: profileSharing,
-  ["receiptScan"]: receiptScan,
-  ["referrals"]: referrals,
-  ["revenuecat"]: revenuecat,
-  ["reviewPush"]: reviewPush,
-  ["sharedReports"]: sharedReports,
-  ["sync"]: sync,
-  ["voiceEntry"]: voiceEntry,
-  ["webPush"]: webPush,
-  ["webhooks"]: webhooks,
+  ["accountDeletion"]: accountDeletionSpec,
+  ["analyticsChoices"]: analyticsChoicesSpec,
+  ["bankGrants"]: bankGrantsSpec,
+  ["banking"]: bankingSpec,
+  ["billing"]: billingSpec,
+  ["binance"]: binanceSpec,
+  ["budgetAlerts"]: budgetAlertsSpec,
+  ["captureLookup"]: captureLookupSpec,
+  ["cotizave"]: cotizaveSpec,
+  ["csvImport"]: csvImportSpec,
+  ["emailOutbox"]: emailOutboxSpec,
+  ["enrichment"]: enrichmentSpec,
+  ["enrichmentQueue"]: enrichmentQueueSpec,
+  ["exchangeRates"]: exchangeRatesSpec,
+  ["featureRequests"]: featureRequestsSpec,
+  ["groundedLookup"]: groundedLookupSpec,
+  ["groundedSpend"]: groundedSpendSpec,
+  ["guests"]: guestsSpec,
+  ["installmentScan"]: installmentScanSpec,
+  ["ledger"]: ledgerSpec,
+  ["ledgerCells"]: ledgerCellsSpec,
+  ["legal"]: legalSpec,
+  ["limits"]: limitsSpec,
+  ["mail"]: mailSpec,
+  ["mailDelivery"]: mailDeliverySpec,
+  ["mcp"]: mcpSpec,
+  ["mcpEntries"]: mcpEntriesSpec,
+  ["mcpLedger"]: mcpLedgerSpec,
+  ["mcpManagement"]: mcpManagementSpec,
+  ["merchantKnowledge"]: merchantKnowledgeSpec,
+  ["notificationRead"]: notificationReadSpec,
+  ["notion"]: notionSpec,
+  ["openStats"]: openStatsSpec,
+  ["openexchangerates"]: openexchangeratesSpec,
+  ["pdfImport"]: pdfImportSpec,
+  ["photos"]: photosSpec,
+  ["profileSharing"]: profileSharingSpec,
+  ["receiptScan"]: receiptScanSpec,
+  ["referrals"]: referralsSpec,
+  ["revenuecat"]: revenuecatSpec,
+  ["reviewPush"]: reviewPushSpec,
+  ["sharedReports"]: sharedReportsSpec,
+  ["sync"]: syncSpec,
+  ["voiceEntry"]: voiceEntrySpec,
+  ["webPush"]: webPushSpec,
+  ["webhooks"]: webhooksSpec,
 }) as typeof spec;
 
 export default spec;

@@ -1,4 +1,3 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import * as Clock from "effect/Clock";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
@@ -6,8 +5,9 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 
 import refs from "./_generated/refs";
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl, GroupImpl } from "./_generated/server";
 import { DatabaseReader, DatabaseWriter, MutationCtx, QueryCtx, Scheduler } from "./_generated/services";
+import sharedReportsTable from "./_generated/tables/sharedReports";
 import { requireUserId } from "./lib/auth";
 import { dieAsConvexError } from "./lib/convexError";
 import { COPY_BATCH, fits, LIFETIMES, MAX_LINKS, newSlug, SLUG } from "./sharedReports";
@@ -17,13 +17,12 @@ const live = (row: { expiresAt: number | null }, now: number) => row.expiresAt =
 
 const linksOf = Effect.fn("SharedReports.linksOf")(function* linksOf(userId: string) {
     return yield* (yield* DatabaseReader)
-        .table("sharedReports")
+        .table(sharedReportsTable)
         .index("by_userId_and_reportId", (q) => q.eq("userId", userId))
         .take(MAX_LINKS * 2);
 });
 
 const mine = FunctionImpl.make(
-    databaseSchema,
     spec,
     "mine",
     Effect.fn("SharedReports.mine")(
@@ -41,7 +40,6 @@ const mine = FunctionImpl.make(
 );
 
 const publish = FunctionImpl.make(
-    databaseSchema,
     spec,
     "publish",
     Effect.fn("SharedReports.publish")(
@@ -51,7 +49,7 @@ const publish = FunctionImpl.make(
                 return yield* Effect.die(new Error("Invalid report"));
             }
             const now = yield* Clock.currentTimeMillis;
-            const table = (yield* DatabaseWriter).table("sharedReports");
+            const table = (yield* DatabaseWriter).table(sharedReportsTable);
             const held = yield* linksOf(userId);
             const existing = held.find((row) => row.reportId === reportId);
             if (existing && live(existing, now)) {
@@ -80,13 +78,12 @@ const expiryOf = (expires: "month" | "never" | "week", now: number) =>
     expires === "never" ? null : now + LIFETIMES[expires];
 
 const remove = FunctionImpl.make(
-    databaseSchema,
     spec,
     "remove",
     Effect.fn("SharedReports.remove")(
         function* remove({ reportId }) {
             const userId = yield* requireUserId(yield* MutationCtx);
-            const table = (yield* DatabaseWriter).table("sharedReports");
+            const table = (yield* DatabaseWriter).table(sharedReportsTable);
             const held = yield* linksOf(userId);
             for (const row of held.filter((each) => each.reportId === reportId)) {
                 yield* table.delete(row._id);
@@ -99,7 +96,6 @@ const remove = FunctionImpl.make(
 );
 
 const view = FunctionImpl.make(
-    databaseSchema,
     spec,
     "view",
     Effect.fn("SharedReports.view")(function* view({ slug }) {
@@ -108,7 +104,7 @@ const view = FunctionImpl.make(
         }
         const now = yield* Clock.currentTimeMillis;
         const row = yield* (yield* DatabaseReader)
-            .table("sharedReports")
+            .table(sharedReportsTable)
             .index("by_slug", (q) => q.eq("slug", slug))
             .first();
         return Option.isSome(row) && live(row.value, now)
@@ -118,14 +114,13 @@ const view = FunctionImpl.make(
 );
 
 const dropExpired = FunctionImpl.make(
-    databaseSchema,
     spec,
     "dropExpired",
     Effect.fn("SharedReports.dropExpired")(function* dropExpired() {
         const now = yield* Clock.currentTimeMillis;
-        const table = (yield* DatabaseWriter).table("sharedReports");
+        const table = (yield* DatabaseWriter).table(sharedReportsTable);
         const rows = yield* (yield* DatabaseReader)
-            .table("sharedReports")
+            .table(sharedReportsTable)
             .index("by_expiresAt", (q) => q.gte("expiresAt", 0).lte("expiresAt", now))
             .take(COPY_BATCH);
         for (const row of rows) {
@@ -139,7 +134,7 @@ const dropExpired = FunctionImpl.make(
     }, Effect.orDie)
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
     Layer.provide(mine),
     Layer.provide(publish),
     Layer.provide(remove),

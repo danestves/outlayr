@@ -1,4 +1,3 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import * as Clock from "effect/Clock";
 import * as Console from "effect/Console";
 import * as Effect from "effect/Effect";
@@ -7,8 +6,10 @@ import * as Option from "effect/Option";
 import * as Redacted from "effect/Redacted";
 
 import refs from "./_generated/refs";
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl, GroupImpl } from "./_generated/server";
 import { DatabaseReader, DatabaseWriter, MutationCtx, MutationRunner, QueryRunner } from "./_generated/services";
+import captureKeysTable from "./_generated/tables/captureKeys";
+import enrichmentJobsTable from "./_generated/tables/enrichmentJobs";
 import spec, { MAX_ID_LENGTH, MAX_KEY_LENGTH, MIN_KEY_LENGTH } from "./captureLookup.spec";
 import { CAPTURE_PUSH_EFFECTIVE_AT_MS } from "./legal";
 import { requireBillingId } from "./lib/auth";
@@ -31,13 +32,12 @@ const pushLive = Effect.fn("CaptureLookup.pushLive")(function* pushLive() {
 const deviceKey = Effect.fn("CaptureLookup.deviceKey")(function* deviceKey(userId: string, deviceId: string) {
     const reader = yield* DatabaseReader;
     return yield* reader
-        .table("captureKeys")
+        .table(captureKeysTable)
         .get("by_user_and_device", userId, deviceId)
         .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
 });
 
 const register = FunctionImpl.make(
-    databaseSchema,
     spec,
     "register",
     Effect.fn("CaptureLookup.register")(
@@ -51,10 +51,10 @@ const register = FunctionImpl.make(
             const writer = yield* DatabaseWriter;
             const existing = yield* deviceKey(userId, args.deviceId);
             if (existing !== null) {
-                yield* writer.table("captureKeys").delete(existing._id);
+                yield* writer.table(captureKeysTable).delete(existing._id);
             }
             const keyHash = yield* sha256Hex(args.key);
-            yield* writer.table("captureKeys").insert({ deviceId: args.deviceId, keyHash, userId });
+            yield* writer.table(captureKeysTable).insert({ deviceId: args.deviceId, keyHash, userId });
             return true;
         },
         Effect.catchTags({ Unauthenticated: dieAsConvexError }),
@@ -63,7 +63,6 @@ const register = FunctionImpl.make(
 );
 
 const revoke = FunctionImpl.make(
-    databaseSchema,
     spec,
     "revoke",
     Effect.fn("CaptureLookup.revoke")(
@@ -73,7 +72,7 @@ const revoke = FunctionImpl.make(
             const existing = yield* deviceKey(userId, args.deviceId);
             if (existing !== null) {
                 const writer = yield* DatabaseWriter;
-                yield* writer.table("captureKeys").delete(existing._id);
+                yield* writer.table(captureKeysTable).delete(existing._id);
             }
             return null;
         },
@@ -83,13 +82,12 @@ const revoke = FunctionImpl.make(
 );
 
 const open = FunctionImpl.make(
-    databaseSchema,
     spec,
     "open",
     Effect.fn("CaptureLookup.open")(function* open({ captureId, keyHash, ...args }) {
         const reader = yield* DatabaseReader;
         const owner = yield* reader
-            .table("captureKeys")
+            .table(captureKeysTable)
             .get("by_keyHash", keyHash)
             .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
         if (owner === null) {
@@ -103,7 +101,7 @@ const open = FunctionImpl.make(
             jobId === null
                 ? null
                 : yield* reader
-                      .table("enrichmentJobs")
+                      .table(enrichmentJobsTable)
                       .get(jobId)
                       .pipe(Effect.catchTags({ GetByIdFailure: () => Effect.succeed(null) }));
         return job === null ? { kind: "refused" as const } : { job, kind: "open" as const };
@@ -111,13 +109,12 @@ const open = FunctionImpl.make(
 );
 
 const settle = FunctionImpl.make(
-    databaseSchema,
     spec,
     "settle",
     Effect.fn("CaptureLookup.settle")(function* settle(args) {
         if (args.final && args.result !== null) {
             const writer = yield* DatabaseWriter;
-            yield* writer.table("enrichmentJobs").patch(args.jobId, { result: args.result, status: "done" });
+            yield* writer.table(enrichmentJobsTable).patch(args.jobId, { result: args.result, status: "done" });
             return null;
         }
         const ctx = yield* MutationCtx;
@@ -127,7 +124,6 @@ const settle = FunctionImpl.make(
 );
 
 const setPush = FunctionImpl.make(
-    databaseSchema,
     spec,
     "setPush",
     Effect.fn("CaptureLookup.setPush")(
@@ -139,7 +135,7 @@ const setPush = FunctionImpl.make(
             if (existing === null) {
                 return false;
             }
-            yield* (yield* DatabaseWriter).table("captureKeys").patch(existing._id, { push });
+            yield* (yield* DatabaseWriter).table(captureKeysTable).patch(existing._id, { push });
             return true;
         },
         Effect.catchTags({ Unauthenticated: dieAsConvexError }),
@@ -148,7 +144,6 @@ const setPush = FunctionImpl.make(
 );
 
 const pushTarget = FunctionImpl.make(
-    databaseSchema,
     spec,
     "pushTarget",
     Effect.fn("CaptureLookup.pushTarget")(function* pushTarget({ deviceId, userId }) {
@@ -157,20 +152,18 @@ const pushTarget = FunctionImpl.make(
 );
 
 const dropPush = FunctionImpl.make(
-    databaseSchema,
     spec,
     "dropPush",
     Effect.fn("CaptureLookup.dropPush")(function* dropPush({ deviceId, token, userId }) {
         const existing = yield* deviceKey(userId, deviceId);
         if (existing?.push?.token === token) {
-            yield* (yield* DatabaseWriter).table("captureKeys").patch(existing._id, { push: undefined });
+            yield* (yield* DatabaseWriter).table(captureKeysTable).patch(existing._id, { push: undefined });
         }
         return null;
     }, Effect.orDie)
 );
 
 const push = FunctionImpl.make(
-    databaseSchema,
     spec,
     "push",
     Effect.fn("CaptureLookup.push")(
@@ -210,7 +203,7 @@ const push = FunctionImpl.make(
     )
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
     Layer.provide(register),
     Layer.provide(revoke),
     Layer.provide(open),

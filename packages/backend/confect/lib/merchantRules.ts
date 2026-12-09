@@ -3,6 +3,7 @@ import * as Effect from "effect/Effect";
 
 import type { MerchantRulesDoc } from "../_generated/docs";
 import { DatabaseReader } from "../_generated/services";
+import merchantRulesTable from "../_generated/tables/merchantRules";
 
 export const merchantRuleView = (row: MerchantRulesDoc) => ({
     categoryId: row.categoryId,
@@ -23,7 +24,7 @@ export const findMerchantRule = Effect.fn("MerchantRules.find")(function* findMe
     const reader = yield* DatabaseReader;
     const find = (code?: string) =>
         reader
-            .table("merchantRules")
+            .table(merchantRulesTable)
             .get("by_userId_and_key", userId, knowledgeKey(descriptor, code))
             .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
     if (currency !== undefined) {

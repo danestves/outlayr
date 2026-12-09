@@ -2,15 +2,6 @@ diff --git a/build/universal/BottomSheet/index.android.js b/build/universal/Bott
 index 6b00228..bb9ae7c 100644
 --- a/build/universal/BottomSheet/index.android.js
 +++ b/build/universal/BottomSheet/index.android.js
-@@ -8,7 +8,7 @@ import { resolveContentPadding } from './utils';
- // M3 `ModalBottomSheet` only has partial/expanded states.
- // Only allow the partial state when the consumer requested a partial-friendly snap point.
- function shouldSkipPartiallyExpanded(snapPoints) {
--    if (!snapPoints || snapPoints.length === 0) return false;
-+    if (!snapPoints || snapPoints.length === 0) return true;
-     return !snapPoints.some((sp)=>sp === 'half' || typeof sp === 'object' && 'fraction' in sp && sp.fraction < 1 || typeof sp === 'object' && 'height' in sp);
- }
- // M3 sizes content to intrinsic height.
 @@ -27,9 +27,11 @@ export function BottomSheet({ children, isPresented, onDismiss, showDragIndicato
              return;
          }
@@ -29,15 +20,6 @@ diff --git a/src/universal/BottomSheet/index.android.tsx b/src/universal/BottomS
 index b95efa2..9b85ca1 100644
 --- a/src/universal/BottomSheet/index.android.tsx
 +++ b/src/universal/BottomSheet/index.android.tsx
-@@ -15,7 +15,7 @@ import { resolveContentPadding } from './utils';
- // M3 `ModalBottomSheet` only has partial/expanded states.
- // Only allow the partial state when the consumer requested a partial-friendly snap point.
- function shouldSkipPartiallyExpanded(snapPoints: SnapPoint[] | undefined): boolean {
--  if (!snapPoints || snapPoints.length === 0) return false;
-+  if (!snapPoints || snapPoints.length === 0) return true;
-   return !snapPoints.some(
-     (sp) =>
-       sp === 'half' ||
 @@ -58,9 +58,11 @@ export function BottomSheet({
        return;
      }

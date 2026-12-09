@@ -1,4 +1,3 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import {
     normalizeReferralCode,
     PRO_ENTITLEMENT_ID,
@@ -14,7 +13,7 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
 import refs from "./_generated/refs";
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl, GroupImpl } from "./_generated/server";
 import {
     ActionCtx,
     DatabaseReader,
@@ -25,6 +24,9 @@ import {
     QueryRunner,
     Scheduler,
 } from "./_generated/services";
+import referralCodesTable from "./_generated/tables/referralCodes";
+import referralRewardsTable from "./_generated/tables/referralRewards";
+import referralsTable from "./_generated/tables/referrals";
 import { isGuest, optionalUserId, requireUserId } from "./lib/auth";
 import { authUserById } from "./lib/authUser";
 import { dieAsConvexError } from "./lib/convexError";
@@ -62,11 +64,10 @@ const encodeSubscriber = Schema.encodeSync(Schema.fromJsonString(Schema.Unknown)
 
 const codeOwner = Effect.fn("Referrals.codeOwner")(function* codeOwner(code: string) {
     const reader = yield* DatabaseReader;
-    return yield* reader.table("referralCodes").get("by_code", code).pipe(Effect.catchTags(nullOnMissing));
+    return yield* reader.table(referralCodesTable).get("by_code", code).pipe(Effect.catchTags(nullOnMissing));
 });
 
 const inviter = FunctionImpl.make(
-    databaseSchema,
     spec,
     "inviter",
     Effect.fn("Referrals.inviter")(function* inviter(args) {
@@ -85,7 +86,6 @@ const inviter = FunctionImpl.make(
 );
 
 const ensureCode = FunctionImpl.make(
-    databaseSchema,
     spec,
     "ensureCode",
     Effect.fn("Referrals.ensureCode")(
@@ -93,7 +93,7 @@ const ensureCode = FunctionImpl.make(
             const userId = yield* requireUserId(yield* MutationCtx);
             const reader = yield* DatabaseReader;
             const existing = yield* reader
-                .table("referralCodes")
+                .table(referralCodesTable)
                 .get("by_userId", userId)
                 .pipe(Effect.catchTags(nullOnMissing));
             if (existing) {
@@ -103,7 +103,7 @@ const ensureCode = FunctionImpl.make(
             while ((yield* codeOwner(code)) !== null) {
                 code = newCode();
             }
-            yield* (yield* DatabaseWriter).table("referralCodes").insert({ code, userId });
+            yield* (yield* DatabaseWriter).table(referralCodesTable).insert({ code, userId });
             return code;
         },
         Effect.catchTags({ Unauthenticated: dieAsConvexError }),
@@ -112,7 +112,6 @@ const ensureCode = FunctionImpl.make(
 );
 
 const overview = FunctionImpl.make(
-    databaseSchema,
     spec,
     "overview",
     Effect.fn("Referrals.overview")(function* overview() {
@@ -122,19 +121,22 @@ const overview = FunctionImpl.make(
             return null;
         }
         const reader = yield* DatabaseReader;
-        const codeEffect = reader.table("referralCodes").get("by_userId", userId).pipe(Effect.catchTags(nullOnMissing));
+        const codeEffect = reader
+            .table(referralCodesTable)
+            .get("by_userId", userId)
+            .pipe(Effect.catchTags(nullOnMissing));
         const rewardEffect = reader
-            .table("referralRewards")
+            .table(referralRewardsTable)
             .get("by_userId", userId)
             .pipe(Effect.catchTags(nullOnMissing));
         const inviteEffect = reader
-            .table("referrals")
+            .table(referralsTable)
             .get("by_referredId", userId)
             .pipe(Effect.catchTags(nullOnMissing));
         const [code, rows, reward, redeemed, user, entitlements, active] = yield* Effect.all([
             codeEffect,
             reader
-                .table("referrals")
+                .table(referralsTable)
                 .index("by_referrerId_and_claimedAt", (q) => q.eq("referrerId", userId), "desc")
                 .take(FRIENDS_LIMIT),
             rewardEffect,
@@ -168,7 +170,6 @@ const overview = FunctionImpl.make(
 );
 
 const claim = FunctionImpl.make(
-    databaseSchema,
     spec,
     "claim",
     Effect.fn("Referrals.claim")(function* claim({ code, hadPro, userId }) {
@@ -179,11 +180,11 @@ const claim = FunctionImpl.make(
         const ctx = yield* MutationCtx;
         const reader = yield* DatabaseReader;
         const redeemedEffect = reader
-            .table("referrals")
+            .table(referralsTable)
             .get("by_referredId", userId)
             .pipe(Effect.catchTags(nullOnMissing));
         const ownerReferralEffect = reader
-            .table("referrals")
+            .table(referralsTable)
             .get("by_referredId", owner.userId)
             .pipe(Effect.catchTags(nullOnMissing));
         const [redeemed, ownerReferral, user, entitlements] = yield* Effect.all([
@@ -205,7 +206,7 @@ const claim = FunctionImpl.make(
         if (refusal !== null) {
             return refusal;
         }
-        yield* (yield* DatabaseWriter).table("referrals").insert({
+        yield* (yield* DatabaseWriter).table(referralsTable).insert({
             claimedAt: now,
             daysLogged: 0,
             lastCountedAt: null,
@@ -222,13 +223,12 @@ const claim = FunctionImpl.make(
 );
 
 const pendingGrant = FunctionImpl.make(
-    databaseSchema,
     spec,
     "pendingGrant",
     Effect.fn("Referrals.pendingGrant")(function* pendingGrant({ userId }) {
         const reader = yield* DatabaseReader;
         const row = yield* reader
-            .table("referralRewards")
+            .table(referralRewardsTable)
             .get("by_userId", userId)
             .pipe(Effect.catchTags(nullOnMissing));
         const endsAt = row?.promoEndsAt ?? null;
@@ -237,13 +237,13 @@ const pendingGrant = FunctionImpl.make(
         }
         const now = yield* Clock.currentTimeMillis;
         const inviteEffect = reader
-            .table("referrals")
+            .table(referralsTable)
             .get("by_referredId", userId)
             .pipe(Effect.catchTags(nullOnMissing));
         const [invite, earned] = yield* Effect.all([
             inviteEffect,
             reader
-                .table("referrals")
+                .table(referralsTable)
                 .index("by_referrerId_and_rewardedAt", (q) =>
                     q.eq("referrerId", userId).gt("rewardedAt", yearStart(now))
                 )
@@ -254,7 +254,6 @@ const pendingGrant = FunctionImpl.make(
 );
 
 const revoked = FunctionImpl.make(
-    databaseSchema,
     spec,
     "revoked",
     Effect.fn("Referrals.revoked")(function* revoked(args) {
@@ -303,7 +302,6 @@ const sendGrant = Effect.fn("Referrals.sendGrant")(function* sendGrant(userId: s
 });
 
 const grant = FunctionImpl.make(
-    databaseSchema,
     spec,
     "grant",
     Effect.fn("Referrals.grant")(function* grant({ attempt, userId }) {
@@ -315,7 +313,6 @@ const grant = FunctionImpl.make(
 );
 
 const redeem = FunctionImpl.make(
-    databaseSchema,
     spec,
     "redeem",
     Effect.fn("Referrals.redeem")(function* redeem(args) {
@@ -355,7 +352,6 @@ const redeem = FunctionImpl.make(
 );
 
 const releaseBanked = FunctionImpl.make(
-    databaseSchema,
     spec,
     "releaseBanked",
     Effect.fn("Referrals.releaseBanked")(function* releaseBanked({ userId }) {
@@ -380,13 +376,12 @@ const releaseBanked = FunctionImpl.make(
 );
 
 const bankedMonths = FunctionImpl.make(
-    databaseSchema,
     spec,
     "bankedMonths",
     Effect.fn("Referrals.bankedMonths")(function* bankedMonths({ userId }) {
         const reader = yield* DatabaseReader;
         const row = yield* reader
-            .table("referralRewards")
+            .table(referralRewardsTable)
             .get("by_userId", userId)
             .pipe(Effect.catchTags(nullOnMissing));
         return row?.bankedMonths ?? 0;
@@ -394,14 +389,13 @@ const bankedMonths = FunctionImpl.make(
 );
 
 const sweepGrants = FunctionImpl.make(
-    databaseSchema,
     spec,
     "sweepGrants",
     Effect.fn("Referrals.sweepGrants")(function* sweepGrants({ cursor, since }) {
         const ctx = yield* MutationCtx;
         const from = since ?? (yield* Clock.currentTimeMillis);
         const page = yield* (yield* DatabaseReader)
-            .table("referralRewards")
+            .table(referralRewardsTable)
             .index("by_promoEndsAt", (q) => q.gt("promoEndsAt", from))
             .paginate({ cursor, numItems: SWEEP_PAGE });
         for (const row of page.page) {
@@ -421,7 +415,6 @@ const sweepGrants = FunctionImpl.make(
 );
 
 const rewardPaidFriends = FunctionImpl.make(
-    databaseSchema,
     spec,
     "rewardPaidFriends",
     Effect.fn("Referrals.rewardPaidFriends")(function* rewardPaidFriends({ cursor }) {
@@ -430,7 +423,7 @@ const rewardPaidFriends = FunctionImpl.make(
         }
         const ctx = yield* MutationCtx;
         const page = yield* (yield* DatabaseReader)
-            .table("referrals")
+            .table(referralsTable)
             .index("by_status", (q) => q.eq("status", "counting"))
             .paginate({ cursor, numItems: SWEEP_PAGE });
         const reader = yield* DatabaseReader;
@@ -440,7 +433,7 @@ const rewardPaidFriends = FunctionImpl.make(
             );
             for (const paidWith of purchasesSince(subscriptions, referral.claimedAt)) {
                 const used = yield* reader
-                    .table("referrals")
+                    .table(referralsTable)
                     .index("by_paidWith", (q) => q.eq("paidWith", paidWith))
                     .first();
                 if (Option.isNone(used)) {
@@ -459,19 +452,18 @@ const rewardPaidFriends = FunctionImpl.make(
 );
 
 const creditBanked = FunctionImpl.make(
-    databaseSchema,
     spec,
     "creditBanked",
     Effect.fn("Referrals.creditBanked")(function* creditBanked({ userId }) {
         const reader = yield* DatabaseReader;
         const row = yield* reader
-            .table("referralRewards")
+            .table(referralRewardsTable)
             .get("by_userId", userId)
             .pipe(Effect.catchTags(nullOnMissing));
         if (row === null || row.bankedMonths === 0) {
             return null;
         }
-        yield* (yield* DatabaseWriter).table("referralRewards").patch(row._id, { bankedMonths: 0 });
+        yield* (yield* DatabaseWriter).table(referralRewardsTable).patch(row._id, { bankedMonths: 0 });
         if ((yield* creditMonths(userId, row.bankedMonths)) === "grant") {
             yield* scheduleGrant(userId);
         }
@@ -479,7 +471,7 @@ const creditBanked = FunctionImpl.make(
     }, Effect.orDie)
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
     Layer.provide(inviter),
     Layer.provide(ensureCode),
     Layer.provide(overview),

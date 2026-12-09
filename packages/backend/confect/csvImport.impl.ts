@@ -1,4 +1,3 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import { route } from "@outlayr/model-router/route";
 import { knowledgeKeys } from "@outlayr/money/merchant-key";
 import type { UserIdentity } from "convex/server";
@@ -7,7 +6,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
 import refs from "./_generated/refs";
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl, GroupImpl } from "./_generated/server";
 import { ActionCtx, QueryRunner } from "./_generated/services";
 import { classify, failure, MAX_LABELS, rateLimiter, REQUEST_TIMEOUT_MS, scheduleImportGrounded } from "./csvImport";
 import spec from "./csvImport.spec";
@@ -17,7 +16,6 @@ import { openAiGate, proOnly, refuse, withinLimit } from "./lib/aiGate";
 import { perUserBurst } from "./lib/limits";
 
 const csvImport = FunctionImpl.make(
-    databaseSchema,
     spec,
     "csvImport",
     Effect.fn("CsvImport.csvImport")(
@@ -89,4 +87,4 @@ const csvImport = FunctionImpl.make(
     )
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(Layer.provide(csvImport), GroupImpl.finalize);
+export default GroupImpl.make(spec).pipe(Layer.provide(csvImport), GroupImpl.finalize);

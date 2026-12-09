@@ -1,9 +1,9 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
-import databaseSchema from "./_generated/schema";
+import { FunctionImpl, GroupImpl } from "./_generated/server";
 import { DatabaseReader, DatabaseWriter } from "./_generated/services";
+import merchantKnowledgeTable from "./_generated/tables/merchantKnowledge";
 import { MODEL_TTL_MS, WEB_TTL_MS } from "./lib/merchantTrust";
 import { expiresAt, MAX_KEYS, sourceOf } from "./merchantKnowledge";
 import spec from "./merchantKnowledge.spec";
@@ -11,7 +11,7 @@ import spec from "./merchantKnowledge.spec";
 const findByKey = Effect.fn("MerchantKnowledge.findByKey")(function* findByKey(key: string) {
     const reader = yield* DatabaseReader;
     return yield* reader
-        .table("merchantKnowledge")
+        .table(merchantKnowledgeTable)
         .get("by_key", key)
         .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
 });
@@ -42,7 +42,6 @@ const findKnowledge = Effect.fn("MerchantKnowledge.findKnowledge")(function* fin
 });
 
 const lookup = FunctionImpl.make(
-    databaseSchema,
     spec,
     "lookup",
     Effect.fn("MerchantKnowledge.lookup")(function* lookup(args) {
@@ -51,7 +50,6 @@ const lookup = FunctionImpl.make(
 );
 
 const lookupMany = FunctionImpl.make(
-    databaseSchema,
     spec,
     "lookupMany",
     Effect.fn("MerchantKnowledge.lookupMany")(function* lookupMany(args) {
@@ -63,7 +61,6 @@ const lookupMany = FunctionImpl.make(
 );
 
 const record = FunctionImpl.make(
-    databaseSchema,
     spec,
     "record",
     Effect.fn("MerchantKnowledge.record")(function* record({ keys, ...args }) {
@@ -76,12 +73,12 @@ const record = FunctionImpl.make(
         for (const key of keys.slice(0, MAX_KEYS)) {
             const existing = yield* findByKey(key);
             if (existing === null) {
-                yield* writer.table("merchantKnowledge").insert({ ...row, key });
+                yield* writer.table(merchantKnowledgeTable).insert({ ...row, key });
             } else if (
                 args.source === "web" ||
                 (args.source === "model" && (sourceOf(existing) === "model" || expiresAt(existing) <= args.resolvedAt))
             ) {
-                yield* writer.table("merchantKnowledge").patch(existing._id, { ...row, key });
+                yield* writer.table(merchantKnowledgeTable).patch(existing._id, { ...row, key });
             }
         }
         return null;
@@ -89,20 +86,19 @@ const record = FunctionImpl.make(
 );
 
 const purge = FunctionImpl.make(
-    databaseSchema,
     spec,
     "purge",
     Effect.fn("MerchantKnowledge.purge")(function* purge(args) {
         const writer = yield* DatabaseWriter;
         const existing = yield* findByKey(args.key);
         if (existing !== null) {
-            yield* writer.table("merchantKnowledge").delete(existing._id);
+            yield* writer.table(merchantKnowledgeTable).delete(existing._id);
         }
         return null;
     }, Effect.orDie)
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
     Layer.provide(lookup),
     Layer.provide(lookupMany),
     Layer.provide(record),
