@@ -1,9 +1,11 @@
 import * as Cause from "effect/Cause";
 import type { Href } from "expo-router";
 import { useRouter } from "expo-router";
-import type { ComponentType } from "react";
-import { useState } from "react";
+import type { ComponentType, ReactNode } from "react";
+import { useRef, useState } from "react";
 import { Platform, View } from "react-native";
+import type { ViewInstance } from "react-native";
+import type { SearchBarCommands } from "react-native-screens";
 
 import { AiConsentPromptSheet } from "@/components/ai-consent";
 import { UndoImportRow } from "@/components/import-flow/undo-import-row";
@@ -18,6 +20,7 @@ import { SegmentedRow } from "@/components/settings/segmented-row";
 import { SettingsFooterLinks } from "@/components/settings/settings-footer-links";
 import type { SettingsIconName } from "@/components/settings/settings-icons";
 import { SettingsScreen } from "@/components/settings/settings-screen";
+import { SettingsSearchBar } from "@/components/settings/settings-search-bar";
 import { ThemePicker } from "@/components/settings/theme-picker";
 import { Text } from "@/components/text";
 import { useAppSettings, useDisplaySettings } from "@/contexts/display-settings-context";
@@ -39,6 +42,7 @@ import { BALANCES_ACCOUNTS } from "@/domain/balances";
 import { offeredAccentValue } from "@/domain/material-accent";
 import { formatAmount, minorUnitsFor } from "@/domain/money";
 import type { MoneyGoal } from "@/domain/money-goal";
+import { matchSettings } from "@/domain/settings-search";
 import { coverageNote } from "@/domain/valuation-coverage";
 import type { TranslationKey } from "@/i18n/catalog";
 import { useLanguage, useTranslation } from "@/i18n/context";
@@ -50,6 +54,8 @@ import { alternateIconsSupported, useAppIcon } from "@/lib/app-icon";
 import { APP_BUILD, APP_VERSION } from "@/lib/app-version";
 import { hasSystemLanguageSettings } from "@/lib/language-settings";
 import { legalUrl } from "@/lib/legal-url";
+import type { Cleanup } from "@/lib/lifecycle";
+import { useLatest, useTimers } from "@/lib/lifecycle";
 import { notifyFailure } from "@/lib/notify";
 import { emailSupport } from "@/lib/support-link";
 import { ListDetail } from "@/navigation/list-detail";
@@ -81,6 +87,8 @@ import { useTourScrollReveal } from "@/tour/use-tour-scroll-reveal";
 import { useTourTarget } from "@/tour/use-tour-target";
 
 import { useIntegrationsOn } from "./integrations-on";
+import type { SettingsSearchEntry } from "./search-index";
+import { SETTINGS_SEARCH_ENTRIES, settingsSearchEntry } from "./search-index";
 
 const SAMPLE_AMOUNT = 1284.5;
 // Matches the 1284 the `settings.numberEntry.type1Note` copy says to type.
@@ -118,6 +126,31 @@ const EMBEDDED = [
 type SettingsPage = (typeof EMBEDDED)[number]["page"];
 
 const EMBEDDED_PAGES: readonly SettingsPage[] = EMBEDDED.map((entry) => entry.page);
+
+// Bleeds past the screen gutter the way LinkRow's selected fill does.
+const FLASH_CLASS =
+    Platform.OS === "android" ? "bg-m3-surface-container-high -mx-4 px-4" : "bg-surface-secondary -mx-5 px-5";
+
+// `display: none` keeps the list mounted (and its scroll offset) without taking layout space.
+const HIDDEN = { display: "none" } as const;
+
+function RowAnchor({
+    children,
+    flash,
+    id,
+    register,
+}: {
+    children: ReactNode;
+    flash: boolean;
+    id: string;
+    register: (id: string, node: ViewInstance | null) => void;
+}) {
+    return (
+        <View className={flash ? FLASH_CLASS : undefined} collapsable={false} ref={(node) => register(id, node)}>
+            {children}
+        </View>
+    );
+}
 
 function dataCellSelected(page: string | null): "export" | "restore" | undefined {
     if (page === "/settings/export") {
@@ -209,6 +242,129 @@ export function Settings() {
     };
     const pageSelected = (next: SettingsPage) => selected === next;
 
+    const searchRef = useRef<SearchBarCommands>(null);
+    const timers = useTimers();
+    const nodes = useRef(new Map<string, ViewInstance>());
+    const flashTimer = useRef<Cleanup | null>(null);
+    const latestReveal = useLatest(reveal);
+    const [query, setQuery] = useState("");
+    const [flashId, setFlashId] = useState<string | null>(null);
+
+    const registerRow = (id: string, node: ViewInstance | null) => {
+        if (node === null) {
+            nodes.current.delete(id);
+            return;
+        }
+        nodes.current.set(id, node);
+    };
+
+    const focusRow = (id: string) => {
+        searchRef.current?.cancelSearch();
+        setQuery("");
+        // The list is still hidden for this commit, so wait two frames for it to lay out before measuring.
+        timers.frame(() => {
+            timers.frame(() => {
+                const node = nodes.current.get(id);
+                if (node === undefined) {
+                    return;
+                }
+                void latestReveal.current(node).then(() => {
+                    setFlashId(id);
+                    flashTimer.current?.();
+                    flashTimer.current = timers.after(1000, () => setFlashId(null));
+                });
+            });
+        });
+    };
+
+    const isSettingsPage = (href: Href): href is SettingsPage => EMBEDDED_PAGES.some((embedded) => embedded === href);
+
+    const openResult = (entry: SettingsSearchEntry) => {
+        if (entry.target === "row") {
+            focusRow(entry.id);
+            return;
+        }
+        const href = entry.target.page;
+        if (isSettingsPage(href)) {
+            open(href);
+            return;
+        }
+        router.push(href);
+    };
+
+    const trimmedQuery = query.trim();
+    const searching = trimmedQuery.length > 0;
+    const searchable = SETTINGS_SEARCH_ENTRIES.filter((entry) => entry.available !== false).map((entry) => ({
+        context: [
+            ...(entry.trail ?? []).map((key) => t(key)),
+            t(entry.section),
+            entry.keywords === undefined ? "" : t(entry.keywords),
+        ]
+            .filter((part) => part.length > 0)
+            .join(" "),
+        id: entry.id,
+        title: t(entry.title),
+    }));
+    const matchedEntries = searching
+        ? matchSettings(searchable, query).flatMap((id) => {
+              const entry = settingsSearchEntry(id);
+              return entry === undefined ? [] : [entry];
+          })
+        : [];
+    const sectionOrder = new Map<TranslationKey, number>();
+    for (const [index, entry] of SETTINGS_SEARCH_ENTRIES.entries()) {
+        if (!sectionOrder.has(entry.section)) {
+            sectionOrder.set(entry.section, index);
+        }
+    }
+    const groups = new Map<TranslationKey, SettingsSearchEntry[]>();
+    for (const entry of matchedEntries) {
+        const rows = groups.get(entry.section);
+        if (rows === undefined) {
+            groups.set(entry.section, [entry]);
+        } else {
+            rows.push(entry);
+        }
+    }
+    const sections = [...groups.entries()].sort(([a], [b]) => (sectionOrder.get(a) ?? 0) - (sectionOrder.get(b) ?? 0));
+
+    const searchBar = (
+        <SettingsSearchBar
+            onChangeText={setQuery}
+            onClear={() => setQuery("")}
+            placeholder={t("nav.search")}
+            ref={searchRef}
+        />
+    );
+
+    const results = (
+        <SettingsScreen keyboardShouldPersistTaps="handled">
+            {matchedEntries.length === 0 ? (
+                <Text className="text-muted text-subtitle pt-8 text-center">
+                    {t("settings.search.empty", { query: trimmedQuery })}
+                </Text>
+            ) : (
+                sections.map(([section, rows]) => (
+                    <SettingsSection key={section} title={t(section)}>
+                        {rows.map((entry) => {
+                            const trail = entry.trail?.map((key) => t(key)).join(" › ");
+                            return (
+                                <LinkRow
+                                    detail={trail === "" ? undefined : trail}
+                                    icon={entry.icon}
+                                    key={entry.id}
+                                    noChevron={entry.target === "row"}
+                                    onPress={() => openResult(entry)}
+                                    title={t(entry.title)}
+                                />
+                            );
+                        })}
+                    </SettingsSection>
+                ))
+            )}
+        </SettingsScreen>
+    );
+
     const list = (
         <SettingsScreen onScroll={onScroll} scrollRef={scrollRef}>
             <AccountPanel />
@@ -235,74 +391,86 @@ export function Settings() {
                     title={t("settings.row.currency")}
                     value={currency}
                 />
-                <PickerRow
-                    icon="Star"
-                    onChange={(next: MoneyGoal | typeof UNSET_GOAL) => {
-                        if (next === UNSET_GOAL) {
-                            return;
-                        }
-                        setMoneyGoal({ db, goal: next, source: "settings" });
-                    }}
-                    options={goalOptions}
-                    title={t("settings.row.goal")}
-                    value={moneyGoal ?? UNSET_GOAL}
-                />
-                <SegmentedRow
-                    icon="Calculator01"
-                    onChange={(next) => {
-                        setNumber({ db, key: "numberEntryType", value: next });
-                    }}
-                    options={NUMBER_ENTRY_OPTIONS.map((option) => ({
-                        label: t(option.label),
-                        note: t(option.note, { amount: centsLastAmount }),
-                        value: option.value,
-                    }))}
-                    title={t("settings.row.numberEntry")}
-                    value={numberEntryType}
-                />
-                <ToggleRow
-                    icon="Banknote"
-                    onValueChange={(next) => {
-                        setBool({ db, key: "incomeTracking", value: next });
-                    }}
-                    title={t("settings.row.incomeTracking")}
-                    value={incomeTracking}
-                />
-                <ToggleRow
-                    icon="BadgeCent"
-                    onValueChange={(next) => {
-                        setBool({ db, key: "showCents", value: next });
-                    }}
-                    testID="toggle-display-cents"
-                    title={t("settings.row.displayCents")}
-                    value={showCents}
-                />
+                <RowAnchor flash={flashId === "goal"} id="goal" register={registerRow}>
+                    <PickerRow
+                        icon="Star"
+                        onChange={(next: MoneyGoal | typeof UNSET_GOAL) => {
+                            if (next === UNSET_GOAL) {
+                                return;
+                            }
+                            setMoneyGoal({ db, goal: next, source: "settings" });
+                        }}
+                        options={goalOptions}
+                        title={t("settings.row.goal")}
+                        value={moneyGoal ?? UNSET_GOAL}
+                    />
+                </RowAnchor>
+                <RowAnchor flash={flashId === "numberEntry"} id="numberEntry" register={registerRow}>
+                    <SegmentedRow
+                        icon="Calculator01"
+                        onChange={(next) => {
+                            setNumber({ db, key: "numberEntryType", value: next });
+                        }}
+                        options={NUMBER_ENTRY_OPTIONS.map((option) => ({
+                            label: t(option.label),
+                            note: t(option.note, { amount: centsLastAmount }),
+                            value: option.value,
+                        }))}
+                        title={t("settings.row.numberEntry")}
+                        value={numberEntryType}
+                    />
+                </RowAnchor>
+                <RowAnchor flash={flashId === "incomeTracking"} id="incomeTracking" register={registerRow}>
+                    <ToggleRow
+                        icon="Banknote"
+                        onValueChange={(next) => {
+                            setBool({ db, key: "incomeTracking", value: next });
+                        }}
+                        title={t("settings.row.incomeTracking")}
+                        value={incomeTracking}
+                    />
+                </RowAnchor>
+                <RowAnchor flash={flashId === "displayCents"} id="displayCents" register={registerRow}>
+                    <ToggleRow
+                        icon="BadgeCent"
+                        onValueChange={(next) => {
+                            setBool({ db, key: "showCents", value: next });
+                        }}
+                        testID="toggle-display-cents"
+                        title={t("settings.row.displayCents")}
+                        value={showCents}
+                    />
+                </RowAnchor>
             </SettingsSection>
 
             <SettingsSection title={t("settings.section.appearance")}>
-                <ThemePicker
-                    onChange={(next) => {
-                        setNumber({ db, key: "colorScheme", value: next });
-                    }}
-                    options={THEME_DISPLAY_OPTIONS.map((option) => ({
-                        label: t(option.label),
-                        value: option.value,
-                    }))}
-                    value={colorScheme}
-                />
-                <AccentSwatches
-                    icon="SwatchBook"
-                    onChange={(next) => {
-                        setNumber({ db, key: "accentColor", value: next });
-                    }}
-                    options={ACCENT_OPTIONS.map((accent) => ({
-                        label: t(accent.label),
-                        swatch: accent[scheme],
-                        value: accent.value,
-                    }))}
-                    title={t("settings.row.theme")}
-                    value={offeredAccentValue(accentColor, ACCENT_OPTIONS, DEFAULT_ACCENT_VALUE)}
-                />
+                <RowAnchor flash={flashId === "colorScheme"} id="colorScheme" register={registerRow}>
+                    <ThemePicker
+                        onChange={(next) => {
+                            setNumber({ db, key: "colorScheme", value: next });
+                        }}
+                        options={THEME_DISPLAY_OPTIONS.map((option) => ({
+                            label: t(option.label),
+                            value: option.value,
+                        }))}
+                        value={colorScheme}
+                    />
+                </RowAnchor>
+                <RowAnchor flash={flashId === "accent"} id="accent" register={registerRow}>
+                    <AccentSwatches
+                        icon="SwatchBook"
+                        onChange={(next) => {
+                            setNumber({ db, key: "accentColor", value: next });
+                        }}
+                        options={ACCENT_OPTIONS.map((accent) => ({
+                            label: t(accent.label),
+                            swatch: accent[scheme],
+                            value: accent.value,
+                        }))}
+                        title={t("settings.row.theme")}
+                        value={offeredAccentValue(accentColor, ACCENT_OPTIONS, DEFAULT_ACCENT_VALUE)}
+                    />
+                </RowAnchor>
                 {alternateIconsSupported ? (
                     <AppIconRow
                         onOpen={() => open("/settings/app-icon")}
@@ -310,25 +478,29 @@ export function Settings() {
                     />
                 ) : null}
                 {hasSystemLanguageSettings() ? (
-                    <LinkRow
-                        external
-                        icon="Languages"
-                        onPress={() => {
-                            expectHandoff();
-                            fireAtomCommand(appAtomRegistry, openLanguageSettingsCommand, undefined, {}, SILENT);
-                        }}
-                        title={t("settings.row.language")}
-                        value={languageLabel(language)}
-                    />
+                    <RowAnchor flash={flashId === "language"} id="language" register={registerRow}>
+                        <LinkRow
+                            external
+                            icon="Languages"
+                            onPress={() => {
+                                expectHandoff();
+                                fireAtomCommand(appAtomRegistry, openLanguageSettingsCommand, undefined, {}, SILENT);
+                            }}
+                            title={t("settings.row.language")}
+                            value={languageLabel(language)}
+                        />
+                    </RowAnchor>
                 ) : null}
-                <ToggleRow
-                    icon="ChartLine"
-                    onValueChange={(next) => {
-                        setBool({ db, key: "animatedCharts", value: next });
-                    }}
-                    title={t("settings.row.animatedCharts")}
-                    value={animatedCharts}
-                />
+                <RowAnchor flash={flashId === "animatedCharts"} id="animatedCharts" register={registerRow}>
+                    <ToggleRow
+                        icon="ChartLine"
+                        onValueChange={(next) => {
+                            setBool({ db, key: "animatedCharts", value: next });
+                        }}
+                        title={t("settings.row.animatedCharts")}
+                        value={animatedCharts}
+                    />
+                </RowAnchor>
             </SettingsSection>
 
             <SettingsSection
@@ -339,12 +511,14 @@ export function Settings() {
                 }}
                 title={t("settings.section.ledger")}
             >
-                <LinkRow
-                    icon="Landmark"
-                    onPress={() => router.navigate(BALANCES_ACCOUNTS)}
-                    title={t("settings.row.accounts")}
-                    value={String(accountCount)}
-                />
+                <RowAnchor flash={flashId === "accounts"} id="accounts" register={registerRow}>
+                    <LinkRow
+                        icon="Landmark"
+                        onPress={() => router.navigate(BALANCES_ACCOUNTS)}
+                        title={t("settings.row.accounts")}
+                        value={String(accountCount)}
+                    />
+                </RowAnchor>
                 <LinkRow
                     icon="DashboardSquare01"
                     onPress={() => router.push("/settings/categories")}
@@ -378,55 +552,65 @@ export function Settings() {
                         }
                     />
                 </View>
-                <ToggleRow
-                    icon="WandSparkles"
-                    onValueChange={(next) => {
-                        if (next && !aiConsent) {
-                            setConsentFor("smartFill");
-                            return;
-                        }
-                        setBool({ db, key: "aiEnrichment", value: next });
-                        setBool({ db, key: "groundedLookup", value: next });
-                    }}
-                    title={t("settings.smartFill.title")}
-                    value={smartFill || consentFor === "smartFill"}
-                />
+                <RowAnchor flash={flashId === "smartFill"} id="smartFill" register={registerRow}>
+                    <ToggleRow
+                        icon="WandSparkles"
+                        onValueChange={(next) => {
+                            if (next && !aiConsent) {
+                                setConsentFor("smartFill");
+                                return;
+                            }
+                            setBool({ db, key: "aiEnrichment", value: next });
+                            setBool({ db, key: "groundedLookup", value: next });
+                        }}
+                        title={t("settings.smartFill.title")}
+                        value={smartFill || consentFor === "smartFill"}
+                    />
+                </RowAnchor>
             </SettingsSection>
 
             <SettingsSection title={t("settings.section.privacy")}>
-                <ToggleRow
-                    icon={BIOMETRIC_ICON}
-                    onValueChange={(next) => {
-                        setLockPending(next);
-                        toggleAppLock({
-                            db,
-                            next,
-                            promptMessage: translateNow(next ? "settings.lock.promptOn" : "settings.lock.promptOff"),
-                        });
-                    }}
-                    title={t("settings.row.authentication")}
-                    value={lockPending ?? biometricLock}
-                />
-                <ToggleRow
-                    icon="ChartBarIncreasing"
-                    onValueChange={(next) => {
-                        setBool({ db, key: "shareAnalytics", value: next });
-                    }}
-                    title={t("settings.row.shareAnalytics")}
-                    value={shareAnalytics}
-                />
-                <ToggleRow
-                    icon="Sparkles"
-                    onValueChange={(next) => {
-                        if (next) {
-                            setConsentFor("sendToAi");
-                        } else {
-                            saveAiConsent({ allowed: false, db });
-                        }
-                    }}
-                    title={t("settings.row.sendToAi")}
-                    value={aiConsent || consentFor === "sendToAi"}
-                />
+                <RowAnchor flash={flashId === "authentication"} id="authentication" register={registerRow}>
+                    <ToggleRow
+                        icon={BIOMETRIC_ICON}
+                        onValueChange={(next) => {
+                            setLockPending(next);
+                            toggleAppLock({
+                                db,
+                                next,
+                                promptMessage: translateNow(
+                                    next ? "settings.lock.promptOn" : "settings.lock.promptOff"
+                                ),
+                            });
+                        }}
+                        title={t("settings.row.authentication")}
+                        value={lockPending ?? biometricLock}
+                    />
+                </RowAnchor>
+                <RowAnchor flash={flashId === "shareAnalytics"} id="shareAnalytics" register={registerRow}>
+                    <ToggleRow
+                        icon="ChartBarIncreasing"
+                        onValueChange={(next) => {
+                            setBool({ db, key: "shareAnalytics", value: next });
+                        }}
+                        title={t("settings.row.shareAnalytics")}
+                        value={shareAnalytics}
+                    />
+                </RowAnchor>
+                <RowAnchor flash={flashId === "sendToAi"} id="sendToAi" register={registerRow}>
+                    <ToggleRow
+                        icon="Sparkles"
+                        onValueChange={(next) => {
+                            if (next) {
+                                setConsentFor("sendToAi");
+                            } else {
+                                saveAiConsent({ allowed: false, db });
+                            }
+                        }}
+                        title={t("settings.row.sendToAi")}
+                        value={aiConsent || consentFor === "sendToAi"}
+                    />
+                </RowAnchor>
             </SettingsSection>
 
             <SettingsSection title={t("settings.section.general")}>
@@ -437,19 +621,21 @@ export function Settings() {
                     title={t("settings.row.notifications")}
                     value={t(onOffLabel(showNotifications))}
                 />
-                <SegmentedRow
-                    icon={HAPTICS_ICON}
-                    onChange={(next) => {
-                        setNumber({ db, key: "haptics", value: next });
-                    }}
-                    options={HAPTICS_OPTIONS.map((option) => ({
-                        label: t(option.label),
-                        note: t(option.note),
-                        value: option.value,
-                    }))}
-                    title={t("settings.row.haptics")}
-                    value={haptics}
-                />
+                <RowAnchor flash={flashId === "haptics"} id="haptics" register={registerRow}>
+                    <SegmentedRow
+                        icon={HAPTICS_ICON}
+                        onChange={(next) => {
+                            setNumber({ db, key: "haptics", value: next });
+                        }}
+                        options={HAPTICS_OPTIONS.map((option) => ({
+                            label: t(option.label),
+                            note: t(option.note),
+                            value: option.value,
+                        }))}
+                        title={t("settings.row.haptics")}
+                        value={haptics}
+                    />
+                </RowAnchor>
                 <LinkRow
                     icon="FlaskConical"
                     onPress={() => open("/settings/feature-lab")}
@@ -461,28 +647,34 @@ export function Settings() {
                     onPress={() => router.push("/settings/suggest")}
                     title={t("settings.row.suggest")}
                 />
-                <LinkRow
-                    icon="Lifebuoy"
-                    onPress={() => emailSupport(t("settings.support.subject"))}
-                    title={t("settings.row.contactSupport")}
-                />
-                <LinkRow
-                    icon="Tap01"
-                    onPress={() => {
-                        replay();
-                        router.navigate("/");
-                    }}
-                    title={t("settings.row.tour")}
-                />
+                <RowAnchor flash={flashId === "contactSupport"} id="contactSupport" register={registerRow}>
+                    <LinkRow
+                        icon="Lifebuoy"
+                        onPress={() => emailSupport(t("settings.support.subject"))}
+                        title={t("settings.row.contactSupport")}
+                    />
+                </RowAnchor>
+                <RowAnchor flash={flashId === "tour"} id="tour" register={registerRow}>
+                    <LinkRow
+                        icon="Tap01"
+                        onPress={() => {
+                            replay();
+                            router.navigate("/");
+                        }}
+                        title={t("settings.row.tour")}
+                    />
+                </RowAnchor>
             </SettingsSection>
 
             <SettingsSection title={t("settings.section.data")}>
-                <DataActions
-                    onExport={() => open("/settings/export")}
-                    onImport={() => router.push("/import")}
-                    onRestore={() => open("/settings/restore")}
-                    selected={dataCellSelected(selected)}
-                />
+                <RowAnchor flash={flashId === "import"} id="import" register={registerRow}>
+                    <DataActions
+                        onExport={() => open("/settings/export")}
+                        onImport={() => router.push("/import")}
+                        onRestore={() => open("/settings/restore")}
+                        selected={dataCellSelected(selected)}
+                    />
+                </RowAnchor>
                 <UndoImportRow />
                 <LinkRow
                     icon="History"
@@ -501,13 +693,17 @@ export function Settings() {
                 />
             </SettingsSection>
 
-            <SettingsFooterLinks
-                creditsSelected={pageSelected("/settings/about")}
-                onCredits={() => open("/settings/about")}
-                onPrivacy={() => openInAppBrowser(legalUrl("privacy", language))}
-                onTerms={() => openInAppBrowser(legalUrl("terms", language))}
-                version={`Outlayr ${APP_VERSION} (${APP_BUILD})`}
-            />
+            <RowAnchor flash={flashId === "privacy"} id="privacy" register={registerRow}>
+                <RowAnchor flash={flashId === "terms"} id="terms" register={registerRow}>
+                    <SettingsFooterLinks
+                        creditsSelected={pageSelected("/settings/about")}
+                        onCredits={() => open("/settings/about")}
+                        onPrivacy={() => openInAppBrowser(legalUrl("privacy", language))}
+                        onTerms={() => openInAppBrowser(legalUrl("terms", language))}
+                        version={`Outlayr ${APP_VERSION} (${APP_BUILD})`}
+                    />
+                </RowAnchor>
+            </RowAnchor>
             <AiConsentPromptSheet
                 onAnswer={(allowed) => {
                     if (allowed) {
@@ -524,13 +720,24 @@ export function Settings() {
         </SettingsScreen>
     );
 
+    const body = (
+        <>
+            {searchBar}
+            {/* Kept mounted so its scroll offset and onScroll survive a search, but out of the way. */}
+            <View className="flex-1" style={searching ? HIDDEN : undefined}>
+                {list}
+            </View>
+            {searching ? results : null}
+        </>
+    );
+
     if (Detail === undefined) {
-        return list;
+        return body;
     }
     return (
         <ListDetail
             detail={<Detail key={selected} />}
-            list={list}
+            list={body}
             selection={{ select: setPage, selectedId: selected }}
         />
     );
