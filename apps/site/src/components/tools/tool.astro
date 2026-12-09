@@ -1,5 +1,6 @@
 ---
 import { LANGUAGES, pageUrl } from "@outlayr/shared/i18n";
+import type { ExchangeRateSpecification } from "schema-dts";
 
 import IslandCopy from "@/components/island-copy.astro";
 import { BudgetTool } from "@/components/tools/budget-tool";
@@ -75,7 +76,7 @@ const islandCopy = { tools: { labels: dictionary.labels, pages } };
             ? [
                   ldJson({
                       "@context": "https://schema.org",
-                      "@graph": rates.filter(isFiat).map((rate) => ({
+                      "@graph": rates.filter(isFiat).map((rate): ExchangeRateSpecification => ({
                           "@type": "ExchangeRateSpecification",
                           currency: rate.base,
                           currentExchangeRate: {

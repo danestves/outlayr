@@ -2,13 +2,24 @@ import { LANGUAGES, publishedLocales } from "@outlayr/shared/i18n";
 import type { Locale } from "@outlayr/shared/i18n";
 import { SITE_URL, SUPPORT_EMAIL } from "@outlayr/shared/urls";
 import { getIntlayer } from "intlayer";
+import type { Graph, SearchAction, WithActionConstraints } from "schema-dts";
 
 import { APP_ID, FOUNDER_ID, FOUNDER_NAME, ORGANIZATION_ID, WEBSITE_ID, mobileApp, webApp } from "./seo";
 import { COMPANY, FOUNDER, INSTAGRAM_URL, LINKEDIN_URL, SOURCE_URL, TIKTOK_URL, X_URL } from "./site";
 
 const ORGANIZATION_NOTE = `Outlayr is an expense tracker app made by ${COMPANY}. It is not affiliated with Outlayr, Inc., a payments company at outlayr.com.`;
 
-export function siteGraph(locale: Locale) {
+const SEARCH: WithActionConstraints<SearchAction> = {
+    "@type": "SearchAction",
+    "query-input": "required name=search_term_string",
+    target: {
+        "@type": "EntryPoint",
+        contentType: "text/markdown",
+        urlTemplate: `${SITE_URL}/.well-known/search?q={search_term_string}`,
+    },
+};
+
+export function siteGraph(locale: Locale): Graph {
     const { extras, meta } = getIntlayer("home", locale);
     return {
         "@context": "https://schema.org",
@@ -60,15 +71,7 @@ export function siteGraph(locale: Locale) {
                 "@type": "WebSite",
                 inLanguage: publishedLocales("/").map((published) => LANGUAGES[published].lang),
                 name: "Outlayr",
-                potentialAction: {
-                    "@type": "SearchAction",
-                    "query-input": "required name=search_term_string",
-                    target: {
-                        "@type": "EntryPoint",
-                        contentType: "text/markdown",
-                        urlTemplate: `${SITE_URL}/.well-known/search?q={search_term_string}`,
-                    },
-                },
+                potentialAction: SEARCH,
                 publisher: { "@id": ORGANIZATION_ID },
                 url: SITE_URL,
             },

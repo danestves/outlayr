@@ -4,6 +4,25 @@ import { LANGUAGES, isPublished, pageUrl, sitePageUrl } from "@outlayr/shared/i1
 import type { Locale } from "@outlayr/shared/i18n";
 import { APP_STORE_URL, APP_URL, PLAY_STORE_URL, SITE_URL } from "@outlayr/shared/urls";
 import { getIntlayer } from "intlayer";
+import type {
+    AboutPage,
+    Article,
+    BreadcrumbList,
+    FAQPage,
+    Graph,
+    ItemList,
+    ListItem,
+    MobileApplication,
+    Offer,
+    Product,
+    Question,
+    Thing,
+    UnitPriceSpecification,
+    WebApplication,
+    WebPage,
+    WebPageLeaf,
+    WithContext,
+} from "schema-dts";
 
 import { OG_HEIGHT, OG_WIDTH, ogCard, ogImagePath } from "./og";
 import { PRICED_REGIONS } from "./pro-prices";
@@ -11,8 +30,6 @@ import { APP_LANGUAGES, SOURCE_URL, WIKIDATA_URL, X_URL, legalInForce } from "./
 import type { LEGAL_DAYS } from "./site";
 
 export type MetaTag = Readonly<{ content?: string; name?: string; property?: string; title?: string }>;
-
-type Json = string | number | boolean | null | readonly Json[] | { readonly [key: string]: Json | undefined };
 
 export const TITLE_LIMIT = 60;
 
@@ -46,12 +63,15 @@ export function pageMeta(title: string, description: string, card?: Parameters<t
     return [...text, ...imageMeta(`${SITE_URL}${ogImagePath(image)}`, image.title)];
 }
 
-export function faqPage(items: readonly { answer: string; question: string }[], inLanguage: string) {
+export function faqPage(
+    items: readonly { answer: string; question: string }[],
+    inLanguage: string
+): WithContext<FAQPage> {
     return {
         "@context": "https://schema.org",
         "@type": "FAQPage",
         inLanguage,
-        mainEntity: items.map((item) => ({
+        mainEntity: items.map((item): Question => ({
             "@type": "Question",
             acceptedAnswer: { "@type": "Answer", text: item.answer },
             name: item.question,
@@ -59,7 +79,7 @@ export function faqPage(items: readonly { answer: string; question: string }[], 
     };
 }
 
-export function ldJson(data: Json) {
+export function ldJson(data: Graph | WithContext<Thing>) {
     return { children: JSON.stringify(data).replaceAll("<", "\\u003c"), type: "application/ld+json" };
 }
 
@@ -70,7 +90,7 @@ export function answerTrail(
     hub: "blog" | "compare" | "guides" | "help" | "tools",
     slug: string,
     title: string
-) {
+): WithContext<BreadcrumbList> {
     const hubPath = `/${hub}`;
     // One translated post can ship before that locale has a blog index.
     const hubUrl = isPublished(hubPath, locale) ? pageUrl(hubPath, locale) : sitePageUrl(hubPath, locale);
@@ -82,7 +102,7 @@ export function answerTrail(
     return {
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
-        itemListElement: crumbs.map((crumb, index) => ({
+        itemListElement: crumbs.map((crumb, index): ListItem => ({
             "@type": "ListItem",
             item: crumb.url,
             name: crumb.name,
@@ -91,11 +111,11 @@ export function answerTrail(
     };
 }
 
-export function itemList(items: readonly { name: string; url: string }[]) {
+export function itemList(items: readonly { name: string; url: string }[]): WithContext<ItemList> {
     return {
         "@context": "https://schema.org",
         "@type": "ItemList",
-        itemListElement: items.map((item, index) => ({
+        itemListElement: items.map((item, index): ListItem => ({
             "@type": "ListItem",
             name: item.name,
             position: index + 1,
@@ -110,7 +130,7 @@ export const WEBSITE_ID = `${SITE_URL}/#website`;
 export const FOUNDER_ID = `${SITE_URL}/about#daniel-esteves`;
 export const FOUNDER_NAME = "Daniel Esteves";
 
-function billed(price: string, billingDuration: string, currency: string) {
+function billed(price: string, billingDuration: string, currency: string): UnitPriceSpecification {
     return { "@type": "UnitPriceSpecification", billingDuration, price, priceCurrency: currency };
 }
 
@@ -123,10 +143,10 @@ const PLANS = [
     { name: "Outlayr Pro + Banking, yearly", offer: "pro_banking_annual", period: "P1Y" },
 ] as const satisfies readonly { name: string; offer: OfferId; period: string }[];
 
-function proOffers(locale: Locale) {
+function proOffers(locale: Locale): Offer[] {
     const url = pageUrl("/pricing", locale);
     return PRICED_REGIONS.flatMap((region) =>
-        PLANS.map(({ name, offer, period }) => {
+        PLANS.map(({ name, offer, period }): Offer => {
             const { amount, currency } = offerPrice(region, offer, "store");
             const price = amount.toFixed(2);
             return {
@@ -143,14 +163,14 @@ function proOffers(locale: Locale) {
     );
 }
 
-function offers(locale: Locale) {
+function offers(locale: Locale): Offer[] {
     return [
         { "@type": "Offer", availability: IN_STOCK, name: "Outlayr", price: "0", priceCurrency: "USD" },
         ...proOffers(locale),
     ];
 }
 
-export function proProduct(locale: Locale, description: string) {
+export function proProduct(locale: Locale, description: string): WithContext<Product> {
     return {
         "@context": "https://schema.org",
         "@id": `${SITE_URL}/pricing#pro`,
@@ -164,7 +184,11 @@ export function proProduct(locale: Locale, description: string) {
     };
 }
 
-export function mobileApp(locale: Locale, description: string, fields: { readonly [key: string]: Json } = {}) {
+export function mobileApp(
+    locale: Locale,
+    description: string,
+    fields: Partial<MobileApplication> = {}
+): MobileApplication {
     return {
         "@id": APP_ID,
         "@type": "MobileApplication",
@@ -182,7 +206,7 @@ export function mobileApp(locale: Locale, description: string, fields: { readonl
     };
 }
 
-export function webApp(description: string) {
+export function webApp(description: string): WebApplication {
     return {
         "@id": `${APP_URL}/#webapp`,
         "@type": "WebApplication",
@@ -206,7 +230,7 @@ export function legalPage(locale: Locale, slug: keyof typeof LEGAL_DAYS, name: s
     });
 }
 
-export function webPage(locale: Locale, path: string, fields: { readonly [key: string]: Json | undefined }) {
+export function webPage(locale: Locale, path: string, fields: Partial<AboutPage | WebPageLeaf>): WithContext<WebPage> {
     return {
         "@context": "https://schema.org",
         "@type": "WebPage",
@@ -217,7 +241,10 @@ export function webPage(locale: Locale, path: string, fields: { readonly [key: s
     };
 }
 
-export function hubTrail(locale: Locale, hub: "blog" | "compare" | "guides" | "help" | "tools") {
+export function hubTrail(
+    locale: Locale,
+    hub: "blog" | "compare" | "guides" | "help" | "tools"
+): WithContext<BreadcrumbList> {
     const crumbs = [
         { name: "Outlayr", url: pageUrl("/", locale) },
         { name: getIntlayer("site", locale).footer[hub], url: pageUrl(`/${hub}`, locale) },
@@ -225,7 +252,7 @@ export function hubTrail(locale: Locale, hub: "blog" | "compare" | "guides" | "h
     return {
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
-        itemListElement: crumbs.map((crumb, index) => ({
+        itemListElement: crumbs.map((crumb, index): ListItem => ({
             "@type": "ListItem",
             item: crumb.url,
             name: crumb.name,
@@ -243,7 +270,7 @@ export function article(
         description,
         headline,
     }: { dateModified: Date; datePublished: Date; description: string; headline: string }
-) {
+): WithContext<Article> {
     const url = pageUrl(path, locale);
     return {
         "@context": "https://schema.org",
