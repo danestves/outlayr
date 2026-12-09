@@ -33,6 +33,7 @@ export const finishOnboarding = Effect.fn("Onboarding.finishOnboarding")(functio
 export const finishFirstRun = Effect.fn("Onboarding.finishFirstRun")(function* finishFirstRun(db: Database) {
     yield* Meta.set(db, "accountOfferHeld", true);
     yield* Meta.set(db, "onboardingWaitingAccounts", []);
+    yield* Meta.set(db, "heardFromDue", true);
     yield* finishOnboarding(db, "flow");
 });
 
@@ -48,10 +49,13 @@ export const markReminderChosen = Effect.fn("Onboarding.markReminderChosen")(fun
     yield* Meta.set(db, "reminderChosen", true);
 });
 
+/** The plan is saved again after going back from the offer, so this also undoes what a first save turned on. */
 export const clearReminderChosen = Effect.fn("Onboarding.clearReminderChosen")(function* clearReminderChosen(
     db: Database
 ) {
-    yield* Meta.set(db, "reminderChosen", false);
+    if (yield* Meta.get(db, "reminderChosen")) {
+        yield* Meta.remove(db, ["reminderChosen", "reminderAsked", "showNotifications"]);
+    }
 });
 
 export const deferAccount = Effect.fn("Onboarding.deferAccount")(function* deferAccount(db: Database) {

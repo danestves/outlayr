@@ -7,7 +7,7 @@ import type { PurchasesPackage, SubscriptionOption } from "react-native-purchase
 
 import { Meta } from "@/data/app-meta-core";
 import { noteLimitHit } from "@/data/limit-hit-core";
-import { clearReminderChosen, finishOnboarding, markReminderChosen } from "@/data/onboarding-core";
+import { finishOnboarding } from "@/data/onboarding-core";
 import type { PhotoFiles } from "@/data/photo-store-core";
 import { setCurrency } from "@/data/settings-core";
 import { exportTransactionsCsv } from "@/data/transfer-core";
@@ -30,7 +30,7 @@ import { reviewRemovals, setReviewAlerts, syncReviewPush } from "@/lib/review-pu
 import { appRuntime } from "@/lib/runtime";
 import { openWalletShortcut } from "@/lib/wallet-shortcut";
 
-import { createCommand, createRuntimeCommand, tapFailure } from "./atom-command";
+import { createCommand, createRuntimeCommand } from "./atom-command";
 import { exportArchive, restoreArchiveWithPhotos } from "./lifecycle-commands";
 
 export class AppUpdateError extends Schema.TaggedError<AppUpdateError>()("AppUpdateError", {
@@ -68,29 +68,18 @@ export const applyUpdateCommand = createCommand({
     label: "update:apply",
 });
 
-export const saveOnboardingCurrencyCommand = createRuntimeCommand(appRuntime, {
-    execute: Effect.fn("Onboarding.saveCurrency")(function* saveCurrency(input: {
+export const finishAsExistingCommand = createRuntimeCommand(appRuntime, {
+    execute: Effect.fn("Onboarding.finishAsExisting")(function* finishAsExisting(input: {
         code: string;
         db: Database;
-        hold: Effect.Effect<unknown>;
-        kind: "continue" | "finish";
-        navigate: () => void;
-        onFailure: (error: Error) => void;
         track: () => void;
     }) {
-        yield* Effect.gen(function* save() {
-            yield* setCurrency(input.db, input.code);
-            if (input.kind === "continue") {
-                input.navigate();
-            } else {
-                // `finishOnboarding` settles the root guard, which swaps the stack; pushing too would race it.
-                yield* finishOnboarding(input.db, "existingAccount");
-            }
-            input.track();
-            yield* input.hold;
-        }).pipe(tapFailure(input.onFailure));
+        yield* setCurrency(input.db, input.code);
+        // `finishOnboarding` settles the root guard, which swaps the stack.
+        yield* finishOnboarding(input.db, "existingAccount");
+        yield* Effect.sync(input.track);
     }),
-    label: "onboarding:save-currency",
+    label: "onboarding:finish-existing",
 });
 
 const bothSettled = <E1, E2>(first: Effect.Effect<unknown, E1>, second: Effect.Effect<unknown, E2>) =>
@@ -102,14 +91,6 @@ const bothSettled = <E1, E2>(first: Effect.Effect<unknown, E1>, second: Effect.E
             return Exit.isFailure(secondExit) ? Effect.failCause(secondExit.cause) : Effect.void;
         })
     );
-
-export const chooseFirstRunReminderCommand = createCommand({
-    execute: (input: { db: Database; option: number | null }) =>
-        input.option === null
-            ? clearReminderChosen(input.db)
-            : bothSettled(Meta.set(input.db, "notificationOption", input.option), markReminderChosen(input.db)),
-    label: "onboarding:choose-reminder",
-});
 
 export const setReminderTimeCommand = createCommand({
     execute: (input: { db: Database; hour: number; minute: number }) =>

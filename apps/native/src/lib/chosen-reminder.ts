@@ -45,3 +45,33 @@ export const armChosenReminder = Effect.fn("ChosenReminder.armChosenReminder")(f
 ) {
     yield* arm(db).pipe(inFlight.withPermits(1));
 });
+
+const ask = Effect.fn("ChosenReminder.ask")(function* ask() {
+    const reminders = yield* Reminders;
+    const existing = yield* reminders.permission();
+    return existing === "undetermined" ? yield* reminders.request() : existing;
+});
+
+const settle = Effect.fn("ChosenReminder.settle")(function* settle(db: Database) {
+    const reminders = yield* Reminders;
+    if (yield* Meta.has(db, "showNotifications")) {
+        // A switch the person already made outranks the onboarding one.
+        yield* Meta.set(db, "reminderAsked", true);
+        return;
+    }
+    const existing = yield* reminders.permission();
+    if (existing === "granted") {
+        yield* Meta.set(db, "reminderAsked", true);
+        yield* Meta.set(db, "showNotifications", true);
+    }
+});
+
+export const askForReminder = Effect.fn("ChosenReminder.askForReminder")(function* askForReminder() {
+    return yield* ask().pipe(inFlight.withPermits(1));
+});
+
+export const settleChosenReminder = Effect.fn("ChosenReminder.settleChosenReminder")(function* settleChosenReminder(
+    db: Database
+) {
+    yield* settle(db).pipe(inFlight.withPermits(1));
+});

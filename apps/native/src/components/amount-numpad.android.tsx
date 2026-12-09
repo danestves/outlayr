@@ -20,6 +20,7 @@ const CLEAR_ACTION = "clear";
 
 const PRESSED_ALPHA = 0.1;
 
+const GLYPH_MAX_SCALE = 1.2;
 const BACKSPACE_GLYPH = 24;
 
 const ROWS: NumpadTileKey[][] = [
@@ -158,7 +159,9 @@ function NumpadKeyTile({
                     tintColor={ink}
                 />
             ) : (
-                <Text className="text-m3-on-secondary-container text-[26px] leading-8">{glyph}</Text>
+                <Text className="text-m3-on-secondary-container text-[26px]" maxFontSizeMultiplier={GLYPH_MAX_SCALE}>
+                    {glyph}
+                </Text>
             )}
         </Pressable>
     );

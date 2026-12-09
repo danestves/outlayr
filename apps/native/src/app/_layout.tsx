@@ -24,6 +24,7 @@ import { AiConsentSheet } from "@/components/ai-consent";
 import { AppLockGate, useAppLockOpen } from "@/components/app-lock-gate";
 import { AuthCover, useAuthCovered } from "@/components/auth-cover";
 import { CelebrationConfetti } from "@/components/confetti";
+import { HeardFromOpener } from "@/components/heard-from-opener";
 import { LocalDataError } from "@/components/local-data-error";
 import { PaymentAlertsSheet } from "@/components/payment-alerts-sheet";
 import { PendingInviteLink } from "@/components/pending-invite-link";
@@ -347,6 +348,7 @@ function RootStack() {
             <AccountOffer db={db} ready={tapsReady} />
             <CatchUpPaywall db={db} ready={tapsReady} />
             <YearSheetOpener db={db} ready={tapsReady} />
+            <HeardFromOpener db={db} ready={tapsReady} />
             <PendingProfileJoin ready={tapsReady} />
             <PendingInviteLink ready={tapsReady} />
             <Stack screenLayout={screenFrameLayout}>

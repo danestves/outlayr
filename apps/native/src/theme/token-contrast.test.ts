@@ -71,7 +71,7 @@ const NON_TEXT_TOKENS = [
 ] as const;
 
 /** First-run tokens only ever sit on their own ground, so the set is measured against itself. */
-const FIRST_RUN_GROUNDS = ["fr-ground", "fr-card"] as const;
+const FIRST_RUN_GROUNDS = ["fr-ground", "fr-card", "fr-paper"] as const;
 
 const WHITE = "#ffffff";
 

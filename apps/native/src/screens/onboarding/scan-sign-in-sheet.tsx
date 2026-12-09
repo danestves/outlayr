@@ -54,7 +54,7 @@ export function ScanSignInSheet({
                         )}
                         <Pressable accessibilityRole="button" className="active:opacity-60" onPress={onType}>
                             <Text className="font-sans-medium text-muted text-subtitle pt-1 text-center">
-                                {t("onboarding.firstLine.type")}
+                                {t("onboarding.firstEntry.type")}
                             </Text>
                         </Pressable>
                     </View>

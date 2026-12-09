@@ -58,6 +58,8 @@ export const M3_TEXT_ON = {
 export const FIRST_RUN_TEXT = {
     "fr-ink": ["fr-ground", "fr-card"],
     "fr-muted": ["fr-ground", "fr-card"],
+    "fr-paper-ink": ["fr-paper"],
+    "fr-paper-total": ["fr-paper"],
     "fr-vermilion": ["fr-ground"],
 } as const satisfies Record<string, readonly string[]>;
 

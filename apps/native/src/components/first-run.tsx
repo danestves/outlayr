@@ -1,30 +1,138 @@
 import type { ReactNode } from "react";
-import { Platform, Pressable, ScrollView, useWindowDimensions, View } from "react-native";
-import Animated from "react-native-reanimated";
+import { Platform, ScrollView, useWindowDimensions, View } from "react-native";
+import Animated, { useReducedMotion } from "react-native-reanimated";
 
-import { LARGEST_STANDARD_FONT_SCALE, useAccessibilityTextSize } from "@/hooks/use-accessibility-text-size";
+import { useAccessibilityTextSize } from "@/hooks/use-accessibility-text-size";
 import { useWideScreen } from "@/navigation/screen-frame";
 
-import type { FirstRunProps } from "./first-run-parts";
-import { ENTRANCE, PlainHead, ProgressBar, Rings, StageObject, useRise } from "./first-run-parts";
+import { dockEntering, riseEntering } from "./first-run-motion";
+import type { FirstRunOri, FirstRunProps } from "./first-run-parts";
+import {
+    COVER_TITLE_CLASS,
+    COVER_TITLE_LEADING,
+    ErrorLine,
+    FirstRunGlow,
+    Footer,
+    InkButton,
+    ProgressHeader,
+    SHORT_SCREEN_HEIGHT,
+    STEP_TITLE_CLASS,
+    STEP_TITLE_LEADING,
+    STEP_TITLE_LEFT_CLASS,
+    Title,
+} from "./first-run-parts";
 import { FirstRunWide } from "./first-run-wide";
-import { MonoLabel } from "./mono-label";
+import { Ori } from "./ori";
 import { Text } from "./text";
+import { cn } from "./tw";
 
-// On short Android phones the three-button bar leaves no room for the keypad,
-// so the step's spacing tightens.
-export const SHORT_SCREEN_HEIGHT = 700;
+export { FIRST_RUN_KEYPAD, SHORT_SCREEN_HEIGHT, UnlessAside } from "./first-run-parts";
 
 const FRAME = "bg-fr-ground pt-safe-offset-14 android:pt-safe-offset-19 px-6";
 
-function Frame({ children, compact, scrolls }: { children: ReactNode; compact: boolean; scrolls: boolean }) {
-    const frame = `${FRAME} ${compact ? "pb-safe-offset-3" : "pb-safe-offset-5"}`;
-    return scrolls ? (
-        <ScrollView className="bg-fr-ground flex-1" contentContainerClassName={`${frame} grow`}>
-            {children}
-        </ScrollView>
-    ) : (
-        <View className={`${frame} flex-1`}>{children}</View>
+const COVER_ORI = 320;
+const COVER_ORI_SHORT = 220;
+const COVER_ORI_LARGE_TEXT = 180;
+const STAGE_ORI = 150;
+const STAGE_ORI_SHORT = 96;
+const BESIDE_ORI = 96;
+const BESIDE_ORI_SHORT = 72;
+
+function oriSizeFor(layout: FirstRunProps["layout"], largeText: boolean, short: boolean, coverShort: boolean): number {
+    if (layout === "cover") {
+        if (largeText) {
+            return COVER_ORI_LARGE_TEXT;
+        }
+        return coverShort ? COVER_ORI_SHORT : COVER_ORI;
+    }
+    if (layout === "stage") {
+        return largeText || short ? STAGE_ORI_SHORT : STAGE_ORI;
+    }
+    return largeText || short ? BESIDE_ORI_SHORT : BESIDE_ORI;
+}
+
+function Body({ body, centered = true }: { body: string; centered?: boolean }) {
+    return <Text className={cn("text-fr-muted text-subtitle leading-snug", centered && "text-center")}>{body}</Text>;
+}
+
+function Head({
+    body,
+    layout,
+    ori,
+    oriSize,
+    reduced,
+    title,
+}: {
+    body?: string;
+    layout: FirstRunProps["layout"];
+    ori?: FirstRunOri;
+    oriSize: number;
+    reduced: boolean;
+    title: string;
+}) {
+    const titleOrder = ori === undefined ? 0 : 1;
+
+    if (layout === "cover") {
+        return (
+            <>
+                {ori === undefined ? null : <Ori {...ori} size={oriSize} />}
+                <Animated.View className="items-center gap-2" entering={riseEntering(titleOrder, reduced)}>
+                    <Title className={COVER_TITLE_CLASS} leading={COVER_TITLE_LEADING} title={title} />
+                    {body === undefined ? null : (
+                        <Animated.View entering={riseEntering(titleOrder + 1, reduced)}>
+                            <View className="max-w-72">
+                                <Body body={body} />
+                            </View>
+                        </Animated.View>
+                    )}
+                </Animated.View>
+            </>
+        );
+    }
+
+    if (layout === "beside") {
+        return (
+            <View className="gap-2">
+                <View className="flex-row items-center gap-4">
+                    {ori === undefined ? null : <Ori {...ori} size={oriSize} />}
+                    <Animated.View className="flex-1" entering={riseEntering(titleOrder, reduced)}>
+                        <Title className={STEP_TITLE_LEFT_CLASS} leading={STEP_TITLE_LEADING} title={title} />
+                    </Animated.View>
+                </View>
+                {body === undefined ? null : (
+                    <Animated.View entering={riseEntering(titleOrder + 1, reduced)}>
+                        <Body body={body} centered={false} />
+                    </Animated.View>
+                )}
+            </View>
+        );
+    }
+
+    if (layout === "stage") {
+        return (
+            <View className="items-center gap-3">
+                {ori === undefined ? null : <Ori {...ori} size={oriSize} />}
+                <Animated.View className="w-full items-center gap-2" entering={riseEntering(titleOrder, reduced)}>
+                    <Title className={STEP_TITLE_CLASS} leading={STEP_TITLE_LEADING} title={title} />
+                    {body === undefined ? null : (
+                        <View className="max-w-80">
+                            <Body body={body} />
+                        </View>
+                    )}
+                </Animated.View>
+            </View>
+        );
+    }
+
+    return (
+        <Animated.View className="items-center gap-2" entering={riseEntering(0, reduced)}>
+            <Title className={STEP_TITLE_CLASS} leading={STEP_TITLE_LEADING} title={title} />
+            {body === undefined ? null : (
+                <View className="max-w-80">
+                    <Body body={body} />
+                </View>
+            )}
+        </Animated.View>
     );
 }
 
@@ -39,115 +147,83 @@ export function FirstRun(props: FirstRunProps) {
 }
 
 function FirstRunPhone({
-    object,
-    centered = false,
-    cover = false,
-    eyebrow,
-    title,
+    action,
     body,
     children,
-    action,
-    skip,
+    error,
     footerHidden = false,
     footnote,
-    note,
-    error,
+    layout = "plain",
+    links,
+    ori,
     progress,
+    skip,
+    staggered = false,
+    title,
     largeText,
 }: FirstRunProps & { largeText: boolean }) {
-    const timing = cover ? ENTRANCE.cover : ENTRANCE.step;
-    const textStyle = useRise(object !== undefined, timing.text);
-    const dockStyle = useRise(object !== undefined, timing.dock, 0);
+    const reduced = useReducedMotion();
     const { height } = useWindowDimensions();
-    const compact = Platform.OS === "android" && height < SHORT_SCREEN_HEIGHT;
+    const short = height < SHORT_SCREEN_HEIGHT;
+    const compact = Platform.OS === "android" && short;
+    // A stacked Ori pushes the step's last lines under the button on a short screen, so she moves beside the title.
+    const headLayout = short && layout === "stage" ? "beside" : layout;
+    const oriSize = oriSizeFor(headLayout, largeText, short, height < 750);
+
+    const head =
+        title === undefined ? null : (
+            <Head body={body} layout={headLayout} ori={ori} oriSize={oriSize} reduced={reduced} title={title} />
+        );
+    const enter = staggered ? undefined : riseEntering(2, reduced);
+
+    const dock = (
+        <Animated.View entering={dockEntering(reduced)}>
+            {action ? <InkButton action={action} /> : null}
+            <Footer footerHidden={footerHidden} footnote={footnote} links={links} skip={skip} />
+        </Animated.View>
+    );
+
+    const content: ReactNode =
+        layout === "cover" ? (
+            <View className="flex-1 items-center justify-center">
+                {head}
+                {children ? (
+                    <Animated.View className="pt-4" entering={riseEntering(3, reduced)}>
+                        {children}
+                    </Animated.View>
+                ) : null}
+            </View>
+        ) : (
+            <>
+                {head}
+                {layout === "stage" ? <View className="h-5" /> : null}
+                {children ? (
+                    <Animated.View className="flex-1" entering={enter}>
+                        {children}
+                    </Animated.View>
+                ) : (
+                    <View className="flex-1" />
+                )}
+            </>
+        );
 
     return (
-        // One top offset for every screen: the steps carry a transparent OS header (44pt, 64dp on Android), and the
-        // cover and the gate match it so the stage does not jump between them.
-        <Frame compact={compact} scrolls={largeText}>
-            {progress === undefined ? null : <ProgressBar value={progress} />}
-            {object === undefined ? (
-                <>
-                    <PlainHead body={body} centered={centered} eyebrow={eyebrow} title={title} />
-                    <View className={centered ? "flex-1 pt-6" : "flex-1 justify-center"}>{children}</View>
-                </>
+        <View className={`${FRAME} flex-1 ${compact ? "pb-safe-offset-3" : "pb-safe-offset-5"}`}>
+            {progress === undefined ? null : <ProgressHeader value={progress} />}
+            <FirstRunGlow />
+            {largeText ? (
+                <ScrollView alwaysBounceVertical={false} className="flex-1" contentContainerClassName="grow">
+                    {content}
+                    <ErrorLine compact error={error} />
+                    <View className="pt-4">{dock}</View>
+                </ScrollView>
             ) : (
                 <>
-                    <View className="flex-1 items-center justify-center">
-                        <Rings delayMs={timing.rings} />
-                        <StageObject cover={cover}>{object}</StageObject>
-                    </View>
-                    <Animated.View className="items-center gap-2.5" style={textStyle}>
-                        {eyebrow ? <MonoLabel className="text-fr-vermilion text-center">{eyebrow}</MonoLabel> : null}
-                        <Text
-                            className="font-sans-semibold text-fr-ink text-center text-[28px] leading-[33px] tracking-[-0.5px]"
-                            maxFontSizeMultiplier={LARGEST_STANDARD_FONT_SCALE}
-                        >
-                            {title}
-                        </Text>
-                        {body ? (
-                            <View className="max-w-72 gap-1.5">
-                                <Text className="text-fr-muted text-subtitle text-center leading-snug">{body}</Text>
-                                {note ? (
-                                    <Text className="text-fr-ink text-subtitle text-center leading-snug">{note}</Text>
-                                ) : null}
-                            </View>
-                        ) : null}
-                    </Animated.View>
-                    {children ? (
-                        <Animated.View className="pt-5" style={dockStyle}>
-                            {children}
-                        </Animated.View>
-                    ) : null}
+                    <View className="flex-1">{content}</View>
+                    <ErrorLine compact error={error} />
+                    <View className={compact ? "pt-3" : "pt-5"}>{dock}</View>
                 </>
             )}
-
-            {action ? (
-                <Animated.View className={compact ? "pt-3" : "pt-5"} style={object === undefined ? null : dockStyle}>
-                    <Pressable
-                        accessibilityRole="button"
-                        className="bg-fr-ink items-center rounded-full px-7 py-3.5 active:opacity-80 disabled:opacity-50"
-                        disabled={action.disabled}
-                        onPress={action.onPress}
-                    >
-                        <Text className="font-sans-semibold text-body text-fr-ground">{action.label}</Text>
-                    </Pressable>
-                </Animated.View>
-            ) : null}
-
-            <View
-                accessibilityElementsHidden={footerHidden}
-                className={footerHidden ? "opacity-0" : undefined}
-                importantForAccessibility={footerHidden ? "no-hide-descendants" : "auto"}
-                pointerEvents={footerHidden ? "none" : "auto"}
-            >
-                {skip ? (
-                    <Pressable accessibilityRole="button" onPress={skip.onPress}>
-                        <Text
-                            className={`font-sans-medium text-fr-muted text-subtitle ${compact ? "pt-2" : "pt-3"} text-center`}
-                        >
-                            {skip.label}
-                        </Text>
-                    </Pressable>
-                ) : null}
-
-                {footnote ? <Text className="text-footnote text-fr-muted pt-3 text-center">{footnote}</Text> : null}
-            </View>
-
-            {/* Short Android phones can't spare the reserve, so there the error takes room only when it shows. */}
-            {error === undefined || (compact && !error) ? null : (
-                <View className={`justify-start ${compact ? "pt-1" : "min-h-9 pt-2"}`}>
-                    {error ? (
-                        <Text
-                            accessibilityLiveRegion="polite"
-                            className="text-danger text-subtitle text-center leading-snug"
-                            role="alert"
-                        >
-                            {error}
-                        </Text>
-                    ) : null}
-                </View>
-            )}
-        </Frame>
+        </View>
     );
 }

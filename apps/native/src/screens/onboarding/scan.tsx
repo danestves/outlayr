@@ -51,7 +51,7 @@ function ScanAdoptionGate() {
                     },
                 }}
                 error={failed}
-                eyebrow={t("onboarding.firstLine.scan.title")}
+                layout="plain"
                 progress={STEP_PROGRESS.scan}
                 title={t("onboarding.scan.signInTitle")}
             />
@@ -85,20 +85,20 @@ function ScanEntry() {
     const router = useRouter();
     const t = useTranslation();
     const currency = useGlobalCurrency(db);
-    const typeInstead = () => router.replace("/onboarding/first-entry");
+    const typeInstead = () => router.back();
     const recordSaved = useAtomAction(
         saveScanFirstEntryCommand,
         {
             onFailure: (cause) => console.error("Marking the scanned first entry failed", Cause.squash(cause)),
-            onSettled: () => router.replace("/onboarding/rhythm"),
+            onSettled: () => router.dismissTo({ params: { scanned: "1" }, pathname: "/onboarding/first-entry" }),
         },
         SILENT
     );
     return (
         <View className="pt-safe bg-background flex-1">
             <ScanFlowScreen
-                limitFallback={{ label: t("onboarding.firstLine.type"), onPress: typeInstead }}
-                onNeedsForm={(draft) => router.replace(firstEntryHref(draft, currency))}
+                limitFallback={{ label: t("onboarding.firstEntry.type"), onPress: typeInstead }}
+                onNeedsForm={(draft) => router.dismissTo(firstEntryHref(draft, currency))}
                 onSaved={() => recordSaved(db)}
             />
         </View>
@@ -118,9 +118,9 @@ function ScanSignInUnavailable() {
     return (
         <FirstRun
             body={t("onboarding.scan.signInBody")}
-            eyebrow={t("onboarding.firstLine.scan.title")}
+            layout="plain"
             progress={STEP_PROGRESS.scan}
-            skip={{ label: t("onboarding.firstLine.type"), onPress: () => router.replace("/onboarding/first-entry") }}
+            skip={{ label: t("onboarding.firstEntry.type"), onPress: () => router.back() }}
             title={t("onboarding.scan.signInTitle")}
         />
     );
@@ -134,9 +134,9 @@ function ScanSignInButtons({ client }: { client: AuthClient }) {
         <FirstRun
             body={t("onboarding.scan.signInBody")}
             error={signIn.error}
-            eyebrow={t("onboarding.firstLine.scan.title")}
+            layout="plain"
             progress={STEP_PROGRESS.scan}
-            skip={{ label: t("onboarding.firstLine.type"), onPress: () => router.replace("/onboarding/first-entry") }}
+            skip={{ label: t("onboarding.firstEntry.type"), onPress: () => router.back() }}
             title={t("onboarding.scan.signInTitle")}
         >
             <ProviderSignInButtons busy={signIn.busy} disabled={restoring} start={signIn.start} />

@@ -52,7 +52,8 @@ export function OnboardingBankLinked() {
     return (
         <FirstRun
             action={{ label: t("onboarding.bankLinked.action"), onPress: () => finish(db) }}
-            eyebrow={t("onboarding.bankLinked.eyebrow")}
+            layout="stage"
+            ori={{ pose: "proud" }}
             title={t("settings.banks.result.title", { bank })}
         >
             {accounts.length === 0 ? null : (

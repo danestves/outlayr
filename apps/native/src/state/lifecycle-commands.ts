@@ -29,6 +29,11 @@ export const finishFirstRunCommand = createRuntimeCommand(appRuntime, {
     label: "onboarding:finish",
 });
 
+export const clearHeardFromDueCommand = createRuntimeCommand(appRuntime, {
+    execute: (db: Database) => Meta.set(db, "heardFromDue", false),
+    label: "onboarding:clear-heard-from-due",
+});
+
 export const deferAccountCommand = createRuntimeCommand(appRuntime, {
     execute: (db: Database) => deferAccount(db),
     label: "onboarding:defer-account",

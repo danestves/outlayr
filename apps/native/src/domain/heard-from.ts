@@ -17,6 +17,21 @@ export type HeardFromSource = typeof HeardFromSource.Type;
 
 export const HEARD_FROM_DETAIL_MAX = 80;
 
+export interface HeardFromLaunch {
+    readonly analytics: boolean;
+    readonly blocked: boolean;
+    readonly dueAtLaunch: boolean;
+    readonly onTabs: boolean;
+    readonly ready: boolean;
+    readonly yearSheetOpening: boolean;
+}
+
+export function heardFromLaunchDue(state: HeardFromLaunch): boolean {
+    return (
+        state.dueAtLaunch && state.ready && state.onTabs && !state.blocked && !state.yearSheetOpening && state.analytics
+    );
+}
+
 export function heardFromOrder(random: () => number = Math.random): HeardFromSource[] {
     const shuffled = SHUFFLED.map((source) => ({ key: random(), source }))
         .sort((left, right) => left.key - right.key)

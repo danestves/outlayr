@@ -187,6 +187,11 @@
             --fr-rule: #dcd8cc;
             --fr-vermilion: #c2371b;
             --fr-card: #faf8f3;
+            /* The plan's receipt paper: brighter than the card, so the printed slip
+               reads as a separate sheet laid on the ground rather than a card. */
+            --fr-paper: #ffffff;
+            --fr-paper-ink: #17150f;
+            --fr-paper-total: #c2371b;
 
             /* Material 3 colour roles, the vocabulary Android screens are
                written in (`bg-m3-primary`, `text-m3-on-surface`). These are
@@ -348,6 +353,9 @@
             --fr-rule: #353026;
             --fr-vermilion: #e0552f;
             --fr-card: #201d15;
+            --fr-paper: #f2efe8;
+            --fr-paper-ink: #17150f;
+            --fr-paper-total: #c2371b;
 
             /* See the light-mode note; the same token behind each role. The
                container ladder runs the other way here, as M3's does: lowest
@@ -423,6 +431,9 @@
     --color-fr-rule: var(--fr-rule);
     --color-fr-vermilion: var(--fr-vermilion);
     --color-fr-card: var(--fr-card);
+    --color-fr-paper: var(--fr-paper);
+    --color-fr-paper-ink: var(--fr-paper-ink);
+    --color-fr-paper-total: var(--fr-paper-total);
 
     --color-m3-primary: var(--m3-primary);
     --color-m3-on-primary: var(--m3-on-primary);
