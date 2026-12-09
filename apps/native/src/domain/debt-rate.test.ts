@@ -56,4 +56,10 @@ describe("the two sides of a debt across currencies", () => {
             theirAmount: 800,
         });
     });
+
+    it("gives no rate when the person's typed amount rounds to zero on the account's side", () => {
+        expect(
+            debtSides({ accountCurrency: "USD", amount: 0, market: 245, personCurrency: "VES", typed: 1 })
+        ).toStrictEqual({ amount: 0, rate: null, theirAmount: 1 });
+    });
 });

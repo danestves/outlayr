@@ -24,22 +24,9 @@ below comes from them or from the app's own palette. Do not invent new ones.
 
 ## Color
 
-Tokens live in `packages/shared/src/tokens.css` and switch on `html[data-theme="dark"]`.
+Tokens live in `packages/shared/src/tokens.css` and switch on `html[data-theme="dark"]`. `tint` is the one accent, and `income` / `spend` are for money only.
 
-| Token | Light | Dark | Use |
-| --- | --- | --- | --- |
-| `background` | `#ffffff` | `#131209` | page |
-| `foreground` | `#0c0a09` | `#fafaf9` | text |
-| `muted` | `#57534e` | `#a8a29e` | secondary text |
-| `surface` | `#f5f5f4` | `#1c1b13` | cards, bands |
-| `raised` | `#ffffff` | `#26251b` | chips inside a surface |
-| `border` | `#e7e5e4` | `#2e2d24` | hairlines |
-| `tint` | `#c2371b` | `#e2643f` | the one accent |
-| `income` / `spend` | `#00714a` / `#c0402e` | `#3fd99b` / `#e06a57` | money only |
-
-`app-*` tokens reproduce the iPhone app's own UI (`app-bg`, `app-group`, `app-ink`, `app-muted`,
-`app-rule`, `app-fill`, `app-track`, `app-tint`, `app-income`, `app-spend`, `app-chip`). Use them
-only inside components that render the app.
+`app-*` tokens reproduce the iPhone app's own UI. Use them only inside components that render the app.
 
 Backgrounds are flat, with no gradients and no texture layer. Gradients are allowed in four places
 only: the closing band of the home page (tint red down to warm sand), the home footer that continues
@@ -53,10 +40,7 @@ of the Get the app dialog.
 The home page follows the visitor's theme like every other page, on the site tokens. Only the
 closing band and the footer under it keep one warm ground in both themes: the footer paints its own
 warm gradient in `close.css`. Never force `html[data-theme]` for it. Its styles live beside the
-components in `src/components/home/`: `landing.css`, `hero.css`, `sections.css`, `ways.css`,
-`chores.css`, `watch-mini.css`, `close.css`, `pricing.css`, `feature-phone.css`, `device-frame.css`
-and `feature-screens/feature-screens.css`, each imported by the component that uses it. Every class
-is prefixed `ld-`.
+components in `src/components/home/`, and every class is prefixed `ld-`.
 
 ## Space and shape
 
@@ -107,11 +91,9 @@ is prefixed `ld-`.
 - Store CTAs: `StoreBadges`, the official Google Play and App Store badges, wherever a store is
   named. Never a custom button that names a store.
 - Icons: Hugeicons free set, imported by path from `@hugeicons/core-free-icons`, through `Icon` in
-  `src/components/icon.tsx` or `HugeiconsIcon`. No other icon set.
+  `src/components/icon.tsx` or `HugeiconsIcon`. No other icon set, except the Pro packages inside `app-ui` replicas.
 - Category tiles (home): a Hugeicons glyph on a flat wash of the category's preset color
   (`categoryTile`), one soft shadow, no ring. Never another brand's logo.
-- App replicas on the home page: one file per slot in `src/components/home/slots/`. The section
-  owns the box (size, position, rotation, reveal); the slot owns only its body.
 - Footer: logo, tagline and the directory listings as plain text links, three short link columns,
   language links, theme and cookie selects, and the owners line. No third-party badge images. On
   the home page it continues the closing gradient with its own warm background and ends with the

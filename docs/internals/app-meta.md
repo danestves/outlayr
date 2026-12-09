@@ -1,9 +1,6 @@
 # App meta registry
 
-App meta is the native app's key-value store, the `appMeta` table. Every meta key is declared once in
-`apps/native/src/data/app-meta-registry.ts`: its stored name, its schema, what a missing row reads as, and
-its sync scope (`synced` or device-local). Reads and writes go through `Meta` in
-`apps/native/src/data/app-meta-core.ts`. A name the registry does not hold is a type error.
+App meta is the native app's key-value store, the `appMeta` table, declared in `apps/native/src/data/app-meta-registry.ts`.
 
 ## Rules the source cannot say
 
@@ -12,25 +9,13 @@ its sync scope (`synced` or device-local). Reads and writes go through `Meta` in
 - **Schemas live in a leaf file.** `domain/meta-values.ts` imports nothing from `data/`, `lib/` or `state/`.
   Every feature reads the registry, so an import from that file back into one closes a cycle, and the
   registry stops loading under vitest.
-- **Sync scope is the allow-list.** `Meta.syncedNames` is derived from the registry and feeds the outbox
-  triggers and the pull. Flipping a key's scope changes what replicates; see
-  [Convex sync](./convex-sync.md) for what a newly synced key does and does not push.
+- **Sync scope is the allow-list.** Flipping a key's scope changes what replicates; see [Convex sync](./convex-sync.md) for what a newly synced key does and does not push.
 - **Absence can be an answer.** A missing row reads as the key's default, so a feature that asks "did the
   person ever choose" uses `Meta.has`, not `Meta.get`. `showNotifications` and `installmentReminders` do.
-- **One synced key is web-only.** `merchantNames` (`packages/money/src/merchant-names.ts`) is written by the
-  web's merchant dialog and read by the server's enrichment `suggest` and the web import. The registry does
-  not hold it, so phones drop it on pull (`isReplicated`) and still get the new name from `suggest`.
 
 ## A corrupt value
 
-A corrupt value is stored text its key's schema rejects.
-
-| Where it is read | What happens |
-| --- | --- |
-| `Meta.get` (Effect) | The row is deleted, the read fails with `CorruptMetaError`, and the next read returns the default. |
-| A list key | The elements that decode are kept and written back; the rest are dropped and reported. The read succeeds. |
-| A hook or live query (`Meta.decode`, `useMeta`) | The render gets the default. It never throws and never writes. |
-| A pulled row (`Meta.check`) | The row is skipped and the rest of the page applies. This device's own value is left alone. |
+A corrupt value is stored text its key's schema rejects. The reader's behaviour is in `app-meta-core.ts` and its tests.
 
 Every case is reported with the key name and the kind of failure, through `Effect.logWarning` or one
 `console.warn` per launch. A report never carries the stored value: these values include wallet cards,

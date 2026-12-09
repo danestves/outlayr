@@ -57,13 +57,9 @@ The session uses separate portal configurations, a comma-separated list in `STRI
 5. In Stripe, set the support email, which is where refund requests escalate, and add the Terms and Privacy links in Checkout settings. A refund request left unanswered for 48 hours can be refunded by Stripe without us.
 6. Merge the legal changes after UTC midnight on their effective date and send that day's [policy email](./policy-change.md).
 
-### Pricing v2
+### Turning on the banking entitlement
 
-1. Run the script with the live key and `--live`. Done on 2026-11-29: 169 new prices and products, `banking` entitlement created.
-2. Create the upgrade portal configuration and set `STRIPE_UPGRADE_PORTAL_CONFIG` on production. Done on 2026-11-29.
-3. Merge the stack after UTC midnight on the Terms effective date, deploy the backend and the sites, and send that day's policy email. The Terms describe Pro + Banking from that date, so selling it earlier contradicts the Terms in force. If the send slips a day, move the effective dates first.
-4. Run `banking:remirrorLinked` with `{"cursor": null}` on production, then set `BANKING_ENTITLEMENT=true`. Until the flag is on, every Pro grants linked banks on the backend; flipping it before the remirror can lock out a legacy subscriber whose mirror predates `banking`. Invite months and `PRO_ACCOUNTS` grants carry no `banking`, so the nightly sweep disconnects their linked banks once the flag is on.
-5. Upgrade one real Pro subscription in each currency, USD and CAD, through Settings › Plan, then refund it. Stripe documents one price per product and interval in the portal, but it accepted this configuration with both currencies; if a session is refused, the plain portal opens instead, and each currency needs its own configuration.
+Run `banking:remirrorLinked` with `{"cursor": null}` on production, then set `BANKING_ENTITLEMENT=true`. Until the flag is on, every Pro grants linked banks on the backend; flipping it before the remirror can lock out a legacy subscriber whose mirror predates `banking`. Invite months and `PRO_ACCOUNTS` grants carry no `banking`, so the nightly sweep disconnects their linked banks once the flag is on.
 
 ## Traps
 
