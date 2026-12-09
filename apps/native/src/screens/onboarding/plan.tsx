@@ -226,7 +226,7 @@ export function OnboardingPlan() {
             },
             onSuccess: () => {
                 if (saving.current) {
-                    finish();
+                    finish(amount);
                 }
             },
         },

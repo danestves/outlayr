@@ -14,12 +14,12 @@ import { openWebLink } from "@/lib/web-link";
 import { useWideScreen } from "@/navigation/screen-frame";
 
 import { BandChrome } from "./band-chrome";
-import { FeatureRow } from "./feature-rows";
+import { FeatureRow, KeepRow } from "./feature-rows";
 import { LegalRow } from "./legal-row";
 import { PaywallCta } from "./paywall-cta";
 import { BoltMark, StickerCard, StickerSync } from "./paywall-icons";
 import { PAYWALL } from "./paywall-palette";
-import type { BandCopy } from "./paywall-parts";
+import type { BandCopy, PaywallPersonal } from "./paywall-parts";
 import {
     BandGlow,
     ctaLabelOf,
@@ -41,9 +41,12 @@ import { usePaywallFlow } from "./use-paywall-flow";
 import type { LeaveOutcome, PaywallFlow } from "./use-paywall-flow";
 
 const BAND_HEIGHT = 272;
+const PERSONAL_BAND_HEIGHT = BAND_HEIGHT + 16;
 const TILE_OVERLAP = 48;
 const TILE_TOP = BAND_HEIGHT - TILE_OVERLAP;
+const PERSONAL_TILE_TOP = TILE_TOP + 16;
 const HERO_HEIGHT = TILE_TOP + TILE_HEIGHT;
+const PERSONAL_HERO_HEIGHT = PERSONAL_TILE_TOP + TILE_HEIGHT;
 const ORI_SIZE = 230;
 const MODE_ENTERING = FadeIn.duration(220).reduceMotion(ReduceMotion.System);
 const SYNC_STICKER_SIZE = 58;
@@ -143,16 +146,28 @@ function ProStatusActions({ flow, wide }: { flow: PaywallFlow; wide: boolean }) 
 }
 
 // Large text grows the band to its copy and stacks the tiles below it instead of overlapping a fixed band.
-function Hero({ band, overlap, tiles }: { band: ReactNode; overlap: boolean; tiles: readonly ReactNode[] }) {
+function Hero({
+    band,
+    height,
+    overlap,
+    tileTop,
+    tiles,
+}: {
+    band: ReactNode;
+    height: number;
+    overlap: boolean;
+    tileTop: number;
+    tiles: readonly ReactNode[];
+}) {
     if (tiles.length === 0) {
         return band;
     }
     if (overlap) {
         return (
-            <View style={{ height: HERO_HEIGHT }}>
+            <View style={{ height }}>
                 {band}
                 <View
-                    style={{ flexDirection: "row", gap: 12, left: 20, position: "absolute", right: 20, top: TILE_TOP }}
+                    style={{ flexDirection: "row", gap: 12, left: 20, position: "absolute", right: 20, top: tileTop }}
                 >
                     {tiles}
                 </View>
@@ -169,22 +184,26 @@ function Hero({ band, overlap, tiles }: { band: ReactNode; overlap: boolean; til
 
 export function Paywall({
     onLeave,
+    personal,
     trigger,
 }: {
     onLeave?: (outcome: LeaveOutcome) => void;
+    personal?: PaywallPersonal;
     trigger?: typeof PaywallTrigger.Type;
 }) {
     const flow = usePaywallFlow({ onLeave, trigger });
-    return <PaywallView flow={flow} />;
+    return <PaywallView flow={flow} personal={personal} />;
 }
 
-export function PaywallView({ flow }: { flow: PaywallFlow }) {
+export function PaywallView({ flow, personal }: { flow: PaywallFlow; personal?: PaywallPersonal }) {
     const t = useTranslation();
     const largeText = useAccessibilityTextSize();
     const wideScreen = useWideScreen();
     // Android keeps the stacked phone layout; the two-panel offer is drawn for the Duo.
     const wide = Platform.OS === "ios" && wideScreen && !largeText;
     const buys = flow.mode === "buy" || flow.mode === "upgrade";
+    // The status page keeps its own copy: a saved purchase is not an offer.
+    const offer = flow.mode === "pro" ? undefined : personal;
 
     let copy: BandCopy;
     if (flow.mode === "pro") {
@@ -192,11 +211,13 @@ export function PaywallView({ flow }: { flow: PaywallFlow }) {
     } else if (flow.tier === "pro_banking") {
         copy = {
             eyebrow: t("pro.v2.banking.eyebrow"),
-            heading: t("pro.v2.title"),
+            heading: offer?.heading ?? t("pro.v2.title"),
             sub: t("pro.v2.banking.sub"),
         };
-    } else {
+    } else if (offer === undefined) {
         copy = { eyebrow: t("pro.v2.eyebrow"), heading: t("pro.v2.title"), sub: t("pro.v2.sub") };
+    } else {
+        copy = { eyebrow: t("pro.v2.eyebrow"), heading: offer.heading, sub: offer.sub };
     }
 
     let sticker: "card" | "sync" | null = null;
@@ -206,9 +227,15 @@ export function PaywallView({ flow }: { flow: PaywallFlow }) {
         sticker = "sync";
     }
     const fixed = buys && !largeText;
-    const band = <Band copy={copy} height={fixed ? BAND_HEIGHT : undefined} sticker={largeText ? null : sticker} />;
+    let bandHeight: number | undefined;
+    if (fixed) {
+        bandHeight = offer === undefined ? BAND_HEIGHT : PERSONAL_BAND_HEIGHT;
+    }
+    const band = <Band copy={copy} height={bandHeight} sticker={largeText ? null : sticker} />;
     const tiers = buys ? flow.tiers : [];
     const overlap = fixed && tiers.length > 0;
+    const tileTop = offer === undefined ? TILE_TOP : PERSONAL_TILE_TOP;
+    const heroHeight = offer === undefined ? HERO_HEIGHT : PERSONAL_HERO_HEIGHT;
     const tiles = tiers.map((tier) => (
         <TierTile
             current={flow.mode === "upgrade" && tier === "pro"}
@@ -221,14 +248,17 @@ export function PaywallView({ flow }: { flow: PaywallFlow }) {
             tier={tier}
         />
     ));
-    const hero = <Hero band={band} overlap={overlap} tiles={tiles} />;
+    const hero = <Hero band={band} height={heroHeight} overlap={overlap} tileTop={tileTop} tiles={tiles} />;
 
+    const keep = offer?.keep;
+    const rows = rowsOf(flow.tier).filter((row) => row.title !== "pro.v2.row.accounts" || keep === undefined);
     const body =
         flow.mode === "pro" ? (
             <ProStatusBody flow={flow} />
         ) : (
             <View style={{ gap: 14 }}>
-                {rowsOf(flow.tier).map((row) => (
+                {keep === undefined ? null : <KeepRow detail={keep.detail} domains={keep.domains} title={keep.title} />}
+                {rows.map((row) => (
                     <FeatureRow detail={row.detail} icon={row.icon} key={row.title} title={row.title} />
                 ))}
             </View>

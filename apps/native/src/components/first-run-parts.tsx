@@ -164,6 +164,8 @@ export interface FirstRunProps {
     aside?: ReactNode;
     body?: string;
     children?: ReactNode;
+    /** A quiet line the cover layout draws under Ori, above the title. */
+    coverLine?: ReactNode;
     /** Shown above the buttons, or in space reserved below them, so it never moves them under the thumb. */
     error?: string | null;
     footerHidden?: boolean;

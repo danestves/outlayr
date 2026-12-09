@@ -24,6 +24,20 @@ export interface BandCopy {
     sub: string;
 }
 
+export interface PaywallKeep {
+    detail: string;
+    /** The first two picks' domains, in the order they were made. */
+    domains: readonly (string | null)[];
+    title: string;
+}
+
+/** The onboarding offer's ledger-derived copy, resolved by the caller so the paywall reads no meta. */
+export interface PaywallPersonal {
+    heading: string;
+    keep?: PaywallKeep;
+    sub: string;
+}
+
 /** The tier's "from" figure: the annual plan's own per-month price, else the monthly one. */
 export function fromPrice(plans: Plans | null, tier: SoldTier): string | null {
     const choices = plans?.[tier] ?? [];

@@ -1,5 +1,6 @@
 import { View } from "react-native";
 
+import { AccountPickMark } from "@/components/account-pick-mark";
 import { Text } from "@/components/text";
 import type { TranslationKey } from "@/i18n/catalog";
 import { useTranslation } from "@/i18n/context";
@@ -45,6 +46,50 @@ export function FeatureRow({ detail, dimmed = false, icon, title }: FeatureRowCo
                 </Text>
                 <Text className="text-[13px] leading-[18px]" style={{ color: PAYWALL.muted }}>
                     {line}
+                </Text>
+            </View>
+        </View>
+    );
+}
+
+const KEEP_MARK = 26;
+const KEEP_MARK_OVERLAP = -8;
+
+/** The first row on the onboarding offer: the accounts Pro would keep, drawn as their own marks. */
+export function KeepRow({
+    detail,
+    domains,
+    title,
+}: {
+    detail: string;
+    domains: readonly (string | null)[];
+    title: string;
+}) {
+    const [first, second] = domains;
+    return (
+        <View accessibilityLabel={`${title}. ${detail}`} accessible style={{ flexDirection: "row", gap: 14 }}>
+            <View
+                style={{
+                    alignItems: "center",
+                    flexDirection: "row",
+                    height: 40,
+                    justifyContent: "center",
+                    width: 40,
+                }}
+            >
+                {first === undefined ? null : <AccountPickMark domain={first} muted={PAYWALL.muted} size={KEEP_MARK} />}
+                {second === undefined ? null : (
+                    <View style={{ marginLeft: KEEP_MARK_OVERLAP }}>
+                        <AccountPickMark domain={second} muted={PAYWALL.muted} size={KEEP_MARK} />
+                    </View>
+                )}
+            </View>
+            <View style={{ flex: 1, justifyContent: "center" }}>
+                <Text className="font-sans-bold text-[15.5px] leading-[20px]" style={{ color: PAYWALL.ink }}>
+                    {title}
+                </Text>
+                <Text className="text-[13px] leading-[18px]" style={{ color: PAYWALL.muted }}>
+                    {detail}
                 </Text>
             </View>
         </View>

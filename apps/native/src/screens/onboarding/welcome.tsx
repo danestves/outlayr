@@ -5,7 +5,9 @@ import { useRef, useState } from "react";
 import { FirstRun } from "@/components/first-run";
 import { useDatabase } from "@/contexts/local-data-context";
 import { useGlobalCurrency } from "@/data/app-meta";
-import { useTranslation } from "@/i18n/context";
+import { formatAmount } from "@/domain/money";
+import { welcomeExampleAmount } from "@/domain/welcome-example";
+import { useLanguage, useTranslation } from "@/i18n/context";
 import { useAppImportSession } from "@/lib/app-import-session";
 import { authClient } from "@/lib/auth-client";
 import { useAuthSession } from "@/lib/auth-session";
@@ -18,14 +20,17 @@ import { finishAsExistingCommand } from "@/state/settings-flow-commands";
 import { useAtomAction } from "@/state/use-atom-action";
 
 import { ExistingAccountSheet } from "./existing-account-sheet";
+import { QuietReceiptRow } from "./receipt-parts";
 import { existingHeldForSignIn, holdExistingForSignIn } from "./scan-sign-in";
 
 export function OnboardingWelcome() {
     const db = useDatabase();
     const router = useRouter();
     const t = useTranslation();
+    const { language } = useLanguage();
     const haptics = useHaptics();
     const currency = useGlobalCurrency(db);
+    const example = welcomeExampleAmount(currency);
     const { pending } = useAppImportSession();
     const { gate } = useAuthSession();
     const [hop, setHop] = useState(0);
@@ -85,6 +90,16 @@ export function OnboardingWelcome() {
             <FirstRun
                 action={{ label: t("onboarding.welcome.start"), onPress: () => router.push("/onboarding/goal") }}
                 body={t("onboarding.welcome.body")}
+                coverLine={
+                    example === null ? undefined : (
+                        <QuietReceiptRow
+                            label={t("onboarding.welcome.today")}
+                            value={t("onboarding.welcome.left", {
+                                amount: formatAmount(example, currency, false, language),
+                            })}
+                        />
+                    )
+                }
                 layout="cover"
                 links={[
                     { label: t("appImport.welcome.switching"), onPress: () => router.push("/onboarding/import") },

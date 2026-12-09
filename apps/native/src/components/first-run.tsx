@@ -57,6 +57,7 @@ function Body({ body, centered = true }: { body: string; centered?: boolean }) {
 
 function Head({
     body,
+    coverLine,
     layout,
     ori,
     oriSize,
@@ -64,6 +65,7 @@ function Head({
     title,
 }: {
     body?: string;
+    coverLine?: ReactNode;
     layout: FirstRunProps["layout"];
     ori?: FirstRunOri;
     oriSize: number;
@@ -76,6 +78,11 @@ function Head({
         return (
             <>
                 {ori === undefined ? null : <Ori {...ori} size={oriSize} />}
+                {coverLine === undefined ? null : (
+                    <Animated.View entering={riseEntering(titleOrder, reduced)} className="pt-1">
+                        {coverLine}
+                    </Animated.View>
+                )}
                 <Animated.View className="items-center gap-2" entering={riseEntering(titleOrder, reduced)}>
                     <Title className={COVER_TITLE_CLASS} leading={COVER_TITLE_LEADING} title={title} />
                     {body === undefined ? null : (
@@ -150,6 +157,7 @@ function FirstRunPhone({
     action,
     body,
     children,
+    coverLine,
     error,
     footerHidden = false,
     footnote,
@@ -172,7 +180,15 @@ function FirstRunPhone({
 
     const head =
         title === undefined ? null : (
-            <Head body={body} layout={headLayout} ori={ori} oriSize={oriSize} reduced={reduced} title={title} />
+            <Head
+                body={body}
+                coverLine={coverLine}
+                layout={headLayout}
+                ori={ori}
+                oriSize={oriSize}
+                reduced={reduced}
+                title={title}
+            />
         );
     const enter = staggered ? undefined : riseEntering(2, reduced);
 

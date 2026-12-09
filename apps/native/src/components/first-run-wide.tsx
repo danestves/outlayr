@@ -90,6 +90,7 @@ function Split({
     aside,
     body,
     children,
+    coverLine,
     dock,
     layout,
     ori,
@@ -154,6 +155,11 @@ function Split({
                         ) : (
                             <>
                                 {ori === undefined ? null : <Ori {...ori} size={oriSize} />}
+                                {cover && coverLine !== undefined ? (
+                                    <Animated.View entering={riseEntering(ori === undefined ? 0 : 1, reduced)}>
+                                        {coverLine}
+                                    </Animated.View>
+                                ) : null}
                                 {cover ? null : head}
                             </>
                         )}
@@ -165,8 +171,12 @@ function Split({
     );
 }
 
-function Stack({ body, children, dock, layout, ori, oriSize, progress, reduced, step, title }: Parts) {
+function Stack({ body, children, coverLine, dock, layout, ori, oriSize, progress, reduced, step, title }: Parts) {
     const oriView = ori === undefined ? null : <Ori {...ori} size={oriSize} />;
+    const lineView =
+        coverLine === undefined ? null : (
+            <Animated.View entering={riseEntering(ori === undefined ? 0 : 1, reduced)}>{coverLine}</Animated.View>
+        );
     const head =
         title === undefined ? null : (
             <Animated.View className="items-center gap-3" entering={riseEntering(ori === undefined ? 0 : 1, reduced)}>
@@ -184,6 +194,7 @@ function Stack({ body, children, dock, layout, ori, oriSize, progress, reduced, 
         content = (
             <View className="flex-1 items-center justify-center gap-6">
                 {oriView}
+                {lineView}
                 {head}
                 {children}
                 <View className="self-stretch">{dock}</View>
