@@ -1,5 +1,6 @@
 const API_ERRORS = {
     bad_gateway: { message: "The backend did not answer. Try again.", status: 502 },
+    method_not_allowed: { message: "This endpoint does not take that method.", status: 405 },
     not_found: { message: "No such endpoint or resource.", status: 404 },
     unauthorized: { message: "Sign in first.", status: 401 },
 } as const satisfies Record<string, { message: string; status: number }>;
