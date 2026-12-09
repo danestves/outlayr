@@ -14,7 +14,7 @@ const CHECK_MS = 150;
 /** The goal's radio and the money step's checkbox share one mark, so selection reads the same on both. */
 export function FirstRunCheck({ checked, variant }: { checked: boolean; variant: "radio" | "checkbox" }) {
     const reduced = useReducedMotion();
-    const shown = useSharedValue(checked && !reduced ? 0 : 1);
+    const shown = useSharedValue(reduced ? 1 : 0);
     // SAFETY: declared in global.css for both schemes, so it always resolves.
     const [ground] = useCSSVariable(["--color-fr-ground"]) as [string];
 
