@@ -179,7 +179,7 @@ function Entries({ categoryId, drill }: { categoryId: string; drill: DrillModel 
                     </Button>
                 ) : null
             }
-            panelClassName="min-h-0 flex-none! overflow-y-auto p-0"
+            panelClassName="min-h-0 flex-initial! overflow-y-auto p-0"
             title={count === 1 ? copy.entry : copy.entries({ count: String(count) })}
         >
             <Table framed maxHeight="none">
@@ -312,7 +312,11 @@ export function Drill({ categoryId }: { categoryId: string }) {
                             targets={drawn}
                         />
                     </Card>
-                    <Entries categoryId={categoryId} drill={drill} key={categoryId} />
+                    <Entries
+                        categoryId={categoryId}
+                        drill={drill}
+                        key={[categoryId, span.from, span.to, ...filters.accounts].join(":")}
+                    />
                 </div>
             )}
         </>
