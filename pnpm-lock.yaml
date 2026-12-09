@@ -414,6 +414,9 @@ importers:
       '@outlayr/money':
         specifier: workspace:*
         version: link:../../packages/money
+      '@posthog/react-native-plugin':
+        specifier: ^3.0.0
+        version: 3.0.0(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       '@react-native-async-storage/async-storage':
         specifier: 2.2.0
         version: 2.2.0(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))
@@ -577,8 +580,8 @@ importers:
         specifier: ^1.7.0
         version: 1.7.0(patch_hash=d10994cc9eb17fcca689fb68360d2d0efbfe7ede8bf2dbeb30c78291c3345826)(66b0776cf20480bdd6b7eeed6a125b31)
       posthog-react-native:
-        specifier: ^4.90.1
-        version: 4.90.1(a3cf0e000f64174419871af81251faa4)
+        specifier: ^5.1.0
+        version: 5.1.0(9a65ff71ac097b008efc8ffc17d47022)
       react:
         specifier: 19.3.0
         version: 19.3.0
@@ -4579,6 +4582,12 @@ packages:
         optional: true
       '@modelcontextprotocol/server':
         optional: true
+
+  '@posthog/react-native-plugin@3.0.0':
+    resolution: {integrity: sha512-narNXOTnxmWbcG0BQEQ7mcA7FOsrAPCk+Q/RDo96LIIZ9whtfPdMOXPEk5mJ4OCyGokqS8zMowMVRGy4+T7e9g==}
+    peerDependencies:
+      react: '*'
+      react-native: '>=0.75'
 
   '@posthog/types@1.427.2':
     resolution: {integrity: sha512-86GJtdFt7zkk6tDpCFKfxyTtuXyLpiWPmTn5nlLDGlxGeky4s4l2fiWSRvYi6Lfn5MRrjiHE24RgKR4A75K+xA==}
@@ -11338,11 +11347,11 @@ packages:
       rxjs:
         optional: true
 
-  posthog-react-native@4.90.1:
-    resolution: {integrity: sha512-Ff/E4//zyNY2mV2g5lfb/XD3JYOBYHWck+MtOjKGXqmpLKpRs+WOtDxPY2ExktFnyCzX4JWdI4UDBuTuaN/nVg==}
+  posthog-react-native@5.1.0:
+    resolution: {integrity: sha512-mKPd7HKANsuGWu/Ara85+5QMtH3dnWsV9DzqivNx+nyBtsgplU2+l4VHZOUKnjpkaZtagCEwfamMkSAmYfTQrQ==}
     hasBin: true
     peerDependencies:
-      '@posthog/react-native-plugin': '>= 2.12.7'
+      '@posthog/react-native-plugin': ^3.0.0
       '@react-native-async-storage/async-storage': '>=1.0.0'
       '@react-navigation/native': '>= 5.0.0'
       expo-application: '>= 4.0.0'
@@ -11350,7 +11359,6 @@ packages:
       expo-file-system: '>= 13.0.0'
       expo-localization: '>= 11.0.0'
       expo-updates: '>= 0.25.0'
-      posthog-react-native-session-replay: '>= 1.6.0'
       react: '*'
       react-native: '*'
       react-native-device-info: '>= 10.0.0'
@@ -11374,8 +11382,6 @@ packages:
       expo-localization:
         optional: true
       expo-updates:
-        optional: true
-      posthog-react-native-session-replay:
         optional: true
       react-native-device-info:
         optional: true
@@ -17926,8 +17932,8 @@ snapshots:
 
   '@posthog/browser-common@0.9.12(preact-render-to-string@6.8.3)':
     dependencies:
-      '@posthog/core': 1.69.2
-      '@posthog/types': 1.427.2
+      '@posthog/core': 1.72.0
+      '@posthog/types': 1.428.1
       preact: 10.29.8(preact-render-to-string@6.8.3)
     transitivePeerDependencies:
       - preact-render-to-string
@@ -17938,7 +17944,7 @@ snapshots:
 
   '@posthog/core@1.69.2':
     dependencies:
-      '@posthog/types': 1.427.2
+      '@posthog/types': 1.428.1
 
   '@posthog/core@1.72.0':
     dependencies:
@@ -17951,6 +17957,11 @@ snapshots:
     optionalDependencies:
       '@modelcontextprotocol/sdk': 1.32.2(@cfworker/json-schema@4.1.1)(supports-color@8.1.1)(zod@4.6.7)
       '@modelcontextprotocol/server': 2.4.0
+
+  '@posthog/react-native-plugin@3.0.0(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)':
+    dependencies:
+      react: 19.3.0
+      react-native: 0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1)
 
   '@posthog/types@1.427.2': {}
 
@@ -26305,7 +26316,7 @@ snapshots:
       '@react-email/render': 2.2.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       rxjs: 7.8.2
 
-  posthog-react-native@4.90.1(a3cf0e000f64174419871af81251faa4):
+  posthog-react-native@5.1.0(9a65ff71ac097b008efc8ffc17d47022):
     dependencies:
       '@babel/runtime': 7.29.7
       '@posthog/core': 1.72.0
@@ -26313,6 +26324,7 @@ snapshots:
       react: 19.3.0
       react-native: 0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1)
     optionalDependencies:
+      '@posthog/react-native-plugin': 3.0.0(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       '@react-native-async-storage/async-storage': 2.2.0(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))
       expo-application: 58.1.2(expo@58.1.1)
       expo-file-system: 58.0.16(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))
