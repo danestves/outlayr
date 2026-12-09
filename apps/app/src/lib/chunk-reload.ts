@@ -10,6 +10,7 @@ interface Preloader {
 interface Page {
     build: () => string | undefined;
     events: EventTarget;
+    online: () => boolean;
     reload: () => void;
     // Narrower than Storage so a test can stand in a Map, whose misses are undefined rather than null.
     storage: () => {
@@ -22,13 +23,15 @@ interface Page {
 const browserPage = (): Page => ({
     build: () => document.querySelector<HTMLScriptElement>('script[type="module"][src]')?.src,
     events: window,
+    online: () => navigator.onLine,
     reload: () => window.location.reload(),
     storage: () => window.sessionStorage,
 });
 
 function reloadOncePerBuild(page: Page) {
     const build = page.build();
-    if (build === undefined) {
+    // Offline, the failure says nothing about the build, and a reload would trade the page for an error screen.
+    if (build === undefined || !page.online()) {
         return;
     }
     try {

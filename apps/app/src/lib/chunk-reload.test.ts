@@ -10,7 +10,7 @@ function setup() {
             values.set(key, value);
         },
     };
-    const page = { build: "/assets/index-a.js", reloads: 0 };
+    const page = { build: "/assets/index-a.js", online: true, reloads: 0 };
     const events = new EventTarget();
     let finishPreload = () => {};
     const router = {
@@ -23,6 +23,7 @@ function setup() {
     guardChunkLoads(router, {
         build: () => page.build,
         events,
+        online: () => page.online,
         reload: () => {
             page.reloads += 1;
         },
@@ -41,6 +42,16 @@ describe("guardChunkLoads", () => {
         page.build = "/assets/index-b.js";
         fail();
         expect(page.reloads).toBe(2);
+    });
+
+    it("keeps its one reload for when the connection is back", () => {
+        const { fail, page } = setup();
+        page.online = false;
+        fail();
+        expect(page.reloads).toBe(0);
+        page.online = true;
+        fail();
+        expect(page.reloads).toBe(1);
     });
 
     it("ignores a failed intent preload but not a navigation that needs the chunk", async () => {
