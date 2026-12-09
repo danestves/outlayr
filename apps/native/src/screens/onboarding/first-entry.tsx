@@ -56,6 +56,7 @@ export function OnboardingFirstEntry() {
                 label: t("common.save"),
                 onPress: save,
             }}
+            contentScroll="child"
             error={failed ? t("transaction.save.failedBody") : null}
             eyebrow={t("onboarding.firstEntry.eyebrow")}
             progress={STEP_PROGRESS["first-entry"]}

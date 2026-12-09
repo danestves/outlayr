@@ -25,6 +25,7 @@ import { groupByMonth } from "@/domain/day-sections";
 import { categoryBreakdownWithin } from "@/domain/insights";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import { useTransactionRowActions } from "@/lib/use-transaction-row-actions";
+import { useReadableGutter } from "@/navigation/screen-frame";
 
 import { InsightsWindow } from "./components/insights-window";
 import { periodOf } from "./periods";
@@ -34,6 +35,7 @@ export function CashFlowEntries() {
     const db = useDatabase();
     const router = useRouter();
     const t = useTranslation();
+    const paddingHorizontal = useReadableGutter(20);
     const { language } = useLanguage();
     const { displayCurrency: currency, rates } = useValuation(db);
     const { showCents } = useDisplaySettings().state;
@@ -79,7 +81,8 @@ export function CashFlowEntries() {
             <ScreenHeader title={name ?? undefined} />
             <SectionList
                 className="bg-background"
-                contentContainerClassName="px-5 pb-8"
+                contentContainerClassName="pb-8"
+                contentContainerStyle={{ paddingHorizontal }}
                 contentInsetAdjustmentBehavior="automatic"
                 keyExtractor={(item) => item.id}
                 ListHeaderComponent={

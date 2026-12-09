@@ -5,6 +5,7 @@ import { StyleSheet, View, useWindowDimensions } from "react-native";
 import type { LayoutChangeEvent, StyleProp, ViewStyle } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { isPad } from "@/lib/is-pad";
 import { useColors } from "@/theme/use-colors";
 
 const SIDES = ["left", "right"] as const;
@@ -14,6 +15,9 @@ const TABS_ROUTE = "(tabs)";
  * include the ~650pt card iOS uses for modals and form sheets on the open Duo.
  */
 export const WIDE_MIN_WIDTH = 600;
+
+/** The widest a list of rows reads well: past it, a row's amount drifts too far from its name. */
+const READABLE_WIDTH = 720;
 
 export interface ScreenSize {
     width: number;
@@ -36,6 +40,12 @@ export function useScreenSize(): ScreenSize {
 /** Whether the screen has room to lay out side by side, as on the unfolded iPhone Duo. */
 export function useWideScreen(): boolean {
     return useScreenSize().width >= WIDE_MIN_WIDTH;
+}
+
+/** Side padding that centers a scroll view's content on iPad. Padding, so the margins still scroll. */
+export function useReadableGutter(min: number): number {
+    const { width } = useScreenSize();
+    return isPad ? Math.max(min, (width - READABLE_WIDTH) / 2) : min;
 }
 
 function useMeasuredSize(initial: () => ScreenSize | null = () => null) {

@@ -32,6 +32,7 @@ export function OnboardingSmartFeatures() {
         <FirstRun
             action={{ label: t("aiConsent.allow"), onPress: () => answer(true) }}
             body={t("aiConsent.lead")}
+            contentScroll="child"
             eyebrow={t("aiConsent.eyebrow")}
             progress={STEP_PROGRESS["smart-features"]}
             skip={{ label: t("aiConsent.notNow"), onPress: () => answer(false) }}

@@ -167,6 +167,20 @@ export const features = {
         says: ["the log", "my transactions list", "the home screen"],
         steps: [{ see: "Log" }],
     },
+    "log-entry-detail": {
+        link: "/transactions/create",
+        proves: "On a landscape iPad, a new entry opens in the Log's third column, and Edit opens it.",
+        says: ["the entry detail column", "the log on iPad", "three columns"],
+        steps: [
+            { press: 'label="1"' },
+            { press: 'label="2"' },
+            { press: 'label="Groceries"' },
+            { press: 'label="Add Transaction"' },
+            { see: "Log Again" },
+            { press: 'label="Edit"' },
+            { see: "Look up merchant" },
+        ],
+    },
     "log-empty-first-entry": {
         link: "/",
         proves: "With nothing logged, the Log itself takes the first entry: the sentence, its numpad, Save and voice.",

@@ -105,6 +105,10 @@ export function TourProvider({ children }: { children: ReactNode }) {
 
     const resolveTarget = (target: TourStepTarget): Promise<ResolvedTarget | null> => {
         if (target.kind === "slot") {
+            // A wide screen moves the chip out of the bar, where the slot's estimate no longer points at it.
+            if (target.registered !== undefined && targets.current.has(target.registered)) {
+                return resolveRegistered(target.registered, RESOLVE_ATTEMPTS);
+            }
             const slot = slotRect(target.slot, window, insets, slotLeads.current.get(target.slot) ?? 0);
             return Promise.resolve({ radius: slot.radius, rect: slot });
         }

@@ -149,6 +149,11 @@ export interface FirstRunProps {
     body?: string;
     centered?: boolean;
     children?: ReactNode;
+    /**
+     * iPad plain steps: `child` bounds the step's own scroll view under a centered head, and `fill` gives a child
+     * that grows (`flex-1`) the room instead. The default scrolls the whole column.
+     */
+    contentScroll?: "frame" | "child" | "fill";
     cover?: boolean;
     /** Rendered in reserved space, so an appearing error never shifts the buttons under the thumb. Short Android
      * phones skip the reserve. */

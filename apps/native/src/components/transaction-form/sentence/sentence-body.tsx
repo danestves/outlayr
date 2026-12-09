@@ -36,6 +36,8 @@ interface SentenceBodyProps {
     categoryPending: boolean;
     categoryShake: boolean;
     categoryTile?: ReactNode;
+    /** iPad's left column: less space on top, and the chips on one scrolling row. */
+    column?: boolean;
     /** `RNHostView matchContents` sizes an unconstrained child against the screen, so the sentence needs its box. */
     contentWidth: number;
     feeLine?: ReactNode;
@@ -80,6 +82,7 @@ export function TransactionSentenceBody({
     categoryShake,
     categoryTile,
     coach,
+    column = false,
     contentWidth,
     extras,
     fee,
@@ -132,7 +135,7 @@ export function TransactionSentenceBody({
 
     return (
         <View
-            className="pt-8"
+            className={column ? "pt-1" : "pt-8"}
             onLayout={(event) => onLayout?.(event.nativeEvent.layout.height)}
             style={{ width: contentWidth }}
         >
@@ -200,7 +203,7 @@ export function TransactionSentenceBody({
                 </Animated.View>
             )}
 
-            <FactChips chips={chips} />
+            <FactChips chips={chips} oneRow={column} />
         </View>
     );
 }

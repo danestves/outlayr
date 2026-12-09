@@ -29,6 +29,9 @@ const WIDE_COLUMN_GAP = 16;
 
 const WIDE_ROW_GAP = 8;
 
+/** Below this, as in iPad's left column, two columns cut most names short. */
+const TWO_COLUMN_MIN_WIDTH = 380;
+
 const SELECTED_ALPHA = 0.13;
 
 const CRUMB = " › ";
@@ -81,7 +84,8 @@ export function StepCategory({ categories, onCreate, onSelect, selectedId, wide 
     };
 
     if (wide) {
-        const columnWidth = Math.floor((paneWidth - WIDE_COLUMN_GAP) / 2);
+        const oneColumn = paneWidth < TWO_COLUMN_MIN_WIDTH;
+        const columnWidth = oneColumn ? paneWidth : Math.floor((paneWidth - WIDE_COLUMN_GAP) / 2);
         const row = (id: string, label: string, leading: ReactNode, selected: boolean) => (
             <Pressable
                 accessibilityLabel={label}
@@ -109,7 +113,7 @@ export function StepCategory({ categories, onCreate, onSelect, selectedId, wide 
                     columnGap: WIDE_COLUMN_GAP,
                     flexDirection: "row",
                     flexWrap: "wrap",
-                    rowGap: WIDE_ROW_GAP,
+                    rowGap: oneColumn ? 0 : WIDE_ROW_GAP,
                 }}
                 keyboardShouldPersistTaps="handled"
                 nestedScrollEnabled

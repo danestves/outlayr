@@ -29,6 +29,7 @@ import { formatAmount } from "@/domain/money";
 import { coverageNote, coverageOf } from "@/domain/valuation-coverage";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import { useTransactionRowActions } from "@/lib/use-transaction-row-actions";
+import { useReadableGutter } from "@/navigation/screen-frame";
 import { MARK_CEILING } from "@/theme/empty-state-ink";
 import { useColors } from "@/theme/use-colors";
 
@@ -78,6 +79,7 @@ export function BudgetDetailView({
     window,
 }: BudgetDetailViewProps) {
     const t = useTranslation();
+    const paddingHorizontal = useReadableGutter(20);
     const db = useDatabase();
     const { displayCurrency, rates } = useValuation(db);
     const nowMs = useNow();
@@ -101,7 +103,8 @@ export function BudgetDetailView({
                 keyExtractor={(item) => item.id}
                 stickySectionHeadersEnabled={false}
                 recycleItems
-                contentContainerClassName="px-5 pt-2 pb-safe-offset-10"
+                contentContainerClassName="pt-2 pb-safe-offset-10"
+                contentContainerStyle={{ paddingHorizontal }}
                 ListHeaderComponent={
                     <BudgetSummary
                         editor={editor}

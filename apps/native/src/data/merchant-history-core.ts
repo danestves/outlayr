@@ -1,5 +1,5 @@
 import { merchantKey } from "@outlayr/money/merchant-key";
-import { and, desc, eq, isNotNull, isNull, ne, or } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, isNull, lte, ne, or } from "drizzle-orm";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
@@ -7,6 +7,8 @@ import type { Database } from "@/db/client";
 import { accounts, transactions } from "@/db/schema";
 import { rememberedCategory } from "@/domain/merchant-history";
 import type { HistoricalEntry } from "@/domain/merchant-history";
+
+import { LOG_COLUMNS } from "./transactions-core";
 
 export class MerchantHistoryError extends Schema.TaggedError<MerchantHistoryError>()("MerchantHistoryError", {
     cause: Schema.Defect(),
@@ -91,6 +93,68 @@ export function recentMerchantNotesQuery(db: Database, income: boolean) {
         )
         .orderBy(desc(transactions.date))
         .limit(RECENT_MERCHANT_WINDOW);
+}
+
+/** A window wide enough that the entries a detail pane lists were read, before the fold narrows them. */
+export const MERCHANT_DETAIL_WINDOW = 300;
+export const MERCHANT_DETAIL_LIMIT = 5;
+
+export interface MerchantDetailCriteria {
+    excludeId: string;
+    income: boolean;
+    nowMs: number;
+}
+
+// `merchantKey` folds diacritics, which SQLite cannot, so the window is read whole and matched in JS.
+// Card fees come on top of the window, or an entry at its edge would list without its own.
+export function merchantDetailQuery(db: Database, criteria: MerchantDetailCriteria) {
+    const window = db
+        .select({ id: transactions.id })
+        .from(transactions)
+        .where(
+            and(
+                eq(transactions.income, criteria.income),
+                isNull(transactions.deletedAt),
+                lte(transactions.date, new Date(criteria.nowMs)),
+                ne(transactions.id, criteria.excludeId),
+                ne(transactions.note, ""),
+                isNull(transactions.transferId),
+                isNull(transactions.feeForId)
+            )
+        )
+        .orderBy(desc(transactions.day), desc(transactions.date))
+        .limit(MERCHANT_DETAIL_WINDOW);
+    return db
+        .select(LOG_COLUMNS)
+        .from(transactions)
+        .where(
+            and(
+                isNull(transactions.deletedAt),
+                or(inArray(transactions.id, window), inArray(transactions.feeForId, window))
+            )
+        )
+        .orderBy(desc(transactions.day), desc(transactions.date));
+}
+
+/** The matches, then their card fees, for `foldFees`. */
+export function merchantDetailRows<Row extends { feeForId: string | null; id: string; note: string }>(
+    rows: readonly Row[],
+    key: string,
+    excludeId: string,
+    limit = MERCHANT_DETAIL_LIMIT
+): Row[] {
+    const matches: Row[] = [];
+    for (const row of rows) {
+        if (row.feeForId !== null || row.id === excludeId || merchantKey(row.note) !== key) {
+            continue;
+        }
+        matches.push(row);
+        if (matches.length === limit) {
+            break;
+        }
+    }
+    const ids = new Set(matches.map((row) => row.id));
+    return [...matches, ...rows.filter((row) => row.feeForId !== null && ids.has(row.feeForId))];
 }
 
 // Folded on `merchantKey` for the same reason as the category lookup; the spelling kept is the most recent.

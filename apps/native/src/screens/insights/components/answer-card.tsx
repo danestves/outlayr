@@ -5,14 +5,17 @@ import { Pressable, View } from "react-native";
 
 import { MonoLabel } from "@/components/mono-label";
 import { Text } from "@/components/text";
+import { cn } from "@/components/tw";
 import { WidgetCard } from "@/components/widget-card";
 import { useColors } from "@/theme/use-colors";
+
+/** The wide look: a hairline instead of card chrome, with the card itself as the tap target. */
+export type AnswerCardFlat = "grid" | "stack";
 
 interface AnswerCardProps {
     children?: ReactNode;
     evidence?: string;
-    /** The wide grid look: a hairline instead of card chrome, and the card itself is the tap target. */
-    flat?: boolean;
+    flat?: AnswerCardFlat;
     kicker: string;
     kickerClass?: string;
     onSee?: () => void;
@@ -52,7 +55,10 @@ export function AnswerCard({ children, evidence, flat, kicker, kickerClass, onSe
         return (
             <Pressable
                 accessibilityRole={onSee ? "button" : undefined}
-                className="border-border flex-1 border-t pt-3 pb-3 active:opacity-60"
+                className={cn(
+                    "active:opacity-60",
+                    flat === "grid" ? "border-border flex-1 border-t pt-3 pb-3" : "pb-3"
+                )}
                 onPress={onSee}
             >
                 <CardBody evidence={evidence} kicker={kicker} kickerClass={kickerClass} title={title} titleLines={2}>

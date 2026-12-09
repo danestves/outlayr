@@ -9,8 +9,13 @@ const styles = StyleSheet.create({
     menu: { height: 0, left: 0, position: "absolute", top: 0, width: 0 },
 });
 
-export function ProfileTitle() {
+export function ProfileTitle({ inPane = false }: { inPane?: boolean }) {
     const { actions, name, onAction } = useProfileMenu();
+
+    // The pane's own chip carries the name and menu, so the title must not draw a second one.
+    if (inPane) {
+        return <Stack.Screen options={{ title: "" }} />;
+    }
 
     return (
         <>

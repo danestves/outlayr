@@ -1,5 +1,5 @@
 diff --git a/lib/module/components/bottom-sheet/index.js b/lib/module/components/bottom-sheet/index.js
-index 30885e4..84a8363 100644
+index 30885e47be281414b6430798bf188d23504b1bcb..5acf4926b78342606377cafd9f1dbf9d6558c35c 100644
 --- a/lib/module/components/bottom-sheet/index.js
 +++ b/lib/module/components/bottom-sheet/index.js
 @@ -7,7 +7,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -20,17 +20,23 @@ index 30885e4..84a8363 100644
    return undefined;
  }
  
-@@ -297,6 +295,9 @@ function sizeTarget(size, screenHeight) {
+@@ -297,6 +295,15 @@ function sizeTarget(size, screenHeight) {
    return fraction === undefined ? undefined : screenHeight * fraction;
  }
  
++/** iPad draws the sheet as wide as its content asks, so a full window's width stretches it edge to edge. */
++const PAD_SHEET_WIDTH = 560;
++function nativeSheetWidth(screenWidth) {
++  return Platform.OS === 'ios' && Platform.isPad ? Math.min(screenWidth, PAD_SHEET_WIDTH) : screenWidth;
++}
++
 +/** Room the platform's grabber takes above a native sheet's content. */
 +const NATIVE_GRABBER_BAND = 48;
 +
  /** The native sheet's detents for a `size`, or `undefined` to size to the content. */
  function sizeSnapPoints(size) {
    if (size === 'half' || size === 'full') return [size];
-@@ -636,6 +637,10 @@ function BottomSheetContent({
+@@ -636,6 +643,10 @@ function BottomSheetContent({
     * buttons have to stay reachable, so the sheet sits above the inset.
     */
    const detachedGap = Platform.OS === 'android' ? Math.max(insets.bottom + 12, 24) : 24;
@@ -41,7 +47,7 @@ index 30885e4..84a8363 100644
  
    /*
     * A sized sheet is clamped rather than handed its fraction outright.
-@@ -692,6 +697,7 @@ function BottomSheetContent({
+@@ -692,6 +703,7 @@ function BottomSheetContent({
          onDismiss: onNativeDismiss,
          snapPoints: snapPoints,
          modifiers: modifiers,
@@ -49,9 +55,12 @@ index 30885e4..84a8363 100644
          children: /*#__PURE__*/_jsx(RNHostView, {
            matchContents: true,
            children: /*#__PURE__*/_jsx(BottomSheetContext.Provider, {
-@@ -713,7 +719,10 @@ function BottomSheetContent({
+@@ -711,9 +723,12 @@ function BottomSheetContent({
+                   // there is no parent width for a percentage to resolve
+                   // against, so `100%` measures against nothing and the
                    // content lays out wider than the sheet it sits in.
-                   width: screenWidth,
+-                  width: screenWidth,
++                  width: nativeSheetWidth(screenWidth),
                    minHeight: bottomSheetDetentHeight(snapPoints, screenHeight),
 -                  paddingBottom: Math.max(insets.bottom, 16)
 +                  // Content taller than the window runs off the bottom of Android's
@@ -61,7 +70,7 @@ index 30885e4..84a8363 100644
                  },
                  children: textChildren(children)
                })
-@@ -777,7 +786,7 @@ function BottomSheetContent({
+@@ -777,7 +792,7 @@ function BottomSheetContent({
                marginBottom: detachedGap,
                paddingBottom: 16
              } : {
@@ -71,10 +80,30 @@ index 30885e4..84a8363 100644
                maxHeight: sheetCap
              } : {
 diff --git a/lib/module/components/toast/index.js b/lib/module/components/toast/index.js
-index fadd14d..707cc8e 100644
+index fadd14d48139f16c5ce130a4639377b5f0f831b7..b26420338464505e2863731f37c5f23848641cec 100644
 --- a/lib/module/components/toast/index.js
 +++ b/lib/module/components/toast/index.js
-@@ -97,7 +97,7 @@ const exitKeyframe = offset => new Keyframe({
+@@ -12,7 +12,7 @@
+  * anywhere below it.
+  */
+ import { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore } from 'react';
+-import { AppState, Platform, View } from 'react-native';
++import { AppState, Platform, View, useWindowDimensions } from 'react-native';
+ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+ import Animated, { Easing, Extrapolation, FadeIn, FadeInDown, FadeInUp, FadeOut, Keyframe, interpolate, runOnJS, useAnimatedStyle, useDerivedValue, useReducedMotion, useSharedValue, withDecay, withSpring, withTiming } from 'react-native-reanimated';
+ import { useSafeAreaInsets } from 'react-native-safe-area-context';
+@@ -56,6 +56,10 @@ const STACK_OFFSET = 10;
+ const STACK_SCALE_STEP = 0.97;
+ /** Gap between the deck and the screen edges, on top of the safe-area inset. */
+ const EDGE_INSET = 16;
++/** The deck's width on iPad, where the whole window would make a banner of it. */
++const PAD_TOAST_WIDTH = 440;
++/** The iPad tab bar floats at the top centre, so a top toast starts under it. */
++const PAD_TAB_BAR = 44;
+ 
+ /*
+  * Entering and exiting animations.
+@@ -97,7 +101,7 @@ const exitKeyframe = offset => new Keyframe({
      }]
    },
    100: {
@@ -83,7 +112,7 @@ index fadd14d..707cc8e 100644
      transform: [{
        translateY: offset
      }, {
-@@ -105,9 +105,9 @@ const exitKeyframe = offset => new Keyframe({
+@@ -105,9 +109,9 @@ const exitKeyframe = offset => new Keyframe({
      }],
      easing: Easing.bezier(0.23, 1, 0.32, 1)
    }
@@ -96,23 +125,35 @@ index fadd14d..707cc8e 100644
  const toastVariants = tv({
    slots: {
      root: 'w-full flex-row items-start gap-3 rounded-2xl border px-4 py-3.5 shadow-lg',
-@@ -559,10 +559,12 @@ function ToastStack({
+@@ -542,6 +546,10 @@ function ToastStack({
+   placement
+ }) {
+   const insets = useSafeAreaInsets();
++  const {
++    width
++  } = useWindowDimensions();
++  const gutter = Platform.OS === 'ios' && Platform.isPad ? Math.max(0, (width - insets.left - insets.right - PAD_TOAST_WIDTH) / 2) : 0;
+   // Natural heights, keyed by toast id. Written from the UI thread by each
+   // slot's hidden measuring copy.
+   const heights = useSharedValue({});
+@@ -559,10 +567,12 @@ function ToastStack({
      // ignore for absolutely positioned children.
      _jsx(View, {
        pointerEvents: "box-none",
 -      className: "absolute left-0 right-0",
 +      className: "absolute",
        style: {
-         [placement === 'top' ? 'top' : 'bottom']: (placement === 'top' ? insets.top : insets.bottom) + EDGE_INSET,
+-        [placement === 'top' ? 'top' : 'bottom']: (placement === 'top' ? insets.top : insets.bottom) + EDGE_INSET,
++        [placement === 'top' ? 'top' : 'bottom']: (placement === 'top' ? insets.top + (gutter > 0 ? PAD_TAB_BAR : 0) : insets.bottom) + EDGE_INSET,
 -        height: 0
 +        height: 0,
-+        left: insets.left,
-+        right: insets.right
++        left: insets.left + gutter,
++        right: insets.right + gutter
        },
        children: visible.map((item, index) => /*#__PURE__*/_jsx(ToastSlot, {
          item: item,
 diff --git a/src/components/bottom-sheet/index.tsx b/src/components/bottom-sheet/index.tsx
-index 99a575c..a20a491 100644
+index 99a575c244fce32743385fda3128cd4ee0f37e5d..920a443d11edc95306914394bf7448e1637fd32f 100644
 --- a/src/components/bottom-sheet/index.tsx
 +++ b/src/components/bottom-sheet/index.tsx
 @@ -43,7 +43,7 @@ import Animated, {
@@ -134,17 +175,24 @@ index 99a575c..a20a491 100644
    return undefined;
  }
  
-@@ -469,6 +466,9 @@ function sizeTarget(size: BottomSheetSize, screenHeight: number): number | undef
+@@ -469,6 +466,16 @@ function sizeTarget(size: BottomSheetSize, screenHeight: number): number | undef
    return fraction === undefined ? undefined : screenHeight * fraction;
  }
  
++/** iPad draws the sheet as wide as its content asks, so a full window's width stretches it edge to edge. */
++const PAD_SHEET_WIDTH = 560;
++
++function nativeSheetWidth(screenWidth: number): number {
++  return Platform.OS === 'ios' && Platform.isPad ? Math.min(screenWidth, PAD_SHEET_WIDTH) : screenWidth;
++}
++
 +/** Room the platform's grabber takes above a native sheet's content. */
 +const NATIVE_GRABBER_BAND = 48;
 +
  /** The native sheet's detents for a `size`, or `undefined` to size to the content. */
  function sizeSnapPoints(size: BottomSheetSize): BottomSheetProps['snapPoints'] {
    if (size === 'half' || size === 'full') return [size];
-@@ -839,6 +839,10 @@ function BottomSheetContent({
+@@ -839,6 +846,10 @@ function BottomSheetContent({
     */
    const detachedGap =
      Platform.OS === 'android' ? Math.max(insets.bottom + 12, 24) : 24;
@@ -155,7 +203,7 @@ index 99a575c..a20a491 100644
  
    /*
     * A sized sheet is clamped rather than handed its fraction outright.
-@@ -900,6 +904,7 @@ function BottomSheetContent({
+@@ -900,6 +911,7 @@ function BottomSheetContent({
            onDismiss={onNativeDismiss}
            snapPoints={snapPoints}
            modifiers={modifiers}
@@ -163,9 +211,12 @@ index 99a575c..a20a491 100644
          >
            <RNHostView matchContents>
              <BottomSheetContext.Provider value={context}>
-@@ -921,7 +926,10 @@ function BottomSheetContent({
+@@ -919,9 +931,12 @@ function BottomSheetContent({
+                   // there is no parent width for a percentage to resolve
+                   // against, so `100%` measures against nothing and the
                    // content lays out wider than the sheet it sits in.
-                   width: screenWidth,
+-                  width: screenWidth,
++                  width: nativeSheetWidth(screenWidth),
                    minHeight: bottomSheetDetentHeight(snapPoints, screenHeight),
 -                  paddingBottom: Math.max(insets.bottom, 16),
 +                  // Content taller than the window runs off the bottom of Android's
@@ -175,7 +226,7 @@ index 99a575c..a20a491 100644
                  }}
                >
                  {textChildren(children)}
-@@ -999,7 +1007,7 @@ function BottomSheetContent({
+@@ -999,7 +1014,7 @@ function BottomSheetContent({
                // on top of the gap.
                detached
                  ? { marginBottom: detachedGap, paddingBottom: 16 }
@@ -185,10 +236,29 @@ index 99a575c..a20a491 100644
                  ? { maxHeight: sheetCap }
                  : { height: sizedHeight },
 diff --git a/src/components/toast/index.tsx b/src/components/toast/index.tsx
-index bf60f60..9134314 100644
+index bf60f60a17cde858ed8782b2eb5c24fe3196ef0d..c45b9f08f1810565ddf94de1e92b5686ccea93fd 100644
 --- a/src/components/toast/index.tsx
 +++ b/src/components/toast/index.tsx
-@@ -115,14 +115,14 @@ const exitKeyframe = (offset: number) =>
+@@ -22,6 +22,7 @@ import {
+   AppState,
+   Platform,
+   View,
++  useWindowDimensions,
+   type ViewProps,
+ } from 'react-native';
+ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+@@ -85,6 +86,10 @@ const STACK_OFFSET = 10;
+ const STACK_SCALE_STEP = 0.97;
+ /** Gap between the deck and the screen edges, on top of the safe-area inset. */
+ const EDGE_INSET = 16;
++/** The deck's width on iPad, where the whole window would make a banner of it. */
++const PAD_TOAST_WIDTH = 440;
++/** The iPad tab bar floats at the top centre, so a top toast starts under it. */
++const PAD_TAB_BAR = 44;
+ 
+ /*
+  * Entering and exiting animations.
+@@ -115,14 +120,14 @@ const exitKeyframe = (offset: number) =>
    new Keyframe({
      0: { opacity: 1, transform: [{ translateY: 0 }, { scale: 1 }] },
      100: {
@@ -207,7 +277,19 @@ index bf60f60..9134314 100644
  
  const toastVariants = tv({
    slots: {
-@@ -588,11 +588,14 @@ function ToastStack({
+@@ -570,6 +575,11 @@ function ToastStack({
+   placement: ToastPlacement;
+ }) {
+   const insets = useSafeAreaInsets();
++  const { width } = useWindowDimensions();
++  const gutter =
++    Platform.OS === 'ios' && Platform.isPad
++      ? Math.max(0, (width - insets.left - insets.right - PAD_TOAST_WIDTH) / 2)
++      : 0;
+   // Natural heights, keyed by toast id. Written from the UI thread by each
+   // slot's hidden measuring copy.
+   const heights = useSharedValue<Record<string, number>>({});
+@@ -588,11 +598,14 @@ function ToastStack({
      // ignore for absolutely positioned children.
      <View
        pointerEvents="box-none"
@@ -215,11 +297,12 @@ index bf60f60..9134314 100644
 +      className="absolute"
        style={{
          [placement === 'top' ? 'top' : 'bottom']:
-           (placement === 'top' ? insets.top : insets.bottom) + EDGE_INSET,
+-          (placement === 'top' ? insets.top : insets.bottom) + EDGE_INSET,
++          (placement === 'top' ? insets.top + (gutter > 0 ? PAD_TAB_BAR : 0) : insets.bottom) + EDGE_INSET,
          height: 0,
 +        // iPhone Duo's system column insets one side only.
-+        left: insets.left,
-+        right: insets.right,
++        left: insets.left + gutter,
++        right: insets.right + gutter,
        }}
      >
        {visible.map((item, index) => (

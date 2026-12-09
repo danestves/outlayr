@@ -20,6 +20,7 @@ import { groupByDay } from "@/domain/day-sections";
 import { useTranslation } from "@/i18n/context";
 import { useDebouncedText } from "@/lib/debounced-text";
 import { useTransactionRowActions } from "@/lib/use-transaction-row-actions";
+import { useReadableGutter } from "@/navigation/screen-frame";
 
 import { SearchBar } from "./components/search-bar";
 import { SearchEmptyState } from "./components/search-empty-state";
@@ -41,6 +42,7 @@ export function Search() {
     const db = useDatabase();
     const router = useRouter();
     const t = useTranslation();
+    const paddingHorizontal = useReadableGutter(20);
     const { displayCurrency: currency, rates } = useValuation(db);
     const { showCents } = useDisplaySettings().state;
     const [query, setQuery] = useState("");
@@ -76,7 +78,7 @@ export function Search() {
                     className="bg-background"
                     contentContainerStyle={{
                         paddingBottom: 40,
-                        paddingHorizontal: 20,
+                        paddingHorizontal,
                     }}
                     contentInsetAdjustmentBehavior="automatic"
                     keyboardDismissMode="on-drag"

@@ -20,6 +20,7 @@ import { useNow } from "@/data/use-now";
 import { categoryBreakdownWithin } from "@/domain/insights";
 import { formatAmount, maskedAmount } from "@/domain/money";
 import { useLanguage, useTranslation } from "@/i18n/context";
+import { useReadableGutter } from "@/navigation/screen-frame";
 import { useColors } from "@/theme/use-colors";
 
 import { InsightsWindow } from "./components/insights-window";
@@ -37,6 +38,7 @@ export function CashFlow() {
     const db = useDatabase();
     const router = useRouter();
     const t = useTranslation();
+    const paddingHorizontal = useReadableGutter(20);
     const { language } = useLanguage();
     const colors = useColors();
     const hidden = use(AmountsHiddenContext);
@@ -105,7 +107,8 @@ export function CashFlow() {
             <ScreenHeader title={t("insights.cashFlow.title")} />
             <ScrollView
                 className="bg-background"
-                contentContainerClassName="px-5 pb-8"
+                contentContainerClassName="pb-8"
+                contentContainerStyle={{ paddingHorizontal }}
                 contentInsetAdjustmentBehavior="automatic"
                 showsVerticalScrollIndicator={false}
             >

@@ -1,3 +1,21 @@
+diff --git a/ios/RNSScreen.mm b/ios/RNSScreen.mm
+index 049fd22..5e1fa0b 100644
+--- a/ios/RNSScreen.mm
++++ b/ios/RNSScreen.mm
+@@ -300,6 +300,13 @@ RNS_IGNORE_SUPER_CALL_END
+ #if !TARGET_OS_TV
+     case RNSScreenStackPresentationFormSheet:
+       _controller.modalPresentationStyle = UIModalPresentationFormSheet;
++      // iPad stretches a sheet with detents to a page; hold it to a card.
++      if (UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPad) {
++        if (@available(iOS 17.0, *)) {
++          _controller.sheetPresentationController.prefersPageSizing = NO;
++        }
++        _controller.preferredContentSize = CGSizeMake(704, 720);
++      }
+       break;
+ #endif
+     case RNSScreenStackPresentationTransparentModal:
 diff --git a/ios/RNSScreenStackHeaderConfig.mm b/ios/RNSScreenStackHeaderConfig.mm
 index 12f2272..0088120 100644
 --- a/ios/RNSScreenStackHeaderConfig.mm

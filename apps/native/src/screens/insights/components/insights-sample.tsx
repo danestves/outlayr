@@ -10,6 +10,7 @@ import type { CategoryBreakdownEntry, InsightsBucket } from "@/domain/insights";
 import { formatAmount } from "@/domain/money";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import type { TranslateFn } from "@/i18n/context";
+import { useReadableGutter } from "@/navigation/screen-frame";
 import { withAlpha } from "@/theme/shade";
 import { useColors } from "@/theme/use-colors";
 
@@ -104,10 +105,13 @@ const sampleBreakdown = (t: TranslateFn): CategoryBreakdownEntry[] => [
 
 interface InsightsSampleProps {
     onAddTransaction: () => void;
+    /** The pad layout has no title in its bar, so the content draws it. */
+    title?: string;
 }
 
 /** Invented money: keeps its `Sample` marker in content, takes no touches, and is hidden from assistive tech. */
-export function InsightsSample({ onAddTransaction }: InsightsSampleProps) {
+export function InsightsSample({ onAddTransaction, title }: InsightsSampleProps) {
+    const gutter = useReadableGutter(20);
     const colors = useColors();
     const t = useTranslation();
     const { language } = useLanguage();
@@ -118,14 +122,26 @@ export function InsightsSample({ onAddTransaction }: InsightsSampleProps) {
         <>
             {/* A ScrollView that does not scroll: it exists for the large-title inset. */}
             <ScrollView
-                accessibilityElementsHidden
                 className="bg-background"
                 contentInsetAdjustmentBehavior="automatic"
-                importantForAccessibility="no-hide-descendants"
                 pointerEvents="none"
                 scrollEnabled={false}
             >
-                <View className="px-5 pt-2">
+                <View className="pt-2" style={{ paddingHorizontal: gutter }}>
+                    {title === undefined ? null : (
+                        <Text
+                            accessibilityRole="header"
+                            className="font-sans-bold text-foreground pb-4 text-[34px] leading-[41px] tracking-tight"
+                        >
+                            {title}
+                        </Text>
+                    )}
+                </View>
+                <View
+                    accessibilityElementsHidden
+                    importantForAccessibility="no-hide-descendants"
+                    style={{ paddingHorizontal: gutter }}
+                >
                     <View className="bg-surface-secondary self-start rounded-full px-2 py-1">
                         <MonoLabel>{t("insights.sample.badge")}</MonoLabel>
                     </View>

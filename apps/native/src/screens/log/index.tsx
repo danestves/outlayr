@@ -6,11 +6,13 @@ import type { RateTable } from "@outlayr/money/valuation";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import type { ReactElement, ReactNode } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, View } from "react-native";
 
+import type { ActionMenuItem } from "@/components/action-menu";
 import { AmountsHiddenContext } from "@/components/amount-text";
 import { DaySectionHeader } from "@/components/day-section-header";
 import { FloatingAddButton } from "@/components/floating-add-button";
+import type { RowTransaction } from "@/components/transaction-row";
 import { useDisplaySettings, useSetting } from "@/contexts/display-settings-context";
 import { useDatabase } from "@/contexts/local-data-context";
 import { useBankAccounts } from "@/data/accounts";
@@ -18,6 +20,7 @@ import { useGlobalCurrency } from "@/data/app-meta";
 import { useAutologUsage } from "@/data/autolog-cap";
 import { useCurrentMainBudget } from "@/data/budgets";
 import { goesWithPendingDelete } from "@/data/card-fees-core";
+import type { PendingDeleteRow } from "@/data/card-fees-core";
 import { useCategoryMeta } from "@/data/categories";
 import { useLogOverviewIn } from "@/data/debts";
 import { useFavouriteCurrencies } from "@/data/favourite-currencies";
@@ -61,9 +64,11 @@ import { mergeByRecency } from "@/domain/transfer-log-rows";
 import type { TransferLogRow } from "@/domain/transfer-log-rows";
 import { useReviewAsk } from "@/hooks/use-review-ask";
 import { useLanguage, useTranslation } from "@/i18n/context";
+import { isPad } from "@/lib/is-pad";
 import { useDayCardShare } from "@/lib/use-day-card-share";
 import { useTransactionRowActions } from "@/lib/use-transaction-row-actions";
-import { ScreenPane, useWideScreen } from "@/navigation/screen-frame";
+import { useScreenSize, useWideScreen } from "@/navigation/screen-frame";
+import { selectedOrFirst } from "@/navigation/wide-split";
 import { markReviewedCommand } from "@/state/review-commands";
 import { setNumberSettingCommand } from "@/state/settings-commands";
 import { useAtomCommand } from "@/state/use-atom-command";
@@ -72,6 +77,7 @@ import { useTourAutoStart } from "@/tour/use-tour-auto-start";
 
 import { AccountsBlock } from "./components/accounts-block";
 import { AmountsEyeButton } from "./components/amounts-eye-button";
+import { EntryDetail } from "./components/entry-detail";
 import { LogAutologBacklog } from "./components/log-autolog-backlog";
 import { LogAutologPaused } from "./components/log-autolog-paused";
 import { LogBankRelink } from "./components/log-bank-relink";
@@ -80,31 +86,25 @@ import { LogFilterChip } from "./components/log-filter-chip";
 import type { SparklineData } from "./components/log-insights";
 import { LogInsights } from "./components/log-insights";
 import { LogNoResults } from "./components/log-no-results";
+import { LogPanes } from "./components/log-panes";
 import { LogReview } from "./components/log-review";
+import { LogListRow, LogSelectedIdContext } from "./components/log-selection";
 import { LogShelf } from "./components/log-shelf";
 import { LogToolbar } from "./components/log-toolbar";
-import { UpcomingList } from "./components/log-upcoming";
+import { UpcomingList, valueUpcoming } from "./components/log-upcoming";
+import { ProfileChip } from "./components/profile-chip";
 import { ProfileTitle } from "./components/profile-title";
-import { SwipeableTransactionRow } from "./components/swipeable-transaction-row";
 import { logEntriesEqual } from "./entries-equal";
 import { filterScopeLabel } from "./labels";
 import { useEntryAuthors } from "./use-entry-authors";
 
 // Clears the floating add button and tab bar.
 const FAB_CLEARANCE = 100;
-/** The summary pane on a wide screen; the list takes what is left. */
-const WIDE_SUMMARY_WIDTH = 380;
+/** An iPad with room for the read-only detail beside the list. */
+const THREE_COLUMN_MIN_WIDTH = 1100;
 const LIST_BOTTOM_PADDING = 24;
 const FAB_SCROLL_CONTENT = { flexGrow: 1, paddingBottom: FAB_CLEARANCE, paddingHorizontal: 20 };
-// No flexGrow: a horizontal ScrollView grows into spare height, which would stretch the shelf cards.
-const SUMMARY_PANE_CONTENT = { paddingBottom: FAB_CLEARANCE, paddingHorizontal: 20 };
 const PANE_SCROLL_CONTENT = { flexGrow: 1, paddingHorizontal: 20 };
-
-const styles = StyleSheet.create({
-    listPane: { flex: 1 },
-    separator: { width: StyleSheet.hairlineWidth },
-    summaryPane: { width: WIDE_SUMMARY_WIDTH },
-});
 
 function useSparkline(
     db: Database,
@@ -195,35 +195,17 @@ function listScope(filter: LogMenuFilter, narrowed: NarrowedMeasure | null) {
     return { headMeasure, income: narrowed === "in", listFilter, monthly: narrowed !== null };
 }
 
-/** Summary left, list right; the add button belongs to the summary, not over the list. */
-function WidePanes({ children, separator, summary }: { children: ReactNode; separator: string; summary: ReactNode }) {
-    return (
-        // The header blurs only the first scroll view down the first-subview chain, so the list leads the tree.
-        <View className="bg-background flex-1 flex-row-reverse">
-            <ScreenPane style={styles.listPane}>{children}</ScreenPane>
-            <View style={[styles.separator, { backgroundColor: separator }]} />
-            <ScreenPane style={styles.summaryPane}>
-                <ScrollView
-                    className="bg-background"
-                    contentContainerStyle={SUMMARY_PANE_CONTENT}
-                    contentInsetAdjustmentBehavior="automatic"
-                >
-                    {summary}
-                </ScrollView>
-                <FloatingAddButton />
-            </ScreenPane>
-        </View>
-    );
-}
-
 /** A Log with nothing to list: the empty state takes the list's place. */
 function LogEmptyScreen({
     amountsHidden,
+    padWide,
     separator,
     summary,
     wide,
 }: {
     amountsHidden: boolean;
+    /** The profile chip is in the summary pane, so the native title must stay empty. */
+    padWide: boolean;
     separator: string;
     summary: ReactNode;
     wide: boolean;
@@ -231,7 +213,7 @@ function LogEmptyScreen({
     if (wide) {
         return (
             <AmountsHiddenContext value={amountsHidden}>
-                <WidePanes separator={separator} summary={summary}>
+                <LogPanes separator={separator} summary={summary}>
                     <ScrollView
                         className="bg-background"
                         contentContainerStyle={PANE_SCROLL_CONTENT}
@@ -239,8 +221,8 @@ function LogEmptyScreen({
                     >
                         <LogEmptyState />
                     </ScrollView>
-                </WidePanes>
-                <ProfileTitle />
+                </LogPanes>
+                <ProfileTitle inPane={padWide} />
             </AmountsHiddenContext>
         );
     }
@@ -255,8 +237,95 @@ function LogEmptyScreen({
                 <LogEmptyState />
             </ScrollView>
             <FloatingAddButton />
-            <ProfileTitle />
+            <ProfileTitle inPane={padWide} />
         </AmountsHiddenContext>
+    );
+}
+
+function layoutFor(screenWidth: number, wide: boolean) {
+    const padWide = isPad && wide;
+    return { padWide, threeColumn: padWide && screenWidth >= THREE_COLUMN_MIN_WIDTH };
+}
+
+type LogRow = TransactionWithCategory | TransferLogRow;
+
+interface DetailPickInput {
+    sections: readonly { data: readonly LogRow[] }[];
+    selectedId: string | null;
+    threeColumn: boolean;
+    /** Called under the upcoming filter, where these rows are the list. */
+    upcoming: () => readonly TransactionWithCategory[];
+    upcomingOnly: boolean;
+}
+
+/** What the three-column detail shows, out of the rows the list draws. */
+function detailPick({ sections, selectedId, threeColumn, upcoming, upcomingOnly }: DetailPickInput) {
+    const byId = new Map<string, LogRow>();
+    if (!threeColumn) {
+        return { byId, future: false, id: null, row: null };
+    }
+    const rows = upcomingOnly ? upcoming() : sections.flatMap((section) => section.data);
+    for (const row of rows) {
+        byId.set(row.id, row);
+    }
+    const id = selectedOrFirst(selectedId, [...byId.keys()]);
+    return {
+        byId,
+        future: upcomingOnly,
+        id,
+        row: id === null ? null : (byId.get(id) ?? null),
+    };
+}
+
+function PadProfileChip({ show }: { show: boolean }) {
+    return show ? <ProfileChip /> : null;
+}
+
+interface LogDetailPaneProps {
+    currency: string;
+    future: boolean;
+    isPending: (row: PendingDeleteRow) => boolean;
+    nowMs: number;
+    onDelete: (id: string) => void;
+    onEdit: (id: string) => void;
+    onPressRow: (id: string) => void;
+    rates: RateTable;
+    row: RowTransaction | null;
+    rowMenu: (transaction: TransactionWithCategory, scheduled: boolean) => readonly ActionMenuItem[];
+    showCents: boolean;
+}
+
+function LogDetailPane({
+    currency,
+    future,
+    isPending,
+    nowMs,
+    onDelete,
+    onEdit,
+    onPressRow,
+    rates,
+    row,
+    rowMenu,
+    showCents,
+}: LogDetailPaneProps) {
+    if (row === null) {
+        return null;
+    }
+    return (
+        <EntryDetail
+            actions={rowMenu(row, future)}
+            currency={currency}
+            future={future}
+            isPending={isPending}
+            key={row.id}
+            nowMs={nowMs}
+            onDelete={onDelete}
+            onEdit={onEdit}
+            onPressRow={onPressRow}
+            rates={rates}
+            row={row}
+            showCents={showCents}
+        />
     );
 }
 
@@ -268,6 +337,8 @@ export function Log() {
     const { access, waiting } = useAutologUsage(db);
     const router = useRouter();
     const wide = useWideScreen();
+    const { width: screenWidth } = useScreenSize();
+    const { padWide, threeColumn } = layoutFor(screenWidth, wide);
     const { separator } = useColors();
     const t = useTranslation();
     const { language } = useLanguage();
@@ -307,6 +378,8 @@ export function Log() {
 
     const [filter, setFilter] = useState<LogMenuFilter>("all");
     const [categoryId, setCategoryId] = useState<string | null>(null);
+    // Only the three-column layout reads it; the other layouts keep pushing the editor.
+    const [selectedId, setSelectedId] = useState<string | null>(null);
     // Screen state, not a setting: a Log that reopens narrowed looks like it lost the other half of the money.
     const [narrowed, setNarrowed] = useState<NarrowedMeasure | null>(null);
     const { headMeasure, income, listFilter, monthly } = listScope(filter, narrowed);
@@ -371,10 +444,10 @@ export function Log() {
     const cardOptions = { currency, showCents, swapTimeLabel, use24Hour };
     const shareDay = useDayCardShare(cardOptions);
     const groupTail = useTailGrouping<TransactionWithCategory | TransferLogRow>(currency, rates);
+    const isPending = (row: PendingDeleteRow) =>
+        goesWithPendingDelete(row, pendingId, pendingCuotas) || pendingPurchase.has(row.id);
     // Filtered like the day sections, or a deleted future row lingers under the undo toast.
-    const upcomingRows = showUpcomingSection
-        ? upcoming.rows.filter((row) => !goesWithPendingDelete(row, pendingId) && !pendingPurchase.has(row.id))
-        : [];
+    const upcomingRows = showUpcomingSection ? upcoming.rows.filter((row) => !isPending(row)) : [];
     const today = startOfDay(new Date(nowMs)).getTime();
 
     const tailTransfers = transferRows.filter((transfer) => transfer.day.getTime() < splitMs);
@@ -387,12 +460,8 @@ export function Log() {
         "subscriptions",
         !noRows && listFilter === "all" && upcomingRows.some((row) => row.recurringType !== RECURRING_TYPE.none)
     );
-    const visibleRows = listRows.filter(
-        (row) => !goesWithPendingDelete(row, pendingId, pendingCuotas) && !pendingPurchase.has(row.id)
-    );
-    const keptTail = tailRows.filter(
-        (row) => !goesWithPendingDelete(row, pendingId, pendingCuotas) && !pendingPurchase.has(row.id)
-    );
+    const visibleRows = listRows.filter((row) => !isPending(row));
+    const keptTail = tailRows.filter((row) => !isPending(row));
     const visibleTail = keptTail.length === tailRows.length ? tailRows : keptTail;
     const reviewRows = useReviewQueue(db).filter((row) => !goesWithPendingDelete(row, pendingId, pendingCuotas));
     const { authorKey, authorOf } = useEntryAuthors([
@@ -403,7 +472,7 @@ export function Log() {
         ...transferRows,
         ...upcomingRows,
     ]);
-    const view = { ...cardOptions, authorKey, language, monthly };
+    const view = { ...cardOptions, authorKey, language, monthly, threeColumn };
     const headSections = groupByDay(visibleRows, currency, rates);
     const tailSections = groupTail(visibleTail);
     const sections = monthly
@@ -423,11 +492,39 @@ export function Log() {
     const scopeFigures =
         filter === "all" || !scopeHasFigures(visibleRows) ? null : scopeTotals(visibleRows, currency, rates);
 
+    const {
+        byId: rowById,
+        future: detailFuture,
+        id: detailId,
+        row: detailRow,
+    } = detailPick({
+        sections,
+        selectedId,
+        threeColumn,
+        upcoming: () => valueUpcoming(upcomingRows, currency, rates, nowMs),
+        upcomingOnly: filter === "upcoming",
+    });
+
     const openAccount = (accountId: string) =>
         router.push({ params: { accountId }, pathname: "/accounts/[accountId]" });
     // Transfer ids route to their own screen; `transactions/[id]` would open empty.
-    const openRow = (rowId: string) =>
+    const openEditor = (rowId: string) =>
         router.push(transferIds.has(rowId) ? `/transactions/transfers/${rowId}` : `/transactions/${rowId}`);
+    // A tap picks the entry beside the list; an auto-logged one is reviewed by the tap, not by the automatic pick.
+    const selectRow = (rowId: string) => {
+        setSelectedId(rowId);
+        if (rowById.get(rowId)?.unreviewed) {
+            markReviewed({ db, ids: [rowId] });
+        }
+    };
+    // A review or history row may sit outside the loaded list, where selecting it would show nothing.
+    const openRow = (rowId: string) => {
+        if (rowById.has(rowId)) {
+            selectRow(rowId);
+            return;
+        }
+        openEditor(rowId);
+    };
     const rowMenu = (transaction: TransactionWithCategory, scheduled: boolean) =>
         transferIds.has(transaction.id) ? [] : openRowActions(transaction, scheduled);
 
@@ -463,6 +560,7 @@ export function Log() {
 
     const summaryHeader = (
         <>
+            <PadProfileChip show={padWide} />
             <LogBankRelink />
             {filter === "all" ? (
                 <LogInsights
@@ -540,6 +638,7 @@ export function Log() {
                     rates={rates}
                     showCents={showCents}
                     nowMs={nowMs}
+                    stacked={padWide}
                     subscriptions={subscriptions}
                     onOpenUpcoming={() => router.push("/settings/upcoming")}
                     onOpenSubscriptions={() => router.push("/subscriptions/suggested")}
@@ -553,6 +652,7 @@ export function Log() {
 
     const emptySummary = (
         <>
+            <PadProfileChip show={padWide} />
             <LogBankRelink />
             {accountsOverview || debts ? <AccountsBlock {...accountsProps} trailing={<AmountsEyeButton />} /> : null}
             {autologBanner}
@@ -604,7 +704,7 @@ export function Log() {
                 />
             )}
             renderItem={({ item }) => (
-                <SwipeableTransactionRow
+                <LogListRow
                     author={authorOf(item.createdBy, item.unsent)}
                     transaction={item}
                     currency={currency}
@@ -620,30 +720,54 @@ export function Log() {
 
     if (noRows) {
         return (
-            <LogEmptyScreen amountsHidden={amountsHidden} separator={separator} summary={emptySummary} wide={wide} />
+            <LogEmptyScreen
+                amountsHidden={amountsHidden}
+                padWide={padWide}
+                separator={separator}
+                summary={emptySummary}
+                wide={wide}
+            />
         );
     }
 
+    const detailPane = (
+        <LogDetailPane
+            currency={currency}
+            future={detailFuture}
+            isPending={isPending}
+            nowMs={nowMs}
+            onDelete={requestDelete}
+            onEdit={openEditor}
+            onPressRow={openRow}
+            rates={rates}
+            row={detailRow}
+            rowMenu={rowMenu}
+            showCents={showCents}
+        />
+    );
+
     return (
         <AmountsHiddenContext value={amountsHidden}>
-            {toolbar}
-            {wide ? (
-                <WidePanes separator={separator} summary={summaryHeader}>
-                    {list(listHeaderTail, LIST_BOTTOM_PADDING)}
-                </WidePanes>
-            ) : (
-                <>
-                    {list(
-                        <>
-                            {summaryHeader}
-                            {listHeaderTail}
-                        </>,
-                        FAB_CLEARANCE
-                    )}
-                    <FloatingAddButton />
-                </>
-            )}
-            <ProfileTitle />
+            <LogSelectedIdContext value={detailId}>
+                {toolbar}
+                {wide ? (
+                    <LogPanes detail={detailPane} hasDetail={threeColumn} separator={separator} summary={summaryHeader}>
+                        {list(listHeaderTail, LIST_BOTTOM_PADDING)}
+                    </LogPanes>
+                ) : (
+                    <>
+                        {list(
+                            <>
+                                {summaryHeader}
+                                {listHeaderTail}
+                            </>,
+                            FAB_CLEARANCE
+                        )}
+                        <FloatingAddButton />
+                    </>
+                )}
+                <ProfileTitle inPane={padWide} />
+            </LogSelectedIdContext>
         </AmountsHiddenContext>
     );
 }

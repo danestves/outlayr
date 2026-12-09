@@ -1,5 +1,6 @@
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import { Chip } from "panelui-native/components/chip";
+import { ScrollView } from "react-native";
 import Animated, { LinearTransition } from "react-native-reanimated";
 
 import { useColors } from "@/theme/use-colors";
@@ -14,12 +15,22 @@ const ON_TINT = "#ffffff";
 
 const CHIP_ICON = 15;
 
-export function FactChips({ chips }: { chips: readonly SentenceVerb[] }) {
+export function FactChips({
+    chips,
+    oneRow = false,
+}: {
+    chips: readonly SentenceVerb[];
+    /** A narrow column: wrapped, the chips would take the height its list needs. */
+    oneRow?: boolean;
+}) {
     const colors = useColors();
     // `layout`, not per-chip entering: a label that becomes its value changes width, and the row must close the gap
     // without every later chip jumping.
-    return (
-        <Animated.View className="mt-7 flex-row flex-wrap gap-2" layout={LinearTransition.duration(240)}>
+    const row = (
+        <Animated.View
+            className={cn("flex-row gap-2", oneRow ? "py-px" : "mt-7 flex-wrap")}
+            layout={LinearTransition.duration(240)}
+        >
             {chips.map((verb) => {
                 const chip = (
                     <Chip
@@ -70,5 +81,17 @@ export function FactChips({ chips }: { chips: readonly SentenceVerb[] }) {
                 );
             })}
         </Animated.View>
+    );
+    return oneRow ? (
+        <ScrollView
+            className="mt-4"
+            horizontal
+            keyboardShouldPersistTaps="handled"
+            showsHorizontalScrollIndicator={false}
+        >
+            {row}
+        </ScrollView>
+    ) : (
+        row
     );
 }

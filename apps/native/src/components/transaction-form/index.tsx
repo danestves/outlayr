@@ -52,6 +52,7 @@ import { useToggleFavouriteCurrency } from "@/hooks/use-toggle-favourite-currenc
 import { useLanguage, useTranslation } from "@/i18n/context";
 import type { TranslateFn } from "@/i18n/context";
 import { celebration } from "@/lib/celebration";
+import { isPad } from "@/lib/is-pad";
 import { useLatest, useLayoutMirror, useMirror } from "@/lib/lifecycle";
 import { notifyFailure, notifySaved, notifySuccess } from "@/lib/notify";
 import { useHaptics } from "@/lib/use-haptics";
@@ -80,6 +81,7 @@ import type { TransactionFormValues, TransactionSeed } from "./form-values";
 import type { LookupSources } from "./merchant-lookup";
 import { MerchantWebsiteSheet } from "./merchant-website-sheet";
 import { NoteHost } from "./note-host";
+import { PadTransactionLayout, padLeftWidth } from "./pad-layout";
 import { TransactionSentenceBody } from "./sentence/sentence-body";
 import { sentenceLabelsOf } from "./sentence/sentence-labels";
 import { MetaLine } from "./stage/meta-line";
@@ -131,6 +133,8 @@ const CURRENCY_LIST_FRACTION = 0.34;
 
 // Below this the keypad leaves the sentence three lines: the iPhone Duo folded, an iPhone SE.
 const SHORT_WINDOW = 700;
+/** The pad columns' keypad, figure and button don't scroll, so a shorter iPad window keeps the phone form. */
+const PAD_MIN_WINDOW = 640;
 const MERCHANT_SUGGESTION_LIMIT = 4;
 const RECEIPT_VISIBLE_LINES = 8;
 
@@ -199,9 +203,12 @@ export function TransactionForm(props: TransactionFormProps) {
     const { height: screenHeight, width: screenWidth } = useScreenSize();
     const largeText = useAccessibilityTextSize();
     // Large text keeps the phone form: the wide panes drop the outer scroll its account list relies on.
-    const wide = useWideScreen() && !largeText && mode === "create";
-    // Swift's `.padding(.horizontal, 20)` content box.
-    const contentWidth = screenWidth - 40;
+    const wideScreen = useWideScreen();
+    const roomy = wideScreen && (!isPad || windowHeight >= PAD_MIN_WINDOW);
+    const wide = roomy && !largeText && mode === "create";
+    const padColumns = isPad && wide;
+    // Swift's `.padding(.horizontal, 20)` content box, narrowed to the pad layout's left column.
+    const contentWidth = padColumns ? padLeftWidth(screenWidth) : screenWidth - 40;
     const phoneSize = windowHeight < SHORT_WINDOW && !largeText ? "compact" : "default";
     const currencyListHeight = Math.round(screenHeight * CURRENCY_LIST_FRACTION);
     const globalCurrency = useGlobalCurrency(db);
@@ -838,6 +845,11 @@ export function TransactionForm(props: TransactionFormProps) {
         handleMerchantChange(next);
     };
 
+    const handleAmountChange = (next: string) => {
+        form.setFieldValue("amount", next);
+        flags.clear("amount");
+    };
+
     const whenLabel = transactionWhenLabel(t, {
         date,
         interval: schedule.interval,
@@ -1152,6 +1164,7 @@ export function TransactionForm(props: TransactionFormProps) {
                 categoryPending={lookup.categoryPending}
                 categoryShake={flags.category.shake}
                 categoryTile={categorySlot.tile}
+                column={padColumns}
                 contentWidth={contentWidth}
                 activeSlot={resting ? null : STEP_SLOTS[stageStep]}
                 onLayout={rest?.onHeight}
@@ -1245,13 +1258,15 @@ export function TransactionForm(props: TransactionFormProps) {
                     >
                         {({ amount, busy, merchant, merchantSeed }) => {
                             const amountNumber = numpadToNumber(amount);
+                            // The pad's columns keep the amount on the right, so the left calls its step the category.
+                            const shownStep = padColumns && stageStep === "amount" ? "category" : stageStep;
                             const stageContent =
-                                stageStep === "amount"
+                                shownStep === "amount"
                                     ? undefined
-                                    : stageStepContent(stageStep, amountNumber, merchant);
+                                    : stageStepContent(shownStep, amountNumber, merchant);
                             const stageAction =
                                 stageContent?.footer ??
-                                (stageStep === "account" &&
+                                (shownStep === "account" &&
                                 allAccounts.length === 0 &&
                                 move.selection === null &&
                                 !installmentsNarrowed
@@ -1261,16 +1276,100 @@ export function TransactionForm(props: TransactionFormProps) {
                                           tone: "primary" as const,
                                       }
                                     : undefined);
+                            const cta = (
+                                <WideSubmit
+                                    busy={busy}
+                                    label={ctaLabel}
+                                    onPress={() => pressSubmit(form)}
+                                    ready={entryWhole(answersFor(amountNumber, merchant))}
+                                />
+                            );
+                            const sentence = (
+                                <View className="gap-4">
+                                    <InlineFailure message={saveFailure} />
+                                    {sentenceBody(amount, merchantSeed, padColumns ? "default" : "wide")}
+                                    {attachments.length > 0 && !resting ? (
+                                        <View style={{ width: contentWidth }}>
+                                            <AttachmentStrip
+                                                attachments={attachments}
+                                                menu={attachmentDraft.menu}
+                                                onPreview={attachmentDraft.preview}
+                                                onRemove={attachmentDraft.remove}
+                                            />
+                                        </View>
+                                    ) : null}
+                                    {storedReceipt !== null && initial && !resting ? (
+                                        <View style={{ width: contentWidth }}>
+                                            <ReceiptLines
+                                                {...storedReceipt}
+                                                currency={initial.currency ?? globalCurrency}
+                                                total={peopleSplit.initialTotal}
+                                                visibleLines={RECEIPT_VISIBLE_LINES}
+                                            />
+                                        </View>
+                                    ) : null}
+                                    {note.item === null ? null : <NoteHost width={contentWidth}>{note.item}</NoteHost>}
+                                </View>
+                            );
+                            const stageNode = (
+                                <View className={stageOwnsPad(shownStep) ? undefined : "flex-1"}>
+                                    <StageTabs active={shownStep} hideAmount={padColumns} onSelect={enterStep} wide />
+                                    {stageContent?.rightAction ? (
+                                        <View className="flex-row justify-end pt-3">
+                                            <WideStageRightAction
+                                                label={stageContent.rightAction.label}
+                                                onPress={stageContent.rightAction.onPress}
+                                            />
+                                        </View>
+                                    ) : null}
+                                    <View className={stageOwnsPad(shownStep) ? "pt-4" : "flex-1 pt-4"}>
+                                        {shownStep === "amount" ? (
+                                            <WideAmountStage
+                                                amount={amountNumber}
+                                                code={currency}
+                                                onChangeCurrency={() => enterStep("currency")}
+                                            />
+                                        ) : (
+                                            <>
+                                                {stageContent?.body}
+                                                {stageAction ? (
+                                                    <WideStageAction
+                                                        label={stageAction.label}
+                                                        onPress={stageAction.onPress}
+                                                        tone={stageAction.tone}
+                                                    />
+                                                ) : null}
+                                            </>
+                                        )}
+                                    </View>
+                                </View>
+                            );
+                            const stageTypes =
+                                shownStep !== "merchant" &&
+                                stageTakesTyping(shownStep, installmentsNarrowed) &&
+                                !note.focused;
+                            if (padColumns) {
+                                return (
+                                    <PadTransactionLayout
+                                        amount={amountNumber}
+                                        code={currency}
+                                        cta={cta}
+                                        minorUnits={minorUnits}
+                                        onChangeAmount={handleAmountChange}
+                                        onChangeCurrency={() => enterStep("currency")}
+                                        padHidden={widePadHidden(stageStep, installmentsNarrowed)}
+                                        sentence={sentence}
+                                        stage={stageNode}
+                                        stageMeasured={stageOwnsPad(shownStep)}
+                                        stageTypes={stageTypes}
+                                        top={WIDE_TOP}
+                                        value={amount}
+                                    />
+                                );
+                            }
                             return (
                                 <WideTransactionLayout
-                                    cta={
-                                        <WideSubmit
-                                            busy={busy}
-                                            label={ctaLabel}
-                                            onPress={() => pressSubmit(form)}
-                                            ready={entryWhole(answersFor(amountNumber, merchant))}
-                                        />
-                                    }
+                                    cta={cta}
                                     pad={
                                         widePadHidden(stageStep, installmentsNarrowed) ? (
                                             <WideAmountFigure
@@ -1285,83 +1384,16 @@ export function TransactionForm(props: TransactionFormProps) {
                                                 keyRadius={18}
                                                 keySize={WIDE_KEY_SIZE}
                                                 minorUnits={minorUnits}
-                                                onChange={(next) => {
-                                                    form.setFieldValue("amount", next);
-                                                    flags.clear("amount");
-                                                }}
+                                                onChange={handleAmountChange}
                                                 showDisplay={false}
                                                 value={amount}
                                             />
                                         )
                                     }
-                                    sentence={
-                                        <View className="gap-4">
-                                            <InlineFailure message={saveFailure} />
-                                            {sentenceBody(amount, merchantSeed, "wide")}
-                                            {attachments.length > 0 && !resting ? (
-                                                <View style={{ width: contentWidth }}>
-                                                    <AttachmentStrip
-                                                        attachments={attachments}
-                                                        menu={attachmentDraft.menu}
-                                                        onPreview={attachmentDraft.preview}
-                                                        onRemove={attachmentDraft.remove}
-                                                    />
-                                                </View>
-                                            ) : null}
-                                            {storedReceipt !== null && initial && !resting ? (
-                                                <View style={{ width: contentWidth }}>
-                                                    <ReceiptLines
-                                                        {...storedReceipt}
-                                                        currency={initial.currency ?? globalCurrency}
-                                                        total={peopleSplit.initialTotal}
-                                                        visibleLines={RECEIPT_VISIBLE_LINES}
-                                                    />
-                                                </View>
-                                            ) : null}
-                                            {note.item === null ? null : (
-                                                <NoteHost width={contentWidth}>{note.item}</NoteHost>
-                                            )}
-                                        </View>
-                                    }
-                                    stage={
-                                        <View className={stageOwnsPad(stageStep) ? undefined : "flex-1"}>
-                                            <StageTabs active={stageStep} onSelect={enterStep} wide />
-                                            {stageContent?.rightAction ? (
-                                                <View className="flex-row justify-end pt-3">
-                                                    <WideStageRightAction
-                                                        label={stageContent.rightAction.label}
-                                                        onPress={stageContent.rightAction.onPress}
-                                                    />
-                                                </View>
-                                            ) : null}
-                                            <View className={stageOwnsPad(stageStep) ? "pt-4" : "flex-1 pt-4"}>
-                                                {stageStep === "amount" ? (
-                                                    <WideAmountStage
-                                                        amount={amountNumber}
-                                                        code={currency}
-                                                        onChangeCurrency={() => enterStep("currency")}
-                                                    />
-                                                ) : (
-                                                    <>
-                                                        {stageContent?.body}
-                                                        {stageAction ? (
-                                                            <WideStageAction
-                                                                label={stageAction.label}
-                                                                onPress={stageAction.onPress}
-                                                                tone={stageAction.tone}
-                                                            />
-                                                        ) : null}
-                                                    </>
-                                                )}
-                                            </View>
-                                        </View>
-                                    }
-                                    stageMeasured={stageOwnsPad(stageStep)}
-                                    stageTypes={
-                                        stageStep !== "merchant" &&
-                                        stageTakesTyping(stageStep, installmentsNarrowed) &&
-                                        !note.focused
-                                    }
+                                    sentence={sentence}
+                                    stage={stageNode}
+                                    stageMeasured={stageOwnsPad(shownStep)}
+                                    stageTypes={stageTypes}
                                     top={WIDE_TOP}
                                 />
                             );

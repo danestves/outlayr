@@ -38,7 +38,7 @@ export function LogEmptyState() {
     });
 
     return (
-        <View className="items-center gap-6 pt-6">
+        <View className="w-full max-w-[520px] items-center gap-6 self-center pt-6">
             <Text className="font-sans-semibold text-foreground text-title text-center">{t("log.empty.title")}</Text>
             {/* A draft is being typed, so it stays readable even with amounts hidden on the Log. */}
             <AmountsHiddenContext value={false}>

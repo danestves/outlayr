@@ -61,6 +61,20 @@ function inListCurrency(
 const REGULAR_TILE = { radius: TILE_RADIUS, size: TILE_SIZE } as const;
 const COMPACT_TILE = { radius: 10, size: 32 } as const;
 
+function rowPressableClass(selected: boolean, compact: boolean, stacked: boolean, trailing: boolean) {
+    return cn(
+        selected ? "bg-surface-secondary" : "bg-background",
+        "flex-row gap-3",
+        compact ? "py-1.5" : "py-2",
+        stacked ? "items-start" : "items-center",
+        trailing && "flex-1"
+    );
+}
+
+function rowTrailingClass(selected: boolean) {
+    return cn("flex-row items-center gap-3", selected ? "bg-surface-secondary" : "bg-background");
+}
+
 interface UnderAmountProps {
     fee: Figure | undefined;
     future: boolean;
@@ -84,7 +98,7 @@ function arrivedLabel(
         : t("log.row.arrivedAfterFees", { arrived, fee, otherFee });
 }
 
-function UnderAmount({ fee, future, moved, original, sentCurrency, showCents }: UnderAmountProps) {
+export function UnderAmount({ fee, future, moved, original, sentCurrency, showCents }: UnderAmountProps) {
     const t = useTranslation();
     const { language } = useLanguage();
     const compact = use(CompactRowsContext);
@@ -230,7 +244,7 @@ interface RowFigure extends Figure {
     total: number;
 }
 
-function rowFigure(transaction: TransactionRowProps["transaction"], currency: string, isTransfer: boolean): RowFigure {
+export function rowFigure(transaction: RowTransaction, currency: string, isTransfer: boolean): RowFigure {
     const [charged] = transaction.fees ?? [];
     const fee = charged && inListCurrency(charged, currency);
     if (isTransfer) {
@@ -244,6 +258,18 @@ function rowFigure(transaction: TransactionRowProps["transaction"], currency: st
     // Taken in, so a day's rows add up to its header.
     return { ...shown, feeIn: true, total: shown.amount + (transaction.income ? -fee.amount : fee.amount) };
 }
+
+/** Optional fields: most reads use `LOG_COLUMNS`, which leaves the free text out; only search carries it. */
+export type RowTransaction = TransactionWithCategory & {
+    details?: string | null;
+    ends?: TransferLogRow["ends"];
+    itemCount?: number;
+    fees?: readonly { amount: number; currency: string | null; valued?: number | null }[];
+    moved?: TransferMove;
+    share?: TransferLogRow["share"];
+    sign?: TransferLogRow["sign"];
+    valued?: number | null;
+};
 
 interface TransactionRowProps {
     /** First name of whoever logged someone else's entry, printed after the time. */
@@ -259,17 +285,9 @@ interface TransactionRowProps {
     onPress: (id: string) => void;
     /** Without it no row is marked unplaced. */
     rates?: RateTable;
-    /** Optional: most reads use `LOG_COLUMNS`, which leaves the free text out; only search carries it. */
-    transaction: TransactionWithCategory & {
-        details?: string | null;
-        ends?: TransferLogRow["ends"];
-        itemCount?: number;
-        fees?: readonly { amount: number; currency: string | null; valued?: number | null }[];
-        moved?: TransferMove;
-        share?: TransferLogRow["share"];
-        sign?: TransferLogRow["sign"];
-        valued?: number | null;
-    };
+    /** A wide split's pick: the row takes the pane highlight's ground, opaque over its swipe actions. */
+    selected?: boolean;
+    transaction: RowTransaction;
     upcomingLabel?: string;
     /** A control after the amount, e.g. the one-tap "mark cleared" on an outstanding entry. */
     trailing?: ReactNode;
@@ -324,7 +342,7 @@ interface RowBylineFacts {
     transaction: { amount: number; code: string; lent: number };
 }
 
-function rowByline({ author, figure, share, subtitle, t, transaction }: RowBylineFacts): string {
+export function rowByline({ author, figure, share, subtitle, t, transaction }: RowBylineFacts): string {
     const { amount, code, lent } = transaction;
     return [
         share === null ? subtitle : t("log.row.shareOf", { amount: figure(share.paid, share.currency) }),
@@ -388,6 +406,7 @@ export function TransactionRow({
     onPress,
     menuItems,
     onDelete,
+    selected = false,
     future: forcedFuture,
     upcomingLabel,
     trailing,
@@ -469,13 +488,9 @@ export function TransactionRow({
             }
             accessibilityHint={menuItems?.length ? t("log.row.actionsHint") : undefined}
             accessibilityRole="button"
+            accessibilityState={selected ? { selected: true } : undefined}
             // The menu snapshots this row into its preview, so the row carries its own ground.
-            className={cn(
-                "bg-background flex-row gap-3",
-                compact ? "py-1.5" : "py-2",
-                stacked ? "items-start" : "items-center",
-                trailing != null && "flex-1"
-            )}
+            className={rowPressableClass(selected, compact, stacked, trailing != null)}
             onAccessibilityAction={
                 onDelete
                     ? (event: AccessibilityActionEvent) => {
@@ -518,7 +533,7 @@ export function TransactionRow({
         trailing == null ? (
             pressable
         ) : (
-            <View className="bg-background flex-row items-center gap-3">
+            <View className={rowTrailingClass(selected)}>
                 {pressable}
                 {trailing}
             </View>

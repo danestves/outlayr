@@ -6,7 +6,14 @@ import type { Database } from "@/db/client";
 import { categories, transactions } from "@/db/schema";
 import { migratedDatabase } from "@/db/test-database";
 
-import { recentMerchantNotesQuery, recentMerchants, rememberedCategoryFor } from "./merchant-history-core";
+import {
+    MERCHANT_DETAIL_WINDOW,
+    merchantDetailQuery,
+    merchantDetailRows,
+    recentMerchantNotesQuery,
+    recentMerchants,
+    rememberedCategoryFor,
+} from "./merchant-history-core";
 
 let db: Database;
 let clock = 0;
@@ -82,5 +89,43 @@ describe("reading the merchants this ledger already knows", () => {
     it("ignores deleted entries", async () => {
         log("Netflix", "entertainment", { deleted: true });
         await expect(recent()).resolves.toStrictEqual([]);
+    });
+});
+
+describe("the entries a selected entry's history lists", () => {
+    const rows = [
+        { feeForId: null, id: "a", note: "Panadería La Mejor" },
+        { feeForId: null, id: "b", note: "Panaderia La Mejor" },
+        { feeForId: null, id: "c", note: "Netflix" },
+        { feeForId: null, id: "d", note: "PANADERIA la mejor" },
+        { feeForId: null, id: "e", note: "Panaderia La Mejor" },
+        { feeForId: null, id: "f", note: "Panaderia La Mejor" },
+    ];
+
+    it("folds accents and case onto one merchant and skips the selected entry", () => {
+        const matches = merchantDetailRows(rows, merchantKey("Panaderia La Mejor"), "b");
+        expect(matches.map((row) => row.id)).toStrictEqual(["a", "d", "e", "f"]);
+    });
+
+    it("stops at the limit", () => {
+        expect(merchantDetailRows(rows, merchantKey("Panaderia La Mejor"), "a", 2).map((row) => row.id)).toStrictEqual([
+            "b",
+            "d",
+        ]);
+    });
+
+    it("brings the fees of the entries it lists, without counting them against the limit", () => {
+        const withFees = [{ feeForId: "c", id: "fee-c", note: "" }, { feeForId: "b", id: "fee-b", note: "" }, ...rows];
+        const matches = merchantDetailRows(withFees, merchantKey("Panaderia La Mejor"), "a", 2);
+        expect(matches.map((row) => row.id)).toStrictEqual(["b", "d", "fee-b"]);
+    });
+
+    it("reads the fee of the oldest entry in the window", async () => {
+        log("Fee · Glovo", null, { feeForId: "tx-2" });
+        for (let count = 0; count < MERCHANT_DETAIL_WINDOW; count += 1) {
+            log("Glovo", null);
+        }
+        const read = await merchantDetailQuery(db, { excludeId: "none", income: false, nowMs: (clock + 1) * 1000 });
+        expect(read.filter((row) => row.feeForId !== null).map((row) => row.id)).toStrictEqual(["tx-1"]);
     });
 });
