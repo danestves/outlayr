@@ -1,5 +1,5 @@
 diff --git a/lib/module/components/bottom-sheet/index.js b/lib/module/components/bottom-sheet/index.js
-index 30885e47be281414b6430798bf188d23504b1bcb..5acf4926b78342606377cafd9f1dbf9d6558c35c 100644
+index 0ad7be2..0c2f0ae 100644
 --- a/lib/module/components/bottom-sheet/index.js
 +++ b/lib/module/components/bottom-sheet/index.js
 @@ -7,7 +7,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -9,9 +9,9 @@ index 30885e47be281414b6430798bf188d23504b1bcb..5acf4926b78342606377cafd9f1dbf9d
 -import { NativeHost, getComposeModifiers, getNativeUI, getSwiftUIModifiers } from "../../native/index.js";
 +import { NativeHost, getNativeUI, getSwiftUIModifiers } from "../../native/index.js";
  import { XIcon } from "../../icons/index.js";
- import { ModalPortal } from "../../primitives/portal.js";
- import { Scrim } from "../../primitives/scrim.js";
-@@ -163,8 +163,6 @@ export function bottomSheetDetentHeight(snapPoints, screenHeight) {
+ import { DirectionLayer, ModalPortal } from "../../primitives/portal.js";
+ import { DirectionContext, useDirection } from "../../hooks/use-direction.js";
+@@ -164,8 +164,6 @@ export function bottomSheetDetentHeight(snapPoints, screenHeight) {
  function nativeSheetSurface(color) {
    const swiftUI = getSwiftUIModifiers();
    if (swiftUI) return [swiftUI.presentationBackground(color)];
@@ -20,7 +20,7 @@ index 30885e47be281414b6430798bf188d23504b1bcb..5acf4926b78342606377cafd9f1dbf9d
    return undefined;
  }
  
-@@ -297,6 +295,15 @@ function sizeTarget(size, screenHeight) {
+@@ -298,6 +296,15 @@ function sizeTarget(size, screenHeight) {
    return fraction === undefined ? undefined : screenHeight * fraction;
  }
  
@@ -36,7 +36,7 @@ index 30885e47be281414b6430798bf188d23504b1bcb..5acf4926b78342606377cafd9f1dbf9d
  /** The native sheet's detents for a `size`, or `undefined` to size to the content. */
  function sizeSnapPoints(size) {
    if (size === 'half' || size === 'full') return [size];
-@@ -636,6 +643,10 @@ function BottomSheetContent({
+@@ -639,6 +646,10 @@ function BottomSheetContent({
     * buttons have to stay reachable, so the sheet sits above the inset.
     */
    const detachedGap = Platform.OS === 'android' ? Math.max(insets.bottom + 12, 24) : 24;
@@ -47,7 +47,7 @@ index 30885e47be281414b6430798bf188d23504b1bcb..5acf4926b78342606377cafd9f1dbf9d
  
    /*
     * A sized sheet is clamped rather than handed its fraction outright.
-@@ -692,6 +703,7 @@ function BottomSheetContent({
+@@ -695,6 +706,7 @@ function BottomSheetContent({
          onDismiss: onNativeDismiss,
          snapPoints: snapPoints,
          modifiers: modifiers,
@@ -55,32 +55,32 @@ index 30885e47be281414b6430798bf188d23504b1bcb..5acf4926b78342606377cafd9f1dbf9d
          children: /*#__PURE__*/_jsx(RNHostView, {
            matchContents: true,
            children: /*#__PURE__*/_jsx(BottomSheetContext.Provider, {
-@@ -711,9 +723,12 @@ function BottomSheetContent({
-                   // there is no parent width for a percentage to resolve
-                   // against, so `100%` measures against nothing and the
-                   // content lays out wider than the sheet it sits in.
--                  width: screenWidth,
-+                  width: nativeSheetWidth(screenWidth),
-                   minHeight: bottomSheetDetentHeight(snapPoints, screenHeight),
--                  paddingBottom: Math.max(insets.bottom, 16)
-+                  // Content taller than the window runs off the bottom of Android's
-+                  // sheet, so cap it and let a Body inside shrink and scroll instead.
-+                  maxHeight: Platform.OS === 'android' ? screenHeight - insets.top - NATIVE_GRABBER_BAND : undefined,
-+                  paddingBottom: bottomPadding
-                 },
-                 children: textChildren(children)
-               })
-@@ -777,7 +792,7 @@ function BottomSheetContent({
-               marginBottom: detachedGap,
-               paddingBottom: 16
-             } : {
--              paddingBottom: Math.max(insets.bottom, 16)
-+              paddingBottom: bottomPadding
-             }, sizedHeight === undefined ? {
-               maxHeight: sheetCap
-             } : {
+@@ -718,9 +730,12 @@ function BottomSheetContent({
+                     // there is no parent width for a percentage to resolve
+                     // against, so `100%` measures against nothing and the
+                     // content lays out wider than the sheet it sits in.
+-                    width: screenWidth,
++                    width: nativeSheetWidth(screenWidth),
+                     minHeight: bottomSheetDetentHeight(snapPoints, screenHeight),
+-                    paddingBottom: Math.max(insets.bottom, 16)
++                    // Content taller than the window runs off the bottom of Android's
++                    // sheet, so cap it and let a Body inside shrink and scroll instead.
++                    maxHeight: Platform.OS === 'android' ? screenHeight - insets.top - NATIVE_GRABBER_BAND : undefined,
++                    paddingBottom: bottomPadding
+                   },
+                   children: textChildren(children)
+                 })
+@@ -794,7 +809,7 @@ function BottomSheetContent({
+                 marginBottom: detachedGap,
+                 paddingBottom: 16
+               } : {
+-                paddingBottom: Math.max(insets.bottom, 16)
++                paddingBottom: bottomPadding
+               }, sizedHeight === undefined ? {
+                 maxHeight: sheetCap
+               } : {
 diff --git a/lib/module/components/toast/index.js b/lib/module/components/toast/index.js
-index fadd14d48139f16c5ce130a4639377b5f0f831b7..b26420338464505e2863731f37c5f23848641cec 100644
+index fadd14d..4a2b664 100644
 --- a/lib/module/components/toast/index.js
 +++ b/lib/module/components/toast/index.js
 @@ -12,7 +12,7 @@
@@ -144,8 +144,8 @@ index fadd14d48139f16c5ce130a4639377b5f0f831b7..b26420338464505e2863731f37c5f238
 +      className: "absolute",
        style: {
 -        [placement === 'top' ? 'top' : 'bottom']: (placement === 'top' ? insets.top : insets.bottom) + EDGE_INSET,
-+        [placement === 'top' ? 'top' : 'bottom']: (placement === 'top' ? insets.top + (gutter > 0 ? PAD_TAB_BAR : 0) : insets.bottom) + EDGE_INSET,
 -        height: 0
++        [placement === 'top' ? 'top' : 'bottom']: (placement === 'top' ? insets.top + (gutter > 0 ? PAD_TAB_BAR : 0) : insets.bottom) + EDGE_INSET,
 +        height: 0,
 +        left: insets.left + gutter,
 +        right: insets.right + gutter
@@ -153,7 +153,7 @@ index fadd14d48139f16c5ce130a4639377b5f0f831b7..b26420338464505e2863731f37c5f238
        children: visible.map((item, index) => /*#__PURE__*/_jsx(ToastSlot, {
          item: item,
 diff --git a/src/components/bottom-sheet/index.tsx b/src/components/bottom-sheet/index.tsx
-index 99a575c244fce32743385fda3128cd4ee0f37e5d..920a443d11edc95306914394bf7448e1637fd32f 100644
+index 1d833c7..d99842d 100644
 --- a/src/components/bottom-sheet/index.tsx
 +++ b/src/components/bottom-sheet/index.tsx
 @@ -43,7 +43,7 @@ import Animated, {
@@ -163,9 +163,9 @@ index 99a575c244fce32743385fda3128cd4ee0f37e5d..920a443d11edc95306914394bf7448e1
 -import { NativeHost, getComposeModifiers, getNativeUI, getSwiftUIModifiers } from '../../native';
 +import { NativeHost, getNativeUI, getSwiftUIModifiers } from '../../native';
  import { XIcon } from '../../icons';
- import { ModalPortal } from '../../primitives/portal';
- import { Scrim } from '../../primitives/scrim';
-@@ -240,9 +240,6 @@ function nativeSheetSurface(color: string): unknown[] | undefined {
+ import { DirectionLayer, ModalPortal } from '../../primitives/portal';
+ import { DirectionContext, useDirection } from '../../hooks/use-direction';
+@@ -241,9 +241,6 @@ function nativeSheetSurface(color: string): unknown[] | undefined {
    const swiftUI = getSwiftUIModifiers();
    if (swiftUI) return [swiftUI.presentationBackground(color)];
  
@@ -175,7 +175,7 @@ index 99a575c244fce32743385fda3128cd4ee0f37e5d..920a443d11edc95306914394bf7448e1
    return undefined;
  }
  
-@@ -469,6 +466,16 @@ function sizeTarget(size: BottomSheetSize, screenHeight: number): number | undef
+@@ -470,6 +467,16 @@ function sizeTarget(size: BottomSheetSize, screenHeight: number): number | undef
    return fraction === undefined ? undefined : screenHeight * fraction;
  }
  
@@ -192,7 +192,7 @@ index 99a575c244fce32743385fda3128cd4ee0f37e5d..920a443d11edc95306914394bf7448e1
  /** The native sheet's detents for a `size`, or `undefined` to size to the content. */
  function sizeSnapPoints(size: BottomSheetSize): BottomSheetProps['snapPoints'] {
    if (size === 'half' || size === 'full') return [size];
-@@ -839,6 +846,10 @@ function BottomSheetContent({
+@@ -842,6 +849,10 @@ function BottomSheetContent({
     */
    const detachedGap =
      Platform.OS === 'android' ? Math.max(insets.bottom + 12, 24) : 24;
@@ -203,7 +203,7 @@ index 99a575c244fce32743385fda3128cd4ee0f37e5d..920a443d11edc95306914394bf7448e1
  
    /*
     * A sized sheet is clamped rather than handed its fraction outright.
-@@ -900,6 +911,7 @@ function BottomSheetContent({
+@@ -903,6 +914,7 @@ function BottomSheetContent({
            onDismiss={onNativeDismiss}
            snapPoints={snapPoints}
            modifiers={modifiers}
@@ -211,7 +211,7 @@ index 99a575c244fce32743385fda3128cd4ee0f37e5d..920a443d11edc95306914394bf7448e1
          >
            <RNHostView matchContents>
              <BottomSheetContext.Provider value={context}>
-@@ -919,9 +931,12 @@ function BottomSheetContent({
+@@ -925,9 +937,12 @@ function BottomSheetContent({
                    // there is no parent width for a percentage to resolve
                    // against, so `100%` measures against nothing and the
                    // content lays out wider than the sheet it sits in.
@@ -226,7 +226,7 @@ index 99a575c244fce32743385fda3128cd4ee0f37e5d..920a443d11edc95306914394bf7448e1
                  }}
                >
                  {textChildren(children)}
-@@ -999,7 +1014,7 @@ function BottomSheetContent({
+@@ -1015,7 +1030,7 @@ function BottomSheetContent({
                // on top of the gap.
                detached
                  ? { marginBottom: detachedGap, paddingBottom: 16 }
@@ -236,7 +236,7 @@ index 99a575c244fce32743385fda3128cd4ee0f37e5d..920a443d11edc95306914394bf7448e1
                  ? { maxHeight: sheetCap }
                  : { height: sizedHeight },
 diff --git a/src/components/toast/index.tsx b/src/components/toast/index.tsx
-index bf60f60a17cde858ed8782b2eb5c24fe3196ef0d..c45b9f08f1810565ddf94de1e92b5686ccea93fd 100644
+index bf60f60..71c0894 100644
 --- a/src/components/toast/index.tsx
 +++ b/src/components/toast/index.tsx
 @@ -22,6 +22,7 @@ import {
