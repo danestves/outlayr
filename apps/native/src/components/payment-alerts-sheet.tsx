@@ -29,7 +29,6 @@ import { useOnboardingSettled } from "@/data/onboarding";
 import { usePaymentDues } from "@/data/payment-dues";
 import { usePurchaseIdentities } from "@/data/purchase-identities";
 import type { PurchaseIdentity } from "@/data/purchase-identities";
-import { useAiConsent } from "@/data/settings";
 import type { TransactionWithCategory } from "@/data/transactions";
 import { mergeUpcoming } from "@/data/upcoming-merge";
 import { useDeferredDelete } from "@/data/use-deferred-delete";
@@ -44,7 +43,6 @@ import { resolveTransactionIdentity } from "@/domain/transaction-identity";
 import { WEEK_AHEAD_DAYS } from "@/domain/upcoming";
 import { useAccessibilityTextSize } from "@/hooks/use-accessibility-text-size";
 import { useLanguage, useTranslation } from "@/i18n/context";
-import { useAuthSession } from "@/lib/auth-session";
 import { freshEntries } from "@/lib/fresh-entries";
 import { useTimers, useWhen } from "@/lib/lifecycle";
 import { policyNoticesAtom } from "@/lib/policy-notices";
@@ -77,9 +75,7 @@ export function PaymentAlertsSheet() {
     const segments: readonly string[] = useSegments();
     const lockOpen = useAppLockOpen();
     const covered = useAuthCovered();
-    const { gate } = useAuthSession();
     const updateDue = useUpdateWaiting();
-    const consentDue = useAiConsent(db) === "unanswered" && gate === "signed-in";
     const notices = useAtomValue(policyNoticesAtom);
     const privacySeen = useMeta(db, "privacyNoticeSeen");
     const termsSeen = useMeta(db, "termsNoticeSeen");
@@ -100,7 +96,6 @@ export function PaymentAlertsSheet() {
     const onTabs = segments[0] === "(tabs)";
     const logInFront = segments[1] === "(transactions)";
     const noticeDue = policyNoticeDue({
-        consentDue,
         covered,
         hasPending: pending.length > 0,
         lockOpen,
@@ -108,7 +103,6 @@ export function PaymentAlertsSheet() {
         updateDue,
     });
     const base: AskBase = {
-        consentDue,
         covered,
         lockOpen,
         logInFront,

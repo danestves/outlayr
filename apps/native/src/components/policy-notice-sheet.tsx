@@ -19,14 +19,12 @@ import { useUpdateWaiting } from "@/components/update-sheet";
 import { useSheetInsets } from "@/components/use-sheet-insets";
 import { useDatabase } from "@/contexts/local-data-context";
 import { useMeta } from "@/data/app-meta";
-import { useAiConsent } from "@/data/settings";
 import { formatTargetDate } from "@/domain/dates";
 import { pendingNotices, policyNoticeDue } from "@/domain/policy-notice";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import { languageSubtag } from "@/i18n/languages";
 import type { Language } from "@/i18n/languages";
 import { openInAppBrowser } from "@/lib/app-handoff";
-import { useAuthSession } from "@/lib/auth-session";
 import { legalUrl } from "@/lib/legal-url";
 import { policyNoticesAtom } from "@/lib/policy-notices";
 import { SILENT } from "@/state/atom-command";
@@ -48,8 +46,6 @@ export function PolicyNoticeSheet() {
     const onTabs = useSegments()[0] === "(tabs)";
     const lockOpen = useAppLockOpen();
     const covered = useAuthCovered();
-    const { gate } = useAuthSession();
-    const consentDue = useAiConsent(db) === "unanswered" && gate === "signed-in";
     const updateDue = useUpdateWaiting();
     const notices = useAtomValue(policyNoticesAtom);
     const privacySeen = useMeta(db, "privacyNoticeSeen");
@@ -77,7 +73,6 @@ export function PolicyNoticeSheet() {
     };
     // UIKit drops a sheet asked for over another, and that close would count as Got it for a notice nobody saw.
     const open = policyNoticeDue({
-        consentDue,
         covered,
         hasPending: pending.length > 0,
         lockOpen,

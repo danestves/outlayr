@@ -9,6 +9,7 @@ import type { ReactElement, ReactNode } from "react";
 import { ScrollView, View } from "react-native";
 
 import type { ActionMenuItem } from "@/components/action-menu";
+import { useRecordAiConsent } from "@/components/ai-consent";
 import { AmountsHiddenContext } from "@/components/amount-text";
 import { DaySectionHeader } from "@/components/day-section-header";
 import { FloatingAddButton } from "@/components/floating-add-button";
@@ -35,6 +36,8 @@ import {
 } from "@/data/log-totals";
 import type { LogPeriod } from "@/data/log-totals";
 import { useReviewQueue } from "@/data/review-queue";
+import { useAiConsent } from "@/data/settings";
+import type { AiConsent } from "@/data/settings-core";
 import { useSubscriptionSuggestions } from "@/data/subscription-suggestions";
 import { useLoggedTransactions } from "@/data/transactions";
 import type { TransactionWithCategory } from "@/data/transactions";
@@ -45,6 +48,7 @@ import { useNow } from "@/data/use-now";
 import { useValuationIn } from "@/data/use-valuation";
 import { useValuedCurrencies } from "@/data/valued-currencies";
 import type { Database } from "@/db/client";
+import type { AuthGate } from "@/domain/auth-gate";
 import { BALANCES_ACCOUNTS } from "@/domain/balances";
 import { formatMonthTitle } from "@/domain/dates";
 import { groupByDay, groupByDayAsItGrows, groupByMonth, joinDaySections } from "@/domain/day-sections";
@@ -62,6 +66,7 @@ import type { AutologAccess } from "@/domain/meta-values";
 import { paywallHref } from "@/domain/paywall-trigger";
 import { mergeByRecency } from "@/domain/transfer-log-rows";
 import type { TransferLogRow } from "@/domain/transfer-log-rows";
+import { useAiGate } from "@/hooks/use-ai-gate";
 import { useReviewAsk } from "@/hooks/use-review-ask";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import { isPad } from "@/lib/is-pad";
@@ -90,6 +95,7 @@ import { LogPanes } from "./components/log-panes";
 import { LogReview } from "./components/log-review";
 import { LogListRow, LogSelectedIdContext } from "./components/log-selection";
 import { LogShelf } from "./components/log-shelf";
+import { LogSuggestPrompt } from "./components/log-suggest-prompt";
 import { LogToolbar } from "./components/log-toolbar";
 import { UpcomingList, valueUpcoming } from "./components/log-upcoming";
 import { ProfileChip } from "./components/profile-chip";
@@ -249,6 +255,19 @@ function layoutFor(screenWidth: number, wide: boolean) {
 
 type LogRow = TransactionWithCategory | TransferLogRow;
 
+/** The newest row the AI could suggest a category for: an expense, not a transfer leg, still uncategorized. */
+function suggestTargetId(rows: readonly LogRow[], consent: AiConsent, gate: AuthGate): string | null {
+    if (consent !== "unanswered" || gate !== "signed-in") {
+        return null;
+    }
+    for (const row of rows) {
+        if ("transferId" in row && row.transferId === null && row.categoryId === null && !row.income) {
+            return row.id;
+        }
+    }
+    return null;
+}
+
 interface DetailPickInput {
     sections: readonly { data: readonly LogRow[] }[];
     selectedId: string | null;
@@ -332,6 +351,9 @@ function LogDetailPane({
 export function Log() {
     const db = useDatabase();
     useReviewAsk(db);
+    const aiConsent = useAiConsent(db);
+    const aiGate = useAiGate();
+    const recordAiConsent = useRecordAiConsent();
     const setNumberSetting = useAtomCommand(setNumberSettingCommand);
     const markReviewed = useAtomCommand(markReviewedCommand);
     const { access, waiting } = useAutologUsage(db);
@@ -472,7 +494,6 @@ export function Log() {
         ...transferRows,
         ...upcomingRows,
     ]);
-    const view = { ...cardOptions, authorKey, language, monthly, threeColumn };
     const headSections = groupByDay(visibleRows, currency, rates);
     const tailSections = groupTail(visibleTail);
     const sections = monthly
@@ -480,7 +501,14 @@ export function Log() {
         : joinDaySections(headSections, tailSections, () =>
               groupByDay([...visibleRows, ...visibleTail], currency, rates)
           );
+    // In the sections themselves, so a recycled cell re-renders when the target or the consent moves.
+    const suggestId = suggestTargetId(
+        sections.flatMap((section) => section.data),
+        aiConsent,
+        aiGate
+    );
     // LegendList's SectionList keeps `extraData` to itself, so what rows read rides on each section.
+    const view = { ...cardOptions, authorKey, language, monthly, suggestId, threeColumn };
     const listSections = sections.map((section, index) => ({
         ...section,
         first: index === 0,
@@ -704,16 +732,21 @@ export function Log() {
                 />
             )}
             renderItem={({ item }) => (
-                <LogListRow
-                    author={authorOf(item.createdBy, item.unsent)}
-                    transaction={item}
-                    currency={currency}
-                    dated={monthly}
-                    rates={rates}
-                    onPress={openRow}
-                    menuItems={rowMenu(item, false)}
-                    onDelete={requestDelete}
-                />
+                <>
+                    <LogListRow
+                        author={authorOf(item.createdBy, item.unsent)}
+                        transaction={item}
+                        currency={currency}
+                        dated={monthly}
+                        rates={rates}
+                        onPress={openRow}
+                        menuItems={rowMenu(item, false)}
+                        onDelete={requestDelete}
+                    />
+                    {item.id === suggestId ? (
+                        <LogSuggestPrompt onAnswer={(allowed) => recordAiConsent(db, allowed)} />
+                    ) : null}
+                </>
             )}
         />
     );

@@ -4,7 +4,6 @@ import type { PaymentAlertAsk } from "./payment-alerts";
 import { mayAskPaymentAlerts } from "./payment-alerts";
 
 const READY: PaymentAlertAsk = {
-    consentDue: false,
     covered: false,
     hasPayments: true,
     logInFront: false,
@@ -39,7 +38,6 @@ describe("mayAskPaymentAlerts", () => {
     it("stands aside for launch sheets, the first run, a tour and the other unprompted asks", () => {
         for (const blocked of [
             { updateDue: true },
-            { consentDue: true },
             { noticeDue: true },
             { tourRunning: true },
             { onboardingPending: true },
