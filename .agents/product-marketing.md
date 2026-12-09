@@ -1,14 +1,14 @@
 # Product Marketing Context
 
-**Document version:** v3
-**Last updated:** 2026-11-26
+**Document version:** v4
+**Last updated:** 2026-12-09
 
 ## Product Overview
 **One-liner:** An expense tracker and budget app where you log a purchase in one sentence.
-**What it does:** You log a purchase by typing one sentence, saying it, or scanning the receipt. Budgets, savings goals, subscriptions, accounts, and insights update as you log. In the mobile app, entries live on the phone first and sync is optional; the web app works from the synced ledger.
+**What it does:** You log a purchase by typing one sentence, saying it, or scanning the receipt. Budgets, savings goals, subscriptions, accounts, and insights update as you log. In the mobile app, entries live on the phone first and sync is optional; the web app works from the synced ledger. Linking a bank is optional: Pro + Banking links US and Canada bank accounts, wherever the user lives, so those accounts log themselves.
 **Product category:** Expense tracker / budget app / money manager (App Store: Finance, Productivity).
 **Product type:** Consumer app on iPhone and Android, with a web app at app.tryoutlayr.com.
-**Business model:** Freemium. Free tracker; Outlayr Pro as a monthly or yearly subscription. Prices vary by country and are not published on the site.
+**Business model:** Freemium. Free tracker; Outlayr Pro and Pro + Banking as monthly or yearly subscriptions. Prices vary by country and are not published on the site.
 
 ## Target Audience
 **Target users:** Anyone, wherever they live, who wants to know where their money goes but quit trackers because logging is tedious. Outlayr is for everyone. No market is the default.
@@ -18,6 +18,7 @@
 - Freelancers and remote workers paid in one currency and spending in another.
 - Travelers, expats and people who send money home.
 - People in cash-heavy economies, and anyone whose spending is not in a bank feed.
+- People with US or Canadian bank accounts, wherever they live, who want those accounts to log themselves.
 - People paying in installments: Klarna, Afterpay, Affirm, meses sin intereses, Cashea.
 - Anyone drowning in subscriptions.
 **Primary use case:** Log daily spending fast enough that the habit sticks.
@@ -63,10 +64,11 @@
 |-----------|----------|
 | Is it free? | The tracker is free; Pro raises limits and adds sync. |
 | Is my data private? | The ledger stays on the phone unless you turn on sync or use server features. No ads, never sold; usage analytics and crash reports go to PostHog, never amounts or merchants. |
+| Do I have to link my bank? | No. Outlayr works without a bank. Pro + Banking links US and Canada accounts if you want them to log themselves, and Outlayr never sees your bank login. |
 | Is it on Android? | Yes, on Google Play. |
 | Is it on iPhone? | Yes, on the App Store. |
 
-**Anti-persona:** People who want automatic bank-feed syncing.
+**Anti-persona:** People who need automatic bank sync for banks outside the US and Canada.
 
 ## Markets
 **Rule:** Global first. Headlines, store listings, examples and mockups speak to everyone; no single country is the frame.
@@ -82,11 +84,11 @@
 | Expense tracker / budget app | Combinations across name, subtitle, keywords (long game: medians 16k to 19k) | Home, /guides/budget-planner |
 | "<rival> alternative" | No App Store demand; Apple Ads brand keywords only | /compare/<rival>, titled "<Rival> Alternative" |
 | Spanish | "control de gastos", "presupuesto y suscripciones" | "app para controlar gastos gratis" (es home title) |
-Never target "budget app without bank linking" style queries: they can only be won by marketing the absence of bank linking.
+Bank-optional queries ("budget app without bank linking", "no bank account needed") are fair targets: answer them with "with or without your bank". Never pitch Outlayr as anti-bank or knock apps that link banks, since Pro + Banking links them too.
 
 ## Customer Language
 **Words to use:** log, entry, ledger, the month, what is left, pace, one sentence.
-**Words to avoid:** seamless, effortless, take control of your finances, unlock, supercharge, all-in-one. Do not market the absence of bank linking.
+**Words to avoid:** seamless, effortless, take control of your finances, unlock, supercharge, all-in-one. Frame bank linking as optional ("bank optional", "with or without your bank"), never as missing.
 **Glossary:**
 | Term | Meaning |
 |------|---------|
