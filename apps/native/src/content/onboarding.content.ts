@@ -71,7 +71,7 @@ const onboarding = {
         "onboarding.analytics.crashReports": t({
             en: "Crash reports",
             de: "Absturzberichte",
-            es: "Informes de fallos",
+            es: "Reportes de fallas",
             "es-ES": "Informes de fallos",
             fr: "Rapports de plantage",
             pt: "Relatórios de falhas",

@@ -710,7 +710,7 @@ const settings = {
         "settings.row.shareCrashReports": t({
             en: "Crash reports",
             de: "Absturzberichte",
-            es: "Informes de fallos",
+            es: "Reportes de fallas",
             "es-ES": "Informes de fallos",
             fr: "Rapports de plantage",
             pt: "Relatórios de falhas",
@@ -982,7 +982,7 @@ const settings = {
         "settings.search.keywords.shareCrashReports": t({
             en: "crash, errors, stability, privacy",
             de: "Absturz, Fehler, Stabilität, Datenschutz",
-            es: "fallos, errores, estabilidad, privacidad",
+            es: "fallas, errores, estabilidad, privacidad",
             "es-ES": "fallos, errores, estabilidad, privacidad",
             fr: "plantage, erreurs, stabilité, confidentialité",
             pt: "falhas, erros, estabilidade, privacidade",
