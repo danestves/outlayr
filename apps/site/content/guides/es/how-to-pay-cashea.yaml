@@ -17,7 +17,7 @@ facts:
       source: https://intercom.help/cashea/es/articles/8526831-como-pagar-por-la-app
       text: Solo a la cuenta que te muestra la app para esa cuota
     - label: Reporte
-      source: https://intercom.help/cashea/es/articles/15330725-como-puedo-reportar-el-pago-por-la-app
+      source: https://intercom.help/cashea/es/articles/8526798-como-reportar-el-comprobante-de-pago-por-la-app
       text: Ya pagué, luego la fecha, el monto, la referencia y el comprobante. Un Pago Móvil desde Banesco va como Transferencia
     - label: Una compra por pago
       source: https://intercom.help/cashea/es/articles/8526826-como-encuentro-los-datos-de-pago

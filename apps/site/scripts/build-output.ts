@@ -10,6 +10,14 @@ import type { AstroIntegration } from "astro";
 const COMPRESSIBLE = "**/*.{css,js,json,svg,txt,xml}";
 const RESVG = "@resvg/resvg-js";
 
+// Google cuts snippets by width, not count; these limits keep most results whole.
+const TITLE_MAX = 65;
+const DESCRIPTION_MAX = 165;
+const TITLE = /<title>([^<]*)<\/title>/u;
+const DESCRIPTION = /<meta content="([^"]*)" name="description"/u;
+const ENTITY = /&(?:amp|quot|#39|lt|gt);/gu;
+const ENTITIES: Record<string, string> = { "&#39;": "'", "&amp;": "&", "&gt;": ">", "&lt;": "<", "&quot;": '"' };
+
 const brotli = promisify(brotliCompress);
 const gz = promisify(gzip);
 
@@ -21,6 +29,29 @@ async function precompress(client: string) {
             brotli(content).then((data) => writeFile(`${full}.br`, data)),
             gz(content).then((data) => writeFile(`${full}.gz`, data)),
         ]);
+    }
+}
+
+const text = (html: string, pattern: RegExp) =>
+    html.match(pattern)?.[1]?.replaceAll(ENTITY, (entity) => ENTITIES[entity] ?? entity);
+
+async function checkSnippets(client: string) {
+    const long: string[] = [];
+    for await (const file of glob("**/*.html", { cwd: client })) {
+        const html = await readFile(path.join(client, file), "utf-8");
+        const title = text(html, TITLE) ?? "";
+        const description = text(html, DESCRIPTION) ?? "";
+        if (title.length > TITLE_MAX) {
+            long.push(`${file}: title is ${title.length} characters: ${title}`);
+        }
+        if (description.length > DESCRIPTION_MAX) {
+            long.push(`${file}: description is ${description.length} characters: ${description}`);
+        }
+    }
+    if (long.length > 0) {
+        throw new Error(
+            `Titles over ${TITLE_MAX} or descriptions over ${DESCRIPTION_MAX} characters:\n${long.join("\n")}`
+        );
     }
 }
 
@@ -51,7 +82,8 @@ export function buildOutput(): AstroIntegration {
     return {
         hooks: {
             "astro:build:done": async ({ dir }) => {
-                await Promise.all([precompress(fileURLToPath(dir)), copyResvg(server)]);
+                const client = fileURLToPath(dir);
+                await Promise.all([checkSnippets(client), precompress(client), copyResvg(server)]);
             },
             "astro:config:done": ({ config }) => {
                 server = fileURLToPath(config.build.server);

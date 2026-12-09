@@ -926,7 +926,7 @@ const tools = {
                     }),
                     title: t({
                         en: "Split Bill Calculator: Split Expenses and See Who Owes Whom",
-                        de: "Rechner für geteilte Rechnungen: Ausgaben teilen und sehen, wer wem schuldet",
+                        de: "Rechner für geteilte Rechnungen: sehen, wer wem was schuldet",
                         es: "Calculadora para dividir gastos: quién le debe a quién",
                         pt: "Dividir conta: calculadora de quem deve a quem · Outlayr",
                         fr: "Partager les dépenses : qui doit combien à qui · Outlayr",
@@ -1382,7 +1382,7 @@ const tools = {
                     description: insert(
                         t({
                             en: "How much is the dollar in Bolivia today? The blue dollar is {{rate}} on Binance P2P, updated {{when}}. Also the official BCB rate and a calculator.",
-                            es: "¿A cuánto está el dólar en Bolivia hoy? El blue está a {{rate}} en Binance P2P, actualizado el {{when}}. También el oficial del BCB y una calculadora.",
+                            es: "¿A cuánto está el dólar en Bolivia hoy? El blue está a {{rate}} en Binance P2P ({{when}}). También el oficial del BCB y una calculadora.",
                         })
                     ),
                     title: insert(

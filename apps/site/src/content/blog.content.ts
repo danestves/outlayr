@@ -14,9 +14,9 @@ const blog = {
             title: t({
                 en: "Outlayr build log: how an open source expense app gets made",
                 es: "Bitácora de Outlayr: cómo se hace una app de código abierto",
-                de: "Outlayr-Entwicklungstagebuch: wie eine Open-Source-Ausgaben-App entsteht",
-                pt: "Diário de bordo do Outlayr: como se faz uma app de gastos de código aberto",
-                fr: "Journal de bord d'Outlayr : comment se construit une app de dépenses open source",
+                de: "Outlayr-Entwicklungstagebuch: wie eine Open-Source-App entsteht",
+                pt: "Diário de bordo do Outlayr: como se faz uma app de código aberto",
+                fr: "Journal de bord d'Outlayr : comment se fait une app open source",
             }),
         },
         minutes: insert(

@@ -1,7 +1,7 @@
 title: Outlayr lie-t-il ma banque ?
 lead: "Seulement si vous le souhaitez. Avec Pro + Banking, vous pouvez lier des comptes dans des banques aux États-Unis et au Canada via Stripe. Un Pro acheté avant le 30 novembre 2026 et un module de synchronisation bancaire acheté avant le 1er décembre 2026 gardent aussi leurs banques liées. Outlayr ne voit jamais vos identifiants bancaires et classe les transactions comme opérations dans votre journal synchronisé. Sans lien, vous saisissez vos achats vous-même ou importez un fichier. Outlayr est l'app de suivi des dépenses qui n'a pas besoin de votre banque : saisissez par phrase, voix, ticket ou Apple Pay, dans l'une des 165 devises."
 meta:
-    description: Lier une banque est facultatif et nécessite Pro + Banking, un Pro antérieur ou un module de synchronisation bancaire antérieur. Comment saisir des achats sans connexion bancaire et importer des dépenses passées depuis un CSV ou un PDF.
+    description: Lier une banque est facultatif et demande Pro + Banking, ou un Pro ou module de synchro bancaire antérieur. Sinon, saisissez vos achats ou importez un CSV ou PDF.
     title: Outlayr lie-t-il mon compte bancaire ?
 faq:
     - answer: Vos opérations sont d'abord stockées sur votre téléphone. Elles n'atteignent les serveurs d'Outlayr que si vous vous connectez et activez la synchronisation, ou si vous utilisez une fonction qui a besoin du serveur, comme la saisie vocale ou le scan de tickets.

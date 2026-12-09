@@ -1,7 +1,7 @@
 title: ¿Outlayr se conecta a mi banco?
 lead: "Solo si tú quieres. Con Pro + Banking, puedes vincular cuentas de bancos de EE. UU. y Canadá a través de Stripe. El Pro comprado antes del 30 de noviembre de 2026 y el complemento de sincronización bancaria comprado antes del 1 de diciembre de 2026 también conservan los bancos vinculados. Outlayr nunca ve tus datos de acceso al banco y registra los movimientos como entradas en tu registro sincronizado. Sin vincular, registras tus compras tú mismo o importas un archivo. Outlayr es la app de gastos que no necesita tu banco: registras con una frase, con tu voz, con un recibo o con Apple Pay, en cualquiera de 165 monedas."
 meta:
-    description: Vincular un banco es opcional y requiere Pro + Banking, un Pro anterior o un complemento de sincronización bancaria anterior. Cómo registrar compras sin conexión bancaria e importar gastos pasados desde un CSV o un PDF.
+    description: Vincular un banco es opcional y requiere Pro + Banking, o un Pro o complemento de sincronización bancaria anterior. Sin banco, registra compras o importa CSV o PDF.
     title: ¿Outlayr se conecta a mi cuenta del banco?
 faq:
     - answer: Tus registros se guardan primero en tu celular. Solo llegan a los servidores de Outlayr si inicias sesión y activas la sincronización, o si usas una función que necesita el servidor, como dictar o escanear recibos.

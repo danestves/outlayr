@@ -2,7 +2,7 @@ title: Planilla de gastos en Excel, gratis (plantilla para descargar)
 lead: Una planilla de gastos (o plantilla de control de gastos, es lo mismo) es una hoja de cálculo donde anotás cada gasto y ella hace las sumas por vos. Esta es un libro de Excel gratis, con un resumen del mes, lo gastado contra un presupuesto por categoría y un gráfico, y también un CSV simple. La moneda la elegís vos, por ejemplo pesos argentinos (ARS). Los dos tienen las columnas que lee la importación de CSV de Outlayr, para cuando te cambies a la app.
 meta:
     description: "Planilla de gastos en Excel gratis, y también en CSV: resumen del mes, gastado contra un presupuesto por categoría y un gráfico. Usala en pesos u otra moneda."
-    title: Planilla de gastos en Excel gratis (plantilla para descargar) · Outlayr
+    title: Planilla de gastos en Excel gratis (plantilla para descargar)
 downloads:
     - href: /templates/plantilla-control-de-gastos.xlsx
       label: Descargar para Excel (.xlsx)

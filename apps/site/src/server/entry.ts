@@ -7,6 +7,7 @@ import path from "node:path";
 import { createApp } from "astro/app/entrypoint";
 import { createRequestFromNodeRequest, writeResponse } from "astro/app/node";
 
+import { OG_PATH } from "../lib/og";
 import { canonicalRedirect } from "./canonical";
 import { publicFiles } from "./files";
 import { SECURITY_HEADERS, countryTiming, fileCacheControl, withScriptNonce } from "./headers";
@@ -33,6 +34,21 @@ const prerendered = new Map(
 );
 
 const sendFile = publicFiles(client);
+
+const STATIC_CARD = /^\/og\/[a-z-]+\.png$/u;
+
+// Crawlers can drop an og:image behind a redirect, so the route's fallback to a static card is served in place.
+async function inlineStaticCard(response: Response): Promise<Response> {
+    const location = response.headers.get("location");
+    const card = location === null ? "" : new URL(location, "https://site.invalid").pathname;
+    if (response.status !== 302 || !STATIC_CARD.test(card)) {
+        return response;
+    }
+    const headers = new Headers(response.headers);
+    headers.delete("location");
+    headers.set("content-type", "image/png");
+    return new Response(await readFile(path.join(client, card)), { headers });
+}
 
 async function renderPage(request: Request): Promise<Response> {
     const { pathname } = new URL(request.url);
@@ -65,7 +81,8 @@ async function answer(req: IncomingMessage, res: ServerResponse) {
         await writeResponse(new Response(null, { headers: { "cache-control": "no-store" }, status: 404 }), res);
         return;
     }
-    const response = await negotiate(request, renderPage);
+    const negotiated = await negotiate(request, renderPage);
+    const response = pathname === OG_PATH ? await inlineStaticCard(negotiated) : negotiated;
     const timing = countryTiming(request.headers.get("cf-ipcountry"));
     if (timing && response.headers.get("content-type")?.startsWith("text/html")) {
         res.setHeader("server-timing", timing);
