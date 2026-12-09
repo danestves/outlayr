@@ -4,13 +4,12 @@ import type { CSSProperties, ReactElement, ReactNode } from "react";
 
 import type { Language } from "./language";
 
-const INK = "#17150f";
-const MUTED = "#6b6557";
-const RULE = "#dcd8cc";
-const TINT = "#c2371b";
+const INK = "#0c0a09";
+const MUTED = "#57534e";
+const RULE = "#e7e5e4";
 const SYSTEM_FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
 const MONO_FONT = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
-const MARK_URL = "https://tryoutlayr.com/apple-touch-icon.png";
+const MARK_URL = "https://tryoutlayr.com/email/mark-ink.png";
 const PREVIEW_LENGTH = 200;
 const PREVIEW_FILL = " ‌​‍﻿";
 
@@ -18,7 +17,6 @@ const GREETING = { en: "Hi,", de: "Hallo,", es: "Hola,", fr: "Bonjour,", pt: "Ol
     Language,
     string
 >;
-const COLON = { en: ": ", de: ": ", es: ": ", fr: " : ", pt: ": " } satisfies Record<Language, string>;
 
 const presentation = { border: 0, cellPadding: 0, cellSpacing: 0, role: "presentation", width: "100%" } as const;
 const paragraph: CSSProperties = { color: INK, fontSize: 16, lineHeight: "25px", margin: "0 0 16px" };
@@ -28,6 +26,26 @@ const cell: CSSProperties = {
     lineHeight: "20px",
     padding: "9px 0",
     verticalAlign: "top",
+};
+const itemCell: CSSProperties = {
+    borderTop: `1px solid ${RULE}`,
+    padding: "12px 0",
+    verticalAlign: "top",
+};
+const itemLabel: CSSProperties = { color: INK, fontSize: 15, lineHeight: "21px" };
+const itemDetail: CSSProperties = { color: MUTED, fontSize: 14, lineHeight: "20px", margin: 0 };
+const buttonCell: CSSProperties = { backgroundColor: INK, borderRadius: 8 };
+const button: CSSProperties = {
+    backgroundColor: INK,
+    border: `1px solid ${INK}`,
+    borderRadius: 8,
+    color: "#ffffff",
+    display: "inline-block",
+    fontSize: 15,
+    fontWeight: 600,
+    lineHeight: "20px",
+    padding: "12px 20px",
+    textDecoration: "none",
 };
 
 function Text({ children, style }: { children: ReactNode; style?: CSSProperties }) {
@@ -49,13 +67,14 @@ export interface NoteProps {
     after: string;
     facts: readonly (readonly [string, string])[];
     footer: string;
+    heading?: string;
     language: Language;
-    lead: string | readonly string[];
+    lead: ReactNode | readonly ReactNode[];
     preview: string;
     sections: readonly NoteSection[];
 }
 
-export function Note({ after, facts, footer, language, lead, preview, sections }: NoteProps) {
+export function Note({ after, facts, footer, heading, language, lead, preview, sections }: NoteProps) {
     const endsWithLink = sections.at(-1)?.link !== undefined;
     const previewText = preview.slice(0, PREVIEW_LENGTH);
     return (
@@ -88,14 +107,28 @@ export function Note({ after, facts, footer, language, lead, preview, sections }
                             <td style={{ padding: "32px 24px 28px" }}>
                                 <img
                                     alt="Outlayr"
-                                    height={28}
+                                    height={32}
                                     src={MARK_URL}
-                                    style={{ border: "none", borderRadius: 7, display: "block", margin: "0 0 28px" }}
-                                    width={28}
+                                    style={{ border: "none", display: "block", margin: "0 0 24px" }}
+                                    width={32}
                                 />
+                                {heading ? (
+                                    <h1
+                                        style={{
+                                            color: INK,
+                                            fontSize: 28,
+                                            fontWeight: 700,
+                                            letterSpacing: "-0.02em",
+                                            lineHeight: "34px",
+                                            margin: "0 0 20px",
+                                        }}
+                                    >
+                                        {heading}
+                                    </h1>
+                                ) : null}
                                 <Text>{GREETING[language]}</Text>
-                                {[lead].flat().map((line) => (
-                                    <Text key={line}>{line}</Text>
+                                {[lead].flat().map((line, index) => (
+                                    <Text key={index}>{line}</Text>
                                 ))}
                                 {facts.length > 0 ? (
                                     <table
@@ -125,25 +158,46 @@ export function Note({ after, facts, footer, language, lead, preview, sections }
                                 {sections.map(({ intro, items, link }) => (
                                     <Fragment key={intro}>
                                         <Text>{intro}</Text>
-                                        {items.map((item) => (
-                                            <Text
-                                                key={item.label}
-                                                style={{ margin: "0 0 6px", paddingLeft: 16, textIndent: -16 }}
+                                        {items.length > 0 ? (
+                                            <table
+                                                {...presentation}
+                                                style={{ borderBottom: `1px solid ${RULE}`, margin: "0 0 20px" }}
                                             >
-                                                •&nbsp;&nbsp;<strong>{item.label}</strong>
-                                                {item.detail ? `${COLON[language]}${item.detail}` : null}
-                                            </Text>
-                                        ))}
+                                                <tbody>
+                                                    {items.map((item) => (
+                                                        <tr key={item.label}>
+                                                            <td style={itemCell}>
+                                                                {/* The wrapper keeps the plain-text rows apart. */}
+                                                                <p style={{ margin: 0 }}>
+                                                                    <strong style={itemLabel}>{item.label}</strong>
+                                                                </p>
+                                                                {item.detail ? (
+                                                                    <p style={itemDetail}>{item.detail}</p>
+                                                                ) : null}
+                                                            </td>
+                                                        </tr>
+                                                    ))}
+                                                </tbody>
+                                            </table>
+                                        ) : null}
                                         {link ? (
-                                            <Text style={{ margin: "16px 0" }}>
-                                                <a
-                                                    href={link.href}
-                                                    style={{ color: TINT, textDecoration: "underline" }}
-                                                    target="_blank"
-                                                >
-                                                    {link.label}
-                                                </a>
-                                            </Text>
+                                            // Outlook drops padding on links, so the cell paints the button.
+                                            <table
+                                                cellPadding={0}
+                                                cellSpacing={0}
+                                                role="presentation"
+                                                style={{ borderCollapse: "separate", margin: "0 0 24px" }}
+                                            >
+                                                <tbody>
+                                                    <tr>
+                                                        <td style={buttonCell}>
+                                                            <a href={link.href} style={button} target="_blank">
+                                                                {link.label}
+                                                            </a>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
                                         ) : null}
                                     </Fragment>
                                 ))}

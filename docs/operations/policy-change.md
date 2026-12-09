@@ -10,8 +10,9 @@ sheet show nothing until they update.
    `apps/site/src/lib/site.ts`.
 2. Append a notice to `POLICY_NOTICES` in `packages/backend/confect/legal.ts`: the document,
    `effectiveAtMs` as UTC midnight of that day, and the changes in en, de, es, fr and pt, one short
-   label each with an optional detail. Use the UTC day the email goes out, because the documents say a change takes effect the day we email it, and merge only after that day's UTC midnight so nothing opens before the email. If the send moves, update the date first. Pro losing something material, or Outlayr shutting down, still gets the lead time the terms promise: the email goes out first and the notice carries the later date. Once a date has been emailed, new changes need a new date.
-3. Merge, then run **Deploy the backend** for `production`. Once it is live, the app shows the
+   label each with an optional detail. Pick a UTC day a few days after the send, because the documents promise notice before a change takes effect. The gates only read the clock, so merging early is safe as long as every email is delivered before that midnight. Sends go out in pages, so start the send a day or more ahead. If the send slips to that day or later, move the date first. Pro losing something material, or Outlayr shutting down, still gets the lead time the terms promise: the email goes out first and the notice carries the later date. Once a date has been emailed, new changes need a new date.
+3. Merge, then run **Deploy the backend** for `production`. Deploying the site shows the new
+   text right away, and new signups agree to it; for a material terms change, deploy the site on the effective day instead. Once it is live, the app shows the
    sheet on its next launch to anyone who installed before that day, until they tap Got it.
 4. With Daniel's go-ahead, email the account holders. Production is self-hosted, and `--prod` targets an empty cloud project. Get the admin key from Daniel as a file, so it stays out of shell history, then run this from a scratch directory whose `package.json` lists `convex`, because `packages/backend` picks up the local `.env.local`:
 
@@ -24,6 +25,6 @@ sheet show nothing until they update.
    account gets one email covering both. The app merges everything someone hasn't seen into one sheet. It queues 50 at a time and schedules the next page itself; the counts it prints are emails queued from the
    first page, not delivered. A failed send gives its notice back once its four tries end, and a rerun
    queues only what an account has not been given, so it retries the failures. Wait until the last run's final `notifyPolicy` page has finished in the Convex logs before you rerun; the rerun also refuses to start while that run's emails are still sending, so run it again once it stops refusing. Follow the rest in the Convex logs
-   (`[mail] not sent`).
+   (`[mail] not sent`), and confirm the last page finished before the effective midnight.
 
    To resend an older batch once a newer one is on `main`, pass its date: `'{"effectiveAtMs": 1795824000000}'`. A `cloudflare refused the email with 400` usually means the address is on the Email Sending suppression list (Cloudflare dashboard, or `GET /accounts/<id>/email/sending/suppressions`). A soft bounce expires after 24 hours, and a hard bounce after 7 days or never.
