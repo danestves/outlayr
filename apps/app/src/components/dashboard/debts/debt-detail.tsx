@@ -358,7 +358,7 @@ function Movements({ accounts, row }: { accounts: readonly AccountRow[]; row: De
 
 function DockRow({ children, label }: { children: ReactNode; label: ReactNode }) {
     return (
-        <div className="text-app-label flex min-h-9.5 items-center gap-3 border-b last:border-0">
+        <div className="text-app-label flex min-h-9.5 items-center gap-3 border-b [contain-intrinsic-size:auto_--spacing(9.5)] [content-visibility:auto] last:border-0">
             <span className="text-muted-foreground min-w-0 truncate">{label}</span>
             <span className="ml-auto flex min-w-0 items-center gap-2 text-right">{children}</span>
         </div>

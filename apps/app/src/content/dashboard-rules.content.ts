@@ -1777,6 +1777,17 @@ const dashboardRules = {
                 ja: "変更なし",
                 ko: "변경 없음",
             }),
+            showMore: t({
+                en: "Show more",
+                de: "Mehr anzeigen",
+                es: "Mostrar más",
+                fr: "Afficher plus",
+                pt: "Mostrar mais",
+                it: "Mostra altro",
+                nl: "Meer tonen",
+                ja: "もっと見る",
+                ko: "더 보기",
+            }),
             tab: t({
                 en: "Test",
                 de: "Test",
