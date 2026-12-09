@@ -1,5 +1,5 @@
 diff --git a/build/universal/BottomSheet/index.android.js b/build/universal/BottomSheet/index.android.js
-index 6b00228..642e819 100644
+index 6b00228..bb9ae7c 100644
 --- a/build/universal/BottomSheet/index.android.js
 +++ b/build/universal/BottomSheet/index.android.js
 @@ -8,7 +8,7 @@ import { resolveContentPadding } from './utils';
@@ -11,8 +11,22 @@ index 6b00228..642e819 100644
      return !snapPoints.some((sp)=>sp === 'half' || typeof sp === 'object' && 'fraction' in sp && sp.fraction < 1 || typeof sp === 'object' && 'height' in sp);
  }
  // M3 sizes content to intrinsic height.
+@@ -27,9 +27,11 @@ export function BottomSheet({ children, isPresented, onDismiss, showDragIndicato
+             return;
+         }
+         let cancelled = false;
+-        sheetRef.current?.hide().then(()=>{
++        // hide() rejects when the native handler is unbound (content not drawn or already gone); unmount anyway.
++        const unmount = ()=>{
+             if (!cancelled) setMount(false);
+-        });
++        };
++        sheetRef.current?.hide().then(unmount, unmount);
+         return ()=>{
+             cancelled = true;
+         };
 diff --git a/src/universal/BottomSheet/index.android.tsx b/src/universal/BottomSheet/index.android.tsx
-index b95efa2..d2e227d 100644
+index b95efa2..9b85ca1 100644
 --- a/src/universal/BottomSheet/index.android.tsx
 +++ b/src/universal/BottomSheet/index.android.tsx
 @@ -15,7 +15,7 @@ import { resolveContentPadding } from './utils';
@@ -24,11 +38,25 @@ index b95efa2..d2e227d 100644
    return !snapPoints.some(
      (sp) =>
        sp === 'half' ||
+@@ -58,9 +58,11 @@ export function BottomSheet({
+       return;
+     }
+     let cancelled = false;
+-    sheetRef.current?.hide().then(() => {
++    // hide() rejects when the native handler is unbound (content not drawn or already gone); unmount anyway.
++    const unmount = () => {
+       if (!cancelled) setMount(false);
+-    });
++    };
++    sheetRef.current?.hide().then(unmount, unmount);
+     return () => {
+       cancelled = true;
+     };
 diff --git a/build/community/bottom-sheet/BottomSheet.android.js b/build/community/bottom-sheet/BottomSheet.android.js
-index cafa206..53aae85 100644
+index a4ac7c4..83a85cc 100644
 --- a/build/community/bottom-sheet/BottomSheet.android.js
 +++ b/build/community/bottom-sheet/BottomSheet.android.js
-@@ -99,13 +99,18 @@ function findNearestSnapPointIndex(snapPoints, position) {
+@@ -105,13 +105,18 @@ function findNearestSnapPointIndex(snapPoints, position) {
          fireCloseCallbacks
      ]);
      const methods = useMemo(()=>{
@@ -52,7 +80,7 @@ index cafa206..53aae85 100644
                  return;
              }
              const clampedIndex = clampIndex(index);
-@@ -125,13 +130,6 @@ function findNearestSnapPointIndex(snapPoints, position) {
+@@ -131,13 +136,6 @@ function findNearestSnapPointIndex(snapPoints, position) {
              }
              onChangeRef.current?.(clampedIndex);
          };
@@ -67,10 +95,10 @@ index cafa206..53aae85 100644
              snapToIndex,
              snapToPosition: (position)=>snapToIndex(findNearestSnapPointIndex(snapPointsProp, position)),
 diff --git a/src/community/bottom-sheet/BottomSheet.android.tsx b/src/community/bottom-sheet/BottomSheet.android.tsx
-index 2900e12..ba70cdd 100644
+index b19db95..1b5ed62 100644
 --- a/src/community/bottom-sheet/BottomSheet.android.tsx
 +++ b/src/community/bottom-sheet/BottomSheet.android.tsx
-@@ -125,13 +125,19 @@ export function BottomSheet(props: BottomSheetProps) {
+@@ -132,13 +132,19 @@ export function BottomSheet(props: BottomSheetProps) {
    }, [fireCloseCallbacks]);
  
    const methods: BottomSheetMethods = useMemo(() => {
@@ -95,7 +123,7 @@ index 2900e12..ba70cdd 100644
          return;
        }
        const clampedIndex = clampIndex(index);
-@@ -152,13 +158,6 @@ export function BottomSheet(props: BottomSheetProps) {
+@@ -159,13 +165,6 @@ export function BottomSheet(props: BottomSheetProps) {
        onChangeRef.current?.(clampedIndex);
      };
  
