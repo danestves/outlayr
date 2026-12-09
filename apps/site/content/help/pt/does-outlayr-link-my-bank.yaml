@@ -1,0 +1,26 @@
+title: O Outlayr vincula o meu banco?
+lead: "Só se você quiser. Com o Pro + Banking, você pode vincular contas em bancos dos EUA e do Canadá pelo Stripe. O Pro comprado antes de 30 de novembro de 2026 e o complemento de sincronização bancária comprado antes de 1 de dezembro de 2026 também mantêm os bancos vinculados. O Outlayr nunca vê o login do seu banco e lança as transações como registros no seu registro sincronizado. Sem vínculo, você registra as compras ou importa um arquivo. O Outlayr é o app de gastos que não precisa do seu banco: registre por frase, voz, recibo ou Apple Pay, em qualquer uma de 165 moedas."
+meta:
+    description: Vincular um banco é opcional e exige o Pro + Banking, um Pro anterior ou um complemento de sincronização bancária anterior. Como registrar compras sem conexão bancária e importar gastos passados de um CSV ou PDF.
+    title: O Outlayr vincula a minha conta bancária?
+faq:
+    - answer: Seus lançamentos ficam primeiro no seu celular. Eles só chegam aos servidores do Outlayr se você entrar na conta e ativar a sincronização, ou usar um recurso que precisa do servidor, como lançamento por voz ou leitura de recibo.
+      question: Onde ficam os meus dados?
+related:
+    - /guides/budget-app-without-bank-account
+    - /guides/how-to-track-expenses
+    - /guides/apple-pay-expense-tracker
+steps:
+    - id: log
+      items:
+          - "Toque em + para registrar uma compra: escreva a frase, dite ou escaneie o recibo."
+          - No iPhone, ative o registro com Apple Pay em Ajustes › Integrações › Apple Pay.
+          - No Android, deixe o Outlayr ler as notificações do seu banco em Ajustes › Integrações › Google Wallet e bancos.
+      title: Registrar sem conexão bancária
+    - id: import
+      items:
+          - Baixe um CSV das suas transações no site ou no app do seu banco.
+          - No Outlayr, abra Ajustes › Dados › Importar e escolha Arquivo CSV. A importação de CSV é grátis.
+          - Com o Pro, escolha Extrato bancário em PDF para importar o extrato como o seu banco envia.
+          - As duplicatas são ignoradas, então importar o mesmo arquivo duas vezes não dobra os seus gastos.
+      title: Traga os gastos do passado

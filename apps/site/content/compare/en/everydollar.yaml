@@ -1,0 +1,60 @@
+title: Outlayr as an EveryDollar alternative
+lead: "{{outlayrLead}} {{rivals.everydollar}}"
+meta:
+    description: EveryDollar is a Ramsey budget app sold in the US, with bank sync in Premium. Outlayr is an open source alternative, free to start.
+    title: "EveryDollar Alternative: Outlayr vs EveryDollar"
+bestFor:
+    outlayr: Living outside the US, or spending in more than one currency
+    rival: A zero-based budget in the US
+faq:
+    - answer: It is if you live outside the United States, spend in more than one currency, or would rather say or scan a purchase than fill in a form. EveryDollar fits better if you want transactions streamed from your bank, or budget on a computer too.
+      question: Is Outlayr a good EveryDollar alternative?
+    - answer: Yes. Outlayr is offered in 175 countries and regions, Canada included, with 165 currencies. EveryDollar's mobile app and Premium are only available in the United States; elsewhere you can make a free budget on EveryDollar.com.
+      question: Does Outlayr work in Canada and outside the United States?
+    - answer: "{{costFaq.answer}}"
+      question: How much does Outlayr cost?
+fit:
+    outlayr:
+        - "{{outsideUs}}"
+        - "{{severalCurrencies}}"
+        - "{{sayOrScan}}"
+    rival:
+        - Want transactions streamed from your bank
+        - Want to budget on a computer too
+        - Live in the United States
+moving:
+    - label: Export
+      source: https://everydollar.help.ramseysolutions.com/hc/en-us/articles/360040571391-Export-Tracked-Transactions
+      text: Sign in at EveryDollar.com, scroll to the bottom of the budget, choose Download CSV, and pick the month's tracked transactions. Change the month in the drop-down at the top left and repeat for each month.
+    - label: The file
+      source: https://everydollar.help.ramseysolutions.com/hc/en-us/articles/360040571391-Export-Tracked-Transactions
+      text: One CSV per month, on the website and with Premium only. It holds each tracked transaction's budget group, budget item, type, date, merchant, account, amount, and note.
+    - label: Into Outlayr
+      text: Import each month's file in Settings, under Import data, as a CSV file. Outlayr finds the date, the merchant, and the amount; pick the budget item column as the category by hand, since its name doesn't say category.
+    - label: Doesn't come across
+      text: Budget groups, accounts, untracked transactions, and what you planned for each item. A year of history takes 12 files.
+related:
+    - /guides/best-budget-apps
+    - /compare/ynab
+    - /compare/copilot
+rival: EveryDollar
+rows:
+    - label: Price
+      outlayr: "{{fintonicRows.1.outlayr}}"
+      rival: "{{everydollarFacts.1.text}}"
+    - label: Adding entries
+      outlayr: "{{fintonicRows.2.outlayr}}"
+      rival: Entered by hand. Bank connection in Premium
+    - label: Available in
+      outlayr: 175 countries and regions
+      rival: Mobile app and Premium in the United States only. Elsewhere, a free budget on EveryDollar.com
+    - label: Runs on
+      outlayr: "{{fintonicRows.5.outlayr}}"
+      rival: Computer, phone, or tablet
+    - label: License
+      outlayr: Open source, GPL-3.0
+      rival: Closed source
+site: ramseysolutions.com
+source: https://www.ramseysolutions.com/money/everydollar
+summary: "{{rivals.everydollar}}"
+verdict: EveryDollar if you live in the US and want a zero-based budget, with bank connections in the paid version; Outlayr if you live elsewhere, spend in more than one currency, or would rather say or scan a purchase.

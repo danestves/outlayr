@@ -275,6 +275,21 @@ p.ld-quote {
     content: "";
 }
 
+.ld-watch-typed span {
+    white-space: pre;
+    animation: ld-watch-letter 1ms linear calc(560ms + var(--n) * 160ms) both;
+}
+
+@keyframes ld-watch-letter {
+    from {
+        font-size: 0;
+    }
+}
+
+.ld-watch-chips .ld-flip {
+    animation-delay: 2400ms;
+}
+
 .ld-watch-chips {
     display: flex;
     gap: 6px;

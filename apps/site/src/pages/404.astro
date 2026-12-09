@@ -1,0 +1,13 @@
+---
+import { NotFound } from "@/components/not-found";
+import Base from "@/layouts/base.astro";
+import { useIntlayer } from "@/lib/intlayer";
+
+export const prerender = false;
+
+const { notFound } = useIntlayer("site");
+---
+
+<Base found={false} meta={[{ title: `${notFound.meta} · Outlayr` }]}>
+    <NotFound />
+</Base>

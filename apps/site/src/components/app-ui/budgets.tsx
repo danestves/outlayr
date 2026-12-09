@@ -5,8 +5,9 @@ import type { IconSvgElement } from "@hugeicons/react";
 import { BUDGET_TYPE, periodsBackTo } from "@outlayr/money/budget-window";
 import { addDays } from "@outlayr/money/calendar";
 import type { Locale } from "@outlayr/shared/i18n";
-import { getIntlayer } from "intlayer";
 import type { CSSProperties, ReactNode } from "react";
+
+import { copyFor } from "@/lib/intlayer";
 
 import { amountHeroFontSize } from "../../../../native/src/domain/amount-hero-size";
 import { FlowFigure } from "./amount";
@@ -393,7 +394,7 @@ function labelFigures(ledger: Ledger, locale: Locale, now: Date) {
     const last = main.burndown.points.at(-1);
     return {
         days: daysLeftInWindow(main.window, now),
-        labels: getIntlayer("appUi", locale).labels,
+        labels: copyFor("appUi", locale).labels,
         left: formatAmount(main.leftover, code, locale),
         limit: formatWhole(main.amount, code, locale),
         main,

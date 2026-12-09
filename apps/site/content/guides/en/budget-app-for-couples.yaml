@@ -1,0 +1,49 @@
+title: How to budget as a couple, and keep shared money apart
+lead: "Couples usually split money one of three ways: everything joint, split by income, or yours, mine, and ours. Pick one, agree which bills are shared, and track those in their own budget. In Outlayr, one of you shares a profile with the other, and it keeps those bills and budgets in a ledger of their own, apart from each of your Personal ones."
+meta:
+    description: Three ways couples budget, how to split bills by income with a worked example, and how one shared profile in Outlayr keeps shared money apart.
+    title: "Budget App for Couples: How to Split Money Fairly · Outlayr"
+facts:
+    - label: All joint
+      text: Both paychecks go into one pot and every bill comes out of it
+    - label: Split by income
+      text: Each pays shared bills in proportion to what they earn
+    - label: Yours, mine, ours
+      text: A shared budget for joint bills, and a personal one each
+    - label: In Outlayr
+      text: One profile you share by link, with its own ledger and budgets. The owner's Pro covers you both
+faq:
+    - answer: Add up what you both earn, divide each person's income by the total, and apply that share to the shared bills. If Ana earns $4,200 and Luis $2,800, Ana earns 60% of the $7,000, so of $2,500 in shared bills she pays $1,500 and Luis pays $1,000.
+      question: How do couples split bills by income?
+    - answer: Yes. Sign in, create a profile for your shared money, tap Share in the profile menu, and send your partner the link. Once they join, you both add and edit its entries and see the same budgets, and the Log shows your partner's name on the entries they logged. Each of your Personal profiles stays private.
+      question: Can my partner and I share one Outlayr budget?
+    - answer: No. Profiles are part of Outlayr Pro, and the owner's Pro covers everyone in a shared profile. If it ends, the profile stops syncing for both of you until it's back. The free plan keeps one ledger with 2 category budgets plus one for the month.
+      question: Do we both need Outlayr Pro?
+    - answer: Your partner can leave from the app once their changes and photos have synced, and the entries they logged stay in the profile. Only the owner can rename or delete it, invite people, or remove someone.
+      question: What happens if my partner leaves?
+    - answer: "{{costFaq.answer}}"
+      question: How much does Outlayr cost?
+more:
+    - body:
+          - All joint suits couples with similar habits who want one number to watch. Split by income suits couples who earn different amounts, because each pays the same share of their pay. Yours, mine, and ours keeps shared bills shared and leaves the rest private, which helps when one of you spends on things the other would rather not see itemized.
+          - "Whichever you pick, write down which bills are shared: rent, groceries, utilities, and anything for a child or a pet are the usual ones. Check the shared budget together once a month."
+      id: pick
+      title: Which way fits you
+    - body:
+          - With Outlayr Pro, create a profile for your shared money, such as Household, from the profile menu in the Log title. It is a separate ledger, with its own accounts, categories, budgets, and main currency.
+          - Then tap Share in the same menu, then Share link, and send it to your partner. Each link lets one person join. You both need an Outlayr account, and the owner's Pro covers you both.
+          - Once your partner joins, you both add and edit entries and see what is left in each budget, whoever paid. The Log shows your partner's name on the entries they logged. Your Personal profiles stay private, so the rest of your spending stays yours.
+      id: outlayr
+      title: One shared profile in Outlayr
+plateAlt: "Shared bills split by income: $2,500 this month, Ana earns $4,200 and pays 60%, $1,500, Luis earns $2,800 and pays 40%, $1,000."
+related:
+    - /guides/budget-planner
+    - /guides/best-budget-apps
+    - /guides/how-to-track-expenses
+steps:
+    - text: All joint, split by income, or yours, mine, and ours.
+      title: Pick a way to split
+    - text: Rent, groceries, utilities, and whatever else you both agree on.
+      title: List the shared bills
+    - text: With Outlayr Pro, sign in, create a profile, tap Share, then Share link, and send it to your partner.
+      title: Share one profile

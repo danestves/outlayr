@@ -1,0 +1,67 @@
+title: Outlayr comme alternative à Monefy
+lead: "{{outlayrLead}} Monefy est un suivi des dépenses pour iPhone et Android qui enregistre un achat en deux touches, gratuit pour l'essentiel, avec une mise à niveau payante en option."
+meta:
+    description: "Outlayr vs Monefy : taux du jour ou saisis à la main, opérations récurrentes, synchro et prix. Vérifié sur son site, octobre 2026."
+    title: "Alternative à Monefy : Outlayr vs Monefy"
+bestFor:
+    outlayr: Chaque achat au taux de son jour, avec les opérations récurrentes gratuites
+    rival: Enregistrer un achat en deux touches
+faq:
+    - answer: Oui, si vous {{dayRate}}, des opérations récurrentes et des rappels dans l'offre gratuite, ou si vous {{sayOrScan}}. Monefy convient mieux si vous voulez enregistrer en deux touches ou synchroniser par votre propre Google Drive ou Dropbox.
+      question: Outlayr est-il une bonne alternative à Monefy ?
+    - answer: "{{rateFaq.answer}} Monefy utilise les taux que vous saisissez, et compte 1 pour 1 quand il n'y en a pas."
+      question: "{{rateFaq.question}}"
+    - answer: Oui. Les abonnements, les factures et les salaires s'enregistrent d'eux-mêmes le jour dit, avec un rappel avant chaque prélèvement, dans l'offre gratuite. Dans Monefy, les opérations récurrentes font partie de la mise à niveau payante.
+      question: Les opérations récurrentes sont-elles gratuites dans Outlayr ?
+    - answer: "{{costFaq.answer}}"
+      question: Combien coûte Outlayr ?
+fit:
+    outlayr:
+        - "{{dayRate}}"
+        - voulez des opérations récurrentes et des rappels dans l'offre gratuite
+        - "{{sayOrScan}}"
+    rival:
+        - voulez enregistrer un achat en deux touches
+        - voulez synchroniser par votre propre Google Drive ou Dropbox
+moving:
+    - label: Export
+      source: https://www.monefy.com/help-center
+      text: La façon dont Monefy exporte vos opérations ne faisait pas partie de nos vérifications. Son centre d'aide décrit la restauration d'une sauvegarde Monefy, pas un export CSV ; il n'y a donc pas d'étapes d'export ici.
+    - label: Le fichier
+      source: https://www.monefy.com/help-center
+      text: Monefy donne à chaque compte sa propre devise. Si vous sortez vos opérations en CSV, gardez une colonne Currency avec des codes à 3 lettres comme EUR ou VES, et chaque ligne garde sa devise.
+    - label: Dans Outlayr
+      text: "{{csvIntoOutlayr}} {{signLost}}"
+    - label: Ce qui ne passe pas
+      text: Les comptes et les personnes. Dans l'offre gratuite, Outlayr gère 4 comptes et personnes dans 2 devises, et Pro autorise n'importe quel nombre des deux.
+related:
+    - /compare/money-lover
+    - /guides/multi-currency-expense-tracker
+    - /compare/spendee
+rival: Monefy
+rows:
+    - label: Prix
+      outlayr: "{{fintonicRows.1.outlayr}}"
+      rival: Application de base gratuite. Une mise à niveau payante, au prix indiqué dans l'application, ajoute les comptes illimités, les opérations récurrentes et les filtres avancés
+    - label: Saisie des opérations
+      outlayr: "{{fintonicRows.2.outlayr}}"
+      rival: À la main en deux touches. Son site mentionne l'import de relevés
+    - label: Devises
+      outlayr: "{{outlayr.currencies}}"
+      rival: Plus de 150, avec des taux que vous saisissez. Sans taux, il compte 1 pour 1
+    - label: Abonnements
+      outlayr: "{{outlayrSubscriptions}}"
+      rival: Les opérations récurrentes font partie de la mise à niveau payante
+    - label: Synchronisation
+      outlayr: Avec Pro, par votre compte Outlayr
+      rival: Un fichier de base de données dans votre propre Google Drive ou Dropbox
+    - label: Fonctionne sur
+      outlayr: "{{fintonicRows.5.outlayr}}"
+      rival: iPhone, Android
+    - label: Licence
+      outlayr: Open source, GPL-3.0
+      rival: Aucune licence open source indiquée
+site: monefy.com
+source: https://www.monefy.com/
+summary: Monefy est un suivi des dépenses pour iPhone et Android qui enregistre un achat en deux touches, gratuit pour l'essentiel, avec une mise à niveau payante en option.
+verdict: Monefy si vous voulez enregistrer un achat en deux touches et synchroniser via votre propre Google Drive ou Dropbox ; Outlayr si vous voulez chaque achat au taux de son jour, des opérations récurrentes dans l'offre gratuite, ou dicter ou scanner un achat.

@@ -1,0 +1,203 @@
+title: Las mejores apps de presupuesto multimoneda en 2026
+lead: La mejor app de presupuesto para varias monedas depende de quién hace la conversión. Lunch Money, PocketSmith, Toshl Finance, Spendee y Wallet convierten por ti y pueden vincular un banco. En Monefy escribes tú cada tasa. Outlayr registra cada compra en cualquiera de 165 monedas con la tasa del día en que pagaste, y vincular un banco es opcional. Outlayr es nuestra.
+meta:
+    description: "Siete apps de presupuesto multimoneda: cómo convierten, conexión al banco y precio, cada dato con su fuente. Outlayr es nuestra."
+    title: Mejores apps de presupuesto multimoneda (2026) · Outlayr
+apps:
+    - facts:
+          - label: Ideal para
+            text: Registrar gastos en varias monedas sin vincular un banco
+          - label: Monedas
+            text: 165, y puedes registrar en cualquiera de ellas con el plan gratis
+          - label: Conversión
+            text: Cada registro se convierte con la tasa del día en que pagaste, o con la que escribas. Las tasas se actualizan cada hora
+          - label: Conexión al banco
+            text: "{{bestOf.outlayrBank}}"
+          - label: Precio
+            text: "{{fintonicRows.1.outlayr}}"
+          - label: Funciona en
+            text: "{{fintonicRows.5.outlayr}}"
+          - label: Ten en cuenta
+            text: El plan gratis admite cuentas en 2 monedas y comparte 30 registros al mes con las notas de voz y los recibos. Nada llega desde tu banco
+      name: Outlayr
+      slug: outlayr
+      summary: "Outlayr encaja cuando vives, cobras o viajas entre monedas: cada compra guarda la moneda en que pagaste y la tasa de ese día, o la que escribas, en cualquiera de 165 monedas y sin vincular un banco."
+    - facts:
+          - label: Ideal para
+            source: https://lunchmoney.app/features/
+            text: Hacer tu presupuesto en la web con movimientos del banco sumados en una sola moneda principal
+          - label: Monedas
+            source: https://support.lunchmoney.app/settings/multicurrency
+            text: Más de 160
+          - label: Conversión
+            source: https://support.lunchmoney.app/settings/multicurrency
+            text: Las tasas se buscan a diario, y cada movimiento usa la tasa de su propia fecha
+          - label: Conexión al banco
+            source: https://support.lunchmoney.app/guides/automatic-imports
+            text: Opcional, a través de Plaid, para bancos de EE. UU., Canadá y 17 países de Europa
+          - label: Precio
+            source: https://lunchmoney.app/pricing
+            text: US$10 al mes, o de US$60 a US$150 al año según el precio que elijas, después de una prueba de 30 días
+          - label: Funciona en
+            source: https://lunchmoney.app/features/
+            text: Web, con una app complementaria para iPhone y Android
+          - label: Ten en cuenta
+            source: https://lunchmoney.app/pricing
+            text: No tiene plan gratis después de la prueba, y la app del teléfono complementa a la web
+      name: Lunch Money
+      slug: lunch-money
+      summary: Lunch Money es una app web de presupuesto de pago que suma cuentas en más de 160 monedas en tu moneda principal.
+    - facts:
+          - label: Ideal para
+            source: https://monefy.com/
+            text: Un control de gastos simple en el teléfono donde pones tú cada tasa de cambio
+          - label: Monedas
+            source: https://monefy.com/faq/
+            text: Más de 150
+          - label: Conversión
+            source: https://monefy.com/faq/
+            text: Escribes cada tasa con la fecha en que empieza. Si no hay tasa, convierte 1 a 1
+          - label: Conexión al banco
+            source: https://monefy.com/
+            text: No
+          - label: Precio
+            source: https://monefy.com/
+            text: Gratis, con una mejora Premium opcional
+          - label: Funciona en
+            source: https://monefy.com/
+            text: iPhone, Android
+          - label: Ten en cuenta
+            source: https://monefy.com/faq/
+            text: "No tiene tasas automáticas: pones cada una, y si falta una tasa cuenta 1 a 1"
+      name: Monefy
+      slug: monefy
+      summary: Monefy es una app gratis de gastos para el teléfono con más de 150 monedas, donde pones tú las tasas de cambio.
+    - facts:
+          - label: Ideal para
+            source: https://www.pocketsmith.com/tour/multi-currency/
+            text: Cuentas y bienes en varios países, con tu patrimonio en una sola moneda base
+          - label: Monedas
+            source: https://www.pocketsmith.com/tour/multi-currency/
+            text: Muchas, además de Bitcoin, oro y plata. No indica cuántas
+          - label: Conversión
+            source: https://www.pocketsmith.com/features/
+            text: Automática, con tasas diarias, a una moneda base que eliges
+          - label: Conexión al banco
+            source: https://my.pocketsmith.com/plans
+            text: Opcional. Foundation conecta 6 bancos de 1 país, y los planes superiores conectan bancos de todos los países
+          - label: Precio
+            source: https://my.pocketsmith.com/plans
+            text: Gratis para 2 cuentas. Foundation cuesta US$14.95 al mes, o US$9.99 al mes con pago anual. Flourish y Fortune cuestan más
+          - label: Funciona en
+            source: https://www.pocketsmith.com/mobile-app/
+            text: Web, con una app complementaria para iOS y Android
+          - label: Ten en cuenta
+            source: https://my.pocketsmith.com/plans
+            text: El plan gratis admite 2 cuentas, y Foundation solo conecta bancos de 1 país
+      name: PocketSmith
+      slug: pocketsmith
+      summary: PocketSmith es una app web de presupuesto y proyecciones que convierte cuentas en muchas monedas a una moneda base con tasas diarias.
+    - facts:
+          - label: Ideal para
+            source: https://apps.apple.com/us/app/expense-budget-app-spendee/id635861140
+            text: Viajeros que quieren una app en el teléfono con una billetera por moneda
+          - label: Monedas
+            source: https://www.spendee.com/help/currency-exchange-rate/
+            text: Varias, una por billetera. No indica cuántas
+          - label: Conversión
+            source: https://www.spendee.com/help/currency-exchange-rate/
+            text: Pone la tasa del momento cuando agregas un movimiento, y puedes escribir la tuya
+          - label: Conexión al banco
+            source: https://www.spendee.com/help/connect-bank-account/
+            text: Opcional, con Premium, con más de 9,000 bancos
+          - label: Precio
+            source: https://www.spendee.com/pricing
+            text: Gratis para una billetera de efectivo. Plus cuesta US$3.99 al mes o US$27.99 al año, y Premium US$7.99 al mes o US$44.99 al año
+          - label: Funciona en
+            source: https://www.spendee.com/
+            text: Web, iPhone, iPad, Android
+          - label: Ten en cuenta
+            source: https://www.spendee.com/help/currency-exchange-rate/
+            text: El plan gratis tiene una sola billetera de efectivo, y la moneda de una billetera no se puede cambiar después
+      name: Spendee
+      slug: spendee
+      summary: Spendee es una app de presupuesto para el teléfono y la web donde cada billetera tiene su propia moneda.
+    - facts:
+          - label: Ideal para
+            source: https://toshl.com/currencies/
+            text: Muchas monedas, incluidas criptomonedas, con tasas que se actualizan cada hora
+          - label: Monedas
+            source: https://apps.apple.com/us/app/toshl-finance-best-budget/id921590251
+            text: Casi 200, incluidas criptomonedas
+          - label: Conversión
+            source: https://toshl.com/currencies/
+            text: Las tasas se actualizan cada hora, una fecha pasada usa la tasa de ese día, y puedes poner la tuya
+          - label: Conexión al banco
+            source: https://toshl.com/pricing/
+            text: Opcional, con el plan Medici
+          - label: Precio
+            source: https://apps.apple.com/us/app/toshl-finance-best-budget/id921590251
+            text: Gratis para 2 cuentas. Pro cuesta US$2.99 al mes o US$19.99 al año, y Medici US$4.99 al mes o US$39.99 al año en el App Store de EE. UU.
+          - label: Funciona en
+            source: https://toshl.com/pricing/
+            text: Web, iPhone, Android
+          - label: Ten en cuenta
+            source: https://toshl.com/pricing/
+            text: El plan gratis admite 2 cuentas y 2 presupuestos, y la sincronización con el banco requiere Medici
+      name: Toshl Finance
+      slug: toshl
+      summary: Toshl Finance es una app de presupuesto para el teléfono y la web con casi 200 monedas y tasas de cambio que se actualizan cada hora.
+    - facts:
+          - label: Ideal para
+            source: https://apps.apple.com/us/app/wallet-daily-budget-profit/id1032467659
+            text: Sincronizar con el banco cuentas en distintas monedas, y compartirlas con la familia
+          - label: Monedas
+            source: https://budgetbakers.com/en/products/wallet/
+            text: Soporte completo para varias monedas. No indica cuántas
+          - label: Conversión
+            source: https://help.budgetbakers.com/wallet/a/change-the-main-currency-9663226850706
+            text: Las tasas de cambio se calculan solas, y cada registro toma la moneda de su cuenta
+          - label: Conexión al banco
+            source: https://budgetbakers.com/en/products/wallet/
+            text: Opcional, con Premium, con más de 15,000 instituciones
+          - label: Precio
+            source: https://apps.apple.com/us/app/wallet-daily-budget-profit/id1032467659
+            text: Gratis para registrar a mano. Las compras Premium en el App Store de EE. UU. van de US$5.99 a US$49.99, incluido Premium de por vida a US$49.99
+          - label: Funciona en
+            source: https://budgetbakers.com/en/products/wallet/
+            text: Web, iPhone, Android
+          - label: Ten en cuenta
+            source: https://help.budgetbakers.com/wallet/a/change-the-main-currency-9663226850706
+            text: La moneda principal no se puede cambiar sin borrar tus datos y empezar de cero
+      name: Wallet
+      slug: wallet
+      summary: Wallet de BudgetBakers es una app de presupuesto para el teléfono y la web que convierte entre monedas sola, con sincronización bancaria en Premium.
+columns:
+    - Ideal para
+    - Monedas
+    - Conversión
+    - Conexión al banco
+    - Precio
+faq:
+    - answer: Depende de cómo quieres manejar las tasas y los movimientos. Lunch Money y PocketSmith convierten los movimientos del banco a una sola moneda principal en la web. Toshl Finance tiene casi 200 monedas con tasas que se actualizan cada hora, y Wallet convierte solo, con sincronización bancaria en Premium. Outlayr registra cada compra en cualquiera de 165 monedas con la tasa del día en que pagaste, sin vincular un banco.
+      question: ¿Cuál es la mejor app de presupuesto para varias monedas?
+    - answer: Sí. Outlayr te deja registrar en cualquiera de sus 165 monedas con el plan gratis, con cuentas en 2 monedas. La app básica de Monefy es gratis con más de 150 monedas, pero escribes tú cada tasa. Toshl Finance y PocketSmith son gratis para 2 cuentas, Spendee para una billetera y Wallet para registrar a mano. Lunch Money tiene una prueba de 30 días y no tiene plan gratis.
+      question: ¿Hay una app de presupuesto gratis para varias monedas?
+    - answer: No. Monefy nunca se vincula a un banco, y en Outlayr es opcional, con Pro + Banking para bancos de EE. UU. y Canadá. En Lunch Money, PocketSmith, Spendee, Toshl Finance y Wallet la conexión al banco es opcional, y en la mayoría viene con un plan de pago.
+      question: ¿Tengo que vincular mi banco para llevar un presupuesto en varias monedas?
+    - answer: Outlayr y Lunch Money usan la tasa de la fecha de cada compra, así que lo que ya registraste no cambia cuando la tasa se mueve, y Toshl Finance sugiere la tasa guardada para una fecha pasada. Outlayr, Spendee y Toshl Finance también te dejan escribir la tasa que te dieron. Monefy solo usa las tasas que pones tú.
+      question: ¿Qué tasa de cambio usan estas apps?
+more:
+    - body:
+          - "Revisa tres cosas. Primero, la tasa: una app que convierte con la tasa del día en que pagaste mantiene firmes los registros viejos, mientras que una que convierte con la tasa de hoy mueve tus totales pasados. Segundo, si puedes escribir la tasa que te dieron, algo importante cuando una tarjeta o una casa de cambio cobra una tasa distinta a la del mercado. Tercero, si cada cuenta tiene su propia moneda, para que una tarjeta en dólares y el efectivo en euros no se mezclen."
+          - Después decide lo de la conexión al banco. Si tu banco está soportado y quieres que los movimientos lleguen solos, Lunch Money, PocketSmith, Wallet, Spendee y Toshl Finance lo ofrecen, casi siempre en planes de pago. Si tus bancos no están soportados, o prefieres no compartir el acceso, una app que no lo necesita, como Outlayr o Monefy, funciona igual en cualquier país.
+      id: como-elegir
+      title: Cómo elegir una app de presupuesto para varias monedas
+picked:
+    - Cada app de esta lista maneja dinero en más de una moneda y lo suma en una moneda principal. Se diferencian en de dónde salen las tasas y en si se vinculan a un banco. Outlayr es nuestra, así que va primero; las demás van en orden alfabético, no por puesto.
+    - Cada dato de las otras apps se leyó en el sitio, el centro de ayuda o la ficha de la tienda de esa app en la fecha que aparece bajo la tabla, y enlaza a la página de donde salió. Cuando una app no da una cifra, la tabla lo dice. Son los datos tal como los da cada app, no resultados de pruebas nuestras.
+related:
+    - /guides/multi-currency-expense-tracker
+    - /compare/wallet
+    - /guides/how-much-do-budget-apps-cost
+sources: "{{listSources}}"

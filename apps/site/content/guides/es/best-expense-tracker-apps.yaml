@@ -1,0 +1,170 @@
+title: La mejor app para controlar gastos, según lo que necesitas
+lead: "Seis apps para controlar gastos, cada una mejor para algo distinto: Monefy, Money Manager, Outlayr, Spendee, Wallet by BudgetBakers y YNAB. Todas menos YNAB son gratis para empezar. Outlayr es nuestra y su código es público, así que puedes comprobar lo que decimos de ella."
+meta:
+    description: Monefy, Money Manager, Outlayr, Spendee, Wallet y YNAB comparadas en precio, registro, monedas y plataformas. Outlayr es nuestra.
+    title: Mejores apps para controlar gastos (2026) · Outlayr
+apps:
+    - facts:
+          - label: Precio
+            source: https://www.monefy.com/
+            text: La app básica es gratis. Una mejora de pago agrega cuentas ilimitadas y movimientos recurrentes
+          - label: Cómo registras
+            source: https://www.monefy.com/
+            text: A mano en dos toques, o estados de cuenta que importas
+          - label: Monedas
+            source: https://www.monefy.com/
+            text: Más de 150
+          - label: Funciona en
+            source: https://www.monefy.com/
+            text: iPhone y Android, con sincronización por Google Drive o Dropbox
+          - label: Ten en cuenta
+            source: https://www.monefy.com/
+            text: Las cuentas ilimitadas y los movimientos recurrentes requieren la mejora de pago
+      name: Monefy
+      slug: monefy
+      summary: Monefy es una app para controlar gastos en iPhone y Android que registra una compra en dos toques, gratis en lo básico.
+    - facts:
+          - label: Precio
+            source: https://apps.apple.com/us/app/money-manager-remove-ads/id564730202
+            text: Versión gratis. La app completa para iPhone cuesta US$5.99 en un solo pago en el App Store de EE. UU., sin suscripción
+          - label: Plan gratis
+            source: https://apps.apple.com/us/app/money-manager-expense-budget/id560481810
+            text: Hasta 10 cuentas en iPhone
+          - label: Cómo registras
+            source: https://play.google.com/store/apps/details?id=com.realbyteapps.moneymanagerfree
+            text: A mano, con copias de seguridad y restauración en archivos de Excel
+          - label: Monedas
+            source: https://apps.apple.com/mx/app/id560481810
+            text: Varias a la vez, y puedes actualizar la tasa de cambio por internet
+          - label: Funciona en
+            source: https://www.realbyteapps.com/
+            text: iPhone, Android
+          - label: Ten en cuenta
+            source: https://apps.apple.com/mx/app/id560481810
+            text: Sincronizar tus datos es una suscripción, de US$2.49 al mes o US$19.99 al año
+      name: Money Manager
+      slug: money-manager
+      summary: Money Manager, de Realbyte, es una app de gastos y presupuesto para iPhone y Android con contabilidad de doble entrada.
+    - facts:
+          - label: Precio
+            source: https://apps.apple.com/us/app/subscription-tracker-outlayr/id6801652978
+            text: "{{fintonicRows.1.outlayr}}"
+          - label: Cómo registras
+            text: "{{fintonicRows.2.outlayr}}"
+          - label: Monedas
+            source: https://github.com/danestves/outlayr/blob/main/packages/money/src/catalog.generated.ts
+            text: "{{outlayr.currencies}}"
+          - label: Funciona en
+            text: "{{fintonicRows.5.outlayr}}"
+          - label: Plan gratis
+            source: https://github.com/danestves/outlayr/blob/main/apps/native/src/domain/pro-limits.ts
+            text: 4 cuentas y personas, 2 presupuestos por categoría y cuentas en 2 monedas
+          - label: Notificaciones de pago
+            source: https://tryoutlayr.com/es/blog/reading-bank-notifications-with-ai
+            text: Se registran con una automatización de Atajos en iPhone o con el acceso a notificaciones en Android, 30 al mes gratis. Un lector con expresiones regulares registró un cargo de SiteGround de US$22.99 en Supermercado, así que con el autocompletado activo, las notificaciones con un monto ahora van a Anthropic
+          - label: Si vienes de otra app
+            source: https://github.com/danestves/outlayr/blob/main/packages/importer/src/sources/money-manager/archive.ts
+            text: Archivos CSV y archivos .mmbackup del Money Manager de Orange Dog, ambos leídos en el celular. Las copias del Money Manager de Realbyte, el de esta página, no son compatibles. Los límites del plan gratis siguen aplicando
+          - label: Qué sale del celular
+            source: https://tryoutlayr.com/es/privacy
+            text: Sin una cuenta ni Pro, tus registros, montos y notas se quedan en el celular. Las analíticas de uso van a PostHog, activas por defecto fuera del EEE y el Reino Unido, y puedes apagarlas
+          - label: Ten en cuenta
+            source: https://github.com/danestves/outlayr/blob/main/packages/backend/confect/lib/captures.ts
+            text: Vincular un banco requiere Pro y un banco de EE. UU. o Canadá. Dictar y escanear recibos requiere una cuenta o Pro, y conexión. Las notificaciones de pago, las notas de voz y los recibos comparten 30 al mes en el plan gratis
+      name: Outlayr
+      slug: outlayr
+      summary: Outlayr encaja cuando prefieres escribir "café 5", decirlo o escanear el recibo antes que llenar un formulario o conectar tu banco. Es de código abierto y gratis para empezar.
+    - facts:
+          - label: Precio
+            source: https://www.spendee.com/pricing
+            text: Plan básico gratis con 1 billetera y 1 presupuesto. Plus US$3.99 al mes o US$27.99 al año, Premium US$7.99 al mes o US$44.99 al año, después de una prueba de 7 días. Los precios cambian según el país
+          - label: Cómo registras
+            source: https://www.spendee.com/pricing
+            text: Billeteras de efectivo a mano. Sincronización bancaria en Premium
+          - label: Monedas
+            source: https://www.spendee.com/
+            text: Varias monedas
+          - label: Funciona en
+            source: https://www.spendee.com/pricing
+            text: iPhone, Android y web. Los presupuestos en la web llegan pronto
+          - label: Ten en cuenta
+            source: https://www.spendee.com/pricing
+            text: El plan gratis permite 1 billetera y 1 presupuesto, y la sincronización bancaria requiere Premium
+      name: Spendee
+      slug: spendee
+      summary: "{{rivals.spendee}}"
+    - facts:
+          - label: Precio
+            source: https://apps.apple.com/us/app/wallet-daily-budget-profit/id1032467659
+            text: Plan gratis. El App Store de EE. UU. muestra Premium desde US$5.99 hasta US$49.99 de por vida
+          - label: Cómo registras
+            source: https://budgetbakers.com/en/products/wallet/
+            text: A mano en el plan gratis. Sincronización con más de 15,000 instituciones en Premium
+          - label: Monedas
+            source: https://budgetbakers.com/en/products/wallet/
+            text: Varias, convertidas con tasas en tiempo real
+          - label: Funciona en
+            source: https://budgetbakers.com/en/products/wallet/
+            text: iPhone, Android, web
+          - label: Ten en cuenta
+            source: https://budgetbakers.com/en/products/wallet/
+            text: La sincronización bancaria requiere Premium, y el plan gratis es para registrar a mano
+      name: Wallet by BudgetBakers
+      slug: wallet
+      summary: "{{rivals.wallet}}"
+    - facts:
+          - label: Precio
+            source: https://www.ynab.com/pricing
+            text: US$14.99 al mes o US$109 al año, después de una prueba de 34 días
+          - label: Cómo registras
+            source: https://www.ynab.com/pricing
+            text: Importación desde algunos bancos de EE. UU., Canadá, Reino Unido y la UE, o importación de archivos
+          - label: Monedas
+            source: https://www.ynab.com/pricing
+            text: Una por plan de gastos
+          - label: Funciona en
+            source: https://www.ynab.com/our-app-lineup
+            text: iPhone, iPad, Android, Apple Watch, web
+          - label: Ten en cuenta
+            source: https://www.ynab.com/pricing
+            text: No tiene plan gratis después de la prueba de 34 días, y usa una moneda por plan de gastos
+      name: YNAB
+      slug: ynab
+      summary: "{{rivals.ynab}}"
+facts:
+    - label: Monefy
+      text: Ideal si quieres registrar una compra en dos toques, en cualquiera de más de 150 monedas
+    - label: Money Manager
+      text: Ideal si quieres contabilidad de doble entrada para tarjetas, ahorros y préstamos, con la versión completa en un solo pago
+    - label: Outlayr
+      text: "Ideal si quieres registrar con una frase, tu voz o un recibo: 165 monedas con la tasa de cada día, cuotas, sin conectar tu banco y de código abierto"
+    - label: Spendee
+      text: Ideal si quieres compartir billeteras con tu familia o tus amigos
+    - label: Wallet by BudgetBakers
+      text: Ideal si quieres sincronizar bancos de muchos países, en Premium
+    - label: YNAB
+      text: Ideal si quieres darle un trabajo a cada dólar, con importación bancaria en EE. UU., Canadá, Reino Unido o la UE
+faq:
+    - answer: Depende de cómo quieras registrar. Monefy registra una compra en dos toques. Money Manager lleva contabilidad de doble entrada, con hasta 10 cuentas en su versión gratis para iPhone. Spendee y Wallet by BudgetBakers empiezan gratis y sincronizan cuentas de banco en Premium. Outlayr registra con una frase, tu voz o un recibo en su plan gratis. YNAB es de pago después de una prueba de 34 días.
+      question: ¿Cuál es la mejor app gratis para controlar gastos?
+    - answer: Monefy admite más de 150 monedas, Wallet by BudgetBakers convierte con tasas en tiempo real y Spendee admite varias. Money Manager usa varias a la vez y te deja actualizar la tasa por internet, y YNAB usa una moneda por plan de gastos. Outlayr tiene 165 y convierte cada compra con la tasa de su día. Su plan gratis permite cuentas en 2 monedas.
+      question: ¿Qué app para controlar gastos maneja varias monedas?
+    - answer: "Solo si tú quieres: con Pro + Banking, Outlayr vincula bancos de EE. UU. y Canadá a través de Stripe. Si no, registra lo que escribes, dices o escaneas, tus archivos CSV y, en iPhone y Android, las notificaciones de compra que actives. Spendee y Wallet by BudgetBakers también traen los movimientos del banco en Premium, y YNAB importa desde algunos bancos de EE. UU., Canadá, Reino Unido y la UE."
+      question: ¿Outlayr se conecta con mi banco?
+    - answer: "{{costFaq.answer}}"
+      question: ¿Cuánto cuesta Outlayr?
+    - answer: Sí. La app y este sitio están en inglés y en español de Latinoamérica, y la app también está en español de España, en portugués de Brasil y de Portugal, en francés y en alemán.
+      question: ¿Outlayr está en español?
+picked:
+    - Cada app de esta lista lleva lo que gastas desde el celular, y cada una sirve para algo distinto, desde registrar en dos toques hasta sincronizar el banco o darle un trabajo a cada dólar. Van en orden alfabético, no por puesto.
+    - Cada dato de las otras apps se leyó en el sitio o en la ficha de la tienda de esa app en la fecha que aparece bajo la tabla, y enlaza a la página de donde salió, para que puedas repetir la revisión. Son los datos tal como los da cada app, no resultados de pruebas nuestras.
+    - Outlayr es nuestra. Tiene los mismos datos que las demás, incluida su propia fila de Ten en cuenta, y sus límites enlazan al código, la política o la publicación que los respalda.
+related:
+    - /guides/voice-expense-tracker
+    - /guides/best-expense-tracker-apps-latin-america
+    - /guides/best-open-source-expense-tracker-apps
+sources: "{{listSources}}"
+takeaways:
+    - "Seis apps para controlar gastos, cada una mejor para algo distinto: Monefy, Money Manager, Outlayr, Spendee, Wallet by BudgetBakers y YNAB."
+    - Todas menos YNAB son gratis para empezar. YNAB es de pago después de una prueba de 34 días.
+    - "Elige según cómo quieres registrar: Monefy en dos toques, Money Manager con cuentas de partida doble, Spendee o Wallet con sincronización bancaria en Premium, Outlayr con una frase, tu voz o un recibo."

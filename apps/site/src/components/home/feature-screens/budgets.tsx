@@ -1,13 +1,12 @@
-import { useIntlayer } from "react-intlayer";
-
 import type { Burndown } from "@/components/app-ui/budgets-burndown";
 import { AppScreen } from "@/components/app-ui/canvas";
 import { BurndownChart } from "@/components/app-ui/chart-burndown";
 import { GlassCircle, TabBar } from "@/components/app-ui/chrome";
 import { CategoryIconTile } from "@/components/app-ui/tile";
+import { useIntlayer } from "@/lib/intlayer";
 
 import { BUDGET_LEFT_USD, BUDGET_LIMIT_USD } from "./budget-figures";
-import { FlEyebrow, FlTitle, ScreenStage, useScreenMoney, useScreenPlay } from "./kit";
+import { FlEyebrow, FlTitle, ScreenStage, useScreenMoney } from "./kit";
 import type { ScreenProps } from "./kit";
 import { monthName } from "./timing";
 
@@ -34,19 +33,18 @@ function Plus() {
 export function FeatureBudgetsScreen({ locale, theme }: ScreenProps) {
     const copy = useIntlayer("landing-feature-screens");
     const { format, local, money, signed } = useScreenMoney();
-    const { play, ref } = useScreenPlay();
     const month = monthName(8, locale);
     const limit = local(BUDGET_LIMIT_USD);
     const left = local(BUDGET_LEFT_USD);
     const spent = limit - left;
 
     return (
-        <AppScreen fit label={copy.budgets.description.value} locale={locale} theme={theme}>
-            <ScreenStage play={play} stageRef={ref}>
+        <AppScreen fit label={copy.budgets.description} locale={locale} theme={theme}>
+            <ScreenStage>
                 <div style={{ position: "absolute", top: 112, right: 20, left: 20 }}>
                     <div className="ld-fl-seg" style={{ marginTop: 0 }}>
-                        <span>{copy.budgets.accounts.value}</span>
-                        <span data-on>{copy.budgets.categories.value}</span>
+                        <span>{copy.budgets.accounts}</span>
+                        <span data-on>{copy.budgets.categories}</span>
                     </div>
                     <div className="ld-fl-stepper">
                         <span className="ld-fl-stepper-arrow">
@@ -84,13 +82,13 @@ export function FeatureBudgetsScreen({ locale, theme }: ScreenProps) {
                             paddingTop: 6,
                         }}
                     >
-                        <FlEyebrow>{copy.budgets.budgetMonth.value}</FlEyebrow>
-                        <FlEyebrow>{copy.budgets.daysLeft.value}</FlEyebrow>
+                        <FlEyebrow>{copy.budgets.budgetMonth}</FlEyebrow>
+                        <FlEyebrow>{copy.budgets.daysLeft}</FlEyebrow>
                     </div>
                     <div className="ld-fl-hero-amount" style={{ marginTop: 6 }}>
                         {format(left)}
                     </div>
-                    <span className="ld-fl-hero-sub">{copy.budgets.left.value}</span>
+                    <span className="ld-fl-hero-sub">{copy.budgets.left}</span>
 
                     <div className="ld-fl-chart ld-fl-a-wipe" style={{ marginTop: 12 }}>
                         <BurndownChart
@@ -107,15 +105,15 @@ export function FeatureBudgetsScreen({ locale, theme }: ScreenProps) {
 
                     <div className="ld-fl-measures" style={{ marginTop: 12 }}>
                         <div className="ld-fl-measure">
-                            <FlEyebrow>{copy.budgets.limit.value}</FlEyebrow>
+                            <FlEyebrow>{copy.budgets.limit}</FlEyebrow>
                             <span className="ld-fl-measure-value">{format(limit)}</span>
                         </div>
                         <div className="ld-fl-measure">
-                            <FlEyebrow>{copy.budgets.spent.value}</FlEyebrow>
+                            <FlEyebrow>{copy.budgets.spent}</FlEyebrow>
                             <span className="ld-fl-measure-value">{format(spent)}</span>
                         </div>
                         <div className="ld-fl-measure">
-                            <FlEyebrow>{copy.budgets.perDay.value}</FlEyebrow>
+                            <FlEyebrow>{copy.budgets.perDay}</FlEyebrow>
                             <span className="ld-fl-measure-value">{format(left / 12)}</span>
                         </div>
                     </div>
@@ -145,10 +143,10 @@ export function FeatureBudgetsScreen({ locale, theme }: ScreenProps) {
                                     lineHeight: "18px",
                                 }}
                             >
-                                {copy.budgets.biggest.value}
+                                {copy.budgets.biggest}
                             </span>
                             <span style={{ color: "var(--muted)", fontSize: 11, lineHeight: "16px" }}>
-                                {copy.budgets.biggestLine.value}
+                                {copy.budgets.biggestLine}
                             </span>
                         </div>
                         <span
@@ -164,7 +162,7 @@ export function FeatureBudgetsScreen({ locale, theme }: ScreenProps) {
                     </div>
                 </div>
 
-                <FlTitle>{copy.budgets.title.value}</FlTitle>
+                <FlTitle>{copy.budgets.title}</FlTitle>
                 <GlassCircle left={342} size={44} top={62}>
                     <Plus />
                 </GlassCircle>

@@ -1,4 +1,4 @@
-import type { useIntlayer } from "react-intlayer";
+import type { useIntlayer } from "@/lib/intlayer";
 
 import type { Arrangement, Column, Grouping, Measure, Span } from "./model";
 
@@ -46,7 +46,7 @@ export function reportWords({ copy, fmt, locale }: WordsInput) {
                 return column.key;
             }
             default: {
-                return copy.table.total.value;
+                return copy.table.total;
             }
         }
     };
@@ -58,8 +58,8 @@ export function reportWords({ copy, fmt, locale }: WordsInput) {
             return yearOf(from);
         }
         return yearOf(from) === yearOf(to)
-            ? `${copy.range.until({ from: fmt.month(from), to: fmt.month(to) }).value} ${yearOf(to)}`
-            : copy.range.until({ from: monthYear(from), to: monthYear(to) }).value;
+            ? `${copy.range.until({ from: fmt.month(from), to: fmt.month(to) })} ${yearOf(to)}`
+            : copy.range.until({ from: monthYear(from), to: monthYear(to) });
     };
     const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
     const measureValue = (measure: Measure, value: number) =>
@@ -72,11 +72,11 @@ export function reportWords({ copy, fmt, locale }: WordsInput) {
         rangeName,
         rowsBy: (definition: Pick<Arrangement, "columns" | "rows">) =>
             definition.columns === "none"
-                ? copy.dimensions[definition.rows].value
+                ? copy.dimensions[definition.rows]
                 : copy.rowsBy({
-                      columns: copy.groupings[definition.columns].name.value.toLocaleLowerCase(),
-                      rows: copy.dimensions[definition.rows].value,
-                  }).value,
+                      columns: copy.groupings[definition.columns].name.toLocaleLowerCase(),
+                      rows: copy.dimensions[definition.rows],
+                  }),
     };
 }
 

@@ -1,0 +1,44 @@
+---
+import { LANGUAGES, pageUrl } from "@outlayr/shared/i18n";
+
+import { CountryPage, marketFor } from "@/components/countries/country-page";
+import Base from "@/layouts/base.astro";
+import { answerPage, pageLinks } from "@/lib/answers";
+import { loadRates } from "@/lib/get-rates";
+import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { faqPage, ldJson, pageMeta } from "@/lib/seo";
+
+interface Props {
+    slug: string;
+}
+
+const { slug } = Astro.props;
+const { locale } = useLocale();
+const { hub } = useIntlayer("countries");
+const page = await answerPage("countries", slug, locale);
+const market = marketFor(slug);
+if (!market) {
+    throw new Error(`No country market for ${slug}`);
+}
+const rates = market.rates ? await loadRates(market.rates.slug) : null;
+const cards = await pageLinks(page.links, locale);
+const url = pageUrl(`/countries/${slug}`, locale);
+---
+
+<Base
+    meta={pageMeta(page.meta.title, page.meta.description, { country: market.cast, kind: "country", locale })}
+    scripts={[
+        ldJson({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+                { "@type": "ListItem", item: pageUrl("/", locale), name: "Outlayr", position: 1 },
+                { "@type": "ListItem", item: pageUrl("/countries", locale), name: hub.name, position: 2 },
+                { "@type": "ListItem", item: url, name: page.country, position: 3 },
+            ],
+        }),
+        ldJson(faqPage(page.faq, LANGUAGES[locale].lang)),
+    ]}
+>
+    <CountryPage cards={cards} page={page} rates={rates} />
+</Base>

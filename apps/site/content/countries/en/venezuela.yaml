@@ -1,0 +1,67 @@
+title: Track expenses in Venezuela, in dollars and bolívares
+lead: Outlayr is the open source expense tracker for Venezuela that keeps dollars, bolívares, and Cashea installments in one place, without connecting your bank. Log each purchase in the currency you paid, pick the BCV rate or type the one you got, and read every total in your main currency.
+meta:
+    description: Track spending in Venezuela in dollars and bolívares. Use the BCV rate or your own and keep Cashea installments. Free to start.
+    title: "Expense Tracker for Venezuela: Dollars and Bolívares · Outlayr"
+country: Venezuela
+facts:
+    - label: Currencies
+      text: Dollars, bolívares, and euros side by side, 165 in all
+    - label: Bolívar rates
+      text: USD (BCV), EUR (BCV), or My rate
+    - label: Installments
+      text: Cashea and other buy now, pay later apps, with a reminder the day before each one
+    - label: Bank link
+      text: None with Venezuelan banks. You log each purchase yourself
+    - label: Account
+      text: Not needed to log and budget
+    - label: Price
+      text: Free to start, open source, on iPhone and Android
+faq:
+    - answer: Outlayr is an open source app for iPhone and Android that logs each purchase in the currency you paid, dollars or bolívares, and adds everything up in your main currency. You fill it in with a sentence, your voice, or a receipt, and it is free to start.
+      question: Which app tracks expenses in dollars and bolívares?
+    - answer: Yes. For a purchase in bolívares you can pick USD (BCV) or EUR (BCV), the rates the Banco Central de Venezuela publishes, which Outlayr gets through Cotizave. The BCV publishes one rate per business day.
+      question: Does Outlayr use the BCV rate?
+    - answer: Yes. Choose My rate and type the rate you actually got. You can also tap the dollar amount and type what you paid in dollars, and Outlayr works out the rate from the two amounts. The rate stays with the entry, so what you already logged does not change when the rate moves.
+      question: What if I paid at a different rate?
+    - answer: "Yes. Outlayr tracks purchases in installments from apps such as Cashea: the upfront payment, each installment, and any late fees, with a reminder the day before each one is due. Outlayr is not affiliated with Cashea, and paying still happens in the Cashea app."
+      question: Can I track my Cashea installments?
+    - answer: No. Outlayr doesn't connect to Venezuelan banks, and it works without an account. Voice entry, receipt scans, and merchant suggestions need one or Pro, and sync across devices needs both.
+      question: Do I need to link my bank or sign up?
+    - answer: Typing an entry works with no signal, because entries save on your phone first. Voice entry and receipt scanning need a connection. If there is no rate yet for the day of an entry, Outlayr says so, and the entry counts in dollars once it has one.
+      question: Does it work without internet?
+    - answer: Yes. Logging in any currency, budgets, goals, insights, and subscriptions are free. The free plan holds accounts in 2 currencies, and Outlayr Pro allows any number.
+      question: Is it free?
+links:
+    - /tools/dolar-bcv-hoy
+    - /guides/how-to-pay-cashea
+    - /guides/best-expense-tracker-apps-latin-america
+    - /guides/multi-currency-expense-tracker
+sections:
+    - body:
+          - Log each purchase in the currency you paid. A dollar card, a bolívar bank account, and cash each keep their own balance, and every total, budget, and chart reads in your main currency, which can be the dollar.
+          - Changing dollars into bolívares between your own accounts is a transfer, not spending.
+      id: two-currencies
+      title: Dollars and bolívares in one ledger
+    - body:
+          - For a purchase in bolívares, Outlayr offers USD (BCV) and EUR (BCV), both from the rates the Banco Central de Venezuela publishes. The rate is the one from the day of the purchase, and it stays with the entry.
+          - If a shop priced something in dollars and charged you in bolívares, log the bolívar amount, tap the dollar amount, and type the dollar price. The rate comes out of the two. To see today's BCV rate and convert an amount, use the BCV dollar calculator.
+      id: rates
+      title: The BCV rate, or the one you got
+    - body:
+          - Log a Pago Móvil payment in the bolívar account it came from, cash in its own account, and the dollar card in its own. Each keeps its own balance.
+      id: payments
+      title: Pago Móvil, cash, and cards
+    - body:
+          - Buying in installments adds a payment every 14 days that is easy to lose track of. Outlayr keeps the upfront payment, each installment, and any late fee next to the rest of your spending, with a reminder the day before each one is due.
+          - For an order already in progress, take a screenshot of its payment plan and Outlayr fills in each payment and what is already paid. The free plan holds 2 installment apps.
+      id: installments
+      title: Installments, like Cashea
+    - body:
+          - Outlayr doesn't connect to Venezuelan banks, so nothing is pulled from your account. Your ledger is stored on your phone, and without an account or Pro your entries, amounts, and notes never leave it.
+      id: privacy
+      title: No bank link, no sign-up
+summary:
+    currencies: Dollars and bolívares
+    installments: Cashea
+    rates: BCV or your own

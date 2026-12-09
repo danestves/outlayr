@@ -1,0 +1,58 @@
+title: Track expenses in Argentina, in pesos and dollars
+lead: Outlayr is an expense tracker for Argentina that keeps pesos and dollars in one place. Log each purchase in the currency you paid, use the rate you actually got, and read every total in your main currency.
+meta:
+    description: Track spending in Argentina in pesos and dollars. Use the blue, MEP or card rate and keep card installments. Free to start.
+    title: "Expense Tracker for Argentina: Pesos and Dollars · Outlayr"
+country: Argentina
+facts:
+    - label: Currencies
+      text: Pesos and dollars side by side, 165 in all
+    - label: Rates
+      text: The day's rate, or My rate for blue, MEP, or card
+    - label: Installments
+      text: Credit card installments, with a reminder the day before each one
+    - label: Accounts
+      text: Galicia, Ualá, Mercado Pago, and cash, each with its own balance
+    - label: Bank link
+      text: None with Argentine banks. You log each purchase yourself
+    - label: Price
+      text: Free to start, open source, on iPhone and Android
+faq:
+    - answer: Outlayr is an open source app for iPhone and Android that logs each purchase in the currency you paid, pesos or dollars, and adds everything up in your main currency. You fill it in with a sentence, your voice, or a receipt, and it is free to start.
+      question: Which app tracks expenses in pesos and dollars?
+    - answer: Yes. Choose My rate and type the rate you actually got, blue, MEP, or the card rate. You can also type what you paid in both currencies, and Outlayr works out the rate from the two amounts. The rate stays with the entry, so what you already logged does not change when the dollar moves.
+      question: Can I use the blue or MEP dollar?
+    - answer: Yes. Log the purchase on the card, pick the number of installments, and Outlayr lays out each payment next to the rest of your spending, with a reminder the day before each one is due.
+      question: Can I track credit card installments?
+    - answer: No. Outlayr doesn't connect to Argentine banks, and it works without an account. Voice entry, receipt scans, and merchant suggestions need one or Pro, and sync across devices needs both.
+      question: Do I need to link my bank or sign up?
+    - answer: Yes. Logging in any currency, budgets, goals, insights, and subscriptions are free. The free plan holds accounts in 2 currencies, and Outlayr Pro allows any number.
+      question: Is it free?
+links:
+    - /tools/dolar-hoy-argentina
+    - /tools/installment-calculator
+    - /guides/multi-currency-expense-tracker
+    - /guides/best-expense-tracker-apps-latin-america
+sections:
+    - body:
+          - Log each purchase in the currency you paid. Your peso account, your dollar savings, and cash each keep their own balance, and every total, budget, and chart reads in your main currency, pesos or dollars.
+          - Buying dollars with your own pesos is a transfer between your accounts, not spending.
+      id: two-currencies
+      title: Pesos and dollars in one ledger
+    - body:
+          - Outlayr fills in the day's rate, and when you got another one, blue, MEP, or the card rate, choose My rate and type it. The rate stays with the entry, so last month's totals stay put when the dollar jumps.
+          - To see today's dollar rates and convert an amount, use the dollar today calculator.
+      id: rates
+      title: Blue, MEP, or the rate you got
+    - body:
+          - A purchase in installments on your card turns into a payment every month. Outlayr keeps each one on its date, next to the rest of your spending, with a reminder the day before each one is due.
+      id: installments
+      title: Card installments
+    - body:
+          - Outlayr doesn't connect to Argentine banks, so nothing is pulled from your account. Your ledger is stored on your phone, and without an account or Pro your entries, amounts, and notes never leave it.
+      id: privacy
+      title: No bank link, no sign-up
+summary:
+    currencies: Pesos and dollars
+    installments: Card installments
+    rates: Blue, MEP, or your own

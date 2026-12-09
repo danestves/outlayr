@@ -1,0 +1,19 @@
+costFaq.answer: O controle de gastos é grátis, com orçamentos, metas, assinaturas e widgets. O Plano grátis inclui 30 notificações de pagamento, notas de voz e recibos por mês, 4 contas e pessoas, 2 orçamentos por categoria e contas em 2 moedas. O Outlayr Pro amplia esses limites e adiciona sincronização. Nos Estados Unidos, custa US$ 4,99 por mês, US$ 29,99 por ano. O Pro + Banking custa US$ 9,99 por mês ou US$ 59,99 por ano nos EUA, e CAD 11,99 por mês ou CAD 69,99 por ano no Canadá. Sua loja de apps mostra o preço do seu país.
+csvIntoOutlayr: Importe em Ajustes, em Importar dados, como arquivo CSV. O Outlayr precisa de uma coluna de data, uma de valor e uma de categoria ou descrição, separadas por vírgulas, então salve antes como CSV com vírgulas um arquivo que use ponto e vírgula ou tabulação. Ele encontra a categoria por um cabeçalho que diga Category.
+dayRate: Quer cada compra convertida pela cotação do dia dela
+fintonicRows.1.outlayr: Grátis. O Pro custa US$ 4,99 por mês, US$ 29,99 por ano nos EUA. O Pro + Banking custa US$ 9,99 por mês ou US$ 59,99 por ano nos EUA, e CAD 11,99 por mês ou CAD 69,99 por ano no Canadá. Os preços variam por país
+fintonicRows.2.outlayr: Uma frase, voz, escaneamento de recibo, importação de CSV
+fintonicRows.3.outlayr: Gastos do dia a dia, orçamentos e metas de economia
+fintonicRows.5.outlayr: iPhone e Android, mais a web com o Pro
+needWeb: Quer um app web no plano grátis
+outlayr.budgets: Um limite por categoria ou por mês, com aonde seu ritmo leva
+outlayr.currencies: 165, convertidas pela cotação do dia
+outlayrFacts.6.text: 4 contas e pessoas, 2 orçamentos por categoria mais um para o mês, 30 notificações de pagamento, notas de voz e recibos por mês e contas em 2 moedas
+outlayrLead: O Outlayr é um app de código aberto para controlar gastos que você preenche por frase, voz ou recibo, grátis para começar.
+outlayrSubscriptions: São lançadas sozinhas no dia, com custo mensal e um lembrete antes de cada cobrança
+outsideUs: Mora fora dos Estados Unidos
+rateFaq.answer: A cotação do dia de cada compra, então lançamentos que você já fez não mudam quando a cotação muda. Você também pode digitar a cotação que realmente conseguiu.
+rivals.monefy: O Monefy é um app de controle de gastos para iPhone e Android que registra uma compra em dois toques, grátis no básico, com uma versão paga opcional.
+sayOrScan: Prefere falar ou escanear uma compra a preencher um formulário
+signLost: Os valores entram positivos, então adicione uma coluna Type com Expense ou Income se seu arquivo misturar os dois.
+syncAccounts: Quer contas vinculadas sincronizando sozinhas

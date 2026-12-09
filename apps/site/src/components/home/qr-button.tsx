@@ -1,7 +1,5 @@
-import { useIntlayer } from "react-intlayer";
-
-import { showGetApp, warmGetApp } from "@/components/get-app";
 import { DownloadQr } from "@/components/qr-code";
+import { useIntlayer } from "@/lib/intlayer";
 
 export function QrButton({ placement }: { placement: string }) {
     const { getApp } = useIntlayer("site");
@@ -10,9 +8,9 @@ export function QrButton({ placement }: { placement: string }) {
             aria-haspopup="dialog"
             className="ld-qr"
             data-fields
-            onClick={() => showGetApp(placement)}
-            onFocus={warmGetApp}
-            onPointerEnter={warmGetApp}
+            data-opens="get-app"
+            data-placement={placement}
+            data-track="get_app_qr_opened"
             type="button"
         >
             <span className="ld-qr-tile">

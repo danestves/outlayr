@@ -1,0 +1,45 @@
+---
+import { Chart } from "@/components/report/chart";
+import { SharedReportOff, SharedReportPage, useSharedReading } from "@/components/report/page";
+import Base from "@/layouts/base.astro";
+import { useIntlayer } from "@/lib/intlayer";
+import { chartOf } from "@/lib/report/chart";
+import { reportOf } from "@/lib/report/model";
+import { pageMeta } from "@/lib/seo";
+import { getSharedReport } from "@/lib/shared-report";
+
+export const prerender = false;
+
+const NO_INDEX = { content: "noindex", name: "robots" };
+
+const { notFound } = useIntlayer("site");
+const { meta } = useIntlayer("shared-report");
+const shared = await getSharedReport(Astro.params.slug ?? "");
+if (shared === null) {
+    Astro.response.status = 404;
+}
+// No card in the meta: its URL would keep the report's name public for a year after sharing stops.
+const view = shared && {
+    ...reportOf(shared.report),
+    shared: shared.report,
+    updatedAt: shared.updatedAt,
+    words: useSharedReading(shared.report),
+};
+---
+
+{
+    view ? (
+        <Base
+            chrome={false}
+            meta={[...pageMeta(meta.title({ name: view.shared.name }), meta.description), NO_INDEX]}
+        >
+            <SharedReportPage {...view}>
+                <Chart chart={chartOf(view)} client:load />
+            </SharedReportPage>
+        </Base>
+    ) : (
+        <Base chrome={false} found={false} meta={[{ title: `${notFound.meta} · Outlayr` }, NO_INDEX]}>
+            <SharedReportOff />
+        </Base>
+    )
+}

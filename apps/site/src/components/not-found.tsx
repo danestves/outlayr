@@ -1,4 +1,4 @@
-import { useIntlayer } from "react-intlayer";
+import { useIntlayer } from "@/lib/intlayer";
 
 import { Icon } from "./icon";
 import { LocalizedLink } from "./localized-link";

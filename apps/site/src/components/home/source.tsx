@@ -1,9 +1,8 @@
 import "./pricing.css";
 import { LANGUAGES } from "@outlayr/shared/i18n";
-import { useLoaderData } from "@tanstack/react-router";
-import { useIntlayer, useLocale } from "react-intlayer";
 
 import { LocalizedLink } from "@/components/localized-link";
+import { useIntlayer, useLocale } from "@/lib/intlayer";
 import { LICENSE, SOURCE_URL } from "@/lib/site";
 
 import { tokenize } from "./code-tokens";
@@ -43,11 +42,10 @@ const lines = consentLines
     )
     .filter(({ text }) => !LINT_DIRECTIVE.test(text));
 
-export function Source() {
+export function Source({ merged }: { merged: number | null | undefined }) {
     const { source } = useIntlayer("horizon");
     const { source: copy } = useIntlayer("landingPricing");
     const { locale } = useLocale();
-    const merged = useLoaderData({ from: "/{-$locale}/" }).stats?.mergedPrs;
     return (
         <section aria-labelledby="source-title" className="ld-sec ld-source-sec" id="code">
             <div className="ld-wrap ld-source" data-reveal="group">
@@ -71,7 +69,7 @@ export function Source() {
                             <div>
                                 <dt>{source.merged}</dt>
                                 <dd>
-                                    {source.mergedCount.value.replace(
+                                    {source.mergedCount.replace(
                                         COUNT,
                                         new Intl.NumberFormat(LANGUAGES[locale].lang).format(merged)
                                     )}

@@ -1,0 +1,67 @@
+title: O Outlayr como alternativa ao Goodbudget
+lead: "{{outlayrLead}} O Goodbudget é um app de orçamento por envelopes para web, Android e iPhone, com Plano grátis e sincronização de bancos dos EUA no Premium."
+meta:
+    description: "Outlayr vs Goodbudget: envelopes ou limites com ritmo, moedas, planos grátis e preço. Conferido no site dele, outubro de 2026."
+    title: "Alternativa ao Goodbudget: Outlayr vs Goodbudget"
+bestFor:
+    outlayr: Mais de uma moeda, com todo o histórico no Plano grátis
+    rival: Orçamento por envelopes na web e nos dois celulares
+faq:
+    - answer: Sim, se você gasta em mais de uma moeda, quer todo o histórico no Plano grátis ou prefere falar ou escanear uma compra a preencher um formulário. O Goodbudget combina mais se você orça com envelopes, precisa de um app web no Plano grátis ou quer a sincronização de contas bancárias dos EUA no Premium.
+      question: O Outlayr é uma boa alternativa ao Goodbudget?
+    - answer: Com esse nome, não. Você define um limite por categoria, ou um para o mês, para um dia, uma semana, um mês ou um ano. Ative a opção de levar o saldo adiante e o que você não gastar é somado ao período seguinte, parecido com o dinheiro que sobra em um envelope, e o que você gastar a mais sai do próximo.
+      question: O Outlayr tem envelopes?
+    - answer: Sim. Cada compra mantém sua moeda, entre 165, e os totais são convertidos para sua moeda principal pela cotação do dia de cada compra. O Goodbudget não mostra símbolos de moeda no app nem na web.
+      question: O Outlayr mostra moedas?
+    - answer: "{{costFaq.answer}}"
+      question: Quanto custa o Outlayr?
+fit:
+    outlayr:
+        - Gasta em mais de uma moeda
+        - Quer todo o histórico no Plano grátis
+        - "{{sayOrScan}}"
+    rival:
+        - Orça com envelopes
+        - "{{needWeb}}"
+        - Quer contas bancárias dos EUA sincronizando sozinhas
+moving:
+    - label: Exportação
+      text: Não conferimos como o Goodbudget exporta seu histórico, então não há passos de exportação aqui. Se você tem suas transações do Goodbudget em CSV, as linhas abaixo dizem o que o Outlayr faz com ele.
+    - label: O arquivo
+      source: https://goodbudget.com/help/budgeting-with-goodbudget/5/
+      text: O Goodbudget não mostra símbolos de moeda, então adicione uma coluna Currency com códigos como USD ou MXN se você controla mais de uma moeda. Linhas sem moeda entram na sua moeda principal.
+    - label: Para o Outlayr
+      text: "{{csvIntoOutlayr}} Se os nomes dos envelopes estiverem sob outro cabeçalho, renomeie-o para Category. {{signLost}}"
+    - label: O que não passa
+      text: Contas e valores dos envelopes. Defina seus limites de novo em Saldos, em Categorias, e ative a opção de levar o saldo adiante para guardar o que você não gastar.
+related:
+    - /guides/best-budget-apps
+    - /guides/ynab-alternatives
+    - /guides/budget-planner
+rival: Goodbudget
+rows:
+    - label: Preço
+      outlayr: "{{fintonicRows.1.outlayr}}"
+      rival: Plano grátis. O Premium custa US$ 10 por mês ou US$ 80 por ano
+    - label: Plano grátis
+      outlayr: "{{outlayrFacts.6.text}}"
+      rival: 10 envelopes mais 10 envelopes anuais ou de metas, 1 conta, 2 dispositivos e 1 ano de histórico
+    - label: Orçamentos
+      outlayr: "{{outlayr.budgets}}"
+      rival: Envelopes
+    - label: Como você registra
+      outlayr: "{{fintonicRows.2.outlayr}}"
+      rival: À mão, ou arquivos QFX, OFX e CSV. Sincronização de bancos dos EUA no Premium
+    - label: Moedas
+      outlayr: "{{outlayr.currencies}}"
+      rival: Nenhum símbolo de moeda
+    - label: Funciona em
+      outlayr: "{{fintonicRows.5.outlayr}}"
+      rival: Web, Android, iPhone
+    - label: Licença
+      outlayr: Código aberto, GPL-3.0
+      rival: Sem licença de código aberto declarada
+site: goodbudget.com
+source: https://goodbudget.com/help/billing/subscribe-to-goodbudget/
+summary: O Goodbudget é um app de orçamento por envelopes para web, Android e iPhone, com Plano grátis e sincronização de bancos dos EUA no Premium.
+verdict: Goodbudget se você orça com envelopes ou quer um app web no Plano grátis; Outlayr se gasta em mais de uma moeda, quer todo o histórico grátis ou prefere falar ou escanear uma compra.

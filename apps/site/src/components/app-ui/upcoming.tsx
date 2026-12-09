@@ -4,7 +4,8 @@ import { startOfDay } from "@outlayr/money/calendar";
 import { RECURRING_TYPE } from "@outlayr/money/recurrence";
 import { monthlySubscriptionCost } from "@outlayr/money/subscription-cost";
 import type { Locale } from "@outlayr/shared/i18n";
-import { getIntlayer } from "intlayer";
+
+import { copyFor } from "@/lib/intlayer";
 
 import { daysBetween } from "../../../../native/src/domain/local-day";
 import { groupByMonth } from "../../../../native/src/domain/upcoming";
@@ -101,7 +102,7 @@ function featuredCharge(ledger: Ledger, now: Date): UpcomingCharge {
     return charge;
 }
 
-const labels = (locale: Locale) => getIntlayer("appUi", locale).labels;
+const labels = (locale: Locale) => copyFor("appUi", locale).labels;
 
 function entryText(charge: UpcomingCharge, now: Date, locale: Locale, t: AppT) {
     return `${charge.row.note}, ${chargeAmount(charge, locale)}, ${upcomingLabel(charge, now, locale, t)}`;

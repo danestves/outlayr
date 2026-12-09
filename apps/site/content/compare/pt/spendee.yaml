@@ -1,0 +1,58 @@
+title: O Outlayr como alternativa ao Spendee
+lead: "{{outlayrLead}} O Spendee é um app de orçamento com carteiras de dinheiro em várias moedas e sincronização bancária no plano Premium."
+meta:
+    description: O Spendee é um app de orçamento com banco no Premium. O Outlayr é uma alternativa de código aberto com a cotação do dia.
+    title: "Alternativa ao Spendee: Outlayr vs Spendee"
+bestFor:
+    outlayr: Falar ou escanear uma compra, pela cotação do dia dela
+    rival: Carteiras de dinheiro em várias moedas, com sincronização bancária no Premium
+faq:
+    - answer: Sim, se você prefere falar ou escanear uma compra a preencher um formulário, quer cada compra convertida pela cotação do dia dela ou quer dois orçamentos no Plano grátis. O Spendee combina mais se você quer sincronização bancária.
+      question: O Outlayr é uma boa alternativa ao Spendee?
+    - answer: "{{rateFaq.answer}}"
+      question: Qual cotação o Outlayr usa?
+    - answer: "{{costFaq.answer}}"
+      question: Quanto custa o Outlayr?
+fit:
+    outlayr:
+        - "{{sayOrScan}}"
+        - "{{dayRate}}"
+        - Quer dois orçamentos no Plano grátis
+    rival:
+        - "{{syncAccounts}}"
+moving:
+    - label: Exportação
+      source: https://help.spendee.com/article/137-export-transactions
+      text: No app de celular, abra More, depois Export, escolha as carteiras e o período e selecione CSV. A exportação ainda não existe no app web do Spendee.
+    - label: O arquivo
+      source: https://help.spendee.com/article/137-export-transactions
+      text: CSV ou XLS. O plano grátis exporta os últimos 365 dias; o Plus e o Premium não têm limite de data.
+    - label: Para o Outlayr
+      text: Escolha CSV, já que o Outlayr não lê arquivos XLS, e importe em Ajustes, em Importar dados, como arquivo CSV. O Spendee não lista as colunas, então confira se o Outlayr escolheu a data, o valor e a categoria antes de importar.
+    - label: O que não passa
+      text: Rótulos, carteiras e orçamentos e, no plano grátis do Spendee, tudo o que tiver mais de um ano.
+related:
+    - /guides/best-expense-tracker-apps
+    - /compare/money-lover
+    - /compare/monefy
+rival: Spendee
+rows:
+    - label: Preço
+      outlayr: "{{fintonicRows.1.outlayr}}"
+      rival: Plano básico grátis com 1 carteira e 1 orçamento. Plus a US$ 1,99 por mês ou US$ 14,99 por ano, Premium a US$ 5,99 por mês ou US$ 35,99 por ano, após 7 dias de teste. Os preços variam por país
+    - label: Como você registra
+      outlayr: "{{fintonicRows.2.outlayr}}"
+      rival: Carteiras de dinheiro à mão. Sincronização bancária no Premium
+    - label: Moedas
+      outlayr: "{{outlayr.currencies}}"
+      rival: Várias moedas
+    - label: Funciona em
+      outlayr: "{{fintonicRows.5.outlayr}}"
+      rival: iPhone, Android e web. Orçamentos na web a caminho
+    - label: Licença
+      outlayr: Código aberto, GPL-3.0
+      rival: Código fechado
+site: spendee.com
+source: https://www.spendee.com/pricing
+summary: O Spendee é um app de orçamento com carteiras de dinheiro em várias moedas e sincronização bancária no plano Premium.
+verdict: Spendee se você quer carteiras de dinheiro em várias moedas e sincronização bancária no Premium; Outlayr se prefere falar ou escanear uma compra, quer cada compra pela cotação do dia dela ou dois orçamentos no Plano grátis.

@@ -1,12 +1,11 @@
-import { useIntlayer } from "react-intlayer";
-
 import { AppScreen } from "@/components/app-ui/canvas";
 import { TabBar } from "@/components/app-ui/chrome";
 import { COUNTRY_CASTS } from "@/components/app-ui/country-casts";
 import { formatAmount } from "@/components/app-ui/money";
 import { CategoryIconTile } from "@/components/app-ui/tile";
+import { useIntlayer } from "@/lib/intlayer";
 
-import { FlDayHeader, FlLogRow, Header, ScreenStage, useScreenMoney, useScreenPlay, vars } from "./kit";
+import { FlDayHeader, FlLogRow, Header, ScreenStage, useScreenMoney, vars } from "./kit";
 import type { ScreenProps } from "./kit";
 
 const BANK_COUNTRIES = new Set(["US", "CA"]);
@@ -51,7 +50,7 @@ function Yesterday({
     ];
     return (
         <>
-            <FlDayHeader label={copy.common.yesterday.value} total="" />
+            <FlDayHeader label={copy.common.yesterday} total="" />
             {rows.map((row) => (
                 <FlLogRow
                     amount={amount(row.usd)}
@@ -71,7 +70,6 @@ export function BankScreen({ locale, theme }: ScreenProps) {
     const copy = useIntlayer("landing-feature-screens");
     const side = useBankSide();
     const { bank, merchants } = side;
-    const { play, ref } = useScreenPlay();
     const food = merchants.delivery ?? merchants.grocery;
     const rows = [
         { amount: -18.4, brand: merchants.ride ?? merchants.grocery, icon: "Bus01", time: "08:12" },
@@ -79,9 +77,9 @@ export function BankScreen({ locale, theme }: ScreenProps) {
     ];
 
     return (
-        <AppScreen fit label={copy.bank.description.value} locale={locale} theme={theme}>
-            <ScreenStage play={play} stageRef={ref}>
-                <Header title={copy.bank.log.value} />
+        <AppScreen fit label={copy.bank.description} locale={locale} theme={theme}>
+            <ScreenStage>
+                <Header title={copy.bank.log} />
 
                 <div className="ld-fs-strip" style={{ top: 118 }}>
                     <Tile logo={bank.logo} size={22} />
@@ -96,7 +94,7 @@ export function BankScreen({ locale, theme }: ScreenProps) {
                 </div>
 
                 <div className="ld-fs-list" style={{ top: 170 }}>
-                    <FlDayHeader label={copy.common.today.value} total="" />
+                    <FlDayHeader label={copy.common.today} total="" />
 
                     <div className="ld-fs-drop" style={vars({ "--at": "0.6s" })}>
                         <div className="ld-fs-stack">
@@ -107,7 +105,7 @@ export function BankScreen({ locale, theme }: ScreenProps) {
                                     icon="Restaurant01"
                                     logo={food.logo}
                                     name={food.name}
-                                    tag={copy.bank.pending.value}
+                                    tag={copy.bank.pending}
                                     time="20:41"
                                 />
                             </div>
@@ -118,7 +116,7 @@ export function BankScreen({ locale, theme }: ScreenProps) {
                                     icon="Restaurant01"
                                     logo={food.logo}
                                     name={food.name}
-                                    tag={copy.bank.posted.value}
+                                    tag={copy.bank.posted}
                                     time="20:41"
                                 />
                             </div>
@@ -139,7 +137,7 @@ export function BankScreen({ locale, theme }: ScreenProps) {
                                         icon={row.icon}
                                         logo={row.brand.logo}
                                         name={row.brand.name}
-                                        tag={copy.common.review.value}
+                                        tag={copy.common.review}
                                         time={row.time}
                                     />
                                 </div>

@@ -1,4 +1,4 @@
-import { getIntlayer } from "intlayer";
+import { copyFor } from "@/lib/intlayer";
 
 import { AppFragment, useLedger, useReplica } from "./canvas";
 import type { CanvasProps } from "./canvas";
@@ -80,7 +80,7 @@ export function ledgerWidgetLabel(
     family: LedgerFamily,
     locale: CanvasProps["locale"]
 ): string {
-    return interpolate(getIntlayer("appUi", locale).labels.ledgerWidget, {
+    return interpolate(copyFor("appUi", locale).labels.ledgerWidget, {
         entries: widget.entries
             .slice(0, ROW_LIMIT[family])
             .map((entry) => `${entry.note} ${signed(entry)}`)

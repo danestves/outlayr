@@ -1,6 +1,3 @@
-import { createServerFn } from "@tanstack/react-start";
-
-import { hasKey } from "./has-key";
 import { RATE_MARKETS, decodeQuotes, parseRates } from "./rates";
 import type { Rate, RateSlug } from "./rates";
 
@@ -50,12 +47,3 @@ export function loadRates(slug: RateSlug): Promise<Rate[] | null> {
     });
     return entry.rates;
 }
-
-export const getRates = createServerFn({ method: "GET" })
-    .validator((slug: string) => {
-        if (!hasKey(RATE_MARKETS, slug)) {
-            throw new Error("Unknown rate market");
-        }
-        return slug;
-    })
-    .handler(({ data }) => loadRates(data));

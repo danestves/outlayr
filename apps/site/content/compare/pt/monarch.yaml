@@ -1,0 +1,59 @@
+title: O Outlayr como alternativa ao Monarch
+lead: "{{outlayrLead}} O Monarch é um painel financeiro pago que sincroniza contas vinculadas nos Estados Unidos e no Canadá."
+meta:
+    description: O Monarch é um painel financeiro pago que sincroniza contas nos EUA e no Canadá. O Outlayr é de código aberto, em 175 países.
+    title: "Alternativa ao Monarch Money: Outlayr vs Monarch"
+bestFor:
+    outlayr: Não vincular um banco ou gastar em mais de uma moeda
+    rival: Contas vinculadas nos EUA ou no Canadá
+faq:
+    - answer: Sim, se você quer começar grátis, mora fora dos Estados Unidos e do Canadá ou gasta em mais de uma moeda. O Monarch combina mais se você quer contas vinculadas sincronizando sozinhas ou acompanhar investimentos junto com os gastos.
+      question: O Outlayr é uma boa alternativa ao Monarch?
+    - answer: Sim. O Outlayr está disponível em 175 países e regiões, em inglês, espanhol, português, francês e alemão. O Monarch está disponível nos Estados Unidos e no Canadá.
+      question: O Outlayr está disponível fora dos Estados Unidos e do Canadá?
+    - answer: "{{costFaq.answer}}"
+      question: Quanto custa o Outlayr?
+fit:
+    outlayr:
+        - Quer começar grátis
+        - "{{outsideUs}} e do Canadá"
+        - Gasta em mais de uma moeda
+    rival:
+        - "{{syncAccounts}}"
+        - Acompanha investimentos junto com os gastos
+moving:
+    - label: Exportação
+      source: https://help.monarch.com/hc/en-us/articles/15526600975764-Downloading-Transaction-or-Account-History
+      text: Na web, abra Settings, depois Data, e escolha Download Transactions. Para uma conta só, abra-a, clique em Edit e depois em Download transactions.
+    - label: O arquivo
+      source: https://help.monarch.com/hc/en-us/articles/15526600975764-Downloading-Transaction-or-Account-History
+      text: Um CSV. O Monarch sugere 5.000 transações ou menos por download, divididas por período, e seu histórico continua disponível para download depois que a assinatura ou o teste termina.
+    - label: Para o Outlayr
+      text: Importe em Ajustes, em Importar dados, como arquivo CSV. Data, estabelecimento, categoria e valor passam para o Outlayr. Se os valores tiverem sinal de menos, o Outlayr o ignora e lê todos como positivos, então reembolsos e receitas entram como gastos, a menos que a categoria deles seja de receita no Outlayr.
+    - label: O que não passa
+      text: Contas, tags, histórico de saldo e orçamentos.
+related:
+    - /guides/best-subscription-tracker-apps
+    - /compare/copilot
+    - /guides/mint-alternative
+rival: Monarch
+rows:
+    - label: Preço
+      outlayr: "{{fintonicRows.1.outlayr}}"
+      rival: US$ 14,99 por mês ou US$ 99,99 por ano, após 7 dias de teste. O Plus custa US$ 199,99 por ano
+    - label: Como você registra
+      outlayr: "{{fintonicRows.2.outlayr}}"
+      rival: Sincronizado das contas vinculadas
+    - label: Acompanha
+      outlayr: "{{fintonicRows.3.outlayr}}"
+      rival: Orçamentos, patrimônio líquido e investimentos nas contas vinculadas
+    - label: Funciona em
+      outlayr: "{{fintonicRows.5.outlayr}}"
+      rival: iPhone, iPad, Android, web
+    - label: Licença
+      outlayr: Código aberto, GPL-3.0
+      rival: Código fechado
+site: monarch.com
+source: https://www.monarch.com/pricing
+summary: O Monarch é um painel financeiro pago que sincroniza contas vinculadas nos Estados Unidos e no Canadá.
+verdict: Monarch se você mora nos EUA ou no Canadá e quer contas vinculadas; Outlayr se prefere não vincular um banco ou gasta em mais de uma moeda.

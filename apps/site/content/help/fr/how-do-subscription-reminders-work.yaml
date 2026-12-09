@@ -1,0 +1,22 @@
+title: Comment fonctionnent les rappels d'abonnement ?
+lead: Chaque abonnement peut vous rappeler le jour du prélèvement, ou 1, 2 ou 3 jours ou une semaine avant, à l'heure que vous choisissez pour les rappels. Le prélèvement s'enregistre ensuite tout seul le jour venu.
+meta:
+    description: "Comment fonctionnent les rappels d'abonnement dans Outlayr : quand ils arrivent, comment en régler un par abonnement et comment les prélèvements s'enregistrent seuls."
+    title: Comment fonctionnent les rappels d'abonnement dans Outlayr ?
+faq:
+    - answer: Non. Les abonnements et leurs rappels font partie de la formule gratuite.
+      question: Les rappels nécessitent-ils Pro ?
+    - answer: Outlayr enregistre le prélèvement le jour venu quand vous ouvrez l'app, l'abonnement compte donc dans votre budget sans le retaper.
+      question: Que se passe-t-il le jour du prélèvement ?
+related:
+    - /guides/subscription-tracker
+    - /guides/best-subscription-tracker-apps
+    - /tools/subscription-cost-calculator
+steps:
+    - id: iphone-android
+      items:
+          - "Touchez + et saisissez l'abonnement comme une dépense, puis touchez répéter dans la phrase et choisissez la fréquence : quotidien, hebdomadaire, mensuel ou annuel."
+          - Sous Me le rappeler, choisissez le jour même, 1, 2 ou 3 jours avant, ou 1 semaine avant.
+          - Touchez Ajouter l'abonnement.
+          - Pour tout activer ou désactiver, ouvrez Réglages › Notifications › Prélèvements d'abonnements › Me prévenir avant un prélèvement. Le rappel arrive à l'heure de votre rappel quotidien.
+      title: Sur iPhone et Android

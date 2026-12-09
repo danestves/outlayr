@@ -1,9 +1,8 @@
-import { useIntlayer } from "react-intlayer";
-
 import { AppScreen } from "@/components/app-ui/canvas";
 import { CategoryIconTile } from "@/components/app-ui/tile";
+import { useIntlayer } from "@/lib/intlayer";
 
-import { FlBack, FlCheck, FlEyebrow, FlLogRow, FlTitle, ScreenStage, useScreenMoney, useScreenPlay } from "./kit";
+import { FlBack, FlCheck, FlEyebrow, FlLogRow, FlTitle, ScreenStage, useScreenMoney } from "./kit";
 import type { ScreenProps } from "./kit";
 import { dayMonth } from "./timing";
 
@@ -24,24 +23,23 @@ function Chevron() {
 export function ImportScreen({ locale, theme }: ScreenProps) {
     const copy = useIntlayer("landing-feature-screens");
     const { cast, signed } = useScreenMoney();
-    const { play, ref } = useScreenPlay();
     const { grocery } = cast.merchants;
     const march = new Date(Date.UTC(2026, 2, 1));
     const sources = [
-        { color: "#2F6FED", icon: "Wallet01", name: "Money Manager", note: copy.import.app.value },
-        { color: "#1F9D6B", icon: "MoneyBag01", name: "Rial", note: copy.import.app.value },
-        { color: "#E08A1E", icon: "ShoppingCart01", name: "Wallet", note: copy.import.app.value },
-        { color: "#2C7BE5", icon: "Wallet01", name: "Bluecoins", note: copy.import.app.value },
-        { color: "#17150F", icon: "Laptop", name: "Notion", note: copy.import.app.value },
-        { color: "#C2371B", icon: "Laptop", name: copy.import.csv.value, note: ".csv" },
-        { color: "#8A5CF6", icon: "Laptop", name: copy.import.pdf.value, note: "PRO" },
+        { color: "#2F6FED", icon: "Wallet01", name: "Money Manager", note: copy.import.app },
+        { color: "#1F9D6B", icon: "MoneyBag01", name: "Rial", note: copy.import.app },
+        { color: "#E08A1E", icon: "ShoppingCart01", name: "Wallet", note: copy.import.app },
+        { color: "#2C7BE5", icon: "Wallet01", name: "Bluecoins", note: copy.import.app },
+        { color: "#17150F", icon: "Laptop", name: "Notion", note: copy.import.app },
+        { color: "#C2371B", icon: "Laptop", name: copy.import.csv, note: ".csv" },
+        { color: "#8A5CF6", icon: "Laptop", name: copy.import.pdf, note: "PRO" },
     ];
 
     return (
-        <AppScreen fit label={copy.import.description.value} locale={locale} theme={theme}>
-            <ScreenStage play={play} stageRef={ref}>
+        <AppScreen fit label={copy.import.description} locale={locale} theme={theme}>
+            <ScreenStage>
                 <div style={{ position: "absolute", top: 112, right: 20, left: 20 }}>
-                    <FlEyebrow>{copy.import.eyebrow.value}</FlEyebrow>
+                    <FlEyebrow>{copy.import.eyebrow}</FlEyebrow>
                     <span
                         style={{
                             marginTop: 2,
@@ -51,10 +49,10 @@ export function ImportScreen({ locale, theme }: ScreenProps) {
                             lineHeight: "25px",
                         }}
                     >
-                        {copy.import.sourceTitle.value}
+                        {copy.import.sourceTitle}
                     </span>
                     <span style={{ marginTop: 3, color: "var(--muted)", fontSize: 12, lineHeight: "17px" }}>
-                        {copy.import.choose.value}
+                        {copy.import.choose}
                     </span>
                     <div className="ld-fl-source-list">
                         {sources.map((source, index) => (
@@ -79,15 +77,15 @@ export function ImportScreen({ locale, theme }: ScreenProps) {
                 <div className="ld-fl-backdrop ld-fl-a-fade" style={{ position: "absolute" }} />
                 <div className="ld-fl-halfsheet ld-fl-a-sheet" style={{ top: 382 }}>
                     <div className="ld-fl-grabber" />
-                    <span className="ld-fl-sheet-title">{copy.import.eyebrow.value}</span>
-                    <span className="ld-fl-sheet-source">{copy.import.sheetSource.value}</span>
+                    <span className="ld-fl-sheet-title">{copy.import.eyebrow}</span>
+                    <span className="ld-fl-sheet-source">{copy.import.sheetSource}</span>
 
                     <span className="ld-fl-big-count ld-fl-a-rise">214</span>
-                    <span className="ld-fl-count-label">{copy.import.ready.value}</span>
+                    <span className="ld-fl-count-label">{copy.import.ready}</span>
 
                     <div className="ld-fl-dup-line ld-fl-a-rise">
                         <FlCheck size={14} />
-                        {copy.import.duplicates.value}
+                        {copy.import.duplicates}
                     </div>
 
                     <div style={{ marginTop: 14, borderTop: "1px solid var(--border)" }}>
@@ -104,16 +102,16 @@ export function ImportScreen({ locale, theme }: ScreenProps) {
                             color="#00714A"
                             icon="MoneyBag01"
                             income
-                            name={copy.common.salary.value}
+                            name={copy.common.salary}
                             time={dayMonth(march, locale)}
                         />
                     </div>
 
-                    <div className="ld-fl-primary ld-fl-a-fade">{copy.import.primary.value}</div>
+                    <div className="ld-fl-primary ld-fl-a-fade">{copy.import.primary}</div>
                 </div>
 
                 <FlBack />
-                <FlTitle>{copy.import.sourceTitle.value}</FlTitle>
+                <FlTitle>{copy.import.sourceTitle}</FlTitle>
             </ScreenStage>
         </AppScreen>
     );

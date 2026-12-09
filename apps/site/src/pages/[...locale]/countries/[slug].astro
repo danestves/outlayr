@@ -1,0 +1,22 @@
+---
+import { isPublished } from "@outlayr/shared/i18n";
+
+import Country from "@/components/countries/country.astro";
+import { LIVE_COUNTRIES } from "@/components/countries/country-page";
+import { answerPages, answerParams } from "@/lib/answers";
+import { useLocale } from "@/lib/intlayer";
+
+export const getStaticPaths = async () => {
+    const paths = await answerParams("countries");
+    return paths.filter(({ params }) => !LIVE_COUNTRIES.has(params.slug ?? ""));
+};
+
+const { locale } = useLocale();
+const { slug } = Astro.params;
+const pages = await answerPages("countries", locale);
+if (!pages.some((item) => item.slug === slug) || !isPublished(`/countries/${slug}`, locale)) {
+    return new Response(null, { status: 404 });
+}
+---
+
+<Country slug={slug} />

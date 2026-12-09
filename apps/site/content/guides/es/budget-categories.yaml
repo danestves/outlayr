@@ -1,0 +1,123 @@
+title: "Categorías de presupuesto: la lista para empezar (2026)"
+lead: Las categorías de presupuesto son los grupos en los que ordenas tus gastos, como renta, supermercado o restaurantes, para ponerle un límite a cada uno. Aquí tienes una lista de diez para empezar, las mismas diez que Outlayr crea al instalarla, cómo calcular cada límite y un ejemplo en dólares y en pesos.
+meta:
+    description: Qué son las categorías de presupuesto, diez para empezar, cómo ponerle un límite a cada una y un ejemplo en dólares y pesos.
+    title: "Categorías de presupuesto: la lista para empezar (2026) · Outlayr"
+facts:
+    - label: Para empezar
+      text: 10 categorías de gasto y 4 de ingreso
+    - label: Primeros límites
+      text: Lo que gastaste el mes pasado, no un cálculo a ojo
+    - label: Divide una cuando
+      text: Esconde dos hábitos, como el supermercado y comer fuera
+    - label: Revisión
+      text: 10 minutos cada semana y un cierre al final del mes
+    - label: En Outlayr
+      text: 10 listas al instalarla, 13 más sugeridas, o las tuyas con un ícono o emoji
+    - label: Plan gratis
+      text: 2 presupuestos por categoría más uno general. Sin límite con Pro
+faq:
+    - answer: "Vivienda, supermercado, comer fuera, transporte, servicios, teléfono e internet, salud y entretenimiento cubren las cuentas que casi todos pagan cada mes. Outlayr te las da como diez categorías: Supermercado, Restaurantes, Transporte, Gasolina, Renta, Hogar, Servicios, Teléfono e internet, Salud y Entretenimiento."
+      question: ¿Cuáles son las categorías de presupuesto principales?
+    - answer: Entre 6 y 10 al principio. Con demasiadas, cada gasto se vuelve una decisión y es más fácil dejarlo. Agrega o divide una categoría solo cuando la vayas a usar todos los meses.
+      question: ¿Cuántas categorías de presupuesto debo tener?
+    - answer: Una categoría es donde va un gasto. Un presupuesto es el límite que le pones a una categoría, o a todas, por un día, una semana, un mes o un año.
+      question: ¿Qué diferencia hay entre una categoría y un presupuesto?
+    - answer: Trata el ahorro como dinero que apartas primero, no como un gasto. En Outlayr, una meta de ahorro tiene un monto, una cuenta y una fecha, y te dice cuánto te cuesta al mes.
+      question: ¿El ahorro debe ser una categoría del presupuesto?
+    - answer: Sí. En Configuración, en Categorías, puedes cambiarles el nombre, el ícono o el emoji, reordenarlas, agregar subcategorías y crear las tuyas.
+      question: ¿Puedo cambiar las categorías en Outlayr?
+more:
+    - body:
+          - Las categorías de presupuesto son las etiquetas en las que ordenas cada gasto, como renta, supermercado o transporte, para ver a dónde se va tu dinero y ponerle un límite a cada una.
+          - Una buena lista es lo bastante corta para que anotar un gasto no te haga pensar, y lo bastante específica para que cada categoría apunte a un hábito que podrías cambiar.
+      id: what-are-budget-categories
+      title: ¿Qué son las categorías de presupuesto?
+    - body:
+          - "Outlayr crea diez categorías de gasto al instalarla: Supermercado, Restaurantes, Transporte, Gasolina, Renta, Hogar, Servicios, Teléfono e internet, Salud y Entretenimiento. Para los ingresos crea cuatro: Sueldo, Freelance, Negocio y Regalos."
+          - "Cuando algo no encaja, te sugiere 13 más: Café, Suscripciones, Deporte, Compras, Ropa, Viajes, Educación, Regalos, Mascotas, Familia, Cuidado personal, Seguros e Impuestos. Agrega una solo cuando la vayas a usar todos los meses; las demás pueden esperar."
+      id: list
+      title: La lista para empezar
+    - body:
+          - Parte de lo que de verdad gastaste. Suma el mes pasado por categoría, o los últimos dos o tres si los tienes, y usa eso como primer límite. Un límite que ya sabes que no vas a cumplir solo te enseña a ignorarlo.
+          - Los gastos fijos como Renta y Teléfono e internet llevan un límite igual a la factura. Después recorta una o dos de las categorías que son una elección, como Restaurantes o Entretenimiento, en un monto con el que puedas vivir.
+          - "Si todavía no tienes historial, la regla 50/30/20 te da un primer reparto: la mitad de lo que te llega para necesidades, 30% para gustos y 20% para ahorro. Después de un mes de registros, mueve los límites a tus números reales."
+      id: limits
+      title: Cómo elegir los límites
+    - body:
+          - "La tabla de arriba usa un sueldo neto de US$3,000 al mes en Estados Unidos y de MX$20,000 en México. Las ocho necesidades (Renta, Supermercado, Transporte, Gasolina, Hogar, Servicios, Teléfono e internet y Salud) suman 50%: US$1,500, o MX$10,000. Restaurantes y Entretenimiento se llevan 10%: US$300, o MX$2,000."
+          - "Eso deja 40%, US$1,200 o MX$8,000: 20% para ahorro y 20% para los gustos que las diez no cubren. Los porcentajes son un ejemplo, no una regla. Cuando la renta se lleva más, las otras necesidades o los gustos reciben menos."
+          - Si te pagan en una moneda y gastas en otra, lleva tus presupuestos en la moneda en que te pagan. Outlayr suma cada registro en tu moneda principal con la tasa de su propio día, así que una compra en pesos cuenta contra un límite en dólares.
+      id: example
+      title: Un ejemplo en dos monedas
+    - body:
+          - "Outlayr es la app para controlar tus gastos que no necesita tu banco: registra con una frase, tu voz, un recibo o Apple Pay, en cualquiera de 165 monedas."
+          - 1. Abre Configuración y luego Categorías. Las diez de arriba ya están ahí. Toca una de las 13 en Sugeridas para agregarla, o crea la tuya con un nombre y un ícono o emoji.
+          - 2. En Saldos, en Categorías, elige una categoría y ponle un límite. Las categorías sin presupuesto muestran lo que gastas normalmente, y Outlayr repasa tu último período con el límite que elijas.
+          - 3. Registra al gastar. Cada registro cae en una categoría y actualiza lo que queda, y el presupuesto te dice a dónde te lleva tu ritmo.
+          - 4. Al final del mes, mira qué límites se cumplieron y mueve los que no. El plan gratis incluye 2 presupuestos por categoría además del general; Outlayr Pro no tiene límite.
+      id: outlayr
+      title: Cómo hacerlo en Outlayr
+plateAlt: "{{budgetsScreenAlt}}"
+related:
+    - /guides/50-30-20-rule
+    - /guides/budget-planner
+    - /tools/50-30-20-budget-calculator
+table:
+    caption: Un ejemplo con un sueldo neto de US$3,000 o MX$20,000 al mes. El otro 40% va al ahorro y a los gustos que estas diez no cubren.
+    columns:
+        - Qué va ahí
+        - Ejemplo con US$3,000
+        - Ejemplo con MX$20,000
+    corner: Categoría
+    rows:
+        - cells:
+              - Alquiler o hipoteca
+              - US$720 (24%)
+              - MX$4,800
+          label: Renta
+        - cells:
+              - La comida que preparas en casa
+              - US$300 (10%)
+              - MX$2,000
+          label: Supermercado
+        - cells:
+              - Restaurantes, comida para llevar, delivery
+              - US$180 (6%)
+              - MX$1,200
+          label: Restaurantes
+        - cells:
+              - Autobús, metro, taxis, estacionamiento
+              - US$90 (3%)
+              - MX$600
+          label: Transporte
+        - cells:
+              - Gasolina del carro o la moto
+              - US$90 (3%)
+              - MX$600
+          label: Gasolina
+        - cells:
+              - Reparaciones, limpieza, cosas para la casa
+              - US$60 (2%)
+              - MX$400
+          label: Hogar
+        - cells:
+              - Luz, agua, gas
+              - US$120 (4%)
+              - MX$800
+          label: Servicios
+        - cells:
+              - Plan del celular e internet de la casa
+              - US$60 (2%)
+              - MX$400
+          label: Teléfono e internet
+        - cells:
+              - Médico, farmacia, dentista
+              - US$60 (2%)
+              - MX$400
+          label: Salud
+        - cells:
+              - Cine, juegos, salidas
+              - US$120 (4%)
+              - MX$800
+          label: Entretenimiento

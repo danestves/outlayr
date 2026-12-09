@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { useIntlayer } from "react-intlayer";
 
 import { BUDGET_SPLITS, PER_YEAR, formatAmount, parseAmount, splitBudget } from "@/lib/calculators";
 import type { BudgetSplit } from "@/lib/calculators";
+import { useIntlayer } from "@/lib/intlayer";
 import { formatPercent } from "@/lib/money";
 
 import {
@@ -44,7 +44,7 @@ export function BudgetTool() {
     return (
         <>
             <ToolPanel
-                label={page.title.value}
+                label={page.title}
                 answer={page.answer({ needs: figure(0), savings: figure(2), wants: figure(1) })}
                 tool={SLUG}
             >
@@ -80,7 +80,7 @@ export function BudgetTool() {
                 </thead>
                 <tbody>
                     {page.buckets.map((bucket, index) => (
-                        <tr className="border-border border-b align-top" key={bucket.name.value}>
+                        <tr className="border-border border-b align-top" key={bucket.name}>
                             <th className="py-4 text-left font-normal" scope="row">
                                 <span className="font-semibold">{bucket.name}</span>
                                 <span className="text-muted mt-1 block text-sm">{bucket.text}</span>

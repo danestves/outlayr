@@ -1,0 +1,65 @@
+title: Outlayr as a Fintonic alternative
+lead: "{{outlayrLead}} Fintonic is a free app in Spain that reads your connected Spanish bank accounts, scores your finances with its FinScore, and arranges loans with over 40 lenders."
+meta:
+    description: Fintonic is a free Spanish app that reads bank accounts and arranges loans. Outlayr is an open source alternative in 165 currencies.
+    title: "Fintonic Alternative: Outlayr vs Fintonic"
+bestFor:
+    outlayr: Living outside Spain, or paying in cash as well as by card
+    rival: Spanish bank accounts, a FinScore, and loan offers
+faq:
+    - answer: It is if you live outside Spain, pay in cash as well as by card, or want to log a purchase by saying it or scanning the receipt. Fintonic fits better if you bank in Spain and want your accounts to sync on their own, a financial score, or help getting a loan.
+      question: Is Outlayr a good Fintonic alternative?
+    - answer: Yes. Outlayr is offered in 175 countries and regions, Chile and Mexico included, with 165 currencies, in English, Spanish, Portuguese, French, and German. Fintonic's App Store listing is only in Spain, and the banks it lists operate there.
+      question: Does Outlayr work in Chile and Mexico?
+    - answer: Yes. Type one sentence, say it, or scan the receipt, and file it under a cash account. Fintonic's help center says it shows only movements that went through a bank account.
+      question: Can I log cash expenses in Outlayr?
+    - answer: "{{costFaq.answer}}"
+      question: How much does Outlayr cost?
+fit:
+    outlayr:
+        - Live outside Spain
+        - Pay in cash as well as by card
+        - Want to log a purchase by saying it or scanning the receipt
+    rival:
+        - "{{syncAccounts}}"
+        - Want a financial score and help getting a loan
+        - Bank in Spain
+moving:
+    - label: Export
+      source: https://www.fintonic.com/blog/descubre-el-nuevo-fintonic/
+      text: Fintonic's site doesn't describe an export today. Its blog said in 2018 that you could download your movements as an Excel file, but not where to find it.
+    - label: The file
+      text: If you get an Excel file, save it as a comma-separated CSV first, since Outlayr can't open Excel files. Fintonic doesn't publish that file's columns. With Pro, Outlayr can also read a bank statement PDF with AI, if you allow it.
+    - label: Into Outlayr
+      text: "Import it in Settings, under Import data, as a CSV file, and check the columns Outlayr picked before you import. Or start fresh: type a purchase as one sentence, say it, or scan the receipt."
+    - label: Doesn't come across
+      text: Your FinScore, alerts, and loan offers stay in Fintonic.
+      source: https://fintonic.ladesk.com/992441-C%C3%B3mo-puedo-darme-de-baja-en-Fintonic
+related:
+    - /guides/best-expense-tracker-apps
+    - /guides/budget-app-without-bank-account
+    - /compare/wallet
+rival: Fintonic
+rows:
+    - label: Price
+      outlayr: "{{fintonicRows.1.outlayr}}"
+      rival: Free. Lenders pay it when you take a loan through it
+    - label: Adding entries
+      outlayr: "{{fintonicRows.2.outlayr}}"
+      rival: Movements from connected Spanish bank accounts only
+    - label: Tracks
+      outlayr: "{{fintonicRows.3.outlayr}}"
+      rival: Spending by category, its FinScore, and loans from over 40 lenders
+    - label: Available in
+      outlayr: 175 countries and regions
+      rival: Spain, with banks that operate there
+    - label: Runs on
+      outlayr: "{{fintonicRows.5.outlayr}}"
+      rival: iPhone, Android, web
+    - label: License
+      outlayr: Open source, GPL-3.0
+      rival: Closed source
+site: fintonic.com
+source: https://www.fintonic.com/es-ES/inicio/
+summary: Fintonic is a free app in Spain that reads your connected Spanish bank accounts, scores your finances with its FinScore, and arranges loans with over 40 lenders.
+verdict: Fintonic if you bank in Spain and want your accounts read for you, a FinScore, and help getting a loan; Outlayr if you live outside Spain, pay in cash as well as by card, or want to log by voice or receipt.

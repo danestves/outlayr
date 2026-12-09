@@ -2,11 +2,11 @@ import CheckmarkCircle02Icon from "@hugeicons/core-free-icons/CheckmarkCircle02I
 import Globe02Icon from "@hugeicons/core-free-icons/Globe02Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { Locale } from "@outlayr/shared/i18n";
-import { useIntlayer } from "react-intlayer";
 
 import { AppScreen } from "@/components/app-ui/canvas";
+import { useIntlayer } from "@/lib/intlayer";
 
-import { Header, Mono, ScreenStage, useScreenMoney, useScreenPlay } from "./kit";
+import { Header, Mono, ScreenStage, useScreenMoney } from "./kit";
 import type { ScreenProps } from "./kit";
 
 const LANGUAGES = [
@@ -20,22 +20,21 @@ const LANGUAGES = [
 export function LanguagesScreen({ locale, theme }: ScreenProps) {
     const copy = useIntlayer("landing-feature-screens");
     const { currency, local } = useScreenMoney();
-    const { play, ref } = useScreenPlay();
     const amount = local(4.5);
     const [base = locale] = locale.split("-");
 
     return (
-        <AppScreen fit label={copy.languages.description.value} locale={locale} theme={theme}>
-            <ScreenStage play={play} stageRef={ref}>
-                <Header back title={copy.languages.title.value} />
+        <AppScreen fit label={copy.languages.description} locale={locale} theme={theme}>
+            <ScreenStage>
+                <Header back title={copy.languages.title} />
                 <div className="ld-fy-body" style={{ top: 118 }}>
                     <div className="ld-fy-lang-head ld-fy-rise" style={{ animationDelay: "0.1s" }}>
                         <span className="ld-fy-lang-head__icon">
                             <HugeiconsIcon icon={Globe02Icon} size={20} strokeWidth={1.9} />
                         </span>
                         <span className="ld-fy-lang-head__text">
-                            {copy.languages.head.value}
-                            <span className="ld-fy-lang-head__note">{copy.languages.note.value}</span>
+                            {copy.languages.head}
+                            <span className="ld-fy-lang-head__note">{copy.languages.note}</span>
                         </span>
                     </div>
 
@@ -70,7 +69,7 @@ export function LanguagesScreen({ locale, theme }: ScreenProps) {
                     </div>
 
                     <div className="ld-fy-hint ld-fy-rise" style={{ animationDelay: "2.2s" }}>
-                        {copy.languages.hint.value}
+                        {copy.languages.hint}
                     </div>
                 </div>
             </ScreenStage>

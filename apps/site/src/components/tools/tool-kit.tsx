@@ -1,15 +1,15 @@
 import { PICKABLE_CURRENCY_CODES } from "@outlayr/money/catalog";
 import { currencyDisplayFor } from "@outlayr/money/currency";
-import { capture } from "@outlayr/shared/analytics";
 import { LANGUAGES } from "@outlayr/shared/i18n";
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { useIntlayer, useLocale } from "react-intlayer";
 
 import { Icon } from "@/components/icon";
 import { formatAmount, formatCodeAmount } from "@/lib/calculators";
 import type { Cadence } from "@/lib/calculators";
+import { useIntlayer, useLocale } from "@/lib/intlayer";
 import { HOME_CURRENCY, moneyParts } from "@/lib/money";
+import { track } from "@/lib/track";
 
 export const LABEL = "text-muted font-mono text-xs";
 export const BARE = "w-full min-w-0 bg-transparent focus-visible:outline-none";
@@ -72,7 +72,7 @@ export function ToolPanel({
             onInput={() => {
                 if (!used.current) {
                     used.current = true;
-                    capture("tool_used", { tool });
+                    void track("tool_used", { tool });
                 }
             }}
             onSubmit={(event) => event.preventDefault()}
@@ -193,7 +193,7 @@ export function Choice<T extends string>({
 
 export function useCadences<T extends Cadence>(cadences: readonly T[]) {
     const { labels } = useIntlayer("tools");
-    return cadences.map((cadence) => ({ label: labels.cadences[cadence].value, value: cadence }));
+    return cadences.map((cadence) => ({ label: labels.cadences[cadence], value: cadence }));
 }
 
 export function CurrencyField({ onChange, value }: { onChange: (code: string) => void; value: string }) {

@@ -1,0 +1,65 @@
+title: Outlayr comme alternative à Fintonic
+lead: "{{outlayrLead}} Fintonic est une application gratuite en Espagne qui lit vos comptes bancaires espagnols connectés, note vos finances avec son FinScore et organise des prêts avec plus de 40 prêteurs."
+meta:
+    description: Fintonic est une app gratuite en Espagne qui lit vos comptes et propose des prêts. Outlayr est une alternative open source.
+    title: "Alternative à Fintonic : Outlayr vs Fintonic"
+bestFor:
+    outlayr: Vivre hors d'Espagne ou payer en espèces autant que par carte
+    rival: Des comptes bancaires espagnols, un FinScore et des offres de prêt
+faq:
+    - answer: Oui, si vous vivez hors d'Espagne, si vous payez en espèces autant que par carte ou si vous voulez enregistrer un achat en le dictant ou en scannant le reçu. Fintonic convient mieux si vous avez votre banque en Espagne et voulez que vos comptes se synchronisent tout seuls, un score financier ou de l'aide pour obtenir un prêt.
+      question: Outlayr est-il une bonne alternative à Fintonic ?
+    - answer: Oui. Outlayr est proposé dans 175 pays et régions, Chili et Mexique compris, avec 165 devises, en anglais, espagnol, portugais, français et allemand. La fiche App Store de Fintonic n'existe qu'en Espagne, et les banques qu'elle liste y exercent.
+      question: Outlayr fonctionne-t-il au Chili et au Mexique ?
+    - answer: Oui. Tapez une phrase, dictez-la ou scannez le reçu, et classez-la dans un compte espèces. Le centre d'aide de Fintonic indique qu'il n'affiche que les mouvements passés par un compte bancaire.
+      question: Puis-je enregistrer des dépenses en espèces dans Outlayr ?
+    - answer: "{{costFaq.answer}}"
+      question: Combien coûte Outlayr ?
+fit:
+    outlayr:
+        - vivez hors d'Espagne
+        - payez en espèces autant que par carte
+        - voulez enregistrer un achat en le dictant ou en scannant le reçu
+    rival:
+        - "{{syncAccounts}}"
+        - voulez un score financier et de l'aide pour obtenir un prêt
+        - avez votre banque en Espagne
+moving:
+    - label: Export
+      source: https://www.fintonic.com/blog/descubre-el-nuevo-fintonic/
+      text: Le site de Fintonic ne décrit aucun export aujourd'hui. Son blog indiquait en 2018 que vous pouviez télécharger vos mouvements en fichier Excel, mais sans dire où le trouver.
+    - label: Le fichier
+      text: Si vous obtenez un fichier Excel, enregistrez-le d'abord en CSV séparé par des virgules, car Outlayr ne peut pas ouvrir les fichiers Excel. Fintonic ne publie pas les colonnes de ce fichier. Avec Pro, Outlayr peut aussi lire un relevé bancaire en PDF avec l'IA, si vous l'autorisez.
+    - label: Dans Outlayr
+      text: "Importez-le dans Réglages, sous Importer des données, en fichier CSV, et vérifiez les colonnes choisies par Outlayr avant d'importer. Ou repartez de zéro : tapez un achat en une phrase, dictez-le ou scannez le reçu."
+    - label: Ce qui ne passe pas
+      text: Votre FinScore, vos alertes et vos offres de prêt restent dans Fintonic.
+      source: https://fintonic.ladesk.com/992441-C%C3%B3mo-puedo-darme-de-baja-en-Fintonic
+related:
+    - /guides/best-expense-tracker-apps
+    - /guides/budget-app-without-bank-account
+    - /compare/wallet
+rival: Fintonic
+rows:
+    - label: Prix
+      outlayr: "{{fintonicRows.1.outlayr}}"
+      rival: Gratuit. Ce sont les prêteurs qui le paient quand vous prenez un prêt par son intermédiaire
+    - label: Saisie des opérations
+      outlayr: "{{fintonicRows.2.outlayr}}"
+      rival: Mouvements des comptes bancaires espagnols connectés uniquement
+    - label: Suit
+      outlayr: "{{fintonicRows.3.outlayr}}"
+      rival: Dépenses par catégorie, son FinScore et des prêts de plus de 40 prêteurs
+    - label: Disponible sur
+      outlayr: 175 pays et régions
+      rival: Espagne, avec les banques qui y exercent
+    - label: Fonctionne sur
+      outlayr: "{{fintonicRows.5.outlayr}}"
+      rival: iPhone, Android, Web
+    - label: Licence
+      outlayr: Open source, GPL-3.0
+      rival: Code fermé
+site: fintonic.com
+source: https://www.fintonic.com/es-ES/inicio/
+summary: Fintonic est une application gratuite en Espagne qui lit vos comptes bancaires espagnols connectés, note vos finances avec son FinScore et organise des prêts avec plus de 40 prêteurs.
+verdict: Fintonic si votre banque est en Espagne et que vous voulez vos comptes lus pour vous, un FinScore et de l'aide pour obtenir un prêt ; Outlayr si vous vivez hors d'Espagne, payez en espèces autant que par carte ou voulez saisir à la voix ou par reçu.

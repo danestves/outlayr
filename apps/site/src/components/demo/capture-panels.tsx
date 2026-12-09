@@ -2,8 +2,8 @@ import Mic01Icon from "@hugeicons/core-free-icons/Mic01Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { Locale } from "@outlayr/shared/i18n";
 import type { ReactNode } from "react";
-import { useIntlayer, useLocale } from "react-intlayer";
 
+import { useIntlayer, useLocale } from "@/lib/intlayer";
 import { HOME_CURRENCY } from "@/lib/money";
 
 import { formatMoney, signedMoney } from "./money";

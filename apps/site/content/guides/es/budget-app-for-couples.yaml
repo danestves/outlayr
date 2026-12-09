@@ -1,0 +1,49 @@
+title: Cómo presupuestar en pareja y separar el dinero compartido
+lead: "Las parejas suelen dividir el dinero de una de tres formas: todo en común, según ingresos, o lo tuyo, lo mío y lo nuestro. Elijan una, acuerden qué cuentas son compartidas y llévenlas en su propio presupuesto. En Outlayr, uno de los dos comparte un perfil con el otro, y ese perfil lleva esas cuentas y presupuestos en un registro aparte, separado del Personal de cada uno."
+meta:
+    description: Tres formas de presupuestar en pareja, cómo dividir las cuentas según ingresos con un ejemplo, y cómo un perfil compartido en Outlayr separa el dinero en común.
+    title: "App de presupuesto para parejas: cómo dividir el dinero · Outlayr"
+facts:
+    - label: Todo en común
+      text: Los dos sueldos van a un solo fondo y todas las cuentas salen de ahí
+    - label: Según ingresos
+      text: Cada uno paga las cuentas compartidas en proporción a lo que gana
+    - label: Lo tuyo, lo mío, lo nuestro
+      text: Un presupuesto compartido para las cuentas en común, y uno personal para cada uno
+    - label: En Outlayr
+      text: Un perfil que compartes con un enlace, con su propio registro y presupuestos. El Pro de quien lo creó cubre a los dos
+faq:
+    - answer: Suma lo que ganan los dos, divide el ingreso de cada uno entre el total y aplica esa parte a las cuentas compartidas. Si Ana gana $4,200 y Luis $2,800, Ana gana el 60% de los $7,000, así que de $2,500 en cuentas compartidas ella paga $1,500 y Luis $1,000.
+      question: ¿Cómo divide una pareja las cuentas según sus ingresos?
+    - answer: Sí. Inicia sesión, crea un perfil para el dinero compartido, toca Compartir en el menú de perfiles y envíale el enlace a tu pareja. Cuando se una, los dos agregan y editan sus movimientos y ven los mismos presupuestos, y el Registro muestra el nombre de tu pareja en los movimientos que registró. El perfil Personal de cada uno sigue siendo privado.
+      question: ¿Mi pareja y yo podemos compartir un presupuesto en Outlayr?
+    - answer: No. Los perfiles son parte de Outlayr Pro, y el Pro de quien creó el perfil cubre a todos los que están en él. Si se acaba, el perfil deja de sincronizarse para los dos hasta que vuelva. El plan gratis tiene un solo registro, con presupuesto para 2 categorías más uno para el mes.
+      question: ¿Los dos necesitamos Outlayr Pro?
+    - answer: Tu pareja puede salir desde la app cuando sus cambios y fotos se hayan sincronizado, y los movimientos que registró se quedan en el perfil. Solo quien lo creó puede cambiarle el nombre, borrarlo, invitar o sacar a alguien.
+      question: ¿Qué pasa si mi pareja sale del perfil?
+    - answer: "{{costFaq.answer}}"
+      question: ¿Cuánto cuesta Outlayr?
+more:
+    - body:
+          - Todo en común le sirve a parejas con hábitos parecidos que quieren mirar un solo número. Según ingresos le sirve a parejas que ganan distinto, porque cada uno paga la misma parte de su sueldo. Lo tuyo, lo mío y lo nuestro mantiene compartidas las cuentas compartidas y deja privado el resto, lo que ayuda cuando uno gasta en cosas que el otro prefiere no ver detalladas.
+          - "Elijan la que elijan, anoten qué cuentas son compartidas: el alquiler, el supermercado, los servicios y lo de un hijo o una mascota son las de siempre. Revisen juntos el presupuesto compartido una vez al mes."
+      id: pick
+      title: Qué forma les conviene
+    - body:
+          - Con Outlayr Pro, crea un perfil para el dinero compartido, como Hogar, desde el menú de perfiles en el título del Registro. Es un registro aparte, con sus propias cuentas, categorías, presupuestos y moneda principal.
+          - Luego toca Compartir en el mismo menú, después Compartir enlace, y envíaselo a tu pareja. Cada enlace sirve para que se una una persona. Los dos necesitan una cuenta de Outlayr, y el Pro de quien creó el perfil cubre a los dos.
+          - Cuando tu pareja se una, los dos agregan y editan movimientos y ven cuánto queda en cada presupuesto, sin importar quién pagó. El Registro muestra el nombre de tu pareja en los movimientos que registró. Sus perfiles Personales siguen siendo privados, así que el resto de lo que gasta cada uno sigue siendo suyo.
+      id: outlayr
+      title: Un perfil compartido en Outlayr
+plateAlt: "Cuentas compartidas divididas según ingresos: $2,500 este mes, Ana gana $4,200 y paga el 60%, $1,500, Luis gana $2,800 y paga el 40%, $1,000."
+related:
+    - /guides/budget-planner
+    - /guides/best-budget-apps
+    - /guides/how-to-track-expenses
+steps:
+    - text: Todo en común, según ingresos, o lo tuyo, lo mío y lo nuestro.
+      title: Elijan cómo dividir
+    - text: Alquiler, supermercado, servicios y lo demás que acuerden.
+      title: Anoten las cuentas compartidas
+    - text: Con Outlayr Pro, inicien sesión, creen un perfil, toquen Compartir, luego Compartir enlace, y envíenselo a la pareja.
+      title: Compartan un perfil

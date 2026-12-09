@@ -1,0 +1,200 @@
+title: Alternativas a YNAB, según lo que necesitas
+lead: "Una alternativa a YNAB es una app de presupuesto a la que te cambias cuando los US$109 al año de YNAB, su única moneda por plan o su forma de presupuestar dejan de servirte. Aquí van siete, cada una mejor para algo distinto: Actual Budget, Copilot Money, EveryDollar, Goodbudget, Monarch Money, Outlayr y PocketGuard. Outlayr es nuestra; las otras seis no."
+meta:
+    description: "7 alternativas a YNAB por precio, plataformas, monedas y cómo registras: Actual Budget, Copilot, Monarch, Outlayr y tres más."
+    title: 7 alternativas a YNAB, comparadas (2026) · Outlayr
+apps:
+    - facts:
+          - label: Precio
+            source: https://actualbudget.org/docs/install/
+            text: "{{actual.facts.1.text}}"
+          - label: Tipo de presupuesto
+            source: https://actualbudget.org/
+            text: Sobres
+          - label: Cómo registras
+            source: https://actualbudget.org/
+            text: "{{actual.facts.3.text}}"
+          - label: Monedas
+            source: https://actualbudget.org/docs/budgeting/multi-currency/
+            text: "{{actual.facts.4.text}}"
+          - label: Funciona en
+            source: https://actualbudget.org/docs/install/
+            text: "{{actual.facts.5.text}}"
+          - label: En el celular
+            source: https://actualbudget.org/docs/install/
+            text: "{{actual.facts.6.text}}"
+          - label: Ten en cuenta
+            source: https://actualbudget.org/docs/advanced/bank-sync/
+            text: "{{actual.facts.7.text}}"
+      name: Actual Budget
+      slug: actual
+      summary: "{{actual.summary}}"
+    - facts:
+          - label: Precio
+            source: https://copilot.money/pricing/
+            text: "{{copilotFacts.1.text}}"
+          - label: Cómo registras
+            source: https://www.copilot.money/faq
+            text: "{{copilotFacts.2.text}}"
+          - label: Monedas
+            source: https://help.copilot.money/en/articles/10715424-international-currency
+            text: "{{copilotFacts.3.text}}"
+          - label: Funciona en
+            source: https://help.copilot.money/en/articles/11780342-copilot-money-for-web
+            text: "{{copilotFacts.4.text}}"
+          - label: Ten en cuenta
+            source: https://help.copilot.money/en/articles/10262766-investment-account-limitations
+            text: No importa CSV ni XLS, así que tu historial de YNAB no puede entrar
+      name: Copilot Money
+      slug: copilot
+      summary: "{{rivals.copilot}}"
+    - facts:
+          - label: Precio
+            source: https://everydollar.help.ramseysolutions.com/hc/en-us/articles/21544207900685-EveryDollar-Premium-Subscription-Cost
+            text: "{{everydollarFacts.1.text}}"
+          - label: Tipo de presupuesto
+            source: https://www.ramseysolutions.com/money/everydollar
+            text: "{{everydollarFacts.2.text}}"
+          - label: Cómo registras
+            source: https://everydollar.help.ramseysolutions.com/hc/en-us/articles/360040571391-Export-Tracked-Transactions
+            text: "{{everydollarFacts.3.text}}"
+          - label: Disponible en
+            source: https://everydollar.help.ramseysolutions.com/hc/en-us/articles/21544207900685-EveryDollar-Premium-Subscription-Cost
+            text: "{{everydollarFacts.4.text}}"
+          - label: Funciona en
+            source: https://www.ramseysolutions.com/money/everydollar
+            text: "{{everydollarFacts.5.text}}"
+          - label: Ten en cuenta
+            source: https://everydollar.help.ramseysolutions.com/hc/en-us/articles/360040571391-Export-Tracked-Transactions
+            text: Fuera de EE. UU. solo tienes el presupuesto gratis en la web, y exportar a CSV es de Premium, un mes por archivo
+      name: EveryDollar
+      slug: everydollar
+      summary: "{{rivals.everydollar}}"
+    - facts:
+          - label: Precio
+            source: https://goodbudget.com/blog/2024/08/changes-to-goodbudgets-plan-offerings/
+            text: "{{goodbudget.facts.1.text}}"
+          - label: Plan gratis
+            source: https://goodbudget.com/help/billing/subscribe-to-goodbudget/
+            text: "{{goodbudget.facts.2.text}}"
+          - label: Tipo de presupuesto
+            source: https://goodbudget.com/help/billing/subscribe-to-goodbudget/
+            text: Sobres
+          - label: Cómo registras
+            source: https://goodbudget.com/help/using-accounts/import/
+            text: "{{goodbudget.facts.4.text}}"
+          - label: Monedas
+            source: https://goodbudget.com/help/budgeting-with-goodbudget/5/
+            text: "{{goodbudget.facts.5.text}}"
+          - label: Funciona en
+            source: https://goodbudget.com/help/mobile-apps/
+            text: Web, Android, iPhone
+          - label: Ten en cuenta
+            source: https://goodbudget.com/help/billing/subscribe-to-goodbudget/
+            text: "{{goodbudget.facts.7.text}}"
+      name: Goodbudget
+      slug: goodbudget
+      summary: "{{goodbudget.summary}}"
+    - facts:
+          - label: Precio
+            source: https://www.monarch.com/pricing
+            text: "{{monarch.facts.1.text}}"
+          - label: Cómo registras
+            source: https://help.monarch.com/hc/en-us/articles/4409682789908-Importing-Transactions-Manually
+            text: "{{monarch.facts.2.text}}"
+          - label: Monedas
+            source: https://help.monarch.com/hc/en-us/articles/360048393552-International-Accounts-and-Currency
+            text: "{{monarch.facts.3.text}}"
+          - label: Funciona en
+            source: https://www.monarch.com/download
+            text: "{{monarch.facts.4.text}}"
+          - label: Ten en cuenta
+            source: https://help.monarch.com/hc/en-us/articles/360048393552-International-Accounts-and-Currency
+            text: "{{monarch.facts.5.text}}"
+      name: Monarch Money
+      slug: monarch
+      summary: "{{monarch.summary}}"
+    - facts:
+          - label: Precio
+            text: "{{fintonicRows.1.outlayr}}"
+          - label: Tipo de presupuesto
+            text: "{{outlayr.budgets}}"
+          - label: Cómo registras
+            text: "{{fintonicRows.2.outlayr}}"
+          - label: Monedas
+            text: "{{outlayr.currencies}}"
+          - label: Funciona en
+            text: "{{fintonicRows.5.outlayr}}"
+          - label: Plan gratis
+            text: "{{outlayrFacts.6.text}}"
+          - label: Ten en cuenta
+            text: La app web requiere Pro. Una exportación de YNAB entra como CSV separado por comas, sin cuentas ni divisiones
+      name: Outlayr
+      slug: outlayr
+      summary: "Outlayr encaja cuando dejas YNAB por su precio o por su única moneda por plan: es de código abierto, gratis para empezar y funciona en 165 monedas sin conectar tu banco."
+    - facts:
+          - label: Precio
+            source: https://pocketguard.com/pricing/
+            text: "{{pocketguard.facts.1.text}}"
+          - label: Tipo de presupuesto
+            source: https://pocketguard.com/pricing/
+            text: "{{pocketguard.facts.2.text}}"
+          - label: Cómo registras
+            source: https://pocketguard.com/help/pocketguard-plus-overview/
+            text: "{{pocketguard.facts.3.text}}"
+          - label: Funciona en
+            source: https://pocketguard.com/pricing/
+            text: "{{pocketguard.facts.4.text}}"
+          - label: Ten en cuenta
+            source: https://pocketguard.com/pricing/
+            text: "{{pocketguard.facts.5.text}}"
+      name: PocketGuard
+      slug: pocketguard
+      summary: "{{pocketguard.summary}}"
+facts:
+    - label: Actual Budget
+      text: Ideal si quieres presupuestar por sobres gratis en la computadora y traer tu plan de YNAB con sus importadores
+    - label: Copilot Money
+      text: Ideal si vives en EE. UU., usas iPhone, iPad o Mac y quieres que tus cuentas vinculadas se sincronicen solas
+    - label: EveryDollar
+      text: Ideal si vives en EE. UU. y quieres un presupuesto mensual de base cero con versión gratis
+    - label: Goodbudget
+      text: Ideal si quieres sobres a mano en la web, Android y iPhone
+    - label: Monarch Money
+      text: Ideal si vives en EE. UU. o Canadá y quieres patrimonio, presupuestos, reportes y metas desde cuentas vinculadas
+    - label: Outlayr
+      text: "Ideal si gastas en más de una moneda y quieres empezar gratis: 165 monedas, cuotas, sin conectar tu banco y de código abierto"
+    - label: PocketGuard
+      text: Ideal si vives en EE. UU. o Canadá, quieres que tus cuentas vinculadas se sincronicen y prefieres pagar una sola vez
+faq:
+    - answer: Depende de lo que quieras conservar. Actual Budget conserva el presupuesto por sobres, gratis, e importa planes de YNAB. EveryDollar conserva un presupuesto mensual de base cero en EE. UU. Goodbudget conserva los sobres en la web y en los dos celulares. Monarch y Copilot sincronizan cuentas vinculadas en EE. UU., y Monarch también en Canadá. PocketGuard sincroniza cuentas vinculadas en EE. UU. y Canadá y se puede comprar en un solo pago. Outlayr empieza gratis y registra con una frase, tu voz o un recibo en 165 monedas.
+      question: ¿Cuál es la mejor alternativa a YNAB?
+    - answer: Sí. Actual Budget es software gratis, aunque sincronizar dispositivos requiere un servidor. EveryDollar tiene una versión gratis, Goodbudget un plan gratis con 20 sobres, 1 cuenta y 1 año de historial, y Outlayr un plan gratis con 4 cuentas y personas y 2 presupuestos por categoría. Copilot, Monarch y PocketGuard son de pago después de una prueba.
+      question: ¿Hay una alternativa gratis a YNAB?
+    - answer: "De estas siete, Outlayr es la única cuyo propio sitio dice que convierte entre monedas: 165, cada compra con la tasa de su día. Actual Budget ofrece una regla experimental con tasa fija. Goodbudget no muestra símbolos de moneda, Monarch lo muestra todo en dólares y Copilot solo usa dólares estadounidenses. EveryDollar y PocketGuard no lo dicen."
+      question: ¿Qué alternativa a YNAB maneja más de una moneda?
+    - answer: Sí, los movimientos. Exporta tu plan desde la app web de YNAB y luego importa el archivo de movimientos en Outlayr en Configuración, Importar datos, Archivo CSV. Entran la fecha, el beneficiario y la categoría; no entran las cuentas, las divisiones ni las metas. Si el archivo está separado por tabulaciones, guárdalo antes como CSV con comas.
+      question: ¿Puedo pasar mi historial de YNAB a Outlayr?
+    - answer: "{{costFaq.answer}}"
+      question: ¿Cuánto cuesta Outlayr?
+more:
+    - body:
+          - "YNAB exporta solo desde su app web. Haz clic en el nombre de tu plan, arriba en la barra lateral izquierda, y luego en Export Plan, y recibes dos archivos: tu plan y tus movimientos. En las monedas que usan coma decimal, YNAB escribe archivos separados por tabulaciones. La exportación no incluye las metas ni las notas de categoría, y las fotos salen de una en una. Si solo probaste YNAB, exporta pronto: borra las cuentas de prueba inactivas 120 días después de que termina la prueba."
+          - Actual Budget tiene importadores para YNAB4 y nYNAB. Goodbudget, Monarch en la web, PocketGuard y Outlayr aceptan un CSV. Copilot no importa archivos CSV ni XLS, y EveryDollar no importa archivos.
+          - En Outlayr, importa el archivo de movimientos. Entran la fecha, el beneficiario y la categoría, y no entran las cuentas, las banderas, el estado de conciliado, las divisiones, el archivo del plan ni las metas. Outlayr solo lee archivos separados por comas y una sola columna de monto, así que guarda antes como CSV un archivo separado por tabulaciones, y si tu archivo separa salidas y entradas, únelas en una columna y agrega una columna Type con Expense o Income.
+      id: ynab-history
+      title: Cómo traer tu historial de YNAB
+picked:
+    - Cada app de esta lista es una app de presupuesto a la que la gente se cambia desde YNAB, y cada una sirve para una razón distinta para irse, del precio a las monedas o a cómo registras. Van en orden alfabético, no por puesto.
+    - "{{listPickedFacts}}"
+    - "{{listPickedOurs}}"
+related:
+    - /compare/ynab
+    - /guides/best-budget-apps
+    - /compare/goodbudget
+sources: "{{listSources}}"
+takeaways:
+    - Si buscas una alternativa a YNAB de código abierto, mira Actual Budget, que es gratis, u Outlayr, que es gratis para empezar.
+    - Una alternativa a YNAB es una app de presupuesto a la que te cambias cuando los US$109 al año de YNAB, su única moneda por plan o su forma de presupuestar dejan de servirte.
+    - "De las siete apps de esta página, Outlayr es la única cuyo propio sitio dice que convierte entre monedas: 165, cada compra con la tasa de su día."
+    - "Elige según lo que quieres conservar: Actual Budget para sobres e importar de YNAB; EveryDollar para un presupuesto base cero en EE. UU.; Goodbudget para sobres en la web y en los dos celulares; Monarch o Copilot para cuentas vinculadas; Outlayr para empezar gratis en 165 monedas."

@@ -1,0 +1,30 @@
+---
+import { PricingPage } from "@/components/pricing-page";
+import Base from "@/layouts/base.astro";
+import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { usPrices } from "@/lib/pro-prices";
+import { APP_ID, ldJson, pageMeta, proProduct, webPage } from "@/lib/seo";
+import { localeParams } from "@/lib/static-paths";
+
+export const getStaticPaths = () => localeParams("/pricing").map((params) => ({ params }));
+
+const { locale } = useLocale();
+const { meta } = useIntlayer("pricing");
+const prices = usPrices(locale);
+const description = meta.description(prices);
+---
+
+<Base
+    meta={pageMeta(meta.title, description, {
+        kind: "pricing",
+        locale,
+        monthly: prices.monthly,
+        yearly: prices.yearly,
+    })}
+    scripts={[
+        ldJson(webPage(locale, "/pricing", { mainEntity: { "@id": APP_ID }, name: meta.title })),
+        ldJson(proProduct(locale, description)),
+    ]}
+>
+    <PricingPage />
+</Base>

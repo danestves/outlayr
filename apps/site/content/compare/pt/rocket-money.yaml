@@ -1,0 +1,65 @@
+title: O Outlayr como alternativa ao Rocket Money
+lead: "{{outlayrLead}} O Rocket Money é um app de assinaturas e orçamento para os Estados Unidos que sincroniza contas vinculadas e cancela assinaturas como recurso Premium."
+meta:
+    description: O Rocket Money é um app de assinaturas dos EUA que cancela assinaturas no Premium. O Outlayr é uma alternativa de código aberto.
+    title: "Alternativa ao Rocket Money: Outlayr vs Rocket Money"
+bestFor:
+    outlayr: Morar fora dos EUA ou gastar em mais de uma moeda
+    rival: Cancelar assinaturas e negociar contas nos EUA
+faq:
+    - answer: Sim, se você quer começar grátis, mora fora dos Estados Unidos ou gasta em mais de uma moeda. O Rocket Money combina mais se você quer contas vinculadas sincronizando sozinhas ou quer que a equipe dele cancele assinaturas por você.
+      question: O Outlayr é uma boa alternativa ao Rocket Money?
+    - answer: Não. O Outlayr mostra quanto custa cada assinatura e quando é a próxima cobrança, e pode avisar antes dela, então você cancela direto com o serviço. No Rocket Money, o cancelamento pela equipe dele é um recurso Premium.
+      question: O Outlayr cancela assinaturas como o Rocket Money?
+    - answer: Sim. O Outlayr está disponível em 175 países e regiões, com 165 moedas, em inglês, espanhol, português, francês e alemão. O Rocket Money está disponível nos Estados Unidos, com bancos americanos.
+      question: O Outlayr funciona fora dos Estados Unidos?
+    - answer: "{{costFaq.answer}}"
+      question: Quanto custa o Outlayr?
+fit:
+    outlayr:
+        - Quer começar grátis
+        - "{{outsideUs}}"
+        - Gasta em mais de uma moeda
+    rival:
+        - "{{syncAccounts}}"
+        - Quer que alguém cancele assinaturas por você
+        - Quer ajuda para negociar suas contas
+moving:
+    - label: Exportação
+      source: https://help.rocketmoney.com/en/articles/10296106-exporting-transactions
+      text: No app, abra Transactions, toque no menu no canto superior direito, depois em CSV Download, escolha seus filtros e toque em Export. Na web, abra Transactions e escolha Export.
+    - label: O arquivo
+      source: https://help.rocketmoney.com/en/articles/10296106-exporting-transactions
+      text: Um CSV, enviado por e-mail como link para download. A exportação é um recurso Premium, e o arquivo só abre no computador, não no celular.
+    - label: Para o Outlayr
+      text: Salve o arquivo no Google Drive ou no iCloud Drive pelo computador e depois importe em Ajustes, em Importar dados, como arquivo CSV. O Rocket Money não lista as colunas, então confira se o Outlayr escolheu a data, o valor e a categoria antes de importar.
+    - label: O que não passa
+      text: A importação do Outlayr não tem campo para contas, tags, divisões nem orçamentos. As assinaturas entram como lançamentos avulsos, então configure cada uma para se repetir no Outlayr.
+related:
+    - /guides/best-subscription-tracker-apps
+    - /compare/pocketguard
+    - /guides/subscription-tracker
+rival: Rocket Money
+rows:
+    - label: Preço
+      outlayr: "{{fintonicRows.1.outlayr}}"
+      rival: Plano grátis. O Premium é pague o quanto quiser, normalmente de US$ 7 a US$ 14 por mês. O Premium+ custa US$ 15 por mês
+    - label: Como você registra
+      outlayr: "{{fintonicRows.2.outlayr}}"
+      rival: Sincronizado das contas vinculadas. Transações manuais são um recurso Premium
+    - label: Assinaturas
+      outlayr: "{{outlayrSubscriptions}}"
+      rival: Encontradas nas contas vinculadas. O cancelamento pela equipe dele é um recurso Premium
+    - label: Disponível em
+      outlayr: 175 países e regiões, 165 moedas
+      rival: Estados Unidos, com bancos americanos
+    - label: Funciona em
+      outlayr: "{{fintonicRows.5.outlayr}}"
+      rival: iPhone, Android. A web é um recurso Premium
+    - label: Licença
+      outlayr: Código aberto, GPL-3.0
+      rival: Código fechado
+site: rocketmoney.com
+source: https://www.rocketmoney.com/learn/personal-finance/how-much-does-rocket-money-cost
+summary: O Rocket Money é um app de assinaturas e orçamento para os Estados Unidos que sincroniza contas vinculadas e cancela assinaturas como recurso Premium.
+verdict: Rocket Money se você mora nos EUA e quer contas vinculadas, assinaturas canceladas por você e ajuda para negociar contas; Outlayr se mora fora dos EUA ou gasta em mais de uma moeda.

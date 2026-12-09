@@ -1,134 +1,32 @@
-import { capture } from "@outlayr/shared/analytics";
-import { APP_STORE_URL } from "@outlayr/shared/urls";
-import { Button } from "panelui-web/button";
-import type { MouseEvent, ReactNode } from "react";
-import { lazy, Suspense, useSyncExternalStore } from "react";
-
-import { GET_APP_ID, isIpadAsMac, opensStore } from "@/lib/download";
-
-const GetAppPanel = lazy(async () => {
-    const module = await import("./get-app-panel");
-    return { default: module.GetAppPanel };
-});
+import type { ReactNode } from "react";
 
 export const DOWNLOAD_HREF = "/download?utm_source=site&utm_medium=cta";
 
-let mounted = false;
-let open = false;
-const listeners = new Set<() => void>();
+const BUTTON =
+    "relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap rounded-full outline-none transition-[background-color,color,border-color,box-shadow,scale] duration-150 focus-visible:ring-[3px] focus-visible:ring-ring/40 active:scale-[0.97] motion-reduce:active:scale-100 shadow-xs inset-shadow-[0_1px_0_rgb(255_255_255/0.12)] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=size-])]:size-4";
 
-function emit() {
-    for (const listener of listeners) {
-        listener();
-    }
-}
-
-function setOpen(next: boolean) {
-    mounted = true;
-    open = next;
-    emit();
-}
-
-export function warmGetApp() {
-    if (!mounted) {
-        mounted = true;
-        emit();
-    }
-}
-
-function ipadAsMac() {
-    return isIpadAsMac(navigator.userAgent, navigator.maxTouchPoints);
-}
-
-export function openStoreOnIpad() {
-    if (location.hash === `#${GET_APP_ID}` && ipadAsMac()) {
-        location.replace(APP_STORE_URL);
-    }
-}
-
-function warmUnlessStore() {
-    if (!opensStore(navigator.userAgent) && !ipadAsMac()) {
-        warmGetApp();
-    }
-}
-
-function subscribe(listener: () => void) {
-    listeners.add(listener);
-    return () => {
-        listeners.delete(listener);
-    };
-}
-
-export function showGetApp(placement: string) {
-    capture("get_app_qr_opened", { placement });
-    setOpen(true);
-}
-
-function onGetApp(event: MouseEvent<HTMLElement>, placement: string, onDialog?: () => void) {
-    capture("get_app_clicked", { placement });
-    const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0;
-    if (modified || opensStore(navigator.userAgent)) {
-        return;
-    }
-    event.preventDefault();
-    if (ipadAsMac()) {
-        location.assign(APP_STORE_URL);
-        return;
-    }
-    onDialog?.();
-    setOpen(true);
-}
-
+/** Follows its link to the store on a phone; elsewhere scripts/site.ts opens the dialog instead. */
 export function GetAppButton({
     children,
-    className,
-    onDialog,
+    className = "",
     placement,
     tone,
 }: {
     children: ReactNode;
     className?: string;
-    onDialog?: () => void;
     placement: string;
     tone?: "glass";
 }) {
     return (
-        <Button
+        <a
             aria-haspopup="dialog"
-            className={className ? `rounded-full ${className}` : "rounded-full"}
+            className={`${BUTTON} ${className}`}
+            data-astro-prefetch="false"
+            data-get-app={placement}
             data-tone={tone}
-            nativeButton={false}
-            onClick={(event) => onGetApp(event, placement, onDialog)}
-            onFocus={warmUnlessStore}
-            onPointerEnter={warmUnlessStore}
-            render={({ children: content, ...props }) => (
-                <a {...props} href={DOWNLOAD_HREF}>
-                    {content}
-                </a>
-            )}
+            href={DOWNLOAD_HREF}
         >
             {children}
-        </Button>
-    );
-}
-
-export function GetAppDialog() {
-    const isMounted = useSyncExternalStore(
-        subscribe,
-        () => mounted,
-        () => false
-    );
-    const isOpen = useSyncExternalStore(
-        subscribe,
-        () => open,
-        () => false
-    );
-    if (!isMounted) {
-        return null;
-    }
-    return (
-        <Suspense fallback={null}>
-            <GetAppPanel onOpenChange={setOpen} open={isOpen} />
-        </Suspense>
+        </a>
     );
 }

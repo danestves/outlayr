@@ -1,0 +1,34 @@
+title: ¿Cómo funciona el registro con Apple Pay?
+lead: Una automatización de Atajos registra cada compra con Apple Pay en Outlayr, con su monto, comercio y tarjeta, en el momento en que pagas. En el plan gratis, las notificaciones de pago, las notas de voz y los recibos comparten 30 registros al mes; Pro no tiene límite.
+meta:
+    description: Cómo Outlayr registra las compras con Apple Pay con una automatización de Atajos, cómo configurarla y los 30 registros al mes del plan gratis.
+    title: ¿Cómo funciona el registro con Apple Pay en Outlayr?
+faq:
+    - answer: No. El registro con Apple Pay viene de una automatización de Atajos, así que necesita un iPhone. En Android, Outlayr lee las notificaciones de Google Wallet y de tu banco.
+      question: ¿El registro con Apple Pay funciona en Android?
+    - answer: No. La automatización solo le pasa a Outlayr el monto, el comercio y la tarjeta desde Wallet.
+      question: ¿Outlayr ve mi cuenta del banco?
+more:
+    - body:
+          - Las compras con Apple Pay, las notificaciones de pago en iPhone y las notificaciones y mensajes en Android cuentan para los mismos 30 registros al mes del plan gratis, junto con las notas de voz y los recibos. El mes sigue el calendario de tu celular.
+          - Los ingresos no cuentan, y tampoco una notificación que coincide con un registro que ya tenías. Después de 30, Outlayr guarda los nuevos en espera en vez de registrarlos. Outlayr Pro no tiene límite.
+      id: free-plan
+      title: Qué cuenta para los 30
+related:
+    - /guides/apple-pay-expense-tracker
+    - /guides/budget-app-without-bank-account
+steps:
+    - id: iphone
+      items:
+          - En Outlayr, abre Configuración › Integraciones › Apple Pay.
+          - En iOS 27, toca Obtener el atajo y agrégalo. En la app Atajos, abre Biblioteca › Automatización y activa Outlayr - Apple Pay.
+          - "En iOS 26 o anterior, créala en Atajos: Automatización, luego +, elige Wallet (Transacción en iOS 18), escoge tus tarjetas y activa Ejecutar de inmediato."
+          - Todavía en iOS 26 o anterior, agrega la acción Log a Wallet Transaction de Outlayr y completa Amount, Merchant y Card con la entrada del atajo.
+          - Paga con Apple Pay. La compra aparece en Outlayr, en la cuenta asociada a esa tarjeta.
+      title: En iPhone
+    - id: android
+      items:
+          - Android no tiene Apple Pay. Abre Configuración › Integraciones › Google Wallet y bancos.
+          - Toca Permitir acceso a notificaciones y activa Outlayr en la configuración de Android.
+          - En Registrar desde, activa la app de tu banco. Google Wallet viene activado. En Mensajes, activa el remitente de tu banco si te escribe por SMS.
+      title: En Android

@@ -1,5 +1,4 @@
-import { useIntlayer } from "react-intlayer";
-
+import { useIntlayer } from "@/lib/intlayer";
 import { CONTAINER } from "@/lib/layout";
 import type { OpenStats } from "@/lib/open-stats";
 

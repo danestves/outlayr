@@ -1,0 +1,66 @@
+title: Track expenses in any currency, at home or on a trip
+lead: Outlayr logs each purchase in any of 165 currencies, from dollars and pesos to bolívares, and converts budgets and totals to your main currency at the rate from the day you paid. It works the same on a trip abroad and at home with more than one currency.
+meta:
+    description: Log each purchase in any of 165 currencies and read budgets and totals in your main currency at the rate from the day you paid.
+    title: Multi-Currency Expense Tracker for Travel · Outlayr
+facts:
+    - label: Currencies
+      text: 165, from the US dollar to the Venezuelan bolívar
+    - label: Rate
+      text: From the day of the purchase, or one you type
+    - label: Accounts
+      text: Each keeps its own currency and balance
+    - label: Transfers
+      text: Move money between currencies without counting it as spending
+    - label: Totals
+      text: Budgets and insights read in your main currency
+    - label: Free plan
+      text: Log expenses in any currency. Accounts in 2 currencies, more with Pro
+faq:
+    - answer: Yes. Log each purchase in the currency you paid, dollars or bolívares, and Outlayr adds everything up in your main currency. A bolívar purchase converts at the Banco Central de Venezuela (BCV) rate from that day, or at the rate you type. Changing dollars into bolívares between your own accounts is a transfer, not spending.
+      question: Can I track expenses in dollars and bolívares in the same app?
+    - answer: Yes. For a purchase in bolívares you can pick USD (BCV) or EUR (BCV), the rates the Banco Central de Venezuela publishes, which Outlayr gets through Cotizave. If you paid at a different rate, choose My rate and type it. The rate stays with the entry, so what you already logged does not change when the rate moves.
+      question: Does Outlayr use the BCV rate?
+    - answer: The rate from the day of the purchase, from Open Exchange Rates, or for bolívares the BCV rate published through Cotizave. Entries you already logged do not change when the rate moves. You can type your own rate when the one you got was different.
+      question: "{{rateFaq.question}}"
+    - answer: Yes. A dollar card, a bolívar bank account, and cash in euros each keep their own balance, and a transfer between them does not count as spending. The free plan holds accounts in 2 currencies. Outlayr Pro allows any number.
+      question: Can each account hold its own currency?
+    - answer: 165. You can log a purchase in any of them on the free plan.
+      question: How many currencies does Outlayr support?
+more:
+    - body:
+          - Outlayr is a multi-currency expense tracker that keeps the rate it used next to every entry. Rates for its 165 currencies come from Open Exchange Rates and refresh every hour. The Banco Central de Venezuela (BCV) rates for the dollar and the euro come from Cotizave.
+          - Each rate shows how fresh it is, like As of 09:05 for one fetched today, or 3 days old when the newest rate is older than the day of the entry. If there is no rate yet for that day, Outlayr says so, and the entry counts in dollars once it has one.
+      id: rates
+      title: Where the rates come from
+    - body:
+          - When you log a purchase in another currency, the sentence also shows what it comes to in dollars and which rate did it, like $21.70 at the official rate. That is the rate from the day of the purchase, and it stays with the entry, so what you already logged doesn't move when the market does.
+          - To use another rate, tap the rate in the sentence and pick one, or choose My rate and type the rate you actually got. Outlayr shows the last rate you typed so you can reuse it. You can also tap the dollar amount and type what you paid in dollars, and Outlayr works out the rate from the two amounts.
+      id: your-rate
+      title: The rate of the day, or the one you got
+    - body:
+          - For a purchase in bolívares, Outlayr offers USD (BCV) and EUR (BCV), both from the central bank's published rates, and My rate for the rate you actually paid.
+          - If a shop priced something in dollars and charged you in bolívares, log the bolívar amount, tap the dollar amount, and type the dollar price; the rate comes out of the two. Changing dollars into bolívares between your own accounts is a transfer, not spending.
+      id: bolivares
+      title: "Dollars and bolívares in Venezuela: the BCV rate or the one you paid"
+    - body:
+          - On a trip, log each purchase in the currency on the receipt as you go, and every total still reads in your main currency. Each account keeps its own currency and balance, so a dollar card and cash in euros stay apart. You can log in any of the 165 currencies on any plan; the free plan holds accounts in 2 currencies, and Outlayr Pro in as many as you need.
+          - Splitting costs with friends? The split expenses calculator works out who pays whom, once you agree on one currency and a rate.
+      id: travel
+      title: On a trip
+related:
+    - /countries/venezuela
+    - /compare/spendee
+    - /guides/track-money-sent-home
+steps:
+    - text: Every total, budget, and chart reads in it.
+      title: Pick your main currency
+    - text: Tap the currency in the sentence and pick the one on the receipt.
+      title: Log each purchase in the currency you paid
+    - text: Each entry converts at the rate from its own day.
+      title: Read one total
+takeaways:
+    - Outlayr logs each purchase in any of 165 currencies and converts budgets and totals to your main currency at the rate from the day you paid.
+    - Rates come from Open Exchange Rates and refresh every hour. For bolívares you can pick the BCV rate, or type the rate you got for any currency.
+    - Entries you already logged do not change when the rate moves.
+    - The free plan holds accounts in 2 currencies. Outlayr Pro allows any number.

@@ -1,0 +1,8 @@
+---
+import Legal from "@/layouts/legal.astro";
+import { localeParams } from "@/lib/static-paths";
+
+export const getStaticPaths = () => localeParams("/privacy").map((params) => ({ params }));
+---
+
+<Legal slug="privacy" />

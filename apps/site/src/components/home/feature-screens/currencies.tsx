@@ -1,10 +1,9 @@
-import { useIntlayer } from "react-intlayer";
-
 import { AppScreen } from "@/components/app-ui/canvas";
 import { USD_RATES } from "@/components/app-ui/country-casts";
 import { formatAmount } from "@/components/app-ui/money";
+import { useIntlayer } from "@/lib/intlayer";
 
-import { Header, ScreenStage, useScreenMoney, useScreenPlay, vars } from "./kit";
+import { Header, ScreenStage, useScreenMoney, vars } from "./kit";
 import type { ScreenProps } from "./kit";
 import { dayMonth } from "./timing";
 
@@ -30,7 +29,6 @@ function useFx() {
 export function CurrencyScreen({ locale, theme }: ScreenProps) {
     const copy = useIntlayer("landing-feature-screens");
     const fx = useFx();
-    const { play, ref } = useScreenPlay();
     const names = new Intl.DisplayNames(locale, { type: "currency" });
     const pick = fx.foreigns.includes("JPY") ? "JPY" : (fx.foreigns[0] ?? "EUR");
     const list = [fx.home, "USD", "EUR", "GBP", "MXN", "BRL", "CAD", pick, "KRW", "CHF"].filter(
@@ -40,9 +38,9 @@ export function CurrencyScreen({ locale, theme }: ScreenProps) {
     const rateDate = dayMonth(RATE_DAY, locale);
 
     return (
-        <AppScreen fit label={copy.currencies.description.value} locale={locale} theme={theme}>
-            <ScreenStage play={play} stageRef={ref}>
-                <Header back title={copy.currencies.newEntry.value} />
+        <AppScreen fit label={copy.currencies.description} locale={locale} theme={theme}>
+            <ScreenStage>
+                <Header back title={copy.currencies.newEntry} />
 
                 <div className="ld-fs-amount" style={{ top: 170 }}>
                     <span className="ld-fs-chip" style={vars({ "--at": "0.8s" })}>
@@ -65,25 +63,25 @@ export function CurrencyScreen({ locale, theme }: ScreenProps) {
 
                 <div className="ld-fs-card ld-fs-fade" style={vars({ "--at": "4.8s", top: "420px" })}>
                     <div className="ld-fs-row">
-                        <span className="ld-fs-row-name">{copy.common.restaurants.value}</span>
-                        <span className="ld-fs-muted">{copy.currencies.category.value}</span>
+                        <span className="ld-fs-row-name">{copy.common.restaurants}</span>
+                        <span className="ld-fs-muted">{copy.currencies.category}</span>
                     </div>
                     <div className="ld-fs-row">
                         <span className="ld-fs-row-name">{rateDate}</span>
-                        <span className="ld-fs-muted">{copy.currencies.date.value}</span>
+                        <span className="ld-fs-muted">{copy.currencies.date}</span>
                     </div>
                     <div className="ld-fs-row">
                         <span className="ld-fs-row-name">{fx.home}</span>
-                        <span className="ld-fs-muted">{copy.currencies.totalsIn.value}</span>
+                        <span className="ld-fs-muted">{copy.currencies.totalsIn}</span>
                     </div>
                 </div>
 
                 <div className="ld-fs-sheet" style={vars({ "--at": "1.1s" })}>
-                    <span className="ld-fs-sheet-title">{copy.currencies.sheet.value}</span>
+                    <span className="ld-fs-sheet-title">{copy.currencies.sheet}</span>
                     <div className="ld-fs-search ld-fs-search-in">
                         <span className="ld-fs-muted">⌕</span>
                         <span className="ld-fs-search-hint" style={vars({ "--at": "2.4s" })}>
-                            {copy.currencies.search.value}
+                            {copy.currencies.search}
                         </span>
                         <span className="ld-fs-typed" style={vars({ "--at": "2.4s" })}>
                             {pick.toLowerCase()}
@@ -98,9 +96,7 @@ export function CurrencyScreen({ locale, theme }: ScreenProps) {
                             >
                                 <span className="ld-fs-code">{code}</span>
                                 <span className="ld-fs-row-name">{names.of(code)}</span>
-                                {code === fx.home ? (
-                                    <span className="ld-fs-muted">{copy.currencies.home.value}</span>
-                                ) : null}
+                                {code === fx.home ? <span className="ld-fs-muted">{copy.currencies.home}</span> : null}
                             </div>
                         ))}
                     </div>

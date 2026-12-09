@@ -1,8 +1,9 @@
 import Camera01Icon from "@hugeicons/core-free-icons/Camera01Icon";
 import Image01Icon from "@hugeicons/core-free-icons/Image01Icon";
 import { decimalsFor } from "@outlayr/money/currency";
-import { getIntlayer } from "intlayer";
 import type { CSSProperties, ReactNode } from "react";
+
+import { copyFor } from "@/lib/intlayer";
 
 import { AppScreen, useLedger, useReplica } from "./canvas";
 import type { CanvasProps } from "./canvas";
@@ -39,7 +40,7 @@ const HERO_RISE =
 const BASE: FrameStyle = { "--app-trak": roundedTrak(16) };
 
 function receipt(ledger: Ledger, locale: CanvasProps["locale"]) {
-    const { labels } = getIntlayer("appUi", locale);
+    const { labels } = copyFor("appUi", locale);
     const total = ledger.hero.amount;
     const decimals = decimalsFor(ledger.currency);
     const step =
@@ -196,7 +197,7 @@ function PrintRow({ label, strong = false, value }: { label: string; strong?: bo
 
 export function ReceiptPhoto({ height, width }: { height: number; width: number }) {
     const { ledger, locale } = useReplica();
-    const { labels } = getIntlayer("appUi", locale);
+    const { labels } = copyFor("appUi", locale);
     const paper = receipt(ledger, locale);
     const scale = Math.max(width / PHOTO.width, height / PHOTO.height);
     return (
@@ -440,7 +441,7 @@ function Fade({ children, className = "", style }: { children: ReactNode; classN
 
 export function ScanReview({ enter, style }: { enter?: number; style?: FrameStyle }) {
     const { ledger, locale, t } = useReplica();
-    const { labels } = getIntlayer("appUi", locale);
+    const { labels } = copyFor("appUi", locale);
     const scanned = receipt(ledger, locale);
     const { currency } = ledger;
     const money = (value: number) => formatAmount(value, currency, locale);
@@ -566,7 +567,7 @@ export function scanFigures(ledger: Ledger, locale: CanvasProps["locale"]) {
 }
 
 export function scanLabel(step: ScanStep, ledger: Ledger, locale: CanvasProps["locale"]) {
-    const { labels } = getIntlayer("appUi", locale);
+    const { labels } = copyFor("appUi", locale);
     const figures = scanFigures(ledger, locale);
     if (step === "intro") {
         return labels.scanIntro;

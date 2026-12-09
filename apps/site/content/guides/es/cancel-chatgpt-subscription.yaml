@@ -1,0 +1,68 @@
+title: ¿Cómo cancelo mi suscripción de ChatGPT?
+lead: "Cancélala donde te suscribiste: en chatgpt.com en Configuración, Facturación, Cancelar plan; en Suscripciones dentro de la configuración de Apple si pagaste en la app de iPhone; o en Google Play si pagaste en la app de Android."
+meta:
+    description: Cómo cancelar ChatGPT Plus u otro plan de pago de ChatGPT en la web, iPhone o Android, según la ayuda de OpenAI, Apple y Google.
+    title: Cómo cancelar tu suscripción de ChatGPT en la web, iPhone o Android
+facts:
+    - label: Dónde
+      source: https://help.openai.com/en/articles/7232927-canceling-your-chatgpt-subscription
+      text: "Donde te suscribiste: chatgpt.com, el App Store o Google Play"
+    - label: Borrar la app
+      source: https://help.openai.com/en/articles/7232927-canceling-your-chatgpt-subscription
+      text: Desinstalarla no la cancela. Borrar tu cuenta de ChatGPT cancela un plan que cobra OpenAI, pero no uno que cobra el App Store o Google Play
+    - label: Cuándo
+      source: https://help.openai.com/en/articles/7232927-canceling-your-chatgpt-subscription
+      text: Al menos 24 horas antes de tu próxima fecha de cobro
+    - label: Después de cancelar
+      source: https://help.openai.com/en/articles/7232927-canceling-your-chatgpt-subscription
+      text: Las funciones de pago siguen activas hasta el final del período actual
+faq:
+    - answer: No. OpenAI dice que desinstalar la app de ChatGPT no cancela tu suscripción. Borrar tu cuenta de ChatGPT cancela un plan que cobra OpenAI en chatgpt.com, pero OpenAI pide cancelar primero en la tienda una suscripción del App Store o de Google Play. Para dejar de pagar, cancélala donde te suscribiste.
+      question: ¿Borrar la app de ChatGPT cancela mi suscripción?
+    - answer: Revisa tu recibo de compra para ver quién te cobró. Si fue Apple o Google Play, cancélala en Suscripciones dentro de la configuración de Apple o en Google Play. Si pagaste en chatgpt.com, entra con la misma cuenta de ChatGPT en otro navegador y vuelve a abrir Facturación.
+      question: ¿Por qué no veo Cancelar plan en la configuración de ChatGPT?
+    - answer: Hasta el final del período actual. Cancelar detiene la siguiente renovación pero no reembolsa cobros anteriores.
+      question: ¿Sigo teniendo ChatGPT Plus después de cancelar?
+    - answer: Al menos 24 horas antes de tu próxima fecha de cobro, para que no te cobren el siguiente período.
+      question: ¿Cuándo debo cancelar para evitar el siguiente cobro?
+more:
+    - body:
+          - 1. Inicia sesión en chatgpt.com.
+          - 2. Selecciona tu ícono de perfil y luego Configuración (Settings).
+          - 3. Selecciona Facturación (Billing).
+          - 4. En Cancelar plan (Cancel plan), selecciona Cancelar.
+          - 5. Revisa el estado de tu facturación para confirmar que el plan ya no se renueva.
+      id: web
+      title: En la web
+    - body:
+          - 1. Abre Configuración (o Ajustes) en tu iPhone o iPad y toca tu nombre.
+          - 2. Toca Suscripciones y luego ChatGPT.
+          - 3. Toca Cancelar suscripción y confirma. Si en su lugar ves una fecha de vencimiento, ya está cancelada.
+      id: iphone
+      title: En iPhone o iPad
+    - body:
+          - 1. Abre la app de Google Play Store, toca tu foto de perfil, luego Pagos y suscripciones y luego Suscripciones.
+          - 2. Toca ChatGPT.
+          - 3. Toca Cancelar suscripción y sigue las instrucciones para confirmar. En una computadora, entra a play.google.com/store/account/subscriptions, haz clic en Administrar junto a ChatGPT, luego en Cancelar suscripción, elige un motivo si te lo pide y haz clic en Continuar.
+          - 4. Revisa que ChatGPT ya no aparezca con renovación en Suscripciones.
+      id: android
+      title: En Android
+    - body:
+          - "Si no ves la opción, revisa tu recibo de compra para ver quién te cobró: OpenAI, Apple o Google Play. Una suscripción comprada en chatgpt.com no aparece en las suscripciones de Apple ni de Google Play. Si pagaste en chatgpt.com y Facturación no muestra opciones, entra con la misma cuenta de ChatGPT en otro navegador y vuelve a intentarlo. Un plan ChatGPT Business se cancela en la configuración de facturación del espacio de trabajo."
+      id: elsewhere
+      title: Si no ves la opción
+    - body:
+          - Por el App Store aparece como apple.com/bill. Por Google Play aparece como GOOGLE* seguido del nombre de la app o del desarrollador. La ayuda de OpenAI no dice cómo aparece un cobro de chatgpt.com.
+      id: statement
+      sources:
+          - https://support.apple.com/en-us/120164
+          - https://support.google.com/googleplay/answer/2851610
+      title: Cómo aparece el cobro en tu estado de cuenta
+    - body:
+          - Registra la suscripción en Outlayr y activa un aviso antes del siguiente cobro, el mismo día o 1, 2, 3 o 7 días antes. No hace falta conectar el banco, y Outlayr no cancela nada por ti.
+      id: outlayr
+      title: Recibe un aviso antes del siguiente cobro
+related:
+    - /guides/subscription-tracker
+    - /tools/subscription-cost-calculator
+    - /guides/how-to-cancel-a-subscription

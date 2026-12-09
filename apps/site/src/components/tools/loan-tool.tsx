@@ -1,9 +1,9 @@
 import { decimalsFor } from "@outlayr/money/currency";
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { useIntlayer } from "react-intlayer";
 
 import { formatAmount, loanSchedule, parseAmount, parsePercent } from "@/lib/calculators";
+import { useIntlayer } from "@/lib/intlayer";
 
 import {
     AmountInput,
@@ -88,7 +88,7 @@ export function LoanTool() {
     return (
         <ToolPanel
             answer={answer}
-            label={page.title.value}
+            label={page.title}
             preview={
                 <AppCard
                     caption={
@@ -134,9 +134,9 @@ export function LoanTool() {
                         />
                         <span className="w-24 shrink-0 text-base">
                             <Choice
-                                label={page.fields.unit.value}
+                                label={page.fields.unit}
                                 onChange={setUnit}
-                                options={UNITS.map((value) => ({ label: page.units[value].value, value }))}
+                                options={UNITS.map((value) => ({ label: page.units[value], value }))}
                                 value={unit}
                             />
                         </span>

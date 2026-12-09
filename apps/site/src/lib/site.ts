@@ -1,18 +1,8 @@
-import type { LocalGuidePath, Locale } from "@outlayr/shared/i18n";
-import type { getIntlayer } from "intlayer";
+import type { Locale } from "@outlayr/shared/i18n";
 
 import { hasKey } from "./has-key";
 
-type Answers = ReturnType<typeof getIntlayer<"answers">>;
-type CountryPages = ReturnType<typeof getIntlayer<"countries">>["pages"];
-type ToolPages = ReturnType<typeof getIntlayer<"tools">>["pages"];
-
-export type PageRef =
-    | `/compare/${Extract<keyof Answers["compare"], string>}`
-    | `/countries/${Extract<keyof CountryPages, string>}`
-    | `/guides/${Extract<keyof Answers["guides"], string>}`
-    | LocalGuidePath
-    | `/tools/${Extract<keyof ToolPages, string>}`;
+export type PageRef = `/${string}`;
 
 /** The app speaks more languages than this site, which stays English and Spanish. */
 export const APP_LANGUAGES = ["en", "de", "es-419", "es-ES", "fr", "pt-BR", "pt-PT"] as const;
@@ -159,7 +149,7 @@ export const GUIDES_PUBLISHED = {
     "voice-expense-tracker": new Date(Date.UTC(2026, 9, 9)),
     "what-is-rocket-money": new Date(Date.UTC(2026, 10, 17)),
     "ynab-alternatives": new Date(Date.UTC(2026, 9, 23)),
-} satisfies Record<keyof Answers["guides"], Date>;
+};
 
 export const COUNTRIES_UPDATED = new Date(Date.UTC(2026, 11, 7));
 

@@ -1,0 +1,27 @@
+title: ¿Puedo registrar gastos en varias monedas?
+lead: Sí. Outlayr admite 165 monedas; cada cuenta tiene su propia moneda y los totales se convierten a tu moneda principal con la tasa del día de cada compra.
+meta:
+    description: Outlayr registra gastos en 165 monedas. Cómo elegir tu moneda principal, darle una a cada cuenta y cómo se convierten los totales.
+    title: ¿Puedo registrar gastos en varias monedas en Outlayr?
+faq:
+    - answer: "Sí. Para bolívares eliges la tasa en cada registro: USD (BCV), EUR (BCV), USDT (Binance) o tu propia tasa."
+      question: ¿Puedo elegir la tasa para bolívares?
+    - answer: El plan gratis tiene cuentas en 2 monedas. Outlayr Pro no tiene límite.
+      question: ¿Cuántas monedas permite el plan gratis?
+more:
+    - body:
+          - La mayoría de las tasas se actualizan cada hora; la del BCV cada dos horas y la de Binance cada 30 minutos. Una compra del martes pasado se convierte con la tasa del martes pasado, así que los totales viejos no cambian cuando la tasa cambia hoy.
+          - "Outlayr es la app de gastos que no necesita tu banco: registras con una frase, con tu voz, con un recibo o con Apple Pay, en cualquiera de 165 monedas."
+      id: rates
+      title: Qué tasa se usa
+related:
+    - /guides/multi-currency-expense-tracker
+    - /countries/venezuela
+    - /guides/track-money-sent-home
+steps:
+    - id: iphone-android
+      items:
+          - Abre Configuración › Moneda y elige tu moneda principal. Los totales y el análisis se muestran en ella.
+          - Cuando agregues una cuenta, elige su Moneda. Efectivo en dólares y una tarjeta en pesos pueden estar lado a lado.
+          - Registra tus compras como siempre. Cada una guarda su monto y se convierte a tu moneda principal con la tasa de ese día.
+      title: En iPhone y Android

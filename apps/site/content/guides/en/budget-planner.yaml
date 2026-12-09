@@ -1,0 +1,63 @@
+title: Plan a budget and see where this pace ends
+lead: Outlayr sets a budget per category or one for the whole month, carries over what you did not spend, and says where your current pace ends before the month does.
+meta:
+    description: Set a budget per category or for the whole month in Outlayr, carry over what you did not spend, and see where your pace ends.
+    title: "Budget Planner App: Limits, Carry-Over, and Pace · Outlayr"
+facts:
+    - label: Limits
+      text: One per category, or one overall budget
+    - label: Periods
+      text: A day, a week, a month, or a year
+    - label: Carry-over
+      text: What you don't spend is added to the next period, and what you overspend is taken off it
+    - label: Pace
+      text: How far short this pace ends, or the day the money ran out
+    - label: Month start
+      text: Any day of the month, like payday
+    - label: Free plan
+      text: 2 category budgets. Unlimited with Pro
+faq:
+    - answer: Yes. Set a limit per category or one for the whole month, and Outlayr shows what is left and where your current pace ends as you log.
+      question: Can Outlayr plan a monthly budget?
+    - answer: Yes. In Settings, under Time frames, pick the day your month starts. Budgets and insights then run from that day, so a month can start on payday.
+      question: Can my budget month start on payday?
+    - answer: Turn on carry-over for a budget and what you don't spend is added to the next period. If you overspend, the difference is taken off the next one.
+      question: What happens to money I don't spend?
+more:
+    - body:
+          - "Outlayr's budget planner starts from what you already spend. Each category without a budget shows what you typically spend there, and as you drag to set a limit, Outlayr replays your last period against it: whether it would have held and with how much to spare, or the day you would have run out."
+          - A budget can cover one category or everything, for a day, a week, a month, or a year. If you start one partway through a period, Outlayr tells you how much is already spent, so you know if you begin over. Not sure where to start? The 50/30/20 calculator splits your take home pay into needs, wants, and savings.
+      id: limit
+      title: Pick a limit from your own numbers
+    - body:
+          - Each budget shows what is left, what is left each day, and the share already spent. When your pace runs ahead of the limit, it says so in plain words, like still solvent, but on this pace the period ends $319 short. If the money already ran out, it shows the day and how many days early.
+          - The overall budget also names the category that took the biggest share, so you know where to look first.
+      id: pace
+      title: Read the pace, not just what's left
+    - body:
+          - Turn on carry-over and what you don't spend is added to the next period, while what you overspend is taken off it, so a quiet month gives you room in the next one. Turning it off later drops what was carried in.
+          - If you're paid on the 15th, set your month to start on the 15th in Settings, under Time frames, and budgets and insights run from payday to payday. The free plan includes 2 category budgets plus the overall one; Outlayr Pro has no limit.
+      id: payday
+      title: Carry-over and payday
+    - body:
+          - "Use one overall budget if you want a single number for the month, or category budgets for the places where money leaks, like Dining Out or Subscriptions. They work together: the overall budget counts everything, and each category budget counts only its own entries."
+          - Budgets update as you log, whether you type a sentence, say it, scan a receipt, or import a CSV, and subscriptions count on the day they charge. Transfers between your own accounts never count as spending. Changing a limit applies to the current period, and past periods stay as they were.
+      id: kinds
+      title: One overall budget, or one per category
+plateAlt: "{{budgetsScreenAlt}}"
+related:
+    - /guides/best-budget-apps
+    - /tools/50-30-20-budget-calculator
+    - /guides/budget-app-without-bank-account
+steps:
+    - text: In Balances, under Categories, pick a category or set one limit for the month. Categories without a budget show what you typically spend.
+      title: Set a limit
+    - text: Each entry updates what is left and the pace, whether you type, say, or scan it.
+      title: Log as you spend
+    - text: If this pace runs past the limit, Outlayr says by how much, or the day the money ran out.
+      title: Read the pace
+takeaways:
+    - Outlayr sets a budget per category or one for the whole month, carries over what you did not spend, and says where your current pace ends.
+    - The free plan includes 2 category budgets plus the overall one. Outlayr Pro has no limit.
+    - Your month can start on any day, like payday, under Time frames in Settings.
+    - When your pace runs ahead of the limit, Outlayr says by how much the period ends short, or the day the money ran out.

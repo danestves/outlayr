@@ -1,0 +1,67 @@
+title: Outlayr comme alternative à Money Lover
+lead: "{{outlayrLead}} Money Lover est un suivi des dépenses pour iPhone, Android et le Web, gratuit avec publicité, avec un Premium payant et la liaison bancaire en abonnement mensuel séparé."
+meta:
+    description: "Outlayr vs Money Lover : publicité, opérations récurrentes, IA et reçus, plateformes et prix. Vérifié dans son aide, octobre 2026."
+    title: "Alternative à Money Lover : Outlayr vs Money Lover"
+bestFor:
+    outlayr: Une offre gratuite sans publicité, opérations récurrentes comprises
+    rival: Une application Web dans l'offre gratuite, avec la liaison bancaire en option
+faq:
+    - answer: Oui, si vous voulez une offre gratuite sans publicité, des opérations récurrentes et des rappels sans payer, ou des captures vocales et de reçus qui se renouvellent tous les 30 jours. Money Lover convient mieux si vous avez besoin d'une application Web dans l'offre gratuite ou si vous voulez que les comptes bancaires liés se synchronisent tout seuls.
+      question: Outlayr est-il une bonne alternative à Money Lover ?
+    - answer: Oui. Les abonnements, les factures et les salaires s'enregistrent d'eux-mêmes le jour dit, avec un rappel avant chaque prélèvement, dans l'offre gratuite. L'offre gratuite de Money Lover autorise une opération récurrente et une facture, et son centre d'aide indique que les opérations récurrentes ne se synchronisent pas encore entre appareils.
+      question: Les opérations récurrentes sont-elles gratuites dans Outlayr ?
+    - answer: Non, dans aucune offre. Money Lover affiche de la publicité dans son offre gratuite, et Premium la supprime.
+      question: Outlayr affiche-t-il de la publicité ?
+    - answer: "{{costFaq.answer}}"
+      question: Combien coûte Outlayr ?
+fit:
+    outlayr:
+        - voulez une offre gratuite sans publicité
+        - voulez des opérations récurrentes et des rappels dans l'offre gratuite
+        - voulez des captures vocales et de reçus qui se renouvellent tous les 30 jours
+    rival:
+        - "{{needWeb}}"
+        - "{{syncAccounts}}"
+moving:
+    - label: Export
+      source: https://moneylover.zendesk.com/hc/en-us/articles/36369130766617-Export-to-Google-Sheet-CSV
+      text: Money Lover indique l'export CSV comme une fonction Premium. Sur iPhone, ouvrez Account, puis Settings, puis Export CSV. Sur Android, ouvrez Account, puis Tools, puis Export CSV. Choisissez le portefeuille, les catégories et la période.
+    - label: Le fichier
+      source: https://moneylover.zendesk.com/hc/en-us/articles/36369130766617-Export-to-Google-Sheet-CSV
+      text: Un CSV avec des virgules, des points-virgules ou des tabulations entre les colonnes, au choix. Money Lover ne publie pas ses colonnes.
+    - label: Dans Outlayr
+      text: Choisissez les virgules à l'export, puis importez-le dans Réglages, sous Importer des données, en fichier CSV. Vérifiez qu'Outlayr a bien choisi la date, le montant et la catégorie avant d'importer. {{signLost}}
+    - label: Ce qui ne passe pas
+      text: Les portefeuilles, les budgets, les événements, et les dettes et prêts.
+related:
+    - /guides/best-expense-tracker-apps
+    - /compare/monefy
+    - /compare/wallet
+rival: Money Lover
+rows:
+    - label: Prix
+      outlayr: "{{fintonicRows.1.outlayr}}"
+      rival: Gratuit avec 1 portefeuille et 2 budgets. Premium, au prix indiqué dans l'application, ajoute les portefeuilles, les budgets et les opérations récurrentes illimités. La liaison bancaire est un abonnement mensuel séparé avec un essai de 7 jours
+    - label: Publicité
+      outlayr: Aucune, quelle que soit l'offre
+      rival: Dans l'offre gratuite. Premium la supprime
+    - label: Saisie des opérations
+      outlayr: "{{fintonicRows.2.outlayr}}"
+      rival: À la main, une phrase tapée, scan de reçu, Apple Pay par Raccourcis sur iPhone, et liaison bancaire. Les comptes gratuits ont 10 utilisations de l'IA
+    - label: Devises
+      outlayr: "{{outlayr.currencies}}"
+      rival: Une par portefeuille. Une opération dans une autre devise est convertie dans celle du portefeuille
+    - label: Abonnements
+      outlayr: "{{outlayrSubscriptions}}"
+      rival: Opérations récurrentes et factures, une de chaque dans l'offre gratuite. Les opérations récurrentes ne se synchronisent pas entre appareils
+    - label: Fonctionne sur
+      outlayr: "{{fintonicRows.5.outlayr}}"
+      rival: iPhone, iPad, Apple Watch, Android et le Web sur ordinateur
+    - label: Licence
+      outlayr: Open source, GPL-3.0
+      rival: Code fermé
+site: moneylover.zendesk.com
+source: https://moneylover.zendesk.com/hc/en-us
+summary: Money Lover est un suivi des dépenses pour iPhone, Android et le Web, gratuit avec publicité, avec un Premium payant et la liaison bancaire en abonnement mensuel séparé.
+verdict: Money Lover si vous {{needWeb}} ou des comptes bancaires liés qui se synchronisent tout seuls ; Outlayr si vous voulez une offre gratuite sans publicité, des opérations récurrentes et des rappels sans payer, ou des captures vocales et de reçus qui se renouvellent tous les 30 jours.

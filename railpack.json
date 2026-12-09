@@ -13,7 +13,7 @@
             ]
         },
         "build": {
-            "commands": ["cd apps/site && ./node_modules/.bin/vp build"]
+            "commands": ["cd apps/site && ./node_modules/.bin/astro build"]
         }
     },
     "deploy": {
@@ -28,8 +28,8 @@
                     "/root/.local/state/mise"
                 ]
             },
-            { "step": "build", "include": ["apps/site/.output"] }
+            { "step": "build", "include": ["apps/site/dist"] }
         ],
-        "startCommand": "node apps/site/.output/server/index.mjs"
+        "startCommand": "node apps/site/dist/server/entry.mjs"
     }
 }

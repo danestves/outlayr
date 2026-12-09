@@ -1,0 +1,54 @@
+title: Track expenses in Colombia, from Nequi to Addi
+lead: Outlayr is an expense tracker for Colombia that keeps Bancolombia, Nequi, Daviplata, and cash in one place. Log each purchase in seconds, keep track of Addi and card installments, and see where your money goes each month.
+meta:
+    description: Track spending in Colombia across Bancolombia, Nequi and Daviplata. Keep Addi and card installments in one app. Free to start.
+    title: "Expense Tracker for Colombia: Nequi, Bancolombia and Addi · Outlayr"
+country: Colombia
+facts:
+    - label: Accounts
+      text: Bancolombia, Nequi, Daviplata, Davivienda, and cash, each with its own balance
+    - label: Installments
+      text: Credit cards, Addi, and Sistecrédito, with a reminder the day before each payment
+    - label: Currencies
+      text: Pesos and dollars side by side, 165 in all
+    - label: Bank link
+      text: None with Colombian banks. You log each purchase yourself
+    - label: Account
+      text: Not needed to log and budget
+    - label: Price
+      text: Free to start, open source, on iPhone and Android
+faq:
+    - answer: Outlayr is an open source app for iPhone and Android that keeps Bancolombia, Nequi, Daviplata, and cash in one ledger. You fill it in with a sentence, your voice, or a receipt, and it is free to start.
+      question: Which app tracks expenses in Colombia?
+    - answer: "Yes. Outlayr tracks purchases in installments from Addi and Sistecrédito: each payment on its own date and what is already paid, with a reminder the day before each one is due. Outlayr is not affiliated with either, and paying still happens in their apps."
+      question: Can I track Addi or Sistecrédito installments?
+    - answer: Log the transfer in the Nequi or Daviplata account it came from. Moving money from Bancolombia to Nequi is a transfer between your own accounts, so it doesn't count as spending.
+      question: How do I log Nequi and Daviplata payments?
+    - answer: No. Outlayr doesn't connect to Colombian banks, and it works without an account. Voice entry, receipt scans, and merchant suggestions need one or Pro, and sync across devices needs both.
+      question: Do I need to link my bank or sign up?
+    - answer: Yes. Logging in any currency, budgets, goals, insights, and subscriptions are free. The free plan holds 2 installment apps, and Outlayr Pro allows any number.
+      question: Is it free?
+links:
+    - /tools/installment-calculator
+    - /guides/expense-tracker-template
+    - /guides/best-expense-tracker-apps-latin-america
+    - /guides/budget-app-without-bank-account
+sections:
+    - body:
+          - Bancolombia, Nequi, Daviplata, and your cash each keep their own balance. Type a sentence like "almuerzo 18.000 con Nequi", say it out loud, or scan the receipt, and the entry lands in the right account and category.
+          - Moving money between your own accounts is a transfer, not spending, so nothing counts twice.
+      id: accounts
+      title: Nequi, Daviplata, banks, and cash
+    - body:
+          - Addi, Sistecrédito, and credit card installments each add a payment that is easy to lose track of. Outlayr keeps each payment on its date, next to the rest of your spending, with a reminder the day before.
+          - For an order already in progress, take a screenshot of its payment plan and Outlayr fills in each payment and what is already paid. The free plan holds 2 installment apps.
+      id: installments
+      title: Addi, Sistecrédito, and card installments
+    - body:
+          - Outlayr doesn't connect to Colombian banks, so nothing is pulled from your account. Your ledger is stored on your phone, and without an account or Pro your entries, amounts, and notes never leave it.
+      id: privacy
+      title: No bank link, no sign-up
+summary:
+    currencies: Pesos
+    installments: Addi, Sistecrédito, cards
+    rates: Day's rate or your own

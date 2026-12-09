@@ -1,0 +1,224 @@
+title: Alternativas a Mint, y cómo traer tu CSV de Mint
+lead: "Una alternativa a Mint es una app que se queda con los presupuestos y los gastos que llevabas en Mint, que según Intuit ahora vive en Credit Karma. Aquí van ocho, cada una mejor para algo distinto: Copilot Money, EveryDollar, Goodbudget, Monarch Money, Outlayr, PocketGuard, Rocket Money y YNAB. Outlayr es nuestra; las otras siete no, y Outlayr importa el CSV que exportaste de Mint."
+meta:
+    description: Mint ahora vive en Credit Karma. Ocho apps a las que cambiarte, de Monarch a YNAB, y cómo importar tu CSV de Mint a Outlayr.
+    title: "Alternativas a Mint en 2026: 8 apps comparadas · Outlayr"
+apps:
+    - facts:
+          - label: Precio
+            source: https://copilot.money/pricing/
+            text: "{{copilotFacts.1.text}}"
+          - label: Cómo registras
+            source: https://www.copilot.money/faq
+            text: "{{copilotFacts.2.text}}"
+          - label: Monedas
+            source: https://help.copilot.money/en/articles/10715424-international-currency
+            text: "{{copilotFacts.3.text}}"
+          - label: Funciona en
+            source: https://help.copilot.money/en/articles/11780342-copilot-money-for-web
+            text: "{{copilotFacts.4.text}}"
+          - label: Ten en cuenta
+            source: https://help.copilot.money/en/articles/10262766-investment-account-limitations
+            text: No importa CSV ni XLS, así que tu historial de Mint no puede entrar
+      name: Copilot Money
+      slug: copilot
+      summary: "{{rivals.copilot}}"
+    - facts:
+          - label: Precio
+            source: https://everydollar.help.ramseysolutions.com/hc/en-us/articles/21544207900685-EveryDollar-Premium-Subscription-Cost
+            text: "{{everydollarFacts.1.text}}"
+          - label: Tipo de presupuesto
+            source: https://www.ramseysolutions.com/money/everydollar
+            text: "{{everydollarFacts.2.text}}"
+          - label: Cómo registras
+            source: https://everydollar.help.ramseysolutions.com/hc/en-us/articles/360040571391-Export-Tracked-Transactions
+            text: "{{everydollarFacts.3.text}}"
+          - label: Disponible en
+            source: https://everydollar.help.ramseysolutions.com/hc/en-us/articles/21544207900685-EveryDollar-Premium-Subscription-Cost
+            text: "{{everydollarFacts.4.text}}"
+          - label: Funciona en
+            source: https://www.ramseysolutions.com/money/everydollar
+            text: "{{everydollarFacts.5.text}}"
+          - label: Ten en cuenta
+            source: https://everydollar.help.ramseysolutions.com/hc/en-us/articles/360040571391-Export-Tracked-Transactions
+            text: No importa archivos, así que tu historial de Mint no puede entrar, y fuera de EE. UU. solo tienes el presupuesto gratis en la web
+      name: EveryDollar
+      slug: everydollar
+      summary: "{{rivals.everydollar}}"
+    - facts:
+          - label: Precio
+            source: https://goodbudget.com/blog/2024/08/changes-to-goodbudgets-plan-offerings/
+            text: "{{goodbudget.facts.1.text}}"
+          - label: Plan gratis
+            source: https://goodbudget.com/help/billing/subscribe-to-goodbudget/
+            text: "{{goodbudget.facts.2.text}}"
+          - label: Tipo de presupuesto
+            source: https://goodbudget.com/help/billing/subscribe-to-goodbudget/
+            text: Sobres
+          - label: Cómo registras
+            source: https://goodbudget.com/help/using-accounts/import/
+            text: "{{goodbudget.facts.4.text}}"
+          - label: Monedas
+            source: https://goodbudget.com/help/budgeting-with-goodbudget/5/
+            text: "{{goodbudget.facts.5.text}}"
+          - label: Funciona en
+            source: https://goodbudget.com/help/mobile-apps/
+            text: Web, Android, iPhone
+          - label: Ten en cuenta
+            source: https://goodbudget.com/help/billing/subscribe-to-goodbudget/
+            text: "{{goodbudget.facts.7.text}}"
+      name: Goodbudget
+      slug: goodbudget
+      summary: "{{goodbudget.summary}}"
+    - facts:
+          - label: Precio
+            source: https://www.monarch.com/pricing
+            text: "{{monarch.facts.1.text}}"
+          - label: Cómo registras
+            source: https://help.monarch.com/hc/en-us/articles/4409682789908-Importing-Transactions-Manually
+            text: "{{monarch.facts.2.text}}"
+          - label: Monedas
+            source: https://help.monarch.com/hc/en-us/articles/360048393552-International-Accounts-and-Currency
+            text: "{{monarch.facts.3.text}}"
+          - label: Funciona en
+            source: https://www.monarch.com/download
+            text: "{{monarch.facts.4.text}}"
+          - label: Ten en cuenta
+            source: https://help.monarch.com/hc/en-us/articles/360048393552-International-Accounts-and-Currency
+            text: "{{monarch.facts.5.text}}"
+      name: Monarch Money
+      slug: monarch
+      summary: "{{monarch.summary}}"
+    - facts:
+          - label: Precio
+            text: "{{fintonicRows.1.outlayr}}"
+          - label: Tipo de presupuesto
+            text: "{{outlayr.budgets}}"
+          - label: Cómo registras
+            text: "{{fintonicRows.2.outlayr}}"
+          - label: Monedas
+            text: "{{outlayr.currencies}}"
+          - label: Funciona en
+            text: "{{fintonicRows.5.outlayr}}"
+          - label: Plan gratis
+            text: "{{outlayrFacts.6.text}}"
+          - label: Ten en cuenta
+            text: La app web requiere Pro. Un CSV de Mint entra sin cuentas, etiquetas ni divisiones
+      name: Outlayr
+      slug: outlayr
+      summary: "{{outlayrLead}}"
+    - facts:
+          - label: Precio
+            source: https://pocketguard.com/pricing/
+            text: "{{pocketguard.facts.1.text}}"
+          - label: Tipo de presupuesto
+            source: https://pocketguard.com/pricing/
+            text: "{{pocketguard.facts.2.text}}"
+          - label: Cómo registras
+            source: https://pocketguard.com/help/pocketguard-plus-overview/
+            text: "{{pocketguard.facts.3.text}}"
+          - label: Funciona en
+            source: https://pocketguard.com/pricing/
+            text: "{{pocketguard.facts.4.text}}"
+          - label: Ten en cuenta
+            source: https://pocketguard.com/pricing/
+            text: "{{pocketguard.facts.5.text}}"
+      name: PocketGuard
+      slug: pocketguard
+      summary: "{{pocketguard.summary}}"
+    - facts:
+          - label: Precio
+            source: https://www.rocketmoney.com/learn/personal-finance/how-much-does-rocket-money-cost
+            text: Plan gratis. Premium cuesta de US$7 a US$14 al mes, pagas lo que te parezca justo. Premium+ cuesta US$15 al mes
+          - label: Cómo registras
+            source: https://www.rocketmoney.com/learn/personal-finance/how-much-does-rocket-money-cost
+            text: Sincronizados desde cuentas vinculadas. Agregar movimientos a mano es de Premium
+          - label: Disponible en
+            source: https://help.rocketmoney.com/en/articles/79778-does-rocket-money-support-international-banks
+            text: "{{rocketMoney.facts.3.text}}"
+          - label: Funciona en
+            source: https://help.rocketmoney.com/en/articles/12166750-rocket-money-for-desktop
+            text: iPhone, Android. El sitio web es solo para miembros Premium
+          - label: Ten en cuenta
+            source: https://www.rocketmoney.com/learn/personal-finance/how-much-does-rocket-money-cost
+            text: En el plan gratis no puedes agregar movimientos a mano ni exportarlos
+      name: Rocket Money
+      slug: rocket-money
+      summary: Rocket Money es una app para controlar suscripciones y facturas, con presupuesto, para Estados Unidos, gratis para empezar y con un plan Premium en el que pagas lo que te parezca justo.
+    - facts:
+          - label: Precio
+            source: https://www.ynab.com/pricing
+            text: "{{ynab.facts.1.text}}"
+          - label: Tipo de presupuesto
+            source: https://www.ynab.com/
+            text: "{{ynab.facts.2.text}}"
+          - label: Cómo registras
+            source: https://www.ynab.com/whats-new/file-based-import-elevated
+            text: "{{ynab.facts.3.text}}"
+          - label: Monedas
+            source: https://www.ynab.com/pricing
+            text: Una por plan
+          - label: Funciona en
+            source: https://www.ynab.com/pricing
+            text: "{{ynab.facts.5.text}}"
+          - label: Ten en cuenta
+            source: https://support.ynab.com/en_us/how-to-export-plan-data-Sy_CouWA9
+            text: "{{ynab.facts.6.text}}"
+      name: YNAB
+      slug: ynab
+      summary: "{{rivals.ynab}}"
+facts:
+    - label: Copilot Money
+      text: Ideal si vives en EE. UU., usas iPhone, iPad o Mac y quieres que tus cuentas vinculadas se sincronicen solas
+    - label: EveryDollar
+      text: Ideal si vives en EE. UU. y quieres un presupuesto mensual de base cero con versión gratis
+    - label: Goodbudget
+      text: Ideal si quieres sobres a mano en la web, Android y iPhone, y puedes traer un CSV
+    - label: Monarch Money
+      text: Ideal si vives en EE. UU. o Canadá y quieres patrimonio, presupuestos, reportes y metas desde cuentas vinculadas
+    - label: Outlayr
+      text: Ideal si quieres conservar tu historial de Mint desde su CSV y registrar compras nuevas con una frase, tu voz o un recibo
+    - label: PocketGuard
+      text: Ideal si vives en EE. UU. o Canadá, quieres que tus cuentas vinculadas se sincronicen y prefieres pagar una sola vez
+    - label: Rocket Money
+      text: Ideal si vives en EE. UU. y quieres suscripciones, facturas y presupuesto desde cuentas vinculadas, empezando gratis
+    - label: YNAB
+      text: Ideal si quieres decidir para qué es tu dinero antes de gastarlo, con importación bancaria en EE. UU., Canadá, Reino Unido o la UE
+faq:
+    - answer: Intuit dice que Mint ahora vive en Credit Karma. Si prefieres una app de presupuesto, las ocho de esta página son opciones, y Outlayr importa el CSV que exportaste de Mint.
+      question: ¿Qué reemplazó a Mint?
+    - answer: Depende de para qué usabas Mint. Para cuentas vinculadas que se sincronizan solas, Monarch funciona en EE. UU. y Canadá, y Copilot y Rocket Money en EE. UU. Para un presupuesto que llevas tú, EveryDollar es de base cero, Goodbudget usa sobres y YNAB te pide decidir para qué es tu dinero antes de gastarlo. Outlayr importa tu CSV de Mint y registra compras nuevas con una frase, tu voz o un recibo.
+      question: ¿Cuál es la mejor alternativa a Mint?
+    - answer: Sí, si exportaste un CSV de Mint. Outlayr vincula cada categoría de Mint que coincide por nombre con una de las tuyas y marca las filas que parecen ya importadas antes de guardar. Con Outlayr Pro, los demás nombres de categoría de Mint se asignan a los tuyos con IA, hasta 5,000 filas por archivo, así que divide una exportación más larga por año. Con Pro, una categoría de Mint que siga sin coincidencia se crea como categoría nueva; en el plan gratis esas filas se omiten.
+      question: ¿Puedo importar mis datos de Mint a Outlayr?
+    - answer: Goodbudget, Monarch en la web, Outlayr, PocketGuard y YNAB. Copilot no importa archivos CSV ni XLS, y EveryDollar no importa archivos. El sitio de Rocket Money no lo dice.
+      question: ¿Qué alternativas a Mint pueden importar un CSV?
+    - answer: Registrar, los presupuestos, las metas y las suscripciones son gratis, igual que importar las filas cuya categoría de Mint coincide por nombre con una de las tuyas. Asignar los demás nombres de categoría de Mint a los tuyos con IA, y crear una categoría para los que sigan sin coincidir, requiere Outlayr Pro, que en Estados Unidos cuesta US$4.99 al mes, US$29.99 al año.
+      question: ¿Outlayr es gratis como lo era Mint?
+more:
+    - body:
+          - Outlayr necesita una columna de fecha, una de monto y una de categoría o descripción, con comas entre columnas. Cada categoría de Mint que coincide por nombre con una de las tuyas se vincula en cualquier plan. Con Pro, la IA primero asigna los demás nombres de categoría a los tuyos, hasta 5,000 filas y 2 MB por archivo, y un nombre que siga sin coincidir se crea como categoría nueva; solo se envían nombres de comercios y de categorías, nunca montos, fechas ni el archivo.
+          - Una columna Type con palabras como debit y credit, o expense e income, mantiene cada fila como gasto o ingreso. Sin ella, los montos entran en positivo y cada fila sigue lo que diga su categoría. Las cuentas, las etiquetas y las divisiones no entran, así que las filas importadas no tienen cuenta.
+          - Las filas que parecen ya importadas se marcan antes de guardar, y las que Outlayr no puede leer ni asignar a una categoría aparecen como omitidas, con el motivo; con Pro, también se listan las categorías nuevas que crea.
+      id: mint-csv
+      title: Qué entra desde tu CSV de Mint
+picked:
+    - Cada app de esta lista es una a la que la gente se cambia desde Mint, y cada una sirve para algo distinto, de las cuentas vinculadas a un presupuesto que llevas tú o a conservar el historial de tu CSV de Mint. Van en orden alfabético, no por puesto.
+    - "{{listPickedFacts}}"
+    - "{{listPickedOurs}}"
+related:
+    - /guides/expense-tracker-template
+    - /compare/monarch
+    - /guides/best-budget-apps
+sources: "{{listSources}}"
+steps:
+    - text: Guarda el CSV que exportaste de Mint en Archivos o iCloud Drive en tu iPhone. En Android, guárdalo en Descargas o en Google Drive. Divídelo por año si tiene más de 5,000 filas.
+      title: Busca tu CSV de Mint
+    - text: En Configuración, toca Importar datos, luego Archivo CSV, y elige el archivo.
+      title: Impórtalo
+    - text: Revisa las filas, deja fuera las que aparecen como ya importadas y toca Importar.
+      title: Revisa y guarda
+takeaways:
+    - Una alternativa a Mint es una app que se queda con los presupuestos y gastos que llevabas en Mint, que según Intuit ahora vive en Credit Karma.
+    - De las ocho apps de esta página, Goodbudget, Monarch en la web, Outlayr, PocketGuard y YNAB importan un CSV. Copilot y EveryDollar no importan archivos.
+    - "Elige según para qué usabas Mint: Monarch, Copilot o Rocket Money para cuentas vinculadas; EveryDollar, Goodbudget o YNAB para un presupuesto que llevas tú; Outlayr para conservar tu CSV de Mint y registrar con una frase, tu voz o un recibo."

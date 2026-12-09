@@ -1,8 +1,6 @@
 import { insert, t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
-import type answers from "./answers.content";
-
 const site = {
     content: {
         answerLinks: {
@@ -19,7 +17,7 @@ const site = {
                 spendee: "Spendee",
                 wallet: "Wallet by BudgetBakers",
                 ynab: "YNAB",
-            } satisfies Record<keyof typeof answers.content.compare, string>,
+            },
             guides: {
                 "ai-expense-tracker": t({
                     en: "AI expense tracker",
@@ -245,7 +243,7 @@ const site = {
                     pt: "Alternativas ao YNAB",
                     fr: "Alternatives à YNAB",
                 }),
-            } satisfies Record<keyof typeof answers.content.guides, ReturnType<typeof t<string>>>,
+            },
         },
         badges: {
             appStore: t({

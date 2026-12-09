@@ -1,0 +1,67 @@
+title: Outlayr als Alternative zu Monefy
+lead: "{{outlayrLead}} Monefy ist ein Ausgaben-Tracker für iPhone und Android, der einen Einkauf in zwei Taps erfasst, im Kern kostenlos, mit einem optionalen kostenpflichtigen Upgrade."
+meta:
+    description: "Outlayr vs. Monefy: Tageskurse oder Kurse von Hand, wiederkehrende Einträge, Sync und Preis. Auf der Website geprüft, Oktober 2026."
+    title: "Monefy-Alternative: Outlayr vs. Monefy"
+bestFor:
+    outlayr: Jeder Einkauf zum Kurs seines Tages, mit wiederkehrenden Einträgen gratis
+    rival: Einen Einkauf in zwei Taps erfassen
+faq:
+    - answer: Ja, wenn du {{dayRate}}, wiederkehrende Einträge und Erinnerungen im Gratis-Plan möchtest oder {{sayOrScan}}. Monefy passt besser, wenn du in zwei Taps erfassen oder über dein eigenes Google Drive oder Dropbox synchronisieren willst.
+      question: Ist Outlayr eine gute Alternative zu Monefy?
+    - answer: "{{rateFaq.answer}} Monefy nutzt Kurse, die du selbst eintippst, und rechnet 1 zu 1, wenn keiner da ist."
+      question: "{{rateFaq.question}}"
+    - answer: Ja. Abos, Rechnungen und Gehälter werden im Gratis-Plan an ihrem Tag von selbst erfasst, mit einer Erinnerung vor jeder Abbuchung. In Monefy gehören wiederkehrende Umsätze zum kostenpflichtigen Upgrade.
+      question: Sind wiederkehrende Einträge in Outlayr kostenlos?
+    - answer: "{{costFaq.answer}}"
+      question: Was kostet Outlayr?
+fit:
+    outlayr:
+        - "{{dayRate}}"
+        - wiederkehrende Einträge und Erinnerungen im Gratis-Plan möchtest
+        - "{{sayOrScan}}"
+    rival:
+        - einen Einkauf in zwei Taps erfassen willst
+        - über dein eigenes Google Drive oder Dropbox synchronisieren willst
+moving:
+    - label: Export
+      source: https://www.monefy.com/help-center
+      text: Wie Monefy deine Einträge exportiert, gehörte nicht zu dem, was wir geprüft haben. Das Hilfecenter beschreibt das Wiederherstellen eines Monefy-Backups, keinen CSV-Export, deshalb gibt es hier keine Export-Schritte.
+    - label: Die Datei
+      source: https://www.monefy.com/help-center
+      text: Monefy gibt jedem Konto seine eigene Währung. Wenn du deine Einträge als CSV-Datei herausbekommst, behalte eine Spalte „Currency“ mit dreistelligen Codes wie EUR oder VES, dann behält jede Zeile ihre Währung.
+    - label: In Outlayr
+      text: "{{csvIntoOutlayr}} {{signLost}}"
+    - label: Kommt nicht mit
+      text: Konten und Personen. Im Gratis-Plan erlaubt Outlayr 4 Konten und Personen in 2 Währungen, und Pro erlaubt beliebig viele von beiden.
+related:
+    - /compare/money-lover
+    - /guides/multi-currency-expense-tracker
+    - /compare/spendee
+rival: Monefy
+rows:
+    - label: Preis
+      outlayr: "{{fintonicRows.1.outlayr}}"
+      rival: Kostenlose Kern-App. Ein kostenpflichtiges Upgrade, dessen Preis die App zeigt, bringt unbegrenzt Konten, wiederkehrende Umsätze und erweiterte Filter
+    - label: Einträge hinzufügen
+      outlayr: "{{fintonicRows.2.outlayr}}"
+      rival: Von Hand in zwei Taps. Auf der Website steht etwas zum Import von Kontoauszügen
+    - label: Währungen
+      outlayr: "{{outlayr.currencies}}"
+      rival: Über 150, mit Kursen, die du eintippst. Ohne Kurs rechnet die App 1 zu 1
+    - label: Abos
+      outlayr: "{{outlayrSubscriptions}}"
+      rival: Wiederkehrende Umsätze gehören zum kostenpflichtigen Upgrade
+    - label: Synchronisierung
+      outlayr: Mit Pro, über dein Outlayr-Konto
+      rival: Eine Datenbankdatei in deinem eigenen Google Drive oder Dropbox
+    - label: Läuft auf
+      outlayr: "{{fintonicRows.5.outlayr}}"
+      rival: iPhone, Android
+    - label: Lizenz
+      outlayr: Open Source, GPL-3.0
+      rival: Keine Open-Source-Lizenz angegeben
+site: monefy.com
+source: https://www.monefy.com/
+summary: Monefy ist ein Ausgaben-Tracker für iPhone und Android, der einen Einkauf in zwei Taps erfasst, im Kern kostenlos, mit einem optionalen kostenpflichtigen Upgrade.
+verdict: Monefy, wenn du einen Einkauf in zwei Taps erfassen und über dein eigenes Google Drive oder Dropbox synchronisieren willst; Outlayr, wenn du jeden Einkauf zum Kurs seines Tages, wiederkehrende Einträge im Gratis-Plan oder einen Einkauf sagen oder scannen willst.

@@ -1,0 +1,28 @@
+title: Como acompanho uma compra parcelada na Cashea ou na Klarna?
+lead: Toque em +, escolha Comprar parcelado, selecione Cashea, Klarna ou seu app, e informe o preço, a entrada e o cronograma; o Outlayr lista cada parcela com a data de vencimento. O plano grátis acompanha 2 apps de parcelamento, e o Pro não tem limite.
+meta:
+    description: "Como acompanhar uma compra na Cashea, na Klarna ou em outro app de parcelamento no Outlayr: cada parcela, lembretes, multas e importações."
+    title: Como acompanho uma compra na Cashea ou na Klarna no Outlayr?
+faq:
+    - answer: Não. O Outlayr acompanha o que você deve e quando, mas você paga no app da Cashea ou da Klarna como sempre.
+      question: Posso pagar minha parcela pelo Outlayr?
+    - answer: O plano grátis acompanha 2 apps de parcelamento, com quantos pedidos você quiser em cada um. O Outlayr Pro não tem limite.
+      question: Quantos apps de parcelamento o plano grátis acompanha?
+related:
+    - /guides/how-to-pay-cashea
+    - /tools/installment-calculator
+    - /countries/venezuela
+steps:
+    - id: iphone-android
+      items:
+          - Toque em + e escolha Comprar parcelado.
+          - Escolha o app. O Outlayr lista os usados no seu país, como Cashea, Krece e Lysto na Venezuela, ou Klarna e Afterpay nos EUA. Se o seu não estiver lá, use Outro.
+          - Informe o preço, quanto você pagou de entrada, quantas parcelas, com que frequência vencem e a primeira data de vencimento.
+          - Quando você pagar uma parcela no app, toque nela no Outlayr e toque em Pagar. Se cobraram uma multa por atraso, toque em Adicionar multa.
+          - Para um lembrete, abra Ajustes › Notificações › Parcelas e ative Me avise no dia anterior. Fica desativado até você ativar.
+      title: No iPhone e no Android
+more:
+    - body:
+          - Um pedido que você começou antes do Outlayr pode ser lido a partir de capturas de tela do plano de pagamento, até 5 por vez. Cada importação usa um dos 30 lançamentos por mês do plano grátis.
+      id: existing-orders
+      title: Um pedido já em andamento

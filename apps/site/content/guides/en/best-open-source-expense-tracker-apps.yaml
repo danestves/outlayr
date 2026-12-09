@@ -1,0 +1,197 @@
+title: The best open source expense trackers, by what you need
+lead: "Four open source expense trackers whose current code anyone can read, each best for a different need: Actual Budget, Firefly III, Flow, and Outlayr. Cashew is here too, because its public repository is GPL-3.0, but the code of its current app is no longer public. Outlayr is ours; the others are not."
+meta:
+    description: Actual Budget, Firefly III, Flow, and Outlayr compared on license, latest release, and platforms, and why Cashew is no longer open source. Outlayr is ours.
+    title: Best Open Source Expense Tracker Apps (2026) · Outlayr
+apps:
+    - facts:
+          - label: Price
+            source: https://actualbudget.org/
+            text: Free. Hosting its sync server on PikaPods is paid
+          - label: Adding entries
+            source: https://actualbudget.org/docs/transactions/importing/
+            text: By hand, or CSV, QIF, OFX, QFX, or CAMT files
+          - label: Bank sync
+            source: https://actualbudget.org/docs/advanced/bank-sync/
+            text: Through a server you run and your own API keys, with Enable Banking in Europe, SimpleFIN in North America, Akahu in New Zealand, or Pluggy.ai in Brazil
+          - label: Currencies
+            source: https://actualbudget.org/docs/budgeting/multi-currency/
+            text: One per budget. Other currencies through an experimental rule that converts them
+          - label: Runs on
+            source: https://actualbudget.org/download
+            text: Windows, macOS, Linux
+          - label: On a phone
+            source: https://actualbudget.org/docs/faq/
+            text: A web app you install to the home screen, or an official iOS app in beta on TestFlight. There is no official Android app yet
+          - label: License
+            source: https://github.com/actualbudget/actual/blob/master/LICENSE.txt
+            text: MIT
+          - label: Latest release
+            source: https://github.com/actualbudget/actual/releases/tag/v26.11.0
+            text: v26.11.0, November 2, 2026
+          - label: Watch out for
+            source: https://actualbudget.org/docs/install/
+            text: Your devices sync only through a server you run or rent
+      name: Actual Budget
+      slug: actual
+      summary: Actual Budget is a local-first envelope budgeting app for Windows, macOS, Linux, and the web, free and open source under the MIT license.
+    - facts:
+          - label: Price
+            source: https://apps.apple.com/us/app/cashew-expense-budget-tracker/id6463662930
+            text: Free. Cashew Pro is $1.49 a month, $11.99 a year, or $19.99 once on the US App Store
+          - label: Adding entries
+            source: https://github.com/jameskokoska/Cashew
+            text: By hand, CSV or Google Sheets import, or links that fill in a transaction for you
+          - label: Currencies
+            source: https://github.com/jameskokoska/Cashew
+            text: Several, with up-to-date conversion rates
+          - label: Runs on
+            source: https://github.com/jameskokoska/Cashew
+            text: iPhone, Android, web
+          - label: License
+            source: https://github.com/jameskokoska/Cashew/issues/725#issuecomment-4362504635
+            text: 'GPL-3.0 for the public repository, not for the current app. The maintainer wrote in May 2026: "For now, the production code will be not publicly available. Please note this is not a forever decision."'
+          - label: Latest release
+            source: https://apps.apple.com/us/app/cashew-expense-budget-tracker/id6463662930
+            text: 5.10 on the App Store, October 22, 2026
+          - label: Public code
+            source: https://github.com/jameskokoska/Cashew/commits/main/
+            text: Stops at version 5.4.3, with the last code change on October 9, 2024. Later commits only edit the README
+          - label: Watch out for
+            source: https://github.com/jameskokoska/Cashew/issues/725#issuecomment-4364354802
+            text: You can't read the code of the app you install, though the maintainer says its privacy policy and handling of data are unchanged. Some features are in Cashew Pro, a paid upgrade
+      name: Cashew
+      slug: cashew
+      summary: Cashew is an expense and budget tracker for iPhone, Android, and the web, free with an optional Pro. Its older code is public under GPL-3.0, but the code of the current app is not.
+    - facts:
+          - label: Price
+            source: https://github.com/firefly-iii/firefly-iii
+            text: Free to host yourself. Paid hosting on services like LumaDock or PikaPods
+          - label: Adding entries
+            source: https://github.com/firefly-iii/data-importer
+            text: By hand, or the Data Importer for CSV and CAMT files and bank data from third-party providers, some of them paid
+          - label: Currencies
+            source: https://github.com/firefly-iii/firefly-iii
+            text: Any currency you want
+          - label: Runs on
+            source: https://github.com/firefly-iii/firefly-iii
+            text: A web app on your own server, with Docker
+          - label: On a phone
+            source: https://docs.firefly-iii.org/references/firefly-iii/third-parties/apps/
+            text: Through apps made by third parties, like Abacus or Waterfly III
+          - label: License
+            source: https://github.com/firefly-iii/firefly-iii/blob/main/LICENSE
+            text: AGPL-3.0
+          - label: Latest release
+            source: https://github.com/firefly-iii/firefly-iii/releases/tag/v6.7.9
+            text: v6.7.9, October 11, 2026
+          - label: Watch out for
+            source: https://github.com/firefly-iii/firefly-iii
+            text: You run it on your own server with Docker, or pay for hosting, and phone apps come from third parties
+      name: Firefly III
+      slug: firefly-iii
+      summary: Firefly III is a self-hosted personal finance manager with budgets, rules, and recurring transactions, free and open source under AGPL-3.0.
+    - facts:
+          - label: Price
+            source: https://flow.gege.mn/
+            text: Free, with optional donations
+          - label: Adding entries
+            source: https://flow.gege.mn/
+            text: By hand, iOS Shortcuts, recurring entries, or receipts read by Eny, a separate service
+          - label: Currencies
+            source: https://github.com/flow-mn/flow
+            text: As many as you want, crypto included. Rates need a connection
+          - label: Runs on
+            source: https://github.com/flow-mn/flow
+            text: iPhone and Android, in beta
+          - label: License
+            source: https://github.com/flow-mn/flow/blob/develop/LICENSE
+            text: GPL-3.0
+          - label: Latest release
+            source: https://github.com/flow-mn/flow/releases/tag/0.26.0
+            text: 0.26.0, October 18, 2026. The App Store shows the same version as the code
+          - label: Watch out for
+            source: https://github.com/flow-mn/flow
+            text: The phone apps are in beta, and exchange rates need a connection
+      name: Flow
+      slug: flow
+      summary: Flow is a free expense tracker for iPhone and Android that works fully offline, with no analytics, open source under GPL-3.0.
+    - facts:
+          - label: Price
+            source: https://apps.apple.com/us/app/subscription-tracker-outlayr/id6801652978
+            text: "{{fintonicRows.1.outlayr}}"
+          - label: Adding entries
+            text: "{{fintonicRows.2.outlayr}}"
+          - label: Currencies
+            source: https://github.com/danestves/outlayr/blob/main/packages/money/src/catalog.generated.ts
+            text: "{{outlayr.currencies}}"
+          - label: Runs on
+            text: "{{fintonicRows.5.outlayr}}"
+          - label: License
+            source: https://github.com/danestves/outlayr#license
+            text: GPL-3.0 app, AGPL-3.0 server
+          - label: Latest release
+            source: https://apps.apple.com/us/app/subscription-tracker-outlayr/id6801652978
+            text: 1.11.0 on the App Store, November 5, 2026. The repository has no tagged releases, so you can't match a store build to a commit
+          - label: Not in the code
+            source: https://github.com/danestves/outlayr#without-a-hugeicons-pro-license
+            text: The icons come from Hugeicons Pro, a paid package. Without a license, a build draws free icons, with a dashed circle for any the free set lacks, and type-checking and a few test suites still need the paid packages
+          - label: Your own server
+            source: https://github.com/danestves/outlayr#getting-started
+            text: The repository documents a local server for development, not a self-hosting guide, and the store apps connect only to Outlayr's servers. A build with no server has no sign-in, sync, exchange rates, or AI. If you want your own server, pick Actual Budget or Firefly III
+          - label: What leaves the phone
+            source: https://tryoutlayr.com/privacy
+            text: Without an account or Pro, your entries, amounts, and notes stay on the phone. Usage analytics and crash reports go to PostHog, on by default outside the EEA and UK, never with amounts, merchants, notes, or names. You can turn them off
+          - label: Importing
+            source: https://tryoutlayr.com/privacy#csv-import
+            text: CSV files are read on the phone. With Pro and Smart fill, up to 200 descriptions it can't match go to Anthropic at a time, with runs of four or more digits removed. PDF statements, also Pro, are uploaded, read, and deleted. No OFX or QIF, which Actual Budget reads
+          - label: Public numbers
+            source: https://tryoutlayr.com/open
+            text: People, entries, and revenue, updated daily, each linked to the code that counts it
+          - label: Watch out for
+            text: Voice entry and receipt scans run on Outlayr's servers through Anthropic and ElevenLabs, and need an account or Pro. Typing works offline, but new exchange rates need a connection
+      name: Outlayr
+      slug: outlayr
+      summary: "{{outlayrLead}}"
+facts:
+    - label: Actual Budget
+      text: Best if you want envelope budgeting on a computer, with bank sync through your own server in North America, Europe, New Zealand, or Brazil
+    - label: Cashew
+      text: Best if you want one app on iPhone, Android, and the web, with CSV and Google Sheets import, and don't need to read its current code
+    - label: Firefly III
+      text: Best if you want to run it on your own server, in any currency, with rules and an API
+    - label: Flow
+      text: Best if you want a free phone app that works fully offline, with no analytics
+    - label: Outlayr
+      text: Best if you want to log by sentence, voice, or receipt, with each purchase at the rate from its day
+faq:
+    - answer: It depends on where you want it to run. Flow is a phone app that works offline. Actual Budget runs on Windows, macOS, Linux, and the web, with envelope budgeting. Firefly III runs on your own server. Outlayr logs by sentence, voice, or receipt on iPhone and Android. All four publish the code of their current version and are free to start. Cashew is free too, but the code of its current app is no longer public.
+      question: What is the best open source expense tracker?
+    - answer: Flow and Outlayr are on the App Store with public code. Actual Budget has an official iOS app in beta on TestFlight, or a web app you install to the home screen. Firefly III works through apps made by third parties. Cashew is on the App Store too, but the code of its current app is not public.
+      question: Which open source expense tracker works on iPhone?
+    - answer: Only in part. Its public repository is still GPL-3.0, but the code stops at version 5.4.3, last changed on October 9, 2024, while the App Store has 5.10. In May 2026 its maintainer said the production code will not be public for now, and that this is not a forever decision.
+      question: Is Cashew still open source?
+    - answer: Yes. The code for the app and its server is public on GitHub at github.com/danestves/outlayr. The app is licensed under GPL-3.0 and the server under AGPL-3.0.
+      question: Is Outlayr open source?
+    - answer: "{{costFaq.answer}}"
+      question: How much does Outlayr cost?
+picked:
+    - Four apps here publish the code of their current version under an open source license, and each one fits a different need, from a phone app that works offline to a server you run yourself. Cashew's rows explain why it is the exception. They are in alphabetical order, not ranked.
+    - On the date below the table, we read each app's license, latest release, and commit history on GitHub, compared the version in the code with the App Store where an app is sold there, and read its docs and site. Each row links to the page it came from, so you can repeat the check. These are the facts as each app publishes them, not results of our own testing.
+    - Outlayr is ours. It gets the same facts as the others, plus what isn't open and what leaves the phone, each linked to the code or policy behind it.
+reading:
+    after: . It covers GnuCash, HomeBank, Money Manager Ex, and Sure, which this page leaves out.
+    before: "For a desktop program, or a budgeting tool you host yourself, read "
+    href: https://freeinsteadof.com/blog/open-source-budgeting-app
+    label: Partner link
+    link: Free Instead Of's open-source budgeting apps guide
+    title: Further reading
+related:
+    - /guides/best-expense-tracker-apps
+    - /compare/wallet
+    - /compare/spendee
+sources: "{{listSources}}"
+takeaways:
+    - "Four open source expense trackers whose current code anyone can read: Actual Budget, Firefly III, Flow, and Outlayr."
+    - Cashew's public repository is GPL-3.0, but the code of its current app is no longer public.
+    - "Pick by where it runs: Flow offline on the phone, Actual Budget on a computer and the web, Firefly III on your own server, Outlayr on your phone by sentence, voice, or receipt."

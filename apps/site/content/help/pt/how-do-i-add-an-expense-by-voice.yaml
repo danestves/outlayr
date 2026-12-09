@@ -1,0 +1,21 @@
+title: Como adiciono um gasto por voz?
+lead: Toque em +, escolha Ditar um lançamento e diga a compra, como “25 dólares na farmácia com o meu Visa”; o Outlayr preenche valor, estabelecimento, categoria e conta. O plano grátis inclui 30 lançamentos por voz por mês, compartilhados com notificações de pagamento e leituras de recibos, e o Pro não tem limite mensal.
+meta:
+    description: Como adicionar um gasto por voz no Outlayr no iPhone e no Android, quais idiomas funcionam e quantos o plano grátis inclui.
+    title: Como adiciono um gasto por voz no Outlayr?
+faq:
+    - answer: Inglês, espanhol, português, francês e alemão, os idiomas que o app fala.
+      question: Em quais idiomas posso falar?
+    - answer: A ElevenLabs transforma a gravação em texto e a Anthropic lê a compra a partir dele, só depois que você permite.
+      question: Para onde vai a minha voz?
+related:
+    - /guides/voice-expense-tracker
+    - /guides/ai-expense-tracker
+steps:
+    - id: iphone-android
+      items:
+          - Entre na conta ou compre o Pro. O lançamento por voz roda no servidor do Outlayr, então precisa de uma conta ou do Pro.
+          - Toque em + e escolha Ditar um lançamento. O microfone abre na hora. No Android, o bloco Voz do widget da tela inicial também abre.
+          - Diga o valor, onde comprou e, se quiser, a conta ou o dia. Toque em Terminei de falar.
+          - Confira os campos que vieram, altere o que quiser e salve.
+      title: No iPhone e no Android

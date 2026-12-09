@@ -1,0 +1,66 @@
+---
+import { render } from "astro:content";
+import { LANGUAGES } from "@outlayr/shared/i18n";
+import { getPrefix, locales } from "intlayer";
+
+import { BlogPost } from "@/components/blog/post";
+import MdxLink from "@/components/mdx/link.astro";
+import MdxTable from "@/components/mdx/table.astro";
+import Base from "@/layouts/base.astro";
+import { useLocale } from "@/lib/intlayer";
+import { postDay, postsIn } from "@/lib/posts";
+import { answerTrail, article, branded, faqPage, ldJson, pageMeta } from "@/lib/seo";
+
+export const getStaticPaths = async () => {
+    const lists = await Promise.all(locales.map(async (locale) => ({ locale, posts: await postsIn(locale) })));
+    return lists.flatMap(({ locale, posts }) =>
+        posts.map((post) => ({ params: { locale: getPrefix(locale).localePrefix || undefined, slug: post.slug } }))
+    );
+};
+
+const { locale } = useLocale();
+const { slug } = Astro.params;
+const posts = await postsIn(locale);
+const index = posts.findIndex((post) => post.slug === slug);
+const found = posts[index];
+if (!found) {
+    throw new Error(`No post ${slug} in ${locale}`);
+}
+const next = posts[index + 1] ?? posts[index - 1] ?? null;
+const { entry, ...fields } = found;
+const post = {
+    ...fields,
+    next: next ? { slug: next.slug, title: next.title } : null,
+    published: found.published ?? found.date,
+};
+const published = postDay(post.published);
+const { Content } = await render(entry);
+---
+
+<Base
+    meta={[
+        ...pageMeta(branded(post.title), post.description, {
+            day: post.date,
+            kind: "blog",
+            locale,
+            minutes: post.minutes,
+        }),
+        { content: post.published, property: "article:published_time" },
+    ]}
+    scripts={[
+        ldJson(
+            article(locale, `/blog/${post.slug}`, {
+                dateModified: published,
+                datePublished: published,
+                description: post.description,
+                headline: post.title,
+            })
+        ),
+        ...(post.faq.length > 0 ? [ldJson(faqPage(post.faq, LANGUAGES[locale].lang))] : []),
+        ldJson(answerTrail(locale, "blog", post.slug, post.title)),
+    ]}
+>
+    <BlogPost post={post}>
+        <Content components={{ a: MdxLink, table: MdxTable }} />
+    </BlogPost>
+</Base>

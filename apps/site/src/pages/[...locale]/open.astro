@@ -1,0 +1,24 @@
+---
+import { Open } from "@/components/open/open";
+import Base from "@/layouts/base.astro";
+import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { getOpenStats } from "@/lib/open-stats";
+import { ldJson, pageMeta, webPage } from "@/lib/seo";
+
+export const prerender = false;
+
+const { locale } = useLocale();
+const { meta } = useIntlayer("open");
+const stats = await getOpenStats();
+---
+
+<Base
+    meta={pageMeta(meta.title, meta.description, { kind: "page", locale })}
+    scripts={[ldJson(webPage(locale, "/open", { name: meta.title }))]}
+>
+    <Open stats={stats} />
+</Base>
+
+<script>
+    import "@/scripts/open";
+</script>

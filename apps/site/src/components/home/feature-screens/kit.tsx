@@ -2,10 +2,7 @@ import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
 import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { Locale } from "@outlayr/shared/i18n";
-import { useMirror, useTimers } from "@outlayr/shared/lifecycle";
-import { createContext, use, useState } from "react";
-import type { CSSProperties, ReactNode, Ref } from "react";
-import { useLocale } from "react-intlayer";
+import type { CSSProperties, ReactNode } from "react";
 
 import { useCast } from "@/components/app-ui/canvas";
 import type { Brand, DemoCast, MerchantRole } from "@/components/app-ui/cast";
@@ -15,10 +12,7 @@ import { ledgerFor } from "@/components/app-ui/ledger";
 import { formatAmount } from "@/components/app-ui/money";
 import { CategoryIconTile } from "@/components/app-ui/tile";
 import { fontAscent } from "@/components/app-ui/type";
-import { useReducedMotion } from "@/lib/reduced-motion";
-
-import { CastContext } from "../replica";
-import { useSeen } from "../use-clock";
+import { useLocale } from "@/lib/intlayer";
 
 export type ScreenTheme = "light" | "dark";
 
@@ -32,57 +26,13 @@ export function vars(values: Record<`--${string}`, string | number> & CSSPropert
     return values as CSSProperties;
 }
 
-const NearContext = createContext(true);
-
-export function NearProvider({ children, near }: { children: ReactNode; near: boolean }) {
-    return <NearContext value={near}>{children}</NearContext>;
-}
-
-export function useScreenPlay() {
-    const { ref, seen } = useSeen<HTMLDivElement>();
-    const [played, setPlayed] = useState(false);
-    if (seen && !played) {
-        setPlayed(true);
-    }
-    return { play: played, ref };
-}
-
-export function ScreenStage({
-    children,
-    play,
-    stageRef,
-}: {
-    children: ReactNode;
-    play: boolean;
-    stageRef: Ref<HTMLDivElement>;
-}) {
+/** Holds its first frame until scripts/home.ts sees it on screen. */
+export function ScreenStage({ children }: { children: ReactNode }) {
     return (
-        <div className="ld-fs-play" data-play={play ? "on" : "off"} ref={stageRef}>
+        <div className="ld-fs-play" data-play="off">
             {children}
         </div>
     );
-}
-
-export function useSteps(play: boolean, count: number, stepMs: number) {
-    const near = use(NearContext);
-    const [step, setStep] = useState(0);
-    const reduced = useReducedMotion();
-    const timers = useTimers();
-    useMirror([play, near, reduced, count, stepMs], ([started, by, still]) => {
-        if (!started || !by || still) {
-            return undefined;
-        }
-        const from = step;
-        const stops = Array.from({ length: Math.max(count - from, 0) }, (_, offset) =>
-            timers.after(stepMs * (offset + 1), () => setStep(from + offset + 1))
-        );
-        return () => {
-            for (const stop of stops) {
-                stop();
-            }
-        };
-    });
-    return reduced ? count : step;
 }
 
 const sign = (localAmount: number) => (localAmount < 0 ? "−" : "+");
@@ -100,28 +50,6 @@ export function brandFor(cast: Pick<DemoCast, "merchants">, ...roles: readonly M
 export function streamFor(cast: DemoCast) {
     const key = cast.absent?.includes("netflix") ? "spotify" : "netflix";
     return { brand: GLOBAL[key], key, price: cast.prices?.[key] };
-}
-
-// Sections rendered straight into CastContext, outside the replica's DemoCastContext, read the same figures here.
-export function useCastMoney() {
-    const cast = use(CastContext);
-    if (!cast) {
-        throw new Error("Money rendered outside a cast.");
-    }
-    const { locale } = useLocale();
-    const ledger = ledgerFor(cast);
-    const format = (localAmount: number) => formatAmount(localAmount, ledger.currency, locale);
-    return {
-        cast,
-        currency: ledger.currency,
-        format,
-        ledger,
-        local: (usd: number) => ledger.price(usd),
-        locale,
-        money: (usd: number) => format(ledger.price(usd)),
-        signed: (usd: number) => `${sign(usd)}${formatAmount(ledger.price(usd), ledger.currency, locale)}`,
-        signedLocal: (localAmount: number) => `${sign(localAmount)}${format(localAmount)}`,
-    };
 }
 
 export function useScreenMoney() {

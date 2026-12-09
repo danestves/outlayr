@@ -1,0 +1,104 @@
+title: Log an expense by typing or saying one sentence
+lead: An AI expense tracker turns a purchase you describe in your own words into a saved entry. In Outlayr, AI reads the sentence you say, the receipt you photograph, and the payment notifications it logs, then fills in the amount, merchant, category, account, date, and currency. Typing fills the same sentence with taps, on your phone, with no signal needed.
+meta:
+    description: Say a purchase and Outlayr's AI fills in the amount, merchant, category, account, date, and currency. Typing it works offline.
+    title: "AI Expense Tracker: Log a Purchase in One Sentence · Outlayr"
+facts:
+    - label: Fills in
+      text: The amount, the merchant, the category, the account, the date, and the currency
+    - label: Say it
+      text: In your own words, in English, Spanish, Portuguese, French, or German, up to 45 seconds a clip
+    - label: Type it
+      text: Tap each underlined word of the sentence. It works with no signal and no account
+    - label: Fixes
+      text: Say what changed, and only that part updates
+    - label: Free plan
+      text: Typing has no limit. 30 payment notifications, voice entries and receipt scans a month, and Pro has no monthly limit
+    - label: Needs
+      text: Voice and receipts need an account or Pro, and a connection. Typing needs none of that
+faq:
+    - answer: For voice and receipts, yes. AI reads what you say or the receipt you photograph and fills in the entry for you to check. Typing is a sentence you fill in by tapping. Once you allow AI features, Outlayr can also suggest a category for a merchant it does not know, sending the merchant name but never the amount, the date, or the account.
+      question: Is Outlayr an AI expense tracker?
+    - answer: "No. The typed sentence is a form: you tap each word to fill it in. To log a purchase in your own words, say it, and voice entry fills in the same sentence from what it hears."
+      question: Can I type a purchase in my own words?
+    - answer: English, Spanish, Portuguese, French, and German. Speak in any of them, whatever language the app is set to.
+      question: Which languages does it understand?
+    - answer: 30 payment notifications, voice entries and receipt scans a month, and each clip is one. Outlayr Pro has no monthly limit. Typing has no limit.
+      question: How many voice entries are free?
+    - answer: Say what changed, like “no, that was yesterday” or “make it groceries”, and only that field updates. Or tap Finish in the form and edit it by hand.
+      question: What if it gets a field wrong?
+more:
+    - body:
+          - These examples assume a ledger in US dollars with accounts named Amex, Visa, Chase, and Zinli, and categories named Coffee, Dining Out, Freelance, and Entertainment. Outlayr matches against the names you have.
+          - “Twelve fifty at Starbucks yesterday on the Amex” becomes $12.50 at Starbucks, under Coffee, on the Amex, dated yesterday. Saying “No, that was today, and put it under groceries” then changes only the date and the category.
+          - “Twenty euros for lunch at Café de Flore on the Visa” becomes €20.00 at Café de Flore, under Dining Out, on the Visa, dated today, counted in dollars at the rate from that day.
+          - “Got paid 1,450 from Upwork into Zinli last Friday” becomes $1,450.00 received from Upwork, under Freelance, into Zinli, dated last Friday.
+          - “Netflix, 15.49 every month on the Chase card” becomes $15.49 at Netflix, under Entertainment, on Chase, dated today and repeating every month.
+      id: examples
+      title: Four examples
+    - body:
+          - Typed entries save on your phone first, so a purchase logged on a plane is on the Log right away. A purchase in another currency converts at the newest rate already saved on your phone for that day or before, and you can type the rate you got instead.
+          - Voice entry and receipt scanning need a connection. With none, they say you are offline and nothing is sent. With Pro, sync sends your entries to your other devices once you are back online.
+      id: offline
+      title: What happens offline
+    - body:
+          - Without an account you can type entries, set budgets and subscriptions, import a CSV matched by category name, and export your data. Voice entry and receipt scanning need an account or Pro, AI matching on import needs Pro, and sync needs Pro and an account.
+          - Before the first clip or receipt, Outlayr asks whether it may send data to its AI providers. A voice clip sends the recording, your account and category names, your currency, your language, and today's date, and no balances or past entries.
+      id: account
+      title: What needs an account
+plateAlt: "Outlayr voice entry: a spoken sentence becomes $12.50 at Blue Bottle under Coffee, and a spoken correction moves it to yesterday."
+related:
+    - /guides/voice-expense-tracker
+    - /guides/receipt-scanner
+    - /guides/multi-currency-expense-tracker
+steps:
+    - text: Tap the + button, then Add a transaction to type it, or Speak an entry to say it.
+      title: Open the form
+    - text: To type it, tap each underlined word of the sentence, like Spent $12.50 at Blue Bottle for Coffee from Apple Card today. To say it, describe the purchase the way you would tell a friend.
+      title: Fill in the sentence
+    - text: Check each word, say a correction or tap the one that is off, then save. Your budgets update right away.
+      title: Check and save
+table:
+    caption: Categories and accounts come from your own lists. A spoken date can go back up to a year.
+    columns:
+        - When you say it
+        - When you type it
+    corner: Field
+    rows:
+        - cells:
+              - The number you say, like “twelve fifty”
+              - The number pad
+          label: Amount
+        - cells:
+              - "Where the money went or came from: “at Starbucks”, “from Upwork”. With none, a short description of the purchase"
+              - You type the name. A merchant you logged before, or a well-known one, brings its category
+          label: Merchant
+        - cells:
+              - Words like “for coffee” or “under groceries”, matched to your categories. It never makes up a new one
+              - You pick it from your categories
+          label: Category
+        - cells:
+              - One of your account names, like “on the Amex”. A name that matches none of yours is left for you to pick
+              - You pick it from your accounts
+          label: Account
+        - cells:
+              - “yesterday”, “last Friday”, “this morning”. Nothing said means today
+              - Today, yesterday, a day of the past week, or the calendar
+          label: Date
+        - cells:
+              - Only a currency you name, like “euros”, “MXN”, or “€”. Otherwise your main currency
+              - Tap the code next to the amount
+          label: Currency
+        - cells:
+              - “got paid” or “a refund” logs income, and “moved 500 from Checking to Savings” logs a transfer. Anything else is an expense
+              - Tap Spent to switch it to Received
+          label: Expense or income
+        - cells:
+              - “every month”, “weekly”, “a subscription”
+              - Tap repeat under the sentence
+          label: Repeats
+takeaways:
+    - An AI expense tracker turns a purchase you describe in your own words into a saved entry.
+    - In Outlayr, AI reads what you say or the receipt you photograph and fills in the amount, merchant, category, account, date, and currency for you to check.
+    - Typing has no limit and works offline. Payment notifications, voice entries and receipts share 30 a month on the free plan; Pro has no monthly limit.
+    - Speak in English, Spanish, Portuguese, French, or German, up to 45 seconds a clip, and say what changed to fix only that part.

@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import type { Arrangement, Report } from "@/lib/report/model";
 import type { Reading } from "@/lib/report/reading";
 
-import { Chart, Legend } from "./chart";
 import { Pivot } from "./pivot";
 
 const FIGURES_PER_ROW = 2;
@@ -77,7 +76,7 @@ export function reportFigures({ definition, report, words }: FiguresInput) {
             label:
                 definition.columns === "none"
                     ? copy.kpi.totalPlain
-                    : copy.kpi.total({ count: String(span), unit: (span === 1 ? unit.one : unit.many).value }),
+                    : copy.kpi.total({ count: String(span), unit: span === 1 ? unit.one : unit.many }),
             value: words.measureValue(definition.measure, report.totals.total),
         },
         ...(definition.columns === "none"
@@ -88,20 +87,35 @@ export function reportFigures({ definition, report, words }: FiguresInput) {
     return figures;
 }
 
+function Legend({ report }: { report: Report }) {
+    if (report.measure === "net" || report.measure === "average") {
+        return null;
+    }
+    return (
+        <ul className="text-muted-foreground m-0 flex list-none flex-wrap gap-x-3.5 gap-y-1 p-0 text-xs">
+            {report.rows.map(({ label }) => (
+                <li className="flex items-center gap-1.5" key={label.id}>
+                    <span
+                        aria-hidden
+                        className="size-2 shrink-0 rounded-[2px]"
+                        style={{ background: label.color ?? "currentColor" }}
+                    />
+                    {label.name}
+                </li>
+            ))}
+        </ul>
+    );
+}
+
 interface ReportCardProps {
+    chart: ReactNode;
     definition: Arrangement;
     figures: readonly Figure[];
     report: Report;
     words: Reading;
 }
 
-export function ReportCard({ definition, figures, report, words }: ReportCardProps) {
-    const { copy } = words;
-    const chartLabel = copy.chart.label({
-        columns: copy.groupings[definition.columns].name.value,
-        measure: copy.measures[definition.measure].value,
-        rows: copy.dimensions[definition.rows].value,
-    }).value;
+export function ReportCard({ chart, definition, figures, report, words }: ReportCardProps) {
     return (
         <section className={TRAY}>
             <Strip figures={figures} />
@@ -109,9 +123,7 @@ export function ReportCard({ definition, figures, report, words }: ReportCardPro
                 <Legend report={report} />
             </div>
             <div className={`${PANEL} flex-1`}>
-                <div className="mx-5 mb-4">
-                    <Chart grouping={definition.columns} label={chartLabel} report={report} words={words} />
-                </div>
+                <div className="mx-5 mb-4">{chart}</div>
                 <Pivot grouping={definition.columns} kind={definition.rows} report={report} words={words} />
             </div>
         </section>

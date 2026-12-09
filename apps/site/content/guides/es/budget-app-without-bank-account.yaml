@@ -1,0 +1,71 @@
+title: Presupuesto sin vincular tu cuenta bancaria
+lead: "{{bestOf.outlayr}} Puedes llevar un presupuesto sin vincular tu banco: pon un límite por categoría o por mes, y mira a dónde te lleva el ritmo. Tu registro se queda en tu celular."
+meta:
+    description: Lleva tu presupuesto y tus gastos sin vincular tu banco. Registra con una frase, tu voz o un recibo. Gratis y de código abierto.
+    title: App de presupuesto sin vincular el banco · Outlayr
+facts:
+    - label: Conexión al banco
+      text: "{{bestOf.outlayrBank}} a través de Stripe"
+    - label: Cómo entran los registros
+      text: Una frase, voz, escaneo de recibos o importación de CSV
+    - label: Cuenta
+      text: No hace falta para registrar y presupuestar. La voz, los recibos y las sugerencias de comercios piden una cuenta o Pro, y la sincronización pide las dos cosas
+    - label: Dónde están tus datos
+      text: En tu celular. Sin una cuenta ni Pro, los registros, montos y notas nunca salen de él
+    - label: Presupuestos
+      text: "{{outlayr.budgets}}"
+    - label: Precio
+      text: Gratis para empezar, de código abierto, en iPhone y Android
+faq:
+    - answer: Sí. Registra cada compra cuando la haces, pon un límite por categoría o por mes, y Outlayr te muestra a dónde te lleva el ritmo. No se trae nada de tu banco, así que lo que ves es lo que registraste.
+      question: ¿Puedo hacer un presupuesto sin vincular mi cuenta bancaria?
+    - answer: Solo si tú quieres, con Pro + Banking y un banco de EE. UU. o Canadá. Si no, tus cuentas, tarjetas y efectivo son cuentas con el nombre que tú les pongas, y las llenas tú.
+      question: ¿Outlayr se conecta a mi banco?
+    - answer: No. Outlayr funciona sin cuenta. Dictar registros, escanear recibos y las sugerencias de comercios necesitan una cuenta o Pro, y sincronizar entre dispositivos necesita las dos cosas.
+      question: ¿Necesito crear una cuenta para usarla?
+    - answer: Basta una frase, tu voz o una foto del recibo, y el monto, el comercio, la categoría, la cuenta, la fecha y la moneda se llenan solos. Escribir funciona sin señal. La voz y el escaneo de recibos necesitan conexión.
+      question: ¿Registrar cada gasto a mano no es lento?
+    - answer: En tu celular. Solo llega a nuestros servidores si inicias sesión y activas la sincronización, o si usas una función que los necesite, como el escaneo de recibos. Outlayr no tiene anuncios y tus datos nunca se venden.
+      question: ¿Dónde se guardan mis datos?
+    - answer: Sí. Exporta un CSV desde la web de tu banco u otra app e impórtalo. Le entregas un archivo a Outlayr, no tus claves. Los duplicados se omiten, y en el plan gratis una fila sin categoría que coincida aparece como omitida.
+      question: ¿Puedo traer mi historial sin conectar el banco?
+    - answer: Sí. Registrar, los presupuestos, las metas, las estadísticas y las suscripciones son gratis. El plan gratis incluye 30 notificaciones de pago, notas de voz y recibos al mes, 4 cuentas y personas y 2 presupuestos por categoría. Outlayr Pro sube esos límites.
+      question: ¿Es gratis?
+more:
+    - body:
+          - "Apps como PocketGuard, Copilot y Monarch sincronizan cuentas de banco vinculadas. Eso te ahorra escribir, y significa que la app lee los movimientos de tu banco. Outlayr toma el otro camino: tú anotas lo que gastas, y no se trae nada de un banco."
+          - "El costo es que cada compra empieza contigo. Outlayr lo mantiene corto: una frase, una frase dicha en voz alta o una foto del recibo."
+      id: linking
+      title: Qué significa vincular un banco
+    - body:
+          - "Ponle a tus cuentas el nombre de lo que tienes: una tarjeta, una cuenta de banco, efectivo. Cada una tiene su propio saldo. Cada compra que registras va a una de ellas y a una categoría, y los presupuestos se suman con esos registros."
+          - Las suscripciones se registran solas en su día, con un costo mensual y un aviso antes de cada cobro, así que los cobros que se te olvidarían anotar igual aparecen.
+      id: by-hand
+      title: Cómo funciona el presupuesto sin vínculo
+    - body:
+          - Tu registro se guarda en tu celular. Sin una cuenta ni Pro, tus registros, montos y notas nunca salen de él. Con Pro, la sincronización guarda una copia en nuestros servidores hasta que elimines tu cuenta.
+          - Las entradas por voz, los escaneos de recibos y las sugerencias de comercios los procesan Anthropic y ElevenLabs, y no guardamos las grabaciones ni las fotos escaneadas.
+          - En iPhone hay una automatización opcional de Atajos que lee las notificaciones de compra que envía la app de tu banco. No se conecta a tu cuenta bancaria.
+      id: privacy
+      title: Dónde están tus datos
+    - body:
+          - Otras apps también funcionan a mano. Monefy registra una compra en dos toques y es gratis en lo básico. Wallet by BudgetBakers tiene un plan gratis para registrar a mano, con sincronización bancaria en Premium. Goodbudget presupuesta por sobres con un plan gratis, con sincronización de bancos de EE. UU. en Premium. Spendee tiene billeteras de efectivo en varias monedas, con sincronización bancaria en su plan Premium.
+          - Elige según cómo quieras anotar las compras. Los sobres van con Goodbudget, los dos toques con Monefy, y una frase, tu voz o un recibo con Outlayr.
+      id: alternatives
+      title: Otras apps que funcionan a mano
+related:
+    - /guides/how-to-track-expenses
+    - /guides/best-expense-tracker-apps
+    - /compare/monefy
+steps:
+    - text: Una tarjeta, una cuenta de banco, efectivo. Ponle tú el nombre a cada una.
+      title: Agrega tus cuentas
+    - text: Escribe una frase, dila o escanea el recibo, apenas pagues.
+      title: Registra cada compra
+    - text: Pon un límite por categoría o por mes, y mira a dónde te lleva el ritmo.
+      title: Pon un límite
+takeaways:
+    - "Outlayr es la app para controlar gastos que no necesita tu banco: registra con una frase, tu voz, un recibo o Apple Pay en iPhone, en cualquiera de 165 monedas."
+    - Sin una cuenta ni Pro, tus registros, montos y notas nunca salen de tu celular.
+    - El plan gratis incluye 4 cuentas y personas, 2 presupuestos por categoría y 30 notificaciones de pago, notas de voz y recibos al mes.
+    - "Elige según cómo anotas las compras: Goodbudget para sobres, Monefy para dos toques y Outlayr para una frase, tu voz o un recibo."

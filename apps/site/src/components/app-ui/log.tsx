@@ -3,7 +3,8 @@ import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
 import ViewIcon from "@hugeicons/core-free-icons/ViewIcon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { Locale } from "@outlayr/shared/i18n";
-import { getIntlayer } from "intlayer";
+
+import { copyFor } from "@/lib/intlayer";
 
 import type { LogMeasure } from "../../../../native/src/domain/log-measure";
 import { FlowFigure } from "./amount";
@@ -287,7 +288,7 @@ function LogShelf({ now }: { now: Date }) {
 export function logLabel(ledger: Ledger, locale: Locale, now: Date = DEMO_NOW): string {
     const { current } = ledger.weekFigures(now);
     const code = ledger.currency;
-    return interpolate(getIntlayer("appUi", locale).log.label, {
+    return interpolate(copyFor("appUi", locale).log.label, {
         in: formatAmount(current.income, code, locale),
         net: formatSignedAmount(current.income - current.expense, code, locale),
         out: formatAmount(current.expense, code, locale),

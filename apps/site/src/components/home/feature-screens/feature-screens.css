@@ -1986,6 +1986,10 @@
     outline-color: rgb(255 255 255 / 0.72);
 }
 
+[data-app-replica] .ld-fy-spring__item[data-on="off"] .ld-fy-spring__badge {
+    display: none;
+}
+
 [data-app-replica] .ld-fy-spring__badge {
     position: absolute;
     right: -5px;

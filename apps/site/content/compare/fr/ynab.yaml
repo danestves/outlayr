@@ -1,0 +1,62 @@
+title: Outlayr vs YNAB
+lead: "{{outlayrLead}} {{rivals.ynab}}"
+meta:
+    description: YNAB coûte 14,99 $ US par mois ou 109 $ US par an, une devise par plan. Outlayr démarre gratuit avec 165 devises. Côte à côte.
+    title: "Outlayr vs YNAB : prix, devises, plateformes (2026)"
+bestFor:
+    outlayr: Démarrer gratuitement, dans plusieurs devises
+    rival: Donner un rôle à chaque dollar, avec l'import bancaire
+faq:
+    - answer: Outlayr, si vous {{startFree}}, si vous {{severalCurrencies}} ou si vous {{sayOrScan}}. YNAB convient mieux si vous voulez que votre banque importe les opérations, ou suivre sa méthode « donnez un rôle à chaque dollar ». Pour six autres options, voir les alternatives à YNAB.
+      question: Faut-il choisir Outlayr ou YNAB ?
+    - answer: "Oui. Vous pouvez enregistrer un achat dans n'importe laquelle des 165 devises, et les totaux sont convertis au taux du jour de chaque achat. Chaque compte garde sa propre devise : l'offre gratuite gère des comptes dans deux devises, Pro dans autant que vous voulez. YNAB vous laisse choisir une devise par plan de dépenses."
+      question: Outlayr peut-il suivre plusieurs devises ?
+    - answer: "{{costFaq.answer}}"
+      question: Combien coûte Outlayr ?
+fit:
+    outlayr:
+        - "{{startFree}}"
+        - "{{severalCurrencies}}"
+        - "{{sayOrScan}}"
+    rival:
+        - voulez que votre banque importe les opérations
+        - suivez la méthode « donnez un rôle à chaque dollar »
+moving:
+    - label: Export
+      source: https://support.ynab.com/en_us/how-to-export-plan-data-Sy_CouWA9
+      text: Sur le Web, cliquez sur le nom de votre plan en haut du menu latéral et choisissez Export Plan. Cela télécharge votre plan et vos opérations en deux fichiers. Pour n'exporter que certaines opérations, sélectionnez-les dans un compte et choisissez More, puis Export.
+    - label: Le fichier
+      source: https://support.ynab.com/en_us/how-to-export-plan-data-Sy_CouWA9
+      text: CSV, ou TSV pour les devises écrites avec une virgule décimale. L'export ne marche que sur le Web, et il laisse de côté les objectifs et les notes de catégorie.
+    - label: Dans Outlayr
+      text: Importez le fichier des opérations dans Réglages, sous Importer des données, en fichier CSV. La date, le bénéficiaire ou le mémo, la catégorie et le montant passent. Outlayr ne lit que les fichiers séparés par des virgules ; enregistrez donc d'abord un TSV en CSV. Il lit une seule colonne de montant, gardée positive ; ajoutez donc une colonne Type avec Income ou Expense si votre fichier sépare sorties et entrées.
+    - label: Ce qui ne passe pas
+      text: Les comptes, les drapeaux, l'état pointé, les lignes de répartition et le fichier du plan avec ce que vous avez attribué à chaque catégorie.
+related:
+    - /guides/ynab-alternatives
+    - /compare/everydollar
+    - /compare/copilot
+rival: YNAB
+rows:
+    - label: Prix
+      outlayr: "{{fintonicRows.1.outlayr}}"
+      rival: 14,99 $ US par mois ou 109 $ US par an, après un essai de 34 jours
+    - label: Saisie des opérations
+      outlayr: "{{fintonicRows.2.outlayr}}"
+      rival: Import bancaire pour certaines banques américaines, canadiennes, britanniques et de l'UE, import de fichiers, ou à la main
+    - label: Budgets
+      outlayr: "{{outlayr.budgets}}"
+      rival: Un plan de dépenses qui donne un rôle à chaque dollar
+    - label: Devises
+      outlayr: "{{outlayr.currencies}}"
+      rival: Un par plan de dépenses
+    - label: Fonctionne sur
+      outlayr: "{{fintonicRows.5.outlayr}}"
+      rival: iPhone, Android, Web
+    - label: Licence
+      outlayr: Open source, GPL-3.0
+      rival: Code fermé
+site: ynab.com
+source: https://www.ynab.com/pricing
+summary: "{{rivals.ynab}}"
+verdict: YNAB si vous suivez la méthode qui donne un rôle à chaque dollar et voulez que votre banque importe les opérations ; Outlayr si vous {{startFree}}, {{severalCurrencies}} ou préférez dicter ou scanner un achat.

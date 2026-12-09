@@ -1,0 +1,22 @@
+title: ¿Cómo funcionan los avisos de suscripciones?
+lead: Cada suscripción puede avisarte el día del cobro, o 1, 2 o 3 días o una semana antes, a la hora que elijas para los avisos. Luego el cobro se registra solo en su día.
+meta:
+    description: "Cómo funcionan los avisos de suscripciones en Outlayr: cuándo llegan, cómo poner uno por suscripción y cómo se registran los cobros."
+    title: ¿Cómo funcionan los avisos de suscripciones en Outlayr?
+faq:
+    - answer: No. Las suscripciones y sus avisos son parte del plan gratis.
+      question: ¿Los avisos necesitan Pro?
+    - answer: Outlayr registra el cobro en su día cuando abres la app, así que la suscripción cuenta en tu presupuesto sin escribirla de nuevo.
+      question: ¿Qué pasa el día del cobro?
+related:
+    - /guides/subscription-tracker
+    - /guides/best-subscription-tracker-apps
+    - /tools/subscription-cost-calculator
+steps:
+    - id: iphone-android
+      items:
+          - "Toca + y llena la suscripción como un gasto, luego toca repetir en la frase y elige cada cuánto cobra: diario, semanal, mensual o anual."
+          - En Recordarme, elige el mismo día, 1, 2 o 3 días antes, o 1 semana antes.
+          - Toca Agregar suscripción.
+          - Para activarlos o apagarlos todos, abre Configuración › Notificaciones › Cobros de suscripciones › Avísame antes de un cobro. El aviso llega a la hora de tu recordatorio diario.
+      title: En iPhone y Android

@@ -1,6 +1,7 @@
 import type { Locale } from "@outlayr/shared/i18n";
-import { getIntlayer } from "intlayer";
 import type { CSSProperties, ReactNode } from "react";
+
+import { copyFor } from "@/lib/intlayer";
 
 import { displayOrder } from "../../../../native/src/domain/account-order";
 import { AppFragment, AppScreen, useLedger, useReplica } from "./canvas";
@@ -82,7 +83,7 @@ const debtText = (account: Account, locale: Locale) =>
 const listed = (rows: readonly Account[], text: (account: Account) => string) =>
     rows.map((account) => `${account.name} ${text(account)}`).join(", ");
 
-const labels = (locale: Locale) => getIntlayer("appUi", locale).labels;
+const labels = (locale: Locale) => copyFor("appUi", locale).labels;
 
 function SwiftLine({
     children,

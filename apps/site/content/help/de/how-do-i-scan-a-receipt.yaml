@@ -1,0 +1,17 @@
+title: Wie scanne ich einen Beleg?
+lead: Tippe auf +, wähle Beleg scannen und mach dann ein Foto oder wähle eines aus deiner Mediathek; Outlayr liest Geschäft, Datum, Gesamtbetrag, Steuer, Trinkgeld und jede Position. Der Gratis-Plan enthält 30 Belegscans im Monat, geteilt mit Zahlungsbenachrichtigungen und Spracheingaben, und Pro hat kein Monatslimit.
+meta:
+    description: So scannst du in Outlayr auf iPhone und Android einen Beleg, das liest es aus dem Foto und so viele Scans enthält der Gratis-Plan.
+    title: Wie scanne ich in Outlayr einen Beleg?
+related:
+    - /guides/receipt-scanner
+    - /guides/how-to-track-expenses
+steps:
+    - id: iphone-android
+      items:
+          - Melde dich an oder kaufe Pro. Das Scannen läuft auf dem Server von Outlayr und braucht deshalb ein Konto oder Pro.
+          - Tippe auf + und wähle Beleg scannen.
+          - Tippe auf Foto aufnehmen oder Fotos, um ein Bild zu nehmen, das du schon hast.
+          - Outlayr füllt Händler, Datum, Währung, Gesamtbetrag und Positionen aus und schlägt eine Kategorie und ein Konto vor.
+          - Tippe auf Speichern oder auf Bearbeiten, um vorher etwas zu ändern. Im Formular fertigstellen öffnet den vollständigen Eintrag.
+      title: Auf iPhone und Android-Geräten

@@ -22,7 +22,7 @@ Outlayr is an open source expense tracker, budget app, and subscription tracker 
 ```
 apps/
   native/        Expo + React Native app, iOS and Android
-  site/          tryoutlayr.com, TanStack Start
+  site/          tryoutlayr.com, Astro
   app/           app.tryoutlayr.com, the web dashboard, TanStack Start
   screenshots/   App Store screenshot editor
   clips/         Remotion videos for the site, socials and in-app loops

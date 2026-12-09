@@ -1,0 +1,48 @@
+title: A subscription tracker that reminds you before each charge
+lead: Outlayr logs each subscription on the day it charges, adds up what your subscriptions and bills cost per month, and can remind you before the next charge.
+meta:
+    description: Outlayr logs each subscription on the day it charges, adds up what they cost a month, and reminds you before the next charge.
+    title: Subscription Tracker App with Reminders · Outlayr
+facts:
+    - label: Repeats
+      text: Daily, weekly, monthly, yearly, or a custom schedule
+    - label: Logged
+      text: Each charge lands on the Log on its day, in its account and category
+    - label: Per month
+      text: What your subscriptions and bills cost, with yearly plans spread across the months
+    - label: Reminders
+      text: On the day, or 1, 2, 3, or 7 days before each charge
+    - label: Bills and pay
+      text: Rent, utilities, and paychecks repeat the same way
+    - label: Currencies
+      text: Each subscription in the currency it bills in
+    - label: Free plan
+      text: Subscriptions, reminders, and Upcoming are free
+faq:
+    - answer: Yes. Add a subscription once with how often it repeats, and Outlayr logs each charge on its day. Upcoming lists the next charges and what they cost per month.
+      question: Can Outlayr track my subscriptions?
+    - answer: No. Outlayr shows what each subscription costs and when it charges next, and can remind you before the charge, so you can cancel with the service in time.
+      question: Does Outlayr cancel subscriptions for me?
+    - answer: "Each subscription chooses its own reminder: on the day, or 1, 2, 3, or 7 days before. One switch in Settings, under Notifications, silences all of them."
+      question: When does Outlayr remind me about a charge?
+    - answer: "Yes. Anything that repeats works the same way: rent, utilities, phone plans, and paychecks log themselves on their day, with the same reminders."
+      question: Can it track bills and paychecks too?
+    - answer: Yes. Recurring entries, reminders, and Upcoming are part of the free plan.
+      question: Is the subscription tracker free?
+plateAlt: "Outlayr Upcoming entries: Amazon Prime, ChatGPT, iCloud, Verizon, Spotify, rent, Netflix, and Planet Fitness, $2,036.54 per month in total."
+related:
+    - /guides/best-subscription-tracker-apps
+    - /tools/subscription-cost-calculator
+    - /compare/rocket-money
+steps:
+    - text: Type, say, or scan the first charge, then tap repeat and pick monthly, yearly, or a custom schedule.
+      title: Log it once
+    - text: Under Remind Me, pick the day of the charge or up to a week before.
+      title: Choose a reminder
+    - text: Upcoming, at the top of the Log and under Upcoming entries in Settings, lists the next charges and what they cost per month.
+      title: Read the monthly cost
+takeaways:
+    - Outlayr logs each subscription on the day it charges, adds up what your subscriptions and bills cost per month, and can remind you before the next charge.
+    - "Each subscription picks its own reminder: on the day, or 1, 2, 3, or 7 days before."
+    - Subscriptions, reminders, and Upcoming are part of the free plan.
+    - Outlayr doesn't cancel subscriptions. It reminds you in time to cancel with the service.

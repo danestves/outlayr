@@ -1,32 +1,34 @@
+import type { ReactNode } from "react";
+
+import { WatchScreen } from "@/components/app-ui/watch";
 import type { WatchScreenKind } from "@/components/app-ui/watch";
+import { useLocale } from "@/lib/intlayer";
 
 import { DeviceFrame } from "./device-frame";
-import { Replica } from "./replica";
 
 import "./watch-mini.css";
 
-export function WatchMini({
-    big = false,
+export function WatchFace({
+    hidden,
     now,
     screen = "today",
 }: {
-    big?: boolean;
+    hidden?: boolean;
     now?: Date;
     screen?: WatchScreenKind;
 }) {
+    const { locale } = useLocale();
     return (
-        <DeviceFrame
-            className={big ? "ld-watch-mini ld-watch-mini-big" : "ld-watch-mini"}
-            device="watch"
-            finish="black"
-        >
-            <div className="ld-watch-mini-face" key={screen}>
-                <Replica>
-                    {({ WatchScreen }, locale) => (
-                        <WatchScreen fit locale={locale} now={now} screen={screen} theme="dark" />
-                    )}
-                </Replica>
-            </div>
+        <div className="ld-watch-mini-face" hidden={hidden}>
+            <WatchScreen fit locale={locale} now={now} screen={screen} theme="dark" />
+        </div>
+    );
+}
+
+export function WatchMini({ children, className = "" }: { children: ReactNode; className?: string }) {
+    return (
+        <DeviceFrame className={`ld-watch-mini ${className}`} device="watch" theme="dark">
+            {children}
         </DeviceFrame>
     );
 }

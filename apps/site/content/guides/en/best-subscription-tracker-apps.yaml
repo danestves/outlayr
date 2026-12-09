@@ -1,0 +1,226 @@
+title: The best subscription tracker apps in 2026
+lead: The best subscription tracker depends on how you want charges found. To catch the ones you forgot, Rocket Money (US only), Monarch, and PocketGuard read your linked bank accounts, and Subcut reads a statement file. To share nothing, keep your own list in Outlayr or Bobby. Outlayr is ours, and it doesn't find subscriptions for you, cancel them, or negotiate bills.
+meta:
+    description: "Six subscription tracker apps compared: who each is best for, whether it needs a bank link, price, and privacy. Outlayr is ours."
+    title: Best Subscription Tracker Apps (2026), With or Without a Bank Link
+apps:
+    - facts:
+          - label: Best for
+            text: Tracking subscriptions and installments without linking a bank, in any of 165 currencies, in an open source app
+          - label: Bank link needed?
+            text: No. Linking one is optional, with Pro + Banking, for banks in the US and Canada
+          - label: Price
+            text: "{{fintonicRows.1.outlayr}}"
+          - label: Adding entries
+            text: "{{fintonicRows.2.outlayr}}"
+          - label: Subscriptions
+            text: "{{outlayrSubscriptions}}"
+          - label: Currencies
+            text: "{{outlayr.currencies}}"
+          - label: Runs on
+            text: "{{fintonicRows.5.outlayr}}"
+          - label: Free plan
+            text: Subscriptions, reminders, and Upcoming are free
+          - label: Privacy
+            text: Bank linking only on a paid plan, for banks in the US and Canada, and no inbox link. Your ledger stays on the phone unless you turn on sync, link a bank, or use a server feature such as voice or receipt capture
+          - label: Watch out for
+            text: It doesn't find subscriptions for you, cancel them, or negotiate bills. Each charge logs the amount you entered, so it won't notice a price change or a failed payment
+      name: Outlayr
+      slug: outlayr
+      summary: Outlayr fits when you already know which subscriptions you pay and want to see their monthly cost and set reminders before they charge you, without giving an app access to your bank.
+    - facts:
+          - label: Best for
+            source: https://apps.apple.com/us/app/bobby-track-subscriptions/id1059152023
+            text: People who know what they pay for and want a plain list on iPhone
+          - label: Bank link needed?
+            source: https://apps.apple.com/us/app/bobby-track-subscriptions/id1059152023
+            text: No
+          - label: Price
+            source: https://apps.apple.com/us/app/bobby-track-subscriptions/id1059152023
+            text: Free to start, with in-app purchases from $0.99 to $2.99 in the US App Store, including one that unlocks a subscription limit
+          - label: Adding entries
+            source: https://apps.apple.com/us/app/bobby-track-subscriptions/id1059152023
+            text: Picked from hundreds of known subscriptions, or added by hand
+          - label: Subscriptions
+            source: https://apps.apple.com/us/app/bobby-track-subscriptions/id1059152023
+            text: What they cost each month, and a notice when a bill is due
+          - label: Currencies
+            source: https://apps.apple.com/us/app/bobby-track-subscriptions/id1059152023
+            text: Several
+          - label: Runs on
+            source: https://apps.apple.com/us/app/bobby-track-subscriptions/id1059152023
+            text: iPhone
+          - label: Privacy
+            source: https://apps.apple.com/us/app/bobby-track-subscriptions/id1059152023
+            text: Its listing describes no bank or email connection
+          - label: Watch out for
+            source: https://apps.apple.com/us/app/bobby-track-subscriptions/id1059152023
+            text: iPhone only, and you add each subscription yourself
+      name: Bobby
+      slug: bobby
+      summary: Bobby is an iPhone app that keeps a list of your subscriptions and notifies you when a bill is due.
+    - facts:
+          - label: Best for
+            source: https://www.monarch.com/pricing
+            text: Subscriptions next to budgets and investments from linked accounts, in the US or Canada
+          - label: Bank link needed?
+            source: https://help.monarch.com/hc/en-us/articles/4890751141908-Tracking-Recurring-Expenses-and-Bills
+            text: Optional. You can add accounts and recurring bills by hand; automatic detection needs linked accounts
+          - label: Price
+            source: https://www.monarch.com/pricing
+            text: "{{monarch.facts.1.text}}"
+          - label: Adding entries
+            source: https://www.monarch.com/
+            text: Synced from linked accounts
+          - label: Subscriptions
+            source: https://www.monarch.com/features/tracking
+            text: Found in your transactions and shown as a list or a calendar, with reminders
+          - label: Available in
+            source: https://www.monarch.com/canada
+            text: The United States and Canada
+          - label: Runs on
+            source: https://www.monarch.com/
+            text: Web, iPhone, iPad, Android
+          - label: Privacy
+            source: https://www.monarch.com/pricing
+            text: Holds your transaction history from linked accounts. Monarch says it never sells your financial data
+          - label: Watch out for
+            source: https://www.monarch.com/pricing
+            text: No free plan after the 7-day trial, and only in the United States and Canada
+      name: Monarch
+      slug: monarch
+      summary: "{{monarch.summary}}"
+    - facts:
+          - label: Best for
+            source: https://apps.apple.com/us/app/pocketguard-budget-app/id949414211
+            text: Recurring charges found in linked accounts, then canceled by you
+          - label: Bank link needed?
+            source: https://apps.apple.com/us/app/pocketguard-budget-app/id949414211
+            text: To find subscriptions, yes. Cash accounts work without one
+          - label: Price
+            source: https://apps.apple.com/us/app/pocketguard-budget-app/id949414211
+            text: $12.99 a month or $74.99 a year in the US App Store, after a 7-day trial
+          - label: Pay once
+            source: https://www.pocketguard.com/pricing
+            text: Its site offers a lifetime plan you pay once, priced by location
+          - label: Adding entries
+            source: https://www.pocketguard.com/pricing
+            text: Synced from linked accounts, plus cash transactions and file import
+          - label: Subscriptions
+            source: https://www.pocketguard.com/pricing
+            text: Found in linked accounts. You cancel each one with the service
+          - label: Available in
+            source: https://apps.apple.com/us/app/pocketguard-budget-app/id949414211
+            text: Linked accounts at institutions in the US, Canada, and the UK
+          - label: Runs on
+            source: https://www.pocketguard.com/pricing
+            text: "{{pocketguard.facts.4.text}}"
+          - label: Privacy
+            source: https://apps.apple.com/us/app/pocketguard-budget-app/id949414211
+            text: Reads your transactions through Plaid, Finicity, Salt Edge, or Apple Wallet with read-only access. PocketGuard says it never stores your bank login
+          - label: Watch out for
+            source: https://www.pocketguard.com/pricing
+            text: No free plan after the 7-day trial, and you cancel each subscription with the service yourself
+      name: PocketGuard
+      slug: pocketguard
+      summary: "{{pocketguard.summary}}"
+    - facts:
+          - label: Best for
+            source: https://www.rocketmoney.com/learn/personal-finance/how-much-does-rocket-money-cost
+            text: People in the United States who want its team to cancel subscriptions for them
+          - label: Bank link needed?
+            source: https://www.rocketmoney.com/learn/personal-finance/how-much-does-rocket-money-cost
+            text: Yes
+          - label: Price
+            source: https://www.rocketmoney.com/learn/personal-finance/how-much-does-rocket-money-cost
+            text: Free plan. Premium is pay what you want, typically $7 to $14 a month. Premium+ is $15 a month
+          - label: Adding entries
+            source: https://help.rocketmoney.com/en/articles/4402227-adding-transactions-manually
+            text: Synced from linked accounts. Manual transactions are a Premium feature
+          - label: Subscriptions
+            source: https://help.rocketmoney.com/en/articles/934410-how-long-does-it-take-rocket-money-to-cancel-a-subscription
+            text: Found in linked accounts. Its team cancels them for Premium members, usually in 2 to 10 business days
+          - label: Bills
+            source: https://help.rocketmoney.com/en/articles/2217739-how-much-does-rocket-money-cost
+            text: Since November 2, 2026, its team negotiates bills only on Premium+, with no success fee
+          - label: Available in
+            source: https://help.rocketmoney.com/en/articles/79778-does-rocket-money-support-international-banks
+            text: The United States, with U.S. banks
+          - label: Runs on
+            source: https://help.rocketmoney.com/en/articles/2677184-premium-membership-features
+            text: iPhone, Android. Web is a Premium feature
+          - label: Privacy
+            source: https://help.rocketmoney.com/en/articles/934647-is-rocket-money-secure
+            text: Connects through Plaid, which receives your bank login directly, and holds your transaction history
+          - label: Watch out for
+            source: https://www.rocketmoney.com/learn/personal-finance/how-much-does-rocket-money-cost
+            text: Only in the United States, the free plan leaves out cancellation and upcoming bills, and manual transactions need Premium
+      name: Rocket Money
+      slug: rocket-money
+      summary: "{{rivals.rocketMoney}}"
+    - facts:
+          - label: Best for
+            source: https://apps.apple.com/us/app/id6758765733
+            text: Finding subscriptions in a statement file on iPhone or iPad, without linking a bank
+          - label: Bank link needed?
+            source: https://apps.apple.com/us/app/id6758765733
+            text: No, it reads a statement file you upload
+          - label: Price
+            source: https://apps.apple.com/us/app/id6758765733
+            text: Free for up to 5 subscriptions. Pro is $4.99 a month, $14.99 a year, or $24.99 once in the US App Store
+          - label: Adding entries
+            source: https://apps.apple.com/us/app/id6758765733
+            text: Imported from your Apple subscriptions, a bank statement file (CSV or PDF), or a screenshot of your transactions. Statement import is a Pro feature
+          - label: Subscriptions
+            source: https://apps.apple.com/us/app/id6758765733
+            text: Monthly and yearly totals, a bill calendar, reminders, and cancellation steps. You cancel each one yourself
+          - label: Runs on
+            source: https://apps.apple.com/us/app/id6758765733
+            text: iPhone, iPad
+          - label: Privacy
+            source: https://apps.apple.com/us/app/id6758765733
+            text: Data stays on your device, with optional iCloud sync. Statements and receipts you import go to a service that reads them
+          - label: Watch out for
+            source: https://apps.apple.com/us/app/id6758765733
+            text: Apple devices only, 5 subscriptions on the free plan, and imported receipts or statements leave your device
+      name: Subcut
+      slug: subcut
+      summary: Subcut is an iPhone and iPad app that finds subscriptions in your Apple account or a bank statement file, without linking a bank.
+columns:
+    - Best for
+    - Bank link needed?
+    - Price
+faq:
+    - answer: "It depends on whether you need the app to find your subscriptions. Outlayr is best for tracking subscriptions without linking a bank: you add each one, and it logs every charge next to your daily spending. Bobby keeps a plain list on iPhone, and Subcut finds them in a statement file. PocketGuard, Monarch, and Rocket Money find them in linked accounts, and in the United States Rocket Money's team can also cancel them on Premium."
+      question: What is the best app to track subscriptions?
+    - answer: Yes, with limits. Outlayr's subscriptions, reminders, and Upcoming are on its free plan, but you add each subscription yourself. Rocket Money's free plan finds subscriptions in the United States but leaves out upcoming bills and cancellation. Subcut is free for up to 5 subscriptions, and Bobby is free to start with paid unlocks. PocketGuard and Monarch are paid after a 7-day trial.
+      question: Is there a free subscription tracker app?
+    - answer: No. Bobby and Outlayr work from a list you add yourself, and Subcut can read a statement file or a screenshot instead. The apps that find subscriptions in linked accounts are Rocket Money, Monarch, and PocketGuard.
+      question: Do I have to link my bank to track subscriptions?
+    - answer: No. You add each subscription once, and Outlayr shows what it costs and when it charges next, and can remind you before the charge, so you cancel with the service yourself. Rocket Money's team cancels subscriptions for its Premium members.
+      question: Does Outlayr cancel subscriptions?
+    - answer: "Rocket Money is available in the United States only, and Monarch in the United States and Canada. PocketGuard links accounts in the US, Canada, and the UK. If your bank is elsewhere, use an app that doesn't need a link: Bobby, Subcut, or Outlayr, which comes in English, Spanish, Portuguese, French, and German. Check your app store to confirm it's offered in your country."
+      question: Which subscription trackers work outside the United States?
+more:
+    - body:
+          - Bank-linked apps read your transactions and look for charges that repeat, so they catch subscriptions you forgot, whichever card pays them. Rocket Money, Monarch, and PocketGuard work this way. Rocket Money can find them for free in the United States; Monarch and PocketGuard cost $74.99 to $99.99 a year. The tradeoff is that the app and its data provider see your transaction history, and your bank has to be supported, which here means the US, Canada, or the UK.
+          - File-based apps read a statement you download instead, so you don't share bank access. Subcut does this with a CSV or PDF statement on its Pro plan, and is free for up to 5 subscriptions. The tradeoff is that the statement goes to a service that reads it, and you upload a new one to catch new charges.
+          - Manual lists like Bobby and Outlayr need no connection and work with any bank, in any country, for free or a few dollars. They share the least, but you have to know what you pay for and type it in, and a price change won't show up until you edit it.
+          - "Not sure what you're paying for? Start free: your Apple account and Google Play each list the subscriptions billed through them, though not the ones charged straight to your card. If that leaves gaps, a statement or an app that finds charges will fill them. If you already know your list, a manual app is enough."
+      id: how-to-choose
+      title: "How to choose: bank link, statement file, or manual list"
+    - body:
+          - "List every charge from your last two or three card statements, your email receipts, and your App Store or Google Play subscriptions. Turn each price into a yearly cost: a weekly charge counts 52 times, a monthly one 12, one every 3 months 4, and a yearly one once. Add them up and divide by 12 for the monthly figure."
+          - For example, $15 a month, $120 a year, and $5 a week come to $560 a year, or $46.67 a month. The subscription cost calculator linked below does this math for you, and nothing you type leaves your browser.
+      id: how-much-you-spend
+      title: How much am I spending on subscriptions?
+picked:
+    - "Each app here shows what your subscriptions cost, and they differ in how the subscriptions get in: from linked accounts, from files, or by hand. Outlayr is ours, so it comes first; the rest are in alphabetical order, not ranked."
+    - Every detail about the other apps was read on that app's own site, help center, or store listing on the date below the table, and links to the page it came from. These are the facts as each app states them, not results of our own testing.
+    - "{{listPickedOurs}}"
+related:
+    - /tools/subscription-cost-calculator
+    - /guides/subscription-tracker
+    - /compare/rocket-money
+    - /guides/how-much-do-budget-apps-cost
+sources: "{{listSources}}"

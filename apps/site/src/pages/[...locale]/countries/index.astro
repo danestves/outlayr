@@ -1,0 +1,35 @@
+---
+import { isPublished, pageUrl } from "@outlayr/shared/i18n";
+
+import { CountriesHub } from "@/components/countries/countries-hub";
+import Base from "@/layouts/base.astro";
+import { answerPages } from "@/lib/answers";
+import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { itemList, ldJson, pageMeta } from "@/lib/seo";
+import { localeParams } from "@/lib/static-paths";
+
+export const getStaticPaths = () => localeParams("/countries").map((params) => ({ params }));
+
+const { locale } = useLocale();
+const { hub } = useIntlayer("countries");
+const pages = await answerPages("countries", locale);
+const rows = pages.filter(({ slug }) => isPublished(`/countries/${slug}`, locale));
+const trail = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+        { "@type": "ListItem", item: pageUrl("/", locale), name: "Outlayr", position: 1 },
+        { "@type": "ListItem", item: pageUrl("/countries", locale), name: hub.name, position: 2 },
+    ],
+};
+---
+
+<Base
+    meta={pageMeta(hub.meta.title, hub.meta.description, { kind: "country", locale })}
+    scripts={[
+        ldJson(itemList(rows.map(({ country, slug }) => ({ name: country, url: pageUrl(`/countries/${slug}`, locale) })))),
+        ldJson(trail),
+    ]}
+>
+    <CountriesHub rows={rows} />
+</Base>

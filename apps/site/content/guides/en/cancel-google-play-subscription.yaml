@@ -1,0 +1,62 @@
+title: How do I cancel a Google Play subscription?
+lead: Open Subscriptions in the Google Play app, tap the subscription, and tap Cancel subscription. On a computer, go to play.google.com/store/account/subscriptions, click Manage, then Cancel subscription.
+meta:
+    description: How to cancel a Google Play subscription on an Android phone, tablet, or computer, step by step, and what happens after.
+    title: How to Cancel a Google Play Subscription, Step by Step
+facts:
+    - label: Where
+      source: https://support.google.com/googleplay/answer/7018481
+      text: Subscriptions in the Google Play app, or play.google.com/store/account/subscriptions
+    - label: Deleting the app
+      source: https://support.google.com/googleplay/answer/7018481
+      text: Uninstalling the app does not cancel the subscription
+    - label: After you cancel
+      source: https://support.google.com/googleplay/answer/7018481
+      text: Canceling stops the renewal, and it stays active until the end of the time you already paid for. On a payment plan you still owe the remaining payments
+    - label: Not listed
+      source: https://support.google.com/googleplay/answer/7018481
+      text: It may be on another Google Account. Switch accounts and check again
+faq:
+    - answer: No. Google says uninstalling the app does not cancel your subscription. Cancel it in Subscriptions in Google Play.
+      question: Does uninstalling the app cancel a Google Play subscription?
+    - answer: "Until the end of the period you paid for. Google's example: a yearly plan bought on January 1 and canceled on July 1 stays active until December 31, and the next yearly charge does not happen."
+      question: How long do I keep access after I cancel?
+    - answer: It is probably on another Google Account, so sign in to the one that has your subscriptions. If it is not on any of them, the app bills you some other way, such as through its own website.
+      question: Why don't I see my subscription in Google Play?
+    - answer: Some apps let you pause payments instead, from one week to three months, starting at the end of the current billing period. Open the subscription, tap Manage, then Pause payments.
+      question: Can I pause a Google Play subscription instead?
+    - answer: As GOOGLE* followed by the app's name, its developer's name, or the kind of content, such as GOOGLE*Books.
+      question: How does a Google Play subscription show on my statement?
+more:
+    - body:
+          - 1. Open the Google Play Store app and sign in to the Google Account that has the subscription.
+          - 2. Tap your profile picture, then Payments & subscriptions, then Subscriptions.
+          - 3. Tap the subscription you want to cancel.
+          - 4. Tap Cancel subscription and follow the instructions.
+      id: android
+      title: On an Android phone or tablet
+    - body:
+          - 1. Go to play.google.com/store/account/subscriptions.
+          - 2. Next to the subscription you want to cancel, click Manage.
+          - 3. Click Cancel subscription.
+          - 4. Pick a reason in the pop-up and click Continue.
+      id: computer
+      title: On a computer
+    - body:
+          - If you don't see the option, it's billed elsewhere. Check every Google Account you use first. If it is in none of them, you pay the app some other way, often on its own website, or through Apple if you also use an iPhone.
+      id: elsewhere
+      title: If you don't see the option
+    - body:
+          - Google Play charges show as GOOGLE* followed by the app's name, its developer's name, or the kind of content, such as GOOGLE*Books. Google says a charge in any other format did not come from Google Play.
+      id: statement
+      sources:
+          - https://support.google.com/googleplay/answer/2851610
+      title: How the charge shows on your statement
+    - body:
+          - Log the subscription in Outlayr and turn on a reminder before the next charge, on the day or 1, 2, 3, or 7 days before. No bank link needed, and Outlayr does not cancel anything for you.
+      id: outlayr
+      title: Get a reminder before the next charge
+related:
+    - /guides/subscription-tracker
+    - /tools/subscription-cost-calculator
+    - /guides/how-to-cancel-a-subscription

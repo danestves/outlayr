@@ -1,0 +1,170 @@
+title: The best expense tracker apps, by what you need
+lead: "Six expense trackers, each best for a different need: Monefy, Money Manager, Outlayr, Spendee, Wallet by BudgetBakers, and YNAB. All but YNAB are free to start. Outlayr is ours, and its code is public, so you can check what we say about it."
+meta:
+    description: Monefy, Money Manager, Outlayr, Spendee, Wallet, and YNAB compared on price, entry, currencies, and platforms. Outlayr is ours.
+    title: Best Expense Tracker Apps, Compared (2026) · Outlayr
+apps:
+    - facts:
+          - label: Price
+            source: https://www.monefy.com/
+            text: Free core app. A paid upgrade adds unlimited accounts and recurring transactions
+          - label: Adding entries
+            source: https://www.monefy.com/
+            text: By hand in two taps, or statements you import
+          - label: Currencies
+            source: https://www.monefy.com/
+            text: 150+
+          - label: Runs on
+            source: https://www.monefy.com/
+            text: iPhone and Android, synced through Google Drive or Dropbox
+          - label: Watch out for
+            source: https://www.monefy.com/
+            text: Unlimited accounts and recurring transactions need the paid upgrade
+      name: Monefy
+      slug: monefy
+      summary: Monefy is an expense tracker for iPhone and Android that logs a purchase in two taps, free at its core.
+    - facts:
+          - label: Price
+            source: https://apps.apple.com/us/app/money-manager-remove-ads/id564730202
+            text: Free version. The full iPhone app is $5.99 once on the US App Store, not a subscription
+          - label: Free plan
+            source: https://apps.apple.com/us/app/money-manager-expense-budget/id560481810
+            text: Up to 10 accounts on iPhone
+          - label: Adding entries
+            source: https://play.google.com/store/apps/details?id=com.realbyteapps.moneymanagerfree
+            text: By hand, with backups and restores through Excel files
+          - label: Currencies
+            source: https://apps.apple.com/mx/app/id560481810
+            text: Several at once, and you can update the exchange rate over the internet
+          - label: Runs on
+            source: https://www.realbyteapps.com/
+            text: iPhone, Android
+          - label: Watch out for
+            source: https://apps.apple.com/mx/app/id560481810
+            text: Syncing your data is a subscription, at $2.49 a month or $19.99 a year
+      name: Money Manager
+      slug: money-manager
+      summary: Money Manager, from Realbyte, is an expense and budget app for iPhone and Android with double-entry bookkeeping.
+    - facts:
+          - label: Price
+            source: https://apps.apple.com/us/app/subscription-tracker-outlayr/id6801652978
+            text: "{{fintonicRows.1.outlayr}}"
+          - label: Adding entries
+            text: "{{fintonicRows.2.outlayr}}"
+          - label: Currencies
+            source: https://github.com/danestves/outlayr/blob/main/packages/money/src/catalog.generated.ts
+            text: "{{outlayr.currencies}}"
+          - label: Runs on
+            text: "{{fintonicRows.5.outlayr}}"
+          - label: Free plan
+            source: https://github.com/danestves/outlayr/blob/main/apps/native/src/domain/pro-limits.ts
+            text: 4 accounts and people, 2 category budgets, and accounts in 2 currencies
+          - label: Payment notifications
+            source: https://tryoutlayr.com/blog/reading-bank-notifications-with-ai
+            text: Logged through a Shortcuts automation on iPhone or notification access on Android, 30 a month for free. A regex parser once filed a $22.99 SiteGround charge under Groceries, so with Smart fill on, notifications that show an amount now go to Anthropic
+          - label: Moving in
+            source: https://github.com/danestves/outlayr/blob/main/packages/importer/src/sources/money-manager/archive.ts
+            text: CSV files and .mmbackup files from Orange Dog's Money Manager, both read on the phone. Backups from Realbyte's Money Manager, the one on this page, are not supported. Free plan limits still apply
+          - label: What leaves the phone
+            source: https://tryoutlayr.com/privacy
+            text: Without an account or Pro, your entries, amounts, and notes stay on the phone. Usage analytics go to PostHog, on by default outside the EEA and UK, and you can turn them off
+          - label: Watch out for
+            source: https://github.com/danestves/outlayr/blob/main/packages/backend/confect/lib/captures.ts
+            text: Bank linking needs Pro and a bank in the US or Canada. Voice entry and receipt scans need an account or Pro, and a connection. Payment notifications, voice entries and receipt scans share 30 entries a month on the free plan
+      name: Outlayr
+      slug: outlayr
+      summary: Outlayr fits when you would rather type "coffee 5", say it, or scan the receipt than fill in a form or connect a bank. It is open source and free to start.
+    - facts:
+          - label: Price
+            source: https://www.spendee.com/pricing
+            text: Free basic plan with 1 wallet and 1 budget. Plus $3.99 a month or $27.99 a year, Premium $7.99 a month or $44.99 a year, after a 7-day trial. Prices vary by country
+          - label: Adding entries
+            source: https://www.spendee.com/pricing
+            text: Cash wallets by hand. Bank sync in Premium
+          - label: Currencies
+            source: https://www.spendee.com/
+            text: Several currencies
+          - label: Runs on
+            source: https://www.spendee.com/pricing
+            text: iPhone, Android, and web. Budgets on the web are coming
+          - label: Watch out for
+            source: https://www.spendee.com/pricing
+            text: The free plan holds 1 wallet and 1 budget, and bank sync needs Premium
+      name: Spendee
+      slug: spendee
+      summary: "{{rivals.spendee}}"
+    - facts:
+          - label: Price
+            source: https://apps.apple.com/us/app/wallet-daily-budget-profit/id1032467659
+            text: Free tier. The US App Store lists Premium from $5.99 up to $49.99 for lifetime
+          - label: Adding entries
+            source: https://budgetbakers.com/en/products/wallet/
+            text: By hand on the free tier. Bank sync with over 15,000 institutions in Premium
+          - label: Currencies
+            source: https://budgetbakers.com/en/products/wallet/
+            text: Several, converted at real-time rates
+          - label: Runs on
+            source: https://budgetbakers.com/en/products/wallet/
+            text: iPhone, Android, web
+          - label: Watch out for
+            source: https://budgetbakers.com/en/products/wallet/
+            text: Bank sync needs Premium, and the free tier is for tracking by hand
+      name: Wallet by BudgetBakers
+      slug: wallet
+      summary: "{{rivals.wallet}}"
+    - facts:
+          - label: Price
+            source: https://www.ynab.com/pricing
+            text: $14.99 a month or $109 a year, after a 34-day trial
+          - label: Adding entries
+            source: https://www.ynab.com/pricing
+            text: Bank import for select US, Canadian, UK, and EU banks, or file import
+          - label: Currencies
+            source: https://www.ynab.com/pricing
+            text: One per spending plan
+          - label: Runs on
+            source: https://www.ynab.com/our-app-lineup
+            text: iPhone, iPad, Android, Apple Watch, web
+          - label: Watch out for
+            source: https://www.ynab.com/pricing
+            text: No free plan after the 34-day trial, and one currency per spending plan
+      name: YNAB
+      slug: ynab
+      summary: "{{rivals.ynab}}"
+facts:
+    - label: Monefy
+      text: Best if you want to log a purchase in two taps, in any of 150+ currencies
+    - label: Money Manager
+      text: Best if you want double-entry accounts for cards, savings, and loans, with the full version paid once
+    - label: Outlayr
+      text: "Best if you want to log by sentence, voice, or receipt: 165 currencies at the rate of each day, installments, no bank connection needed, open source"
+    - label: Spendee
+      text: Best if you want to share wallets with family or friends
+    - label: Wallet by BudgetBakers
+      text: Best if you want bank sync with banks in many countries, in Premium
+    - label: YNAB
+      text: Best if you want to give every dollar a job, with bank import in the US, Canada, the UK, or the EU
+faq:
+    - answer: It depends on how you want to log. Monefy logs a purchase in two taps. Money Manager keeps double-entry accounts, up to 10 on its free iPhone version. Spendee and Wallet by BudgetBakers start free and sync bank accounts in Premium. Outlayr logs by sentence, voice, or receipt on its free plan. YNAB is paid after a 34-day trial.
+      question: What is the best free expense tracker app?
+    - answer: Monefy supports 150+ currencies, Wallet by BudgetBakers converts at real-time rates, and Spendee supports several. Money Manager uses several at once and lets you update the rate over the internet, and YNAB uses one currency per spending plan. Outlayr has 165 and converts each purchase at the rate from its day. Its free plan holds accounts in 2 currencies.
+      question: Which expense tracker handles more than one currency?
+    - answer: "Only if you choose to: with Pro + Banking, Outlayr links banks in the US and Canada through Stripe. Otherwise it logs what you type, say, or scan, your CSV files, and on iPhone and Android the purchase notifications you turn on. Spendee and Wallet by BudgetBakers also pull in bank transactions in Premium, and YNAB imports from select US, Canadian, UK, and EU banks."
+      question: Does Outlayr connect to my bank?
+    - answer: "{{costFaq.answer}}"
+      question: How much does Outlayr cost?
+    - answer: Yes. The app and this site are in English and Latin American Spanish, and the app is also in Spain's Spanish, in Portuguese from Brazil and from Portugal, in French, and in German.
+      question: Is Outlayr in Spanish?
+picked:
+    - Each app here tracks what you spend on a phone, and each one fits a different need, from logging in two taps to syncing a bank or giving every dollar a job. They are in alphabetical order, not ranked.
+    - Every detail about the other apps was read on that app's own site or store listing on the date below the table, and links to the page it came from, so you can repeat the check. These are the facts as each app states them, not results of our own testing.
+    - Outlayr is ours. It gets the same facts as the others, including its own Watch out for row, and its limits link to the code, policy, or post behind them.
+related:
+    - /guides/voice-expense-tracker
+    - /guides/best-expense-tracker-apps-latin-america
+    - /guides/best-open-source-expense-tracker-apps
+sources: "{{listSources}}"
+takeaways:
+    - "Six expense trackers, each best for a different need: Monefy, Money Manager, Outlayr, Spendee, Wallet by BudgetBakers, and YNAB."
+    - All but YNAB are free to start. YNAB is paid after a 34-day trial.
+    - "Pick by how you want to log: Monefy in two taps, Money Manager with double-entry accounts, Spendee or Wallet with bank sync in Premium, Outlayr by sentence, voice, or receipt."

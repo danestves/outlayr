@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { useIntlayer, useLocale } from "react-intlayer";
 
 import { FactList } from "@/components/answers/article";
 import { convertAtRate, parseAmount } from "@/lib/calculators";
+import { useIntlayer, useLocale } from "@/lib/intlayer";
 import { RATE_MARKETS, formatRateWhen, rateLocales } from "@/lib/rates";
 import type { Rate, RateSlug } from "@/lib/rates";
 
@@ -22,7 +22,7 @@ export function RateTool({ rates, slug }: { rates: readonly Rate[] | null; slug:
     const { currency } = RATE_MARKETS[slug];
     const { dateLang, lang } = rateLocales(locale, slug);
     const selected = rates?.find((rate) => rate.kind === kind) ?? rates?.[0];
-    const title = pages[slug].title.value;
+    const { title } = pages[slug];
 
     if (!rates || !selected) {
         return (
@@ -38,14 +38,11 @@ export function RateTool({ rates, slug }: { rates: readonly Rate[] | null; slug:
     const price = new Intl.NumberFormat(lang, { maximumFractionDigits: 4, minimumFractionDigits: 2 });
     const facts = rates.map((rate) => {
         const when = formatRateWhen(slug, rate, dateLang);
-        const buy =
-            rate.buy === null
-                ? ""
-                : `${labels.rates.buy.value} ${price.format(rate.buy)} · ${labels.rates.sell.value} `;
+        const buy = rate.buy === null ? "" : `${labels.rates.buy} ${price.format(rate.buy)} · ${labels.rates.sell} `;
         return {
             label: labels.rates.kinds[rate.kind],
-            source: { value: rate.source },
-            text: { value: `${buy}${price.format(rate.rate)} ${currency} · ${when}` },
+            source: rate.source,
+            text: `${buy}${price.format(rate.rate)} ${currency} · ${when}`,
         };
     });
 
@@ -78,7 +75,7 @@ export function RateTool({ rates, slug }: { rates: readonly Rate[] | null; slug:
                         <Choice
                             onChange={setKind}
                             options={rates.map((rate) => ({
-                                label: labels.rates.kinds[rate.kind].value,
+                                label: labels.rates.kinds[rate.kind],
                                 value: rate.kind,
                             }))}
                             value={selected.kind}

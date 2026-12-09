@@ -279,9 +279,10 @@ export default defineConfig({
                 },
             },
             {
-                files: ["apps/site/src/components/home/replica.tsx"],
+                // Frontmatter calls the copy hooks, which read the request and hold no state.
+                files: ["apps/site/src/**/*.astro"],
                 rules: {
-                    "react/no-danger": "off",
+                    "react-hooks/rules-of-hooks": "off",
                 },
             },
             {

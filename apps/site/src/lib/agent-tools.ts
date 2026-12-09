@@ -1,23 +1,24 @@
 import { isPublished, pageUrl } from "@outlayr/shared/i18n";
 import type { Locale } from "@outlayr/shared/i18n";
-import type { useRouter } from "@tanstack/react-router";
-import * as Effect from "effect/Effect";
-import * as Schema from "effect/Schema";
-import { getIntlayer, getLocalizedUrl } from "intlayer";
+import { getIntlayer } from "intlayer";
 
-import { fold } from "./fold";
-import { docOnlyCards, guideCard } from "./guide-docs";
+import { answerPages, guideCards } from "./answers";
 import { usPrices } from "./pro-prices";
 
 export interface SitePage {
     description?: string;
     path: string;
     title: string;
+    url: string;
 }
 
-const SPACES = /\s+/u;
+/** What scripts/webmcp.ts knows about the site, served at /agent-tools/<locale>.json. */
+export interface AgentSite {
+    answers: readonly { answer: string; question: string }[];
+    pages: readonly SitePage[];
+}
 
-function sitePages(locale: Locale): SitePage[] {
+async function sitePages(locale: Locale): Promise<Omit<SitePage, "url">[]> {
     const home = getIntlayer("home", locale);
     const pricing = getIntlayer("pricing", locale);
     const about = getIntlayer("about", locale);
@@ -26,9 +27,14 @@ function sitePages(locale: Locale): SitePage[] {
     const faq = getIntlayer("faq", locale);
     const open = getIntlayer("open", locale);
     const { notFound } = getIntlayer("site", locale);
-    const { compare, guides, hubs } = getIntlayer("answers", locale);
-    const { hub: countriesHub, pages: countries } = getIntlayer("countries", locale);
+    const { hubs } = getIntlayer("answers", locale);
+    const { hub: countriesHub } = getIntlayer("countries", locale);
     const tools = getIntlayer("tools", locale);
+    const [compare, countries, guides] = await Promise.all([
+        answerPages("compare", locale),
+        answerPages("countries", locale),
+        guideCards(locale),
+    ]);
     return [
         { description: home.meta.description, path: "/", title: home.meta.title },
         {
@@ -48,28 +54,20 @@ function sitePages(locale: Locale): SitePage[] {
         { description: hubs.compare.lead, path: "/compare", title: hubs.compare.meta.title },
         { description: tools.hub.lead, path: "/tools", title: tools.hub.meta.title },
         { description: countriesHub.lead, path: "/countries", title: countriesHub.meta.title },
-        ...Object.entries(guides).map(([slug, guide]) => {
-            const card = guideCard(slug, locale);
-            return {
-                description: card?.lead ?? guide.lead,
-                path: `/guides/${slug}`,
-                title: card?.title ?? guide.meta.title,
-            };
-        }),
-        ...docOnlyCards(locale, Object.keys(guides)).map((card) => ({
-            description: card.lead,
-            path: `/guides/${card.slug}`,
-            title: card.title,
+        ...guides.map(({ lead, metaTitle, slug }) => ({
+            description: lead,
+            path: `/guides/${slug}`,
+            title: metaTitle,
         })),
-        ...Object.entries(countries).map(([slug, page]) => ({
-            description: page.lead,
+        ...countries.map(({ lead, meta, slug }) => ({
+            description: lead,
             path: `/countries/${slug}`,
-            title: page.meta.title,
+            title: meta.title,
         })),
-        ...Object.entries(compare).map(([slug, page]) => ({
-            description: page.summary,
+        ...compare.map(({ meta, slug, summary }) => ({
+            description: summary,
             path: `/compare/${slug}`,
-            title: page.meta.title,
+            title: meta.title,
         })),
         ...Object.entries(tools.pages).map(([slug, page]) => ({
             description: page.lead,
@@ -79,56 +77,15 @@ function sitePages(locale: Locale): SitePage[] {
     ];
 }
 
-export function searchPages(pages: readonly SitePage[], query: string): SitePage[] {
-    const words = fold(query).split(SPACES).filter(Boolean);
-    return pages.filter((page) => {
-        const text = fold(`${page.title} ${page.description ?? ""}`);
-        return words.every((word) => text.includes(word));
-    });
-}
-
-const located = (page: SitePage, locale: Locale) => ({ ...page, url: pageUrl(page.path, locale) });
-
-export class PageNotFoundError extends Schema.TaggedError<PageNotFoundError>()("PageNotFoundError", {
-    path: Schema.String,
-}) {
-    override get message(): string {
-        return `No page at ${this.path}. Call search_pages for the list of paths.`;
-    }
-}
-
-const openPage = Effect.fn("AgentTools.openPage")(function* openPage(
-    router: ReturnType<typeof useRouter>,
-    locale: Locale,
-    pages: readonly SitePage[],
-    path: string
-) {
-    const page = pages.find((candidate) => candidate.path === path);
-    if (!page) {
-        return yield* new PageNotFoundError({ path });
-    }
-    yield* Effect.promise(() => router.navigate({ href: getLocalizedUrl(page.path, locale) }));
-    return located(page, locale);
-});
-
-export function publishedPages(locale: Locale): SitePage[] {
-    return sitePages(locale).filter((page) => isPublished(page.path, locale));
-}
-
-export function searchSite(locale: Locale, query: string) {
-    return searchPages(publishedPages(locale), query).map((page) => located(page, locale));
-}
-
-export function openSitePage(router: ReturnType<typeof useRouter>, locale: Locale, path: string) {
-    return Effect.runPromise(
-        openPage(router, locale, publishedPages(locale), path).pipe(
-            Effect.catchTags({ PageNotFoundError: ({ message }) => Effect.succeed({ error: message }) })
-        )
+export async function publishedPages(locale: Locale): Promise<SitePage[]> {
+    const pages = await sitePages(locale);
+    return pages.flatMap((page) =>
+        isPublished(page.path, locale) ? [{ ...page, url: pageUrl(page.path, locale) }] : []
     );
 }
 
-export function siteAnswers(locale: Locale) {
+export async function agentSite(locale: Locale): Promise<AgentSite> {
     const { faq } = getIntlayer("home", locale);
     const { answers } = getIntlayer("support", locale);
-    return [...faq, ...answers];
+    return { answers: [...faq, ...answers], pages: await publishedPages(locale) };
 }

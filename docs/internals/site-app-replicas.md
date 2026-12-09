@@ -4,7 +4,7 @@ The marketing site (`apps/site`) draws app screens as DOM, not screenshots. The 
 
 ## Where things come from
 
-- **Canvas.** `AppScreen` (402 × 874) and `AppFragment` (any size) in `canvas.tsx` draw 1 CSS px per iOS point and scale as one unit through `--app-scale`, so a replica never reflows. With `fit`, a replica fills the width of its container and keeps its ratio. The root is `role="img"` with a localized `label`. Everything inside it is `aria-hidden` and `inert`. Replicas are static markup: no effects, no measuring, nothing to hydrate. No `useId` either: a page keeps a replica's server markup without rendering it, so the renderer's id counter would shift for everything after it and the whole page would fail to hydrate. Derive an SVG id from what it draws instead, as `chart-burndown.tsx` does.
+- **Canvas.** `AppScreen` (402 × 874) and `AppFragment` (any size) in `canvas.tsx` draw 1 CSS px per iOS point and scale as one unit through `--app-scale`, so a replica never reflows. With `fit`, a replica fills the width of its container and keeps its ratio. The root is `role="img"` with a localized `label`. Everything inside it is `aria-hidden` and `inert`. Replicas are static markup: no effects, no measuring, nothing to hydrate. No `useId` either: a page joins HTML from several renders (the fragments below), and each one counts ids from zero. Derive an SVG id from what it draws instead, as `chart-burndown.tsx` does.
 - **Tokens.** `app-tokens.mjs` reads the theme from `apps/native/global.css` into Tailwind, scoped to `[data-app-replica]`. `theme="light" | "dark"` sets `data-app-theme`, independent of the site. Values iOS draws itself, such as glass, tab bar, badge and sheet backdrop, are variables in `app-theme.css`.
 - **Fonts.** On Apple devices `ui-rounded` and `SF Pro` are the real faces. Elsewhere, Nunito (`App Rounded`) and Geist (`App Sans`) stand in. They are self-hosted from `@fontsource-variable`, with `size-adjust` and ascent overrides so their metrics match SF per weight. Geist Mono takes the native font's own line metrics.
 - **Icons.** Hugeicons, imported by path. Category tiles use `@hugeicons-pro/core-solid-rounded`, as native does. Native stroke-rounded pro icons map to the free set's icons of the same name. Tab bar and toolbar symbols are the native SVGs in `apps/native/assets`, drawn as CSS masks. `app-theme.css` defines each one once as `--symbol-<name>`, so a page does not repeat its SVG at every use.
@@ -29,30 +29,23 @@ The typing film draws each part once and fades in only what a beat changes, over
 2. Copy each native key it shows into the `native` block. The drift test confirms the copy matches.
 3. Export `<Name>Screen` with a localized label, as in `log.tsx`. For a part of a screen, wrap it in `AppFragment` with its own width, height and label. Either way, take `CanvasProps` and pass them on, so every replica accepts `fit`, `scale` and `className`.
 4. To open it alone, export it from a `<family>.viewer.tsx` beside it, in a `screens` map as `log.viewer.tsx` does. The key is its name in the viewer url, and a state of a screen gets its own key. The site never imports these files.
-5. To show it on the home page, export it from `apps/site/src/components/home/replicas.ts` and render it through `Replica`. See "On a page".
+5. To show it on a page, render it inside a `DemoCastContext`. See "On a page".
 
 ## On a page
 
-A replica is static, so a page sends its HTML and none of its code. `apps/site/src/components/home/replica.tsx` does this for the home page.
+A replica is static, so a page sends its HTML and none of its code.
 
-- `replicas.ts` exports the replicas the page shows. Nothing imports it but one dynamic `import()`, so they build into a chunk of their own.
-- The home route awaits `loadReplicas()` in `beforeLoad`. On the server that always loads the chunk, and every replica renders into the HTML.
-- In the browser, `Replica` renders an empty `dangerouslySetInnerHTML` with `suppressHydrationWarning` while it keeps the server's markup. Hydration leaves that markup as it is, so a light-theme load fetches no chunk.
-- `loadReplicas()` does nothing while the page still holds kept replicas. A link to a section of the same page then costs nothing. A visitor who arrives from another page gets the chunk first, on hover, and the replicas render in the browser.
-- A `Replica` that mounts with no server markup to keep loads the chunk itself. That covers a remount after an error, a fast refresh, or a change of locale without a document load.
-- A film is the heaviest replica, about 140 KB of HTML for the typing one. Only the hero sends one. The Ways and Features sections send a still, and `useReplicasLoaded` swaps the film in once someone scrolls there.
-
-A slot renders `<Replica theme={theme}>{({ LogScreen }, locale) => <LogScreen locale={locale} theme={theme} />}</Replica>`. Kept markup stays until its locale or `theme` prop changes, so whatever else a slot passes must stay the same while the page is mounted. Pass `theme` to `Replica` when it follows the visitor's theme: the server always draws light, and a dark visitor's replica redraws as it nears the viewport. `replica.tsx` imports `app-theme.css`, because the stylesheet must load even when the chunk does not.
-
-The dev server works the same way, so an edit to a replica shows on the home page only after a reload. Use the viewer while porting.
+- A replica that follows the visitor's theme is drawn twice, with `className="light-only"` and `className="dark-only"`. The server cannot know the theme, and CSS shows the right one from the first paint.
+- A film is the heaviest replica, about 140 KB of HTML for the typing one. Only the hero sends one. The Ways and Features sections send a still, then `src/scripts/home/phone.ts` fetches the rest from `src/pages/[...locale]/fragments/[theme]/[id].astro` once someone scrolls there.
+- A fragment carries no styles. `feature-phone.tsx` draws both the still and the fragments, so the home page already has whatever it imports. Its id is lowercase in the URL, because the server redirects any other case.
 
 ## Opening a replica alone
 
-In `apps/site`, run `vp dev --config replicas.config.ts`. The index at `http://localhost:4320/` links every screen, theme and locale; for example, `?screen=log&theme=dark&locale=de` (add `scale`, `scrollY`, or `fit` with a container width in px, if needed). The viewer has its own config, so `vp build` never includes it.
+In `apps/site`, run `vp run dev` and open `http://localhost:3001/replicas`. The index links every screen, theme and locale; for example, `?screen=log&theme=dark&locale=de` (add `scale`, `scrollY`, or `fit` with a container width in px, if needed). `astro.config.ts` adds the route in dev only, so a build never includes it.
 
 ## Fidelity check
 
-The tool and the simulator references live on talos, outside the repo: `~/scratch/outlayr-site-proposals/source/tools/fidelity/` and `refs/iphone/<id>-<theme>.png` (1206 × 2622). With the viewer running, `node fidelity.mjs log dark en` renders the replica in Chrome at 3x (`CHROME_PATH`, default `~/.agent-browser/chromium/chrome`). It writes `out/<id>-<theme>-side.png` and `-diff.png`, prints the share of mismatched pixels, and gives the worst offset in points for each band of text, tiles, dividers and bars. The target is every band within 1 pt. A new screen needs its bands in `bands/<screen>.mjs`.
+The tool and the simulator references live on talos, outside the repo: `~/scratch/outlayr-site-proposals/source/tools/fidelity/` and `refs/iphone/<id>-<theme>.png` (1206 × 2622). With the viewer running, `node fidelity.mjs log dark en --base=http://localhost:3001/replicas` renders the replica in Chrome at 3x (`CHROME_PATH`, default `~/.agent-browser/chromium/chrome`). It writes `out/<id>-<theme>-side.png` and `-diff.png`, prints the share of mismatched pixels, and gives the worst offset in points for each band of text, tiles, dividers and bars. The target is every band within 1 pt. A new screen needs its bands in `bands/<screen>.mjs`.
 
 Known gaps:
 

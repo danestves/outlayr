@@ -1,7 +1,6 @@
 import "./pricing.css";
-import { useIntlayer } from "react-intlayer";
-
 import { LocalizedLink } from "@/components/localized-link";
+import { useIntlayer } from "@/lib/intlayer";
 
 const STAGGER_CAP = 5;
 
@@ -24,7 +23,7 @@ export function Faq() {
                     {faq.map((item, index) => (
                         <details
                             className="ld-qa ld-r"
-                            key={item.question.value}
+                            key={item.question}
                             name="faq"
                             open={index === 0}
                             style={{ "--i": `${Math.min(index, STAGGER_CAP)}` }}

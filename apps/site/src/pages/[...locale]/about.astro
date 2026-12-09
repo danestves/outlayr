@@ -1,0 +1,32 @@
+---
+import { getImage } from "astro:assets";
+
+import founder from "@/assets/about/daniel-esteves.webp";
+import { About } from "@/components/about/about";
+import Base from "@/layouts/base.astro";
+import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { APP_ID, ORGANIZATION_ID, ldJson, pageMeta, webPage } from "@/lib/seo";
+import { localeParams } from "@/lib/static-paths";
+
+export const getStaticPaths = () => localeParams("/about").map((params) => ({ params }));
+
+const { locale } = useLocale();
+const { meta } = useIntlayer("about");
+const image = await getImage({ format: "webp", src: founder, widths: [56, 112] });
+---
+
+<Base
+    meta={pageMeta(meta.title, meta.description, { kind: "page", locale })}
+    scripts={[
+        ldJson(
+            webPage(locale, "/about", {
+                "@type": "AboutPage",
+                about: { "@id": ORGANIZATION_ID },
+                mainEntity: { "@id": APP_ID },
+                name: meta.title,
+            })
+        ),
+    ]}
+>
+    <About photo={{ src: image.src, srcSet: image.srcSet.attribute }} />
+</Base>

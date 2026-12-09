@@ -1,0 +1,78 @@
+actual.facts.1.text: Gratis. Para sincronizar dispositivos necesitas un servidor propio o rentado, como PikaPods o Fly.io
+actual.facts.3.text: A mano, archivos QIF, OFX, QFX, CAMT.053 y CSV, importadores para YNAB4 y nYNAB, y sincronización bancaria a través de su servidor
+actual.facts.4.text: Una. No admite varias monedas, y una regla experimental convierte con una tasa fija que escribes tú
+actual.facts.5.text: Windows, Mac, Linux y el navegador, a través de un servidor
+actual.facts.6.text: Una página web que instalas y que funciona sin conexión
+actual.facts.7.text: Los dispositivos no se sincronizan hasta que montes o rentes un servidor, y su página principal todavía anuncia GoCardless, que ya no acepta cuentas nuevas
+actual.summary: Actual Budget es una app gratis de presupuesto por sobres que guarda tus datos primero en tu equipo, para Windows, Mac, Linux y el navegador, de código abierto con licencia MIT.
+bestOf.outlayr: "Outlayr es la app de gastos que no necesita tu banco: registra con una frase, tu voz, un recibo o Apple Pay, en cualquiera de 165 monedas."
+bestOf.outlayrBank: Opcional, con Pro + Banking, para bancos de EE. UU. y Canadá
+budgetsScreenAlt: "Pantalla de presupuestos de Outlayr: $1,018.59 disponibles este mes, una curva de gasto que pasa el límite y la nota de que, a este ritmo, te faltarán $319 al final del período."
+copilotFacts.1.text: US$95 al año, después de una prueba de 1 mes. Sin plan gratis
+copilotFacts.2.text: Sincronizados desde cuentas vinculadas de EE. UU., o a mano
+copilotFacts.3.text: Solo dólares estadounidenses, sin conversión
+copilotFacts.4.text: iPhone, iPad, Mac, web. Sin Android
+costFaq.answer: El control de gastos es gratis, con presupuestos, metas, suscripciones y widgets. El plan gratis incluye 30 notificaciones de pago, notas de voz y recibos al mes, 4 cuentas y personas, 2 presupuestos por categoría y cuentas en 2 monedas. Outlayr Pro sube esos límites y agrega la sincronización. En Estados Unidos cuesta US$4.99 al mes, US$29.99 al año. Pro + Banking cuesta US$9.99 al mes o US$59.99 al año en EE. UU., y CAD 11.99 al mes o CAD 69.99 al año en Canadá. Tu tienda de apps muestra el precio de tu país.
+csvIntoOutlayr: Impórtalo en Configuración, en Importar datos, como archivo CSV. Outlayr necesita una columna de fecha, una de monto y una de categoría o descripción, con comas entre columnas, así que guarda antes como CSV con comas un archivo que use punto y coma o tabulaciones. Encuentra la categoría por un encabezado que diga Category.
+dayRate: Quieres cada compra convertida con la tasa de su día
+everydollarFacts.1.text: Versión gratis. Premium cuesta US$17.99 al mes o US$79.99 al año, después de una prueba de 14 días
+everydollarFacts.2.text: Un presupuesto mensual de base cero
+everydollarFacts.3.text: A mano. La conexión al banco trae los movimientos en Premium. No importa archivos
+everydollarFacts.4.text: App móvil y Premium solo en EE. UU. En otros países, un presupuesto gratis en EveryDollar.com
+everydollarFacts.5.text: Computadora, celular o tableta
+fintonicRows.1.outlayr: Gratis. Pro cuesta US$4.99 al mes, US$29.99 al año en Estados Unidos. Pro + Banking cuesta US$9.99 al mes o US$59.99 al año en EE. UU., y CAD 11.99 al mes o CAD 69.99 al año en Canadá. Los precios cambian según el país
+fintonicRows.2.outlayr: Una frase, voz, escaneo de recibos, importación de CSV
+fintonicRows.3.outlayr: Gastos diarios, presupuestos y metas de ahorro
+fintonicRows.5.outlayr: iPhone y Android, más la web con Pro
+goodbudget.facts.1.text: Plan gratis. Premium cuesta US$10 al mes o US$80 al año
+goodbudget.facts.2.text: 10 sobres más 10 sobres anuales o de metas, 1 cuenta, 2 dispositivos y 1 año de historial
+goodbudget.facts.4.text: A mano, o archivos QFX, OFX y CSV. Sincronización con bancos de EE. UU. en Premium
+goodbudget.facts.5.text: No usa símbolos de moneda en la app ni en la web
+goodbudget.facts.7.text: El plan gratis guarda 1 año de historial, 20 sobres y 1 cuenta
+goodbudget.summary: Goodbudget es una app de presupuesto por sobres para la web, Android y iPhone, con un plan gratis y sincronización con bancos de EE. UU. en Premium.
+listPickedFacts: Cada dato de las otras apps se leyó en el sitio o el centro de ayuda de esa app en la fecha que aparece bajo la tabla, y enlaza a la página de donde salió. Son los datos tal como los da cada app, no resultados de pruebas nuestras.
+listPickedOurs: Outlayr es nuestra. Tiene los mismos datos que las demás, incluida su propia fila de Ten en cuenta.
+listSources: Los datos de las otras apps enlazan a la página donde se leyeron
+monarch.facts.1.text: US$14.99 al mes o US$99.99 al año, después de una prueba de 7 días. Plus cuesta US$199.99 al año
+monarch.facts.2.text: Sincronizados desde más de 13,000 bancos e instituciones, cuentas manuales o importación de CSV en la web
+monarch.facts.3.text: Todo se muestra en dólares, sin conversión
+monarch.facts.4.text: Web, iPhone, iPad, Android, en EE. UU. y Canadá
+monarch.facts.5.text: "Las cuentas en monedas distintas se suman como si fueran una: 10,000 CAD y 10,000 USD aparecen como $20,000"
+monarch.summary: Monarch es un panel de finanzas de pago que sincroniza cuentas vinculadas en Estados Unidos y Canadá.
+needWeb: Quieres una app web en el plan gratis
+outlayr.budgets: Un límite por categoría o por mes, y a dónde te lleva el ritmo
+outlayr.currencies: 165, convertidas con la tasa del día
+outlayrFacts.6.text: 4 cuentas y personas, 2 presupuestos por categoría más uno para el mes, 30 notificaciones de pago, notas de voz y recibos al mes y cuentas en 2 monedas
+outlayrLead: Outlayr es una app de código abierto para controlar tus gastos que llenas con una frase, con tu voz o con un recibo, gratis para empezar.
+outlayrSubscriptions: Se registran solas en su día, con un costo mensual y un aviso antes de cada cobro
+outlayrWatch: Dictar y escanear recibos requiere una cuenta o Pro, y conexión. Las notificaciones de pago, las notas de voz y los recibos comparten 30 al mes en el plan gratis. La app web requiere Pro
+outsideUs: Vives fuera de Estados Unidos
+pocketguard.facts.1.text: US$12.99 al mes, US$74.99 al año o US$149.99 en un solo pago, después de una prueba de 7 días
+pocketguard.facts.2.text: Base cero, sobres o por categoría
+pocketguard.facts.3.text: Sincronizados desde cuentas vinculadas de EE. UU. y Canadá, movimientos en efectivo o importación de CSV
+pocketguard.facts.4.text: Web, iPhone, Apple Watch, Android
+pocketguard.facts.5.text: Su página de precios no muestra un plan gratis, y su sitio dice que no está disponible en algunas regiones
+pocketguard.summary: PocketGuard es una app de presupuesto de pago que sincroniza cuentas de banco vinculadas.
+rateFaq.answer: La tasa del día de cada compra, así que los registros que ya hiciste no cambian cuando la tasa se mueve. También puedes escribir la tasa que te dieron.
+rateFaq.question: ¿Qué tasa de cambio usa Outlayr?
+rivals.copilot: Copilot es una app de finanzas de pago para dispositivos Apple y la web que sincroniza cuentas vinculadas.
+rivals.everydollar: EveryDollar es una app de presupuesto de Ramsey Solutions cuya app móvil se vende en Estados Unidos, con conexión al banco en su versión de pago.
+rivals.monefy: Monefy es una app para controlar gastos en iPhone y Android que registra una compra en dos toques, gratis en lo básico, con una mejora de pago opcional.
+rivals.rocketMoney: Rocket Money es una app de suscripciones y presupuesto para Estados Unidos que sincroniza cuentas vinculadas y cancela suscripciones como función Premium.
+rivals.spendee: Spendee es una app de presupuesto con billeteras de efectivo en varias monedas y sincronización bancaria en su plan Premium.
+rivals.wallet: Wallet by BudgetBakers es una app de finanzas con un plan gratis para registrar a mano y sincronización bancaria en Premium.
+rivals.ynab: YNAB es un método de presupuesto de pago basado en importar movimientos del banco.
+rocketMoney.facts.3.text: Estados Unidos, con bancos de EE. UU.
+sayOrScan: Prefieres dictar o escanear una compra en vez de llenar un formulario
+signLost: Los montos entran en positivo, así que agrega una columna Type con Expense o Income si tu archivo mezcla los dos.
+spendee.facts.1.text: Plan Basic gratis con 1 billetera de efectivo y 1 presupuesto. Plus US$3.99 al mes o US$27.99 al año, Premium US$7.99 al mes o US$44.99 al año, después de una prueba de 7 días. Los precios cambian según el país
+spendee.facts.2.text: A mano, sincronización bancaria en Premium, o archivos CSV y XLS en la web, en billeteras de efectivo
+spendee.facts.3.text: Una moneda por billetera, con tu propia tasa por movimiento. La moneda de una billetera queda fija cuando ya tiene movimientos
+spendee.facts.4.text: iPhone, Android, web. Por ahora los presupuestos solo están en el celular
+spendee.facts.5.text: El plan gratis exporta solo los últimos 365 días, y exportar solo funciona en el celular
+syncAccounts: Quieres que tus cuentas vinculadas se sincronicen solas
+ynab.facts.1.text: US$14.99 al mes o US$109 al año, después de una prueba de 34 días. Los estudiantes tienen 365 días gratis
+ynab.facts.2.text: Decides para qué es tu dinero antes de gastarlo
+ynab.facts.3.text: A mano, Direct Import desde algunos bancos de EE. UU., Canadá, Reino Unido y la UE, o archivos CSV
+ynab.facts.5.text: iPhone, Android, web, Apple Watch
+ynab.facts.6.text: Sin plan gratis después de la prueba, y exportar es solo en la web, sin metas ni notas de categoría

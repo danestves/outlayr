@@ -1,0 +1,48 @@
+title: Un control de suscripciones que te avisa antes de cada cobro
+lead: Outlayr registra cada suscripción el día que te cobra, suma cuánto te cuestan al mes tus suscripciones y pagos fijos, y puede avisarte antes del siguiente cobro.
+meta:
+    description: Outlayr registra cada suscripción el día que te cobra, suma lo que te cuestan al mes y te avisa antes del siguiente cobro.
+    title: App de control de suscripciones con avisos · Outlayr
+facts:
+    - label: Se repite
+      text: Diario, semanal, mensual, anual o un calendario personalizado
+    - label: Registra
+      text: Cada cobro llega al Registro en su día, en su cuenta y su categoría
+    - label: Al mes
+      text: Lo que cuestan tus suscripciones y pagos fijos, con los planes anuales repartidos entre los meses
+    - label: Avisos
+      text: El mismo día, o 1, 2, 3 o 7 días antes de cada cobro
+    - label: Pagos y sueldo
+      text: La renta, los servicios y el sueldo se repiten igual
+    - label: Monedas
+      text: Cada suscripción en la moneda en que te cobra
+    - label: Plan gratis
+      text: Las suscripciones, los avisos y Próximos son gratis
+faq:
+    - answer: Sí. Agrega una suscripción una vez con la frecuencia con que se repite, y Outlayr registra cada cobro en su día. Próximos muestra los próximos cobros y cuánto cuestan al mes.
+      question: ¿Outlayr puede controlar mis suscripciones?
+    - answer: No. Outlayr te muestra cuánto cuesta cada suscripción y cuándo vuelve a cobrar, y puede avisarte antes del cobro, para que la canceles a tiempo con el servicio.
+      question: ¿Outlayr cancela suscripciones por mí?
+    - answer: "Cada suscripción elige su aviso: el mismo día, o 1, 2, 3 o 7 días antes. Un interruptor en Configuración, en Notificaciones, los silencia todos."
+      question: ¿Cuándo me avisa Outlayr de un cobro?
+    - answer: "Sí. Todo lo que se repite funciona igual: la renta, los servicios, el plan del celular y el sueldo se registran solos en su día, con los mismos avisos."
+      question: ¿También sirve para pagos fijos y el sueldo?
+    - answer: Sí. Los registros recurrentes, los avisos y Próximos son parte del plan gratis.
+      question: ¿El control de suscripciones es gratis?
+plateAlt: "Próximos registros en Outlayr: Amazon Prime, ChatGPT, iCloud, Verizon, Spotify, la renta, Netflix y Planet Fitness, $2,036.54 al mes en total."
+related:
+    - /guides/best-subscription-tracker-apps
+    - /tools/subscription-cost-calculator
+    - /compare/rocket-money
+steps:
+    - text: Escribe, dicta o escanea el primer cobro, luego toca repetir y elige mensual, anual o un calendario personalizado.
+      title: Regístrala una vez
+    - text: En Recordarme, elige el día del cobro o hasta una semana antes.
+      title: Elige un aviso
+    - text: Próximos, arriba del Registro y en Próximos registros dentro de Configuración, muestra los próximos cobros y cuánto cuestan al mes.
+      title: Mira el costo mensual
+takeaways:
+    - Outlayr registra cada suscripción el día que se cobra, suma lo que te cuestan al mes tus suscripciones y facturas, y puede avisarte antes del próximo cobro.
+    - "Cada suscripción elige su aviso: el mismo día, o 1, 2, 3 o 7 días antes."
+    - Las suscripciones, los avisos y Próximos son parte del plan gratis.
+    - Outlayr no cancela suscripciones. Te avisa a tiempo para que las canceles con el servicio.

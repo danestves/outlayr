@@ -1,0 +1,62 @@
+title: Outlayr vs. YNAB
+lead: "{{outlayrLead}} YNAB ist eine kostenpflichtige Budgetmethode, die auf Bankimporten aufbaut."
+meta:
+    description: YNAB kostet 14,99 $ im Monat oder 109 $ im Jahr, eine Währung pro Plan. Outlayr startet gratis mit 165 Währungen. Im Vergleich.
+    title: "Outlayr vs. YNAB: Preis, Währungen, Plattformen (2026)"
+bestFor:
+    outlayr: Kostenlos starten, in mehr als einer Währung
+    rival: Jedem Dollar eine Aufgabe geben, mit Bankimport
+faq:
+    - answer: Outlayr, wenn du kostenlos starten willst, {{severalCurrencies}} oder {{sayOrScan}}. YNAB passt besser, wenn deine Bank Umsätze importieren soll oder du der Methode „Give every dollar a job“ folgen willst. Für sechs weitere Optionen siehe YNAB-Alternativen.
+      question: Soll ich Outlayr oder YNAB nutzen?
+    - answer: "Ja. Du kannst einen Einkauf in jeder der 165 Währungen erfassen, und die Summen werden zum Kurs des Tages, an dem du eingekauft hast, umgerechnet. Jedes Konto behält seine eigene Währung: Der Gratis-Plan enthält Konten in zwei, Pro in beliebig vielen. YNAB lässt dich pro Ausgabenplan eine Währung wählen."
+      question: Kann Outlayr mehr als eine Währung verfolgen?
+    - answer: "{{costFaq.answer}}"
+      question: Was kostet Outlayr?
+fit:
+    outlayr:
+        - kostenlos starten willst
+        - "{{severalCurrencies}}"
+        - "{{sayOrScan}}"
+    rival:
+        - willst, dass deine Bank Umsätze importiert
+        - der Methode „Give every dollar a job“ folgst
+moving:
+    - label: Export
+      source: https://support.ynab.com/en_us/how-to-export-plan-data-Sy_CouWA9
+      text: Klicke im Web oben in der Seitenleiste auf den Namen deines Plans und wähle „Export Plan“. Es lädt deinen Plan und deine Umsätze als zwei Dateien herunter. Um nur einige Umsätze zu exportieren, wähle sie in einem Konto aus und dann „More“, danach „Export“.
+    - label: Die Datei
+      source: https://support.ynab.com/en_us/how-to-export-plan-data-Sy_CouWA9
+      text: CSV oder TSV für Währungen mit Dezimalkomma. Der Export funktioniert nur im Web und lässt Ziele und Kategorienotizen aus.
+    - label: In Outlayr
+      text: Importiere die Umsatzdatei in den Einstellungen unter „Daten importieren“ als CSV-Datei. Datum, Zahlungsempfänger oder Memo, Kategorie und Betrag kommen mit. Outlayr liest nur kommagetrennte Dateien, speichere eine TSV-Datei also zuerst als CSV. Es liest eine Betragsspalte, die positiv bleibt, also füge eine Spalte „Type“ mit „Income“ oder „Expense“ hinzu, wenn deine Datei Ausgang und Eingang trennt.
+    - label: Kommt nicht mit
+      text: Konten, Flaggen, Abgleichstatus, Aufteilungszeilen und die Plandatei mit dem, was du jeder Kategorie zugewiesen hast.
+related:
+    - /guides/ynab-alternatives
+    - /compare/everydollar
+    - /compare/copilot
+rival: YNAB
+rows:
+    - label: Preis
+      outlayr: "{{fintonicRows.1.outlayr}}"
+      rival: 14,99 $ im Monat oder 109 $ im Jahr, nach einer 34-tägigen Testphase
+    - label: Einträge hinzufügen
+      outlayr: "{{fintonicRows.2.outlayr}}"
+      rival: Bankimport für ausgewählte Banken in den USA, Kanada, Großbritannien und der EU, Dateiimport oder von Hand
+    - label: Budgets
+      outlayr: "{{outlayr.budgets}}"
+      rival: Ein Ausgabenplan, der jedem Dollar eine Aufgabe gibt
+    - label: Währungen
+      outlayr: "{{outlayr.currencies}}"
+      rival: Einer pro Ausgabenplan
+    - label: Läuft auf
+      outlayr: "{{fintonicRows.5.outlayr}}"
+      rival: iPhone, Android, Web
+    - label: Lizenz
+      outlayr: Open Source, GPL-3.0
+      rival: Closed Source
+site: ynab.com
+source: https://www.ynab.com/pricing
+summary: YNAB ist eine kostenpflichtige Budgetmethode, die auf Bankimporten aufbaut.
+verdict: YNAB, wenn du der Methode folgst, jedem Dollar eine Aufgabe zu geben, und deine Bank Umsätze importieren soll; Outlayr, wenn du kostenlos starten willst, {{severalCurrencies}} oder einen Einkauf lieber sagst oder scannst.

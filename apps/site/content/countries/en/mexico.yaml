@@ -1,0 +1,58 @@
+title: Track expenses in Mexico, with every card and installment
+lead: Outlayr is an expense tracker for Mexico that keeps your cards, Mercado Pago, and cash in one place. Log each purchase in seconds, keep track of months without interest and buy now, pay later payments, and see where your money goes.
+meta:
+    description: Track spending in Mexico in pesos and dollars. Keep months without interest, Kueski Pay and Aplazo payments in one app. Free to start.
+    title: "Expense Tracker for Mexico: Pesos, Cards and Installments · Outlayr"
+country: Mexico
+facts:
+    - label: Currencies
+      text: Pesos and dollars side by side, 165 in all
+    - label: Rates
+      text: The day's rate, or My rate when you got another
+    - label: Installments
+      text: Credit card months, Kueski Pay, Aplazo, and Coppel, with a reminder the day before each payment
+    - label: Accounts
+      text: BBVA, Banorte, Banamex, Mercado Pago, and cash, each with its own balance
+    - label: Bank link
+      text: None with Mexican banks. You log each purchase yourself
+    - label: Price
+      text: Free to start, open source, on iPhone and Android
+faq:
+    - answer: Outlayr is an open source app for iPhone and Android that logs each purchase in the currency you paid, pesos or dollars, and adds everything up in your main currency. You fill it in with a sentence, your voice, or a receipt, and it is free to start.
+      question: Which app tracks expenses in Mexico?
+    - answer: Yes. Log the purchase on the card, pick how many months, and Outlayr lays out each monthly payment next to the rest of your spending, with a reminder the day before each one is due.
+      question: Can I track purchases at months without interest?
+    - answer: "Yes. Outlayr tracks purchases in installments from Kueski Pay, Aplazo, and Coppel: each payment on its own date and what is already paid. For an order already in progress, a screenshot of its payment plan fills it in. Outlayr is not affiliated with any of them, and paying still happens in their apps."
+      question: Does it work with Kueski Pay or Aplazo?
+    - answer: No. Outlayr doesn't connect to Mexican banks, and it works without an account. Voice entry, receipt scans, and merchant suggestions need one or Pro, and sync across devices needs both.
+      question: Do I need to link my bank or sign up?
+    - answer: Yes. Logging in any currency, budgets, goals, insights, and subscriptions are free. The free plan holds accounts in 2 currencies, and Outlayr Pro allows any number.
+      question: Is it free?
+links:
+    - /tools/installment-calculator
+    - /guides/expense-tracker-template
+    - /guides/best-expense-tracker-apps-latin-america
+    - /guides/budget-app-without-bank-account
+sections:
+    - body:
+          - Each card, your Mercado Pago balance, and your cash keep their own balance. Type a sentence like "tacos 180 with cash", say it out loud, or scan the receipt, and the entry lands in the right account and category.
+          - Paying your card from your debit account is a transfer, not spending, so nothing counts twice.
+      id: accounts
+      title: Cards, Mercado Pago, and cash
+    - body:
+          - A purchase at months without interest is one charge that turns into a payment every month. Outlayr keeps each monthly payment on its date, next to the rest of your spending, with a reminder the day before.
+          - "Kueski Pay, Aplazo, and Coppel work the same way: each payment on its date and what is already paid. To see what a purchase in installments really costs, use the installment calculator."
+      id: installments
+      title: Months without interest and installments
+    - body:
+          - Log a purchase in dollars in the currency you paid. Outlayr fills in the day's rate, or you choose My rate and type the one your card or exchange office gave you. Every total reads in your main currency, pesos or dollars.
+      id: two-currencies
+      title: Pesos and dollars
+    - body:
+          - Outlayr doesn't connect to Mexican banks, so nothing is pulled from your account. Your ledger is stored on your phone, and without an account or Pro your entries, amounts, and notes never leave it.
+      id: privacy
+      title: No bank link, no sign-up
+summary:
+    currencies: Pesos and dollars
+    installments: Card months, Kueski Pay, Aplazo, Coppel
+    rates: Day's rate or your own

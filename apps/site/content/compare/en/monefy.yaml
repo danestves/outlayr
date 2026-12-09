@@ -1,0 +1,67 @@
+title: Outlayr as a Monefy alternative
+lead: "{{outlayrLead}} {{rivals.monefy}}"
+meta:
+    description: "Outlayr vs Monefy: exchange rates from the day or typed by hand, recurring entries, sync, and price. Checked on its site, October 2026."
+    title: "Monefy Alternative: Outlayr vs Monefy"
+bestFor:
+    outlayr: Each purchase at its day's rate, with recurring entries for free
+    rival: Logging a purchase in two taps
+faq:
+    - answer: It is if you want each purchase converted at the rate from its day, recurring entries and reminders on the free plan, or would rather say or scan a purchase than fill in a form. Monefy fits better if you want to log a purchase in two taps or sync through your own Google Drive or Dropbox.
+      question: Is Outlayr a good Monefy alternative?
+    - answer: "{{rateFaq.answer}} Monefy uses rates you type, and counts 1 to 1 when there is none."
+      question: "{{rateFaq.question}}"
+    - answer: Yes. Subscriptions, bills, and paychecks log themselves on their day, with a reminder before each charge, on the free plan. In Monefy, recurring transactions are part of the paid upgrade.
+      question: Are recurring entries free in Outlayr?
+    - answer: "{{costFaq.answer}}"
+      question: How much does Outlayr cost?
+fit:
+    outlayr:
+        - "{{dayRate}}"
+        - Want recurring entries and reminders on the free plan
+        - "{{sayOrScan}}"
+    rival:
+        - Want to log a purchase in two taps
+        - Want sync through your own Google Drive or Dropbox
+moving:
+    - label: Export
+      source: https://www.monefy.com/help-center
+      text: How Monefy exports your entries was not part of what we checked. Its help center describes restoring a Monefy backup, not a CSV export, so there are no export steps here.
+    - label: The file
+      source: https://www.monefy.com/help-center
+      text: Monefy gives each account its own currency. If you get your entries out as a CSV, keep a Currency column with 3-letter codes like EUR or VES, and each row keeps its currency.
+    - label: Into Outlayr
+      text: "{{csvIntoOutlayr}} {{signLost}}"
+    - label: Doesn't come across
+      text: Accounts and people. On the free plan, Outlayr holds 4 accounts and people in 2 currencies, and Pro allows any number of both.
+related:
+    - /compare/money-lover
+    - /guides/multi-currency-expense-tracker
+    - /compare/spendee
+rival: Monefy
+rows:
+    - label: Price
+      outlayr: "{{fintonicRows.1.outlayr}}"
+      rival: Free core app. A paid upgrade, priced in the app, adds unlimited accounts, recurring transactions, and advanced filters
+    - label: Adding entries
+      outlayr: "{{fintonicRows.2.outlayr}}"
+      rival: By hand in two taps. Its site mentions importing statements
+    - label: Currencies
+      outlayr: "{{outlayr.currencies}}"
+      rival: 150+, with rates you type. With no rate, it counts 1 to 1
+    - label: Subscriptions
+      outlayr: "{{outlayrSubscriptions}}"
+      rival: Recurring transactions are part of the paid upgrade
+    - label: Sync
+      outlayr: With Pro, through your Outlayr account
+      rival: A database file in your own Google Drive or Dropbox
+    - label: Runs on
+      outlayr: "{{fintonicRows.5.outlayr}}"
+      rival: iPhone, Android
+    - label: License
+      outlayr: Open source, GPL-3.0
+      rival: No open source license stated
+site: monefy.com
+source: https://www.monefy.com/
+summary: "{{rivals.monefy}}"
+verdict: Monefy if you want to log a purchase in two taps and sync through your own Google Drive or Dropbox; Outlayr if you want each purchase at the rate from its day, recurring entries on the free plan, or to say or scan a purchase.

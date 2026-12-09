@@ -1,9 +1,9 @@
 import { LANGUAGES } from "@outlayr/shared/i18n";
 import type { Locale } from "@outlayr/shared/i18n";
 import type { ReactNode } from "react";
-import { useLocale } from "react-intlayer";
 
 import { formatMoney } from "@/components/demo/money";
+import { useLocale } from "@/lib/intlayer";
 import { formatMoney as wholeMoney, formatPercent, moneyParts } from "@/lib/money";
 
 const LABEL = "text-muted font-mono text-xs tracking-widest uppercase";

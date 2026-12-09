@@ -1,25 +1,29 @@
 import { linkPrefix } from "@outlayr/shared/i18n";
-import { Link } from "@tanstack/react-router";
-import type { LinkComponentProps } from "@tanstack/react-router";
-import { useLocale } from "react-intlayer";
+import type { Locale } from "@outlayr/shared/i18n";
+import type { ComponentProps } from "react";
 
-const LOCALE_SEGMENT = "/{-$locale}";
+import { useLocale } from "@/lib/intlayer";
 
-type StripLocale<T> = T extends typeof LOCALE_SEGMENT
-    ? "/"
-    : T extends `${typeof LOCALE_SEGMENT}${infer Rest}`
-      ? Rest
-      : never;
+export type LocalizedTo = `/${string}`;
 
-export type LocalizedTo = StripLocale<NonNullable<LinkComponentProps["to"]>>;
+/** The href of a page in the reader's language, or in English where that language has no such page. */
+export function localizedHref(path: string, locale: Locale): string {
+    const [pathname = "/", hash] = path.split("#");
+    const prefix = linkPrefix(pathname, locale);
+    const localized = prefix ? `/${prefix}${pathname === "/" ? "" : pathname}` : pathname;
+    return hash === undefined ? localized : `${localized}#${hash}`;
+}
 
-export function LocalizedLink({ to, ...props }: Omit<LinkComponentProps, "params" | "to"> & { to: LocalizedTo }) {
+export function LocalizedLink({
+    children,
+    hash,
+    to,
+    ...props
+}: Omit<ComponentProps<"a">, "href"> & { hash?: string; to: LocalizedTo }) {
     const { locale } = useLocale();
     return (
-        <Link
-            {...props}
-            params={{ locale: linkPrefix(to, locale) }}
-            to={to === "/" ? LOCALE_SEGMENT : `${LOCALE_SEGMENT}${to}`}
-        />
+        <a {...props} href={localizedHref(hash === undefined ? to : `${to}#${hash}`, locale)}>
+            {children}
+        </a>
     );
 }

@@ -1,0 +1,58 @@
+title: Outlayr como alternativa a Spendee
+lead: "{{outlayrLead}} {{rivals.spendee}}"
+meta:
+    description: Spendee es una app de presupuesto con banco en Premium. Outlayr es una alternativa de código abierto con la tasa del día.
+    title: "Alternativa a Spendee: Outlayr vs Spendee"
+bestFor:
+    outlayr: Dictar o escanear una compra, con la tasa de su día
+    rival: Billeteras de efectivo en varias monedas, con sincronización bancaria en Premium
+faq:
+    - answer: Sí, si prefieres dictar o escanear una compra en vez de llenar un formulario, quieres cada compra convertida con la tasa de su día o quieres dos presupuestos en el plan gratis. Spendee te conviene más si quieres sincronización bancaria.
+      question: ¿Outlayr es una buena alternativa a Spendee?
+    - answer: "{{rateFaq.answer}}"
+      question: "{{rateFaq.question}}"
+    - answer: "{{costFaq.answer}}"
+      question: ¿Cuánto cuesta Outlayr?
+fit:
+    outlayr:
+        - "{{sayOrScan}}"
+        - "{{dayRate}}"
+        - Quieres dos presupuestos en el plan gratis
+    rival:
+        - "{{syncAccounts}}"
+moving:
+    - label: Exportar
+      source: https://help.spendee.com/article/137-export-transactions
+      text: En la app del celular, abre More, luego Export, elige las billeteras y el período, y escoge CSV. Exportar todavía no está en la app web de Spendee.
+    - label: El archivo
+      source: https://help.spendee.com/article/137-export-transactions
+      text: CSV o XLS. El plan gratis exporta los últimos 365 días; Plus y Premium no tienen límite de fechas.
+    - label: En Outlayr
+      text: Elige CSV, porque Outlayr no lee archivos XLS, y luego impórtalo en Configuración, en Importar datos, como archivo CSV. Spendee no publica sus columnas, así que revisa que Outlayr haya elegido la fecha, el monto y la categoría antes de importar.
+    - label: Lo que no pasa
+      text: Las etiquetas, las billeteras y los presupuestos, y en el plan gratis de Spendee, todo lo anterior a un año.
+related:
+    - /guides/best-expense-tracker-apps
+    - /compare/money-lover
+    - /compare/monefy
+rival: Spendee
+rows:
+    - label: Precio
+      outlayr: "{{fintonicRows.1.outlayr}}"
+      rival: Plan básico gratis con 1 billetera y 1 presupuesto. Plus US$3.99 al mes o US$27.99 al año, Premium US$7.99 al mes o US$44.99 al año, después de una prueba de 7 días. Los precios cambian según el país
+    - label: Cómo registras
+      outlayr: "{{fintonicRows.2.outlayr}}"
+      rival: Billeteras de efectivo a mano. Sincronización bancaria en Premium
+    - label: Monedas
+      outlayr: "{{outlayr.currencies}}"
+      rival: Varias monedas
+    - label: Funciona en
+      outlayr: "{{fintonicRows.5.outlayr}}"
+      rival: iPhone, Android y web. Los presupuestos en la web llegan pronto
+    - label: Licencia
+      outlayr: Código abierto, GPL-3.0
+      rival: Código cerrado
+site: spendee.com
+source: https://www.spendee.com/pricing
+summary: "{{rivals.spendee}}"
+verdict: Spendee si quieres billeteras de efectivo en varias monedas y sincronización bancaria en Premium; Outlayr si prefieres dictar o escanear una compra, quieres cada compra con la tasa de su día o dos presupuestos en el plan gratis.

@@ -1,5 +1,3 @@
-import { Table } from "panelui-web/table";
-
 import type { Dimension, Grouping, Report, ReportRow } from "@/lib/report/model";
 import type { Reading } from "@/lib/report/reading";
 
@@ -8,12 +6,15 @@ const HEAT_RANGE = 44;
 const SMALL_CHANGE = 0.005;
 const PERCENT = 100;
 
-const HEAD = "bg-card text-muted-foreground h-10 px-3.5 text-xs font-medium first:ps-5 last:pe-3.5";
+const HEAD =
+    "bg-card text-muted-foreground h-10 px-3.5 align-middle text-xs font-medium whitespace-nowrap first:ps-5 last:pe-3.5";
 // Under a phone width the table scrolls sideways, so the column that stays put gets an edge.
 const PINNED = "sticky left-0 max-sm:shadow-[inset_-1px_0_var(--color-border)]";
 // The total's first cell stays put while the rest scrolls under it, so it needs a fill nothing shows through.
 const TOTAL_FILL = "bg-[color-mix(in_oklab,var(--color-foreground)_3%,var(--color-card))]";
-const CELL = "dash-figure h-10 px-3.5 py-0 text-sm tracking-[-0.02em] whitespace-nowrap first:ps-5 last:pe-3.5";
+const ROW = "border-border hover:bg-muted/40 border-b transition-colors";
+const CELL =
+    "dash-figure h-10 px-3.5 py-0 align-middle text-sm tracking-[-0.02em] whitespace-nowrap first:ps-5 last:pe-3.5";
 
 function heat(color: string | null, value: number, low: number, high: number) {
     if (color === null || high === low) {
@@ -52,81 +53,83 @@ export function Pivot({ grouping, kind, report, words }: PivotProps) {
         const low = Math.min(...row.values);
         const high = Math.max(...row.values);
         return row.values.map((value, index) => (
-            <Table.Cell
-                align="end"
-                className={CELL}
+            <td
+                className={`${CELL} text-end tabular-nums`}
                 key={columns[index]?.key ?? index}
                 style={tinted ? heat(row.label.color, value, low, high) : undefined}
             >
                 {show(value)}
-            </Table.Cell>
+            </td>
         ));
     };
     const trailing = (row: ReportRow, strong: boolean) =>
         grouping === "none" ? null : (
             <>
-                <Table.Cell align="end" className={`${CELL} ${strong ? "" : "text-muted-foreground"}`}>
+                <td className={`${CELL} text-end tabular-nums ${strong ? "" : "text-muted-foreground"}`}>
                     {show(row.average)}
-                </Table.Cell>
+                </td>
                 {compare ? (
-                    <Table.Cell
-                        align="end"
-                        className={`${CELL} ${strong ? "font-semibold" : ""} ${row.change === null ? "text-muted-foreground" : toneOf(row.change, measure)}`}
+                    <td
+                        className={`${CELL} text-end tabular-nums ${strong ? "font-semibold" : ""} ${row.change === null ? "text-muted-foreground" : toneOf(row.change, measure)}`}
                     >
                         {row.change === null ? "–" : percent(row.change, words.fmt.percent)}
-                    </Table.Cell>
+                    </td>
                 ) : null}
             </>
         );
     return (
-        <Table className="w-full min-w-max" containerClassName="overflow-x-auto" maxHeight="none">
-            <Table.Header>
-                <Table.Row>
-                    <Table.Head className={`${HEAD} ${PINNED}`}>{copy.dimensions[kind]}</Table.Head>
-                    {columns.map((column) => (
-                        <Table.Head align="end" className={HEAD} key={column.key}>
-                            {words.columnName(grouping, column, columns)}
-                        </Table.Head>
+        <div className="relative w-full overflow-auto">
+            <table className="w-full min-w-max border-collapse text-sm">
+                <thead className="bg-background">
+                    <tr className="border-border border-b shadow-[inset_0_-1px_0_var(--border)]">
+                        <th className={`${HEAD} ${PINNED} text-start`} scope="col">
+                            {copy.dimensions[kind]}
+                        </th>
+                        {columns.map((column) => (
+                            <th className={`${HEAD} text-end`} scope="col" key={column.key}>
+                                {words.columnName(grouping, column, columns)}
+                            </th>
+                        ))}
+                        {grouping === "none" ? null : (
+                            <>
+                                <th className={`${HEAD} text-end`} scope="col">
+                                    {copy.table.average}
+                                </th>
+                                {compare && last ? (
+                                    <th className={`${HEAD} text-end`} scope="col">
+                                        {copy.table.versus({ column: words.columnName(grouping, last, columns) })}
+                                    </th>
+                                ) : null}
+                            </>
+                        )}
+                    </tr>
+                </thead>
+                <tbody className="[&_tr:last-child]:border-0">
+                    {rows.map((row) => (
+                        <tr className={ROW} key={row.label.id}>
+                            <td className={`${CELL} bg-card ${PINNED} font-sans font-medium tracking-normal`}>
+                                <span className="flex items-center gap-[9px]">
+                                    <span
+                                        aria-hidden
+                                        className="size-2 shrink-0 rounded-full"
+                                        style={{ background: row.label.color ?? "currentColor" }}
+                                    />
+                                    {row.label.name}
+                                </span>
+                            </td>
+                            {cells(row, columns.length > 1)}
+                            {trailing(row, false)}
+                        </tr>
                     ))}
-                    {grouping === "none" ? null : (
-                        <>
-                            <Table.Head align="end" className={HEAD}>
-                                {copy.table.average}
-                            </Table.Head>
-                            {compare && last ? (
-                                <Table.Head align="end" className={HEAD}>
-                                    {copy.table.versus({ column: words.columnName(grouping, last, columns) })}
-                                </Table.Head>
-                            ) : null}
-                        </>
-                    )}
-                </Table.Row>
-            </Table.Header>
-            <Table.Body>
-                {rows.map((row) => (
-                    <Table.Row className="hover:bg-muted/40" key={row.label.id}>
-                        <Table.Cell className={`${CELL} bg-card ${PINNED} font-sans font-medium tracking-normal`}>
-                            <span className="flex items-center gap-[9px]">
-                                <span
-                                    aria-hidden
-                                    className="size-2 shrink-0 rounded-full"
-                                    style={{ background: row.label.color ?? "currentColor" }}
-                                />
-                                {row.label.name}
-                            </span>
-                        </Table.Cell>
-                        {cells(row, columns.length > 1)}
-                        {trailing(row, false)}
-                    </Table.Row>
-                ))}
-                <Table.Row className={`${TOTAL_FILL} font-semibold`}>
-                    <Table.Cell className={`${CELL} ${TOTAL_FILL} ${PINNED} font-sans tracking-normal`}>
-                        {copy.table.total}
-                    </Table.Cell>
-                    {cells(totals, false)}
-                    {trailing(totals, true)}
-                </Table.Row>
-            </Table.Body>
-        </Table>
+                    <tr className={`${ROW} ${TOTAL_FILL} font-semibold`}>
+                        <td className={`${CELL} ${TOTAL_FILL} ${PINNED} font-sans tracking-normal`}>
+                            {copy.table.total}
+                        </td>
+                        {cells(totals, false)}
+                        {trailing(totals, true)}
+                    </tr>
+                </tbody>
+            </table>
+        </div>
     );
 }

@@ -1,0 +1,14 @@
+---
+import { useLocale } from "@/lib/intlayer";
+import type { Copy, CopyKey } from "@/lib/intlayer";
+
+interface Props {
+    /** Only the dictionary entries the page's islands read. */
+    copy: { readonly [Key in CopyKey]?: Partial<Copy<Key>> };
+}
+
+const { locale } = useLocale();
+const json = JSON.stringify({ copy: Astro.props.copy, locale }).replaceAll("<", "\\u003c");
+---
+
+<script id="copy" is:inline set:html={json} type="application/json"></script>

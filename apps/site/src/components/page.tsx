@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 
 import { CONTAINER } from "@/lib/layout";
-import { scanMotion } from "@/lib/motion";
 
 export const COLUMNS = "grid gap-12 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-16";
 export const ASIDE = "lg:sticky lg:top-24 lg:self-start";
@@ -18,7 +17,7 @@ export function Page({
     title: ReactNode;
 }) {
     return (
-        <main className={`${CONTAINER} pt-10 pb-24 lg:pt-14`} id="main" ref={scanMotion}>
+        <main className={`${CONTAINER} pt-10 pb-24 lg:pt-14`} id="main">
             <header className="mt-16">
                 {meta ? (
                     <p className="text-muted mb-6 font-mono text-xs" data-reveal>

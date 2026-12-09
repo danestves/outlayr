@@ -1,0 +1,27 @@
+title: Kann ich Ausgaben in mehreren Währungen erfassen?
+lead: Ja. Outlayr unterstützt 165 Währungen; jedes Konto behält seine eigene Währung und die Summen werden zum Kurs des jeweiligen Kauftags in deine Hauptwährung umgerechnet.
+meta:
+    description: Outlayr erfasst Ausgaben in 165 Währungen. So legst du deine Hauptwährung fest, gibst jedem Konto eine eigene und siehst, wie die Summen umgerechnet werden.
+    title: Kann ich in Outlayr Ausgaben in mehreren Währungen erfassen?
+faq:
+    - answer: "Ja. Bei Bolívares wählst du den Kurs pro Eintrag: USD (BCV), EUR (BCV), USDT (Binance) oder deinen eigenen Kurs."
+      question: Kann ich den Kurs für Bolívares selbst wählen?
+    - answer: Der Gratis-Plan führt Konten in 2 Währungen. Outlayr Pro hat kein Limit.
+      question: Wie viele Währungen erlaubt der Gratis-Plan?
+more:
+    - body:
+          - Die meisten Kurse aktualisieren sich jede Stunde; der BCV-Kurs für Bolívares alle zwei Stunden und der Binance-Kurs alle 30 Minuten. Ein Kauf von letztem Dienstag wird zum Kurs von letztem Dienstag umgerechnet, alte Summen verschieben sich also nicht, wenn der Kurs sich heute ändert.
+          - "{{productDefinition}}"
+      id: rates
+      title: Welcher Kurs verwendet wird
+related:
+    - /guides/multi-currency-expense-tracker
+    - /countries/venezuela
+    - /guides/track-money-sent-home
+steps:
+    - id: iphone-android
+      items:
+          - Öffne Einstellungen › Währung und wähle deine Hauptwährung. Summen und Auswertungen erscheinen darin.
+          - Wenn du ein Konto hinzufügst, lege seine Währung fest. Bargeld in Dollar und eine Karte in Pesos können nebeneinander stehen.
+          - Erfasse Käufe wie gewohnt. Jeder behält seinen eigenen Betrag und wird zum Kurs dieses Tages in deine Hauptwährung umgerechnet.
+      title: Auf iPhone und Android-Geräten

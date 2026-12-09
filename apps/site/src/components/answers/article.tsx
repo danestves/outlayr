@@ -1,7 +1,5 @@
-import { LANGUAGES, isPublished } from "@outlayr/shared/i18n";
-import { useState } from "react";
+import { LANGUAGES } from "@outlayr/shared/i18n";
 import type { ReactNode } from "react";
-import { useIntlayer, useLocale } from "react-intlayer";
 
 import { AnswerCard } from "@/components/answer-hub";
 import type { AnswerItem } from "@/components/answer-hub";
@@ -9,16 +7,12 @@ import { Citable } from "@/components/citable";
 import { HubTrail } from "@/components/hub-trail";
 import { Icon } from "@/components/icon";
 import { LocalizedLink } from "@/components/localized-link";
-import { MdxLink } from "@/components/mdx";
 import { ASIDE, COLUMNS } from "@/components/page";
 import { StoreBadges } from "@/components/store-badges";
-import { guideCard } from "@/lib/guide-docs";
-import { hasKey } from "@/lib/has-key";
+import { contentHref } from "@/lib/content-href";
+import { useIntlayer, useLocale } from "@/lib/intlayer";
 import { CONTAINER } from "@/lib/layout";
-import { scanMotion } from "@/lib/motion";
-import { useScrollSpy } from "@/lib/scroll-spy";
 import { longDate } from "@/lib/site";
-import type { PageRef } from "@/lib/site";
 
 export interface ArticleSection {
     body: ReactNode;
@@ -49,18 +43,19 @@ const SITE_LINK = /\[([^\]]+)\]\((\/[^)\s]*)\)/u;
 
 /** Text that may hold `[label](/path)` links to other pages of the site. */
 export function Linked({ text }: { text: string }) {
+    const { locale } = useLocale();
     const parts = text.split(SITE_LINK);
     return parts.map((part, index) => {
         const kind = index % 3;
         if (kind === 1) {
             return (
-                <MdxLink
+                <a
                     className="fluid text-foreground decoration-border hover:decoration-tint underline underline-offset-4"
-                    href={parts[index + 1]}
+                    href={contentHref(parts[index + 1] ?? "", locale)}
                     key={`${part}@${index}`}
                 >
                     {part}
-                </MdxLink>
+                </a>
             );
         }
         return kind === 0 ? part : null;
@@ -82,16 +77,16 @@ export function Source({ href }: { href: string }) {
 export function FactList({
     facts,
 }: {
-    facts: readonly { label: ReactNode & { value: string }; source?: { value: string }; text: { value: string } }[];
+    facts: readonly { label: string; source?: string | undefined; text: string }[];
 }) {
     return (
         <dl className="border-border mt-8 border-t delay-150" data-reveal>
             {facts.map((fact) => (
-                <div className="border-border grid gap-2 border-b py-4 sm:grid-cols-4 sm:gap-6" key={fact.label.value}>
+                <div className="border-border grid gap-2 border-b py-4 sm:grid-cols-4 sm:gap-6" key={fact.label}>
                     <dt className="text-muted font-mono text-xs sm:pt-1">{fact.label}</dt>
                     <dd className="sm:col-span-3">
-                        <Figures text={fact.text.value} />
-                        {fact.source ? <Source href={fact.source.value} /> : null}
+                        <Figures text={fact.text} />
+                        {fact.source ? <Source href={fact.source} /> : null}
                     </dd>
                 </div>
             ))}
@@ -99,7 +94,7 @@ export function FactList({
     );
 }
 
-export function Takeaways({ items }: { items: readonly (ReactNode & { value: string })[] }) {
+export function Takeaways({ items }: { items: readonly string[] }) {
     const { labels } = useIntlayer("answers");
     return (
         <section aria-labelledby="takeaways" className="mt-8 max-w-[680px] delay-200" data-reveal>
@@ -108,7 +103,7 @@ export function Takeaways({ items }: { items: readonly (ReactNode & { value: str
             </h2>
             <ol className="mt-3 flex flex-col gap-2.5">
                 {items.map((item, index) => (
-                    <li className="flex gap-3" key={item.value}>
+                    <li className="flex gap-3" key={item}>
                         <span aria-hidden="true" className="text-tint shrink-0 pt-0.5 font-mono text-sm">
                             {String(index + 1).padStart(2, "0")}
                         </span>
@@ -120,11 +115,11 @@ export function Takeaways({ items }: { items: readonly (ReactNode & { value: str
     );
 }
 
-export function Prose({ paragraphs }: { paragraphs: readonly (ReactNode & { value: string })[] }) {
+export function Prose({ paragraphs }: { paragraphs: readonly string[] }) {
     return (
         <div className="text-muted mt-8 flex max-w-2xl flex-col gap-4 text-lg">
             {paragraphs.map((paragraph) => (
-                <p data-reveal key={paragraph.value}>
+                <p data-reveal key={paragraph}>
                     {paragraph}
                 </p>
             ))}
@@ -132,70 +127,17 @@ export function Prose({ paragraphs }: { paragraphs: readonly (ReactNode & { valu
     );
 }
 
-export function Questions({ items }: { items: readonly { answer: ReactNode; question: ReactNode }[] }) {
+export function Questions({ items }: { items: readonly { answer: string; question: string }[] }) {
     return (
         <div className="border-border divide-border mt-8 max-w-2xl divide-y border-y">
-            {items.map((item, index) => (
-                // A fixed list that never reorders, and a question can be a string or a dictionary node.
-                <div className="py-6" data-reveal key={index}>
+            {items.map((item) => (
+                <div className="py-6" data-reveal key={item.question}>
                     <h3 className="text-lg font-semibold">{item.question}</h3>
                     <p className="text-muted mt-2">{item.answer}</p>
                 </div>
             ))}
         </div>
     );
-}
-
-export function usePageLinks(refs: readonly PageRef[]): AnswerItem[] {
-    const { compare, guides } = useIntlayer("answers");
-    const { pages: countries } = useIntlayer("countries");
-    const { pages } = useIntlayer("tools");
-    const { footer } = useIntlayer("site");
-    const { locale } = useLocale();
-    return refs
-        .filter((ref) => isPublished(ref, locale))
-        .map((ref) => {
-            const [, hub = "", slug = ""] = ref.split("/");
-            if (hub === "countries" && hasKey(countries, slug)) {
-                const page = countries[slug];
-                return { name: page.title, slug, text: page.lead, to: "/{-$locale}/countries/$slug" };
-            }
-            const card = hub === "guides" ? guideCard(slug, locale) : undefined;
-            if (card) {
-                return {
-                    kicker: footer.guides,
-                    name: card.title,
-                    slug,
-                    text: card.lead,
-                    to: "/{-$locale}/guides/$slug",
-                };
-            }
-            if (hub === "guides" && hasKey(guides, slug)) {
-                const guide = guides[slug];
-                return {
-                    kicker: footer.guides,
-                    name: guide.title,
-                    slug,
-                    text: guide.lead,
-                    to: "/{-$locale}/guides/$slug",
-                };
-            }
-            if (hub === "compare" && hasKey(compare, slug)) {
-                const page = compare[slug];
-                return {
-                    kicker: footer.compare,
-                    name: page.title,
-                    slug,
-                    text: page.summary,
-                    to: "/{-$locale}/compare/$slug",
-                };
-            }
-            if (hub === "tools" && hasKey(pages, slug)) {
-                const page = pages[slug];
-                return { kicker: footer.tools, name: page.title, slug, text: page.lead, to: "/{-$locale}/tools/$slug" };
-            }
-            throw new Error(`No page for related link ${ref}`);
-        });
 }
 
 const LABEL = "text-muted font-mono text-xs font-normal";
@@ -266,26 +208,13 @@ export function CompareTable({
 
 function Contents({ sections }: { sections: readonly ArticleSection[] }) {
     const { labels } = useIntlayer("answers");
-    const [current, setCurrent] = useState<string>();
-    const ids = sections.map((section) => section.id);
-    useScrollSpy(ids, "-30% 0px -60% 0px", (_, entries) => {
-        for (const entry of entries) {
-            const { id } = entry.target;
-            if (entry.isIntersecting) {
-                setCurrent(id);
-            } else if (entry.boundingClientRect.top > 0) {
-                setCurrent((active) => (active === id ? ids[ids.indexOf(id) - 1] : active));
-            }
-        }
-    });
     return (
-        <nav aria-label={labels.contents.value} className={`${ASIDE} hidden lg:block`}>
+        <nav aria-label={labels.contents} className={`${ASIDE} hidden lg:block`} data-contents>
             <p className="text-muted font-mono text-xs">{labels.contents}</p>
             <ol className="mt-4">
                 {sections.map((section) => (
                     <li key={section.id}>
                         <a
-                            aria-current={current === section.id ? "location" : undefined}
                             className="fluid text-muted hover:text-foreground aria-[current=location]:text-foreground border-border aria-[current=location]:border-tint block border-l py-2 pl-4 text-sm"
                             href={`#${section.id}`}
                         >
@@ -302,32 +231,31 @@ export function Article({
     actions,
     aside,
     badges = true,
+    cards,
     children,
     dated,
     hub,
     intro,
     lead,
-    related,
     sections,
     title,
 }: {
     actions?: ReactNode;
     aside?: ReactNode;
     badges?: boolean;
+    cards: readonly AnswerItem[];
     children?: ReactNode;
     dated?: { day: Date; label: "checkedOn" | "updatedOn" };
     hub: "/compare" | "/guides" | "/help" | "/tools";
     intro?: ReactNode;
-    lead: ReactNode;
-    related: readonly PageRef[];
+    lead: string;
     sections: readonly ArticleSection[];
     title: ReactNode;
 }) {
     const { labels } = useIntlayer("answers");
     const { locale } = useLocale();
-    const cards = usePageLinks(related);
     return (
-        <main className={`${CONTAINER} pt-10 pb-24 lg:pt-14`} id="main" ref={scanMotion}>
+        <main className={`${CONTAINER} pt-10 pb-24 lg:pt-14`} id="main">
             <header className="mt-16 grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
                 <div className={aside ? "lg:col-span-7" : "lg:col-span-12"}>
                     <p data-reveal>
@@ -410,7 +338,7 @@ export function Article({
                     </h2>
                     <ul className="mt-8 grid gap-4 md:grid-cols-3">
                         {cards.map((item, index) => (
-                            <li className={DELAYS[index]} data-reveal key={item.slug}>
+                            <li className={DELAYS[index]} data-reveal key={item.path}>
                                 <AnswerCard heading="h3" item={item} />
                             </li>
                         ))}

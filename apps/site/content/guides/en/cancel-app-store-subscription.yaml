@@ -1,0 +1,77 @@
+title: How do I cancel an App Store subscription on iPhone, iPad, or Mac?
+lead: On iPhone or iPad, open Settings, tap your name, tap Subscriptions, pick the subscription, and tap Cancel Subscription. On a Mac, do the same from your name in the App Store.
+meta:
+    description: How to cancel an App Store subscription on iPhone, iPad, Mac, Windows, or the web, step by step from Apple's help page.
+    title: How to Cancel an App Store Subscription on iPhone, iPad, or Mac
+facts:
+    - label: Where
+      source: https://support.apple.com/en-us/118428
+      text: Settings, your name, Subscriptions on iPhone and iPad. App Store, your name, Subscriptions on Mac
+    - label: Deleting the app
+      source: https://support.apple.com/en-us/101550
+      text: Does not cancel its in-app subscriptions
+    - label: Free trials
+      source: https://support.apple.com/en-us/118428
+      text: Cancel at least 24 hours before the trial ends
+    - label: No Cancel button
+      source: https://support.apple.com/en-us/118428
+      text: "Or an expiration message in red: it is already canceled"
+    - label: On your statement
+      source: https://support.apple.com/en-us/120164
+      text: apple.com/bill
+faq:
+    - answer: No. Apple says deleting an app does not cancel its in-app subscriptions. Cancel it in Subscriptions first.
+      question: Does deleting an app cancel its App Store subscription?
+    - answer: Then it is already canceled. Apple says that if there is no Cancel button, or you see an expiration message in red, the subscription has been canceled.
+      question: What if there is no Cancel Subscription button?
+    - answer: Search your email for a receipt from Apple and check which Apple Account it names. If it is a family member's, only they can cancel it. If it is another of your accounts, sign in to that one. With no Apple receipt, another company bills you.
+      question: Why don't I see the subscription in my list?
+    - answer: Yes. Go to account.apple.com on the web, sign in with your Apple Account, and follow the steps on screen. Apple points Android users there too.
+      question: Can I cancel an Apple subscription without an iPhone?
+    - answer: As apple.com/bill. It can be for apps, subscriptions, music, movies, and more. Sign in at reportaproblem.apple.com to see what each charge was for.
+      question: How does an App Store subscription show on my statement?
+more:
+    - body:
+          - 1. Open Settings and tap your name.
+          - 2. Tap Subscriptions.
+          - 3. Tap the subscription.
+          - 4. Tap Cancel Subscription. You may need to scroll down to find it. The same steps work on Apple Vision Pro.
+      id: iphone
+      title: On iPhone or iPad
+    - body:
+          - 1. In the App Store, click your name at the bottom of the sidebar.
+          - 2. On the page that appears, click your name again.
+          - 3. Click Subscriptions.
+          - 4. Click the subscription, then Cancel Subscription.
+      id: mac
+      title: On a Mac
+    - body:
+          - 1. Open the Apple Music app or the Apple TV app.
+          - 2. Click your name at the bottom of the sidebar, then View My Account.
+          - 3. In the Settings section, next to Subscriptions, click Manage.
+          - 4. Next to the subscription, click Edit, then Cancel Subscription.
+      id: windows
+      title: On a Windows PC
+    - body:
+          - 1. Go to account.apple.com and sign in with your Apple Account.
+          - 2. Follow the steps on screen to cancel. This is also the way from an Android phone.
+      id: web
+      title: On the web or Android
+    - body:
+          - "If you don't see the option, it's billed elsewhere. Search your email for a receipt from Apple and check which Apple Account it names: a family member's subscription can only be canceled by them, and another of your accounts needs you to sign in to it. With no Apple receipt, another company bills you, such as Google Play or the service's own website."
+      id: elsewhere
+      title: If you don't see the option
+    - body:
+          - Apple charges show as apple.com/bill, and can be for apps, subscriptions, music, movies, and more. Sign in at reportaproblem.apple.com to see what each one was for.
+      id: statement
+      sources:
+          - https://support.apple.com/en-us/120164
+      title: How the charge shows on your statement
+    - body:
+          - Log the subscription in Outlayr and turn on a reminder before the next charge, on the day or 1, 2, 3, or 7 days before. No bank link needed, and Outlayr does not cancel anything for you.
+      id: outlayr
+      title: Get a reminder before the next charge
+related:
+    - /guides/subscription-tracker
+    - /tools/subscription-cost-calculator
+    - /guides/how-to-cancel-a-subscription

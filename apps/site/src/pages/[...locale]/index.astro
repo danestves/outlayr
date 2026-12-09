@@ -1,0 +1,63 @@
+---
+import serif from "@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2?url";
+import mono from "@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url";
+import rounded from "@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2?url";
+
+import { demoCast } from "@/components/app-ui/cast";
+import { Home } from "@/components/home/home";
+import IslandCopy from "@/components/island-copy.astro";
+import Base from "@/layouts/base.astro";
+import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { getHomeStats } from "@/lib/open-stats";
+import { pageMeta } from "@/lib/seo";
+import { getStoreRating } from "@/lib/store-rating";
+
+export const prerender = false;
+
+const AGENT_LINKS = [
+    '</.well-known/api-catalog>; rel="api-catalog"',
+    '</openapi.json>; rel="service-desc"; type="application/json"',
+    '</llms.txt>; rel="service-doc"; type="text/plain"',
+    '</.well-known/ai-catalog.json>; rel="ai-catalog"',
+].join(", ");
+
+const { locale } = useLocale();
+const { meta } = useIntlayer("home");
+const { categories, chips, expense, inTwo, monthly, today, withName, yesterday, yourHalf } = useIntlayer("landing-close");
+const visitor = Astro.request.headers.get("cf-ipcountry");
+const stats = await getHomeStats();
+
+Astro.response.headers.set("Link", AGENT_LINKS);
+---
+
+<Base
+    links={[serif, mono, rounded].map((href) => ({
+        as: "font",
+        crossorigin: "anonymous",
+        href,
+        rel: "preload",
+        type: "font/woff2",
+    }))}
+    meta={pageMeta(meta.title, meta.description, { kind: "home", locale })}
+>
+    <Home cast={demoCast(visitor, locale)} now={new Date()} rating={getStoreRating()} stats={stats} visitor={visitor} />
+    <IslandCopy
+        copy={{
+            "landing-close": {
+                categories,
+                chips,
+                expense,
+                inTwo,
+                monthly,
+                today,
+                withName,
+                yesterday,
+                yourHalf,
+            },
+        }}
+    />
+</Base>
+
+<script>
+    import "@/scripts/home";
+</script>

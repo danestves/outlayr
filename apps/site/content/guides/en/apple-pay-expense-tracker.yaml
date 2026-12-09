@@ -1,0 +1,66 @@
+title: Log Apple Pay purchases as you pay
+lead: On iPhone, Outlayr logs each Apple Pay purchase when you tap your card. A Shortcuts automation sends the amount, the merchant, and the card to the Log.
+meta:
+    description: On iPhone, Outlayr logs each Apple Pay purchase when you tap your card. A Shortcuts automation sends the amount and merchant.
+    title: "Apple Pay Expense Tracker: Log Each Tap · Outlayr"
+facts:
+    - label: Trigger
+      text: A Wallet automation in the Shortcuts app
+    - label: Logged
+      text: The amount, the merchant, and the card you paid with
+    - label: Cards
+      text: Each card files under the account you choose
+    - label: Setup
+      text: In Settings, under Apple Pay. On iOS 27, one shortcut installs it
+    - label: Bank apps
+      text: A purchase notification from a bank app can log the same way
+    - label: Runs on
+      text: iPhone
+faq:
+    - answer: Yes, on iPhone. Once the Shortcuts automation is on, each Apple Pay tap is logged in Outlayr with its amount and merchant.
+      question: Does Outlayr log Apple Pay purchases automatically?
+    - answer: Each card you pay with shows up in Settings, under Apple Pay. You choose the account its purchases go to.
+      question: Which account does an Apple Pay purchase go to?
+    - answer: A second automation reads the purchase notification from your bank's app and logs the amount and the merchant from its text.
+      question: What about cards that are not in Apple Pay?
+    - answer: No. It works on the free plan and doesn't use your voice or receipt captures. The automation runs on your iPhone and passes Outlayr the amount, the store, and the card from Wallet.
+      question: Does Apple Pay logging cost anything?
+    - answer: Yes. The automation can run for any card in Wallet, and you choose the Outlayr account for each card the first time you pay with it.
+      question: Does it work with every card in Wallet?
+more:
+    - body:
+          - Before iOS 27 there is no shared shortcut, so setting up the Apple Pay expense tracker takes a few taps in the Shortcuts app. Open Automation, tap +, and choose Wallet, which is called Transaction before iOS 26. Pick your cards, turn Run Immediately on and Notify When Run off, then tap Next and New Blank Automation.
+          - Tap Add Action, search Outlayr, and pick Log a Wallet Transaction. Fill its Amount, Merchant, and Card fields from the Shortcut Input, then tap Done. Outlayr's Settings, under Apple Pay, walks through the same steps.
+      id: by-hand
+      title: Set it up by hand before iOS 27
+    - body:
+          - The first purchase with a new card adds it to Settings, under Apple Pay, where Outlayr asks which account it is. From then on, that card's purchases go to that account. A store Outlayr hasn't seen asks you to pick a category, and you can change any entry later like one you typed.
+          - The same screen shows when the automation last ran and the purchases it logged, so you can tell it's working. Pay with a card to try it. If a card is filed under the wrong account, choose another one there, and its next purchases follow.
+      id: cards
+      title: Cards, accounts, and categories
+    - body:
+          - A second shortcut, Outlayr - Bank Notifications, reads the purchase notifications your bank's app sends. Get the bank shortcut from the same screen, tap App and pick your banks, then turn it on in Automation. Pick only bank and card apps.
+          - This covers cards you swipe or tap without Apple Pay, as long as your bank's app sends a notification with the amount; those apps show up in the same list. When you pay with Apple Pay and your bank also sends a notification, the tap and the notification land as one entry, not two. With Smart fill on, a notification that shows an amount goes to Anthropic to read the merchant and amount, and its text isn't kept.
+      id: bank-apps
+      title: Cards that aren't in Apple Pay
+    - body:
+          - Each tap runs in the background, so Outlayr doesn't open. A notification shows the amount and the store, with the category Outlayr already uses for that store, or a note to pick one when the store is new. Apple Pay logging works on the free plan and doesn't use any of your captures.
+          - The currency comes from the amount's symbol. When a symbol belongs to several currencies, like $, Outlayr uses the currency of the account the card is filed under, so a peso card logs pesos. Wallet can run the automation twice for one purchase, when the card is authorized and again when the charge settles, and Outlayr keeps one entry.
+      id: after-tap
+      title: What happens after a tap
+related:
+    - /guides/voice-expense-tracker
+    - /guides/receipt-scanner
+    - /guides/best-expense-tracker-apps
+steps:
+    - text: On iOS 27, get the shortcut. On earlier versions, follow the steps there to add the automation by hand.
+      title: Open Settings, then Apple Pay
+    - text: The automation arrives turned off. Turn it on and pick the cards that should log.
+      title: Turn it on in Shortcuts
+    - text: Each tap lands on the Log. The card then shows up in Settings, where you choose its account.
+      title: Pay as usual
+takeaways:
+    - On iPhone, Outlayr logs each Apple Pay purchase when you tap your card, through a Wallet automation in the Shortcuts app.
+    - Each tap sends the amount, the merchant, and the card, and each card files under the account you choose.
+    - The free plan shares 30 a month with your voice entries and receipt scans. Outlayr Pro has no cap.
+    - For cards outside Apple Pay, a second automation logs the purchase notifications your bank's app sends.

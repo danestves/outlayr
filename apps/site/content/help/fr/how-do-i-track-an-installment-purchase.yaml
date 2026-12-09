@@ -1,0 +1,28 @@
+title: Comment suivre un achat échelonné Cashea ou Klarna ?
+lead: Touchez +, choisissez Payer en plusieurs fois, sélectionnez Cashea, Klarna ou votre app, et saisissez le prix, l'acompte et l'échéancier ; Outlayr liste chaque échéance avec sa date. La formule gratuite suit 2 apps de paiement échelonné, et Pro n'a aucune limite.
+meta:
+    description: "Comment suivre un achat Cashea, Klarna ou autre paiement échelonné dans Outlayr : chaque échéance, les rappels, les frais de retard et les imports."
+    title: Comment suivre un achat Cashea ou Klarna dans Outlayr ?
+faq:
+    - answer: Non. Outlayr suit ce que vous devez et quand, mais vous payez dans l'app Cashea ou Klarna comme d'habitude.
+      question: Puis-je payer mon échéance depuis Outlayr ?
+    - answer: La formule gratuite suit 2 apps de paiement échelonné, avec autant de commandes que vous voulez dans chacune. Outlayr Pro n'a aucune limite.
+      question: Combien d'apps de paiement échelonné la formule gratuite suit-elle ?
+related:
+    - /guides/how-to-pay-cashea
+    - /tools/installment-calculator
+    - /countries/venezuela
+steps:
+    - id: iphone-android
+      items:
+          - Touchez + et choisissez Payer en plusieurs fois.
+          - Choisissez l'app. Outlayr liste celles utilisées dans votre pays, comme Cashea, Krece et Lysto au Venezuela, ou Klarna et Afterpay aux États-Unis. Si la vôtre n'y est pas, utilisez Autre.
+          - Saisissez le prix, ce que vous avez payé d'avance, le nombre d'échéances, leur fréquence et la première date d'échéance.
+          - Quand vous payez une échéance dans l'app, touchez-la dans Outlayr et touchez Payer. Si des frais de retard vous ont été facturés, touchez Ajouter des frais de retard.
+          - Pour un rappel, ouvrez Réglages › Notifications › Échéances et activez Me rappeler la veille. Il est désactivé tant que vous ne le faites pas.
+      title: Sur iPhone et Android
+more:
+    - body:
+          - Une commande commencée avant Outlayr peut être lue à partir de captures d'écran de son échéancier, jusqu'à 5 à la fois. Chaque import utilise une des 30 opérations par mois de la formule gratuite.
+      id: existing-orders
+      title: Une commande déjà en cours

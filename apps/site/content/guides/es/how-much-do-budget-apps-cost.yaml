@@ -1,0 +1,253 @@
+title: ¿Cuánto cuestan las apps de presupuesto en 2026?
+lead: "En EE. UU., el plan anual más barato de cada app de presupuesto de esta lista cuesta de US$27.99 a US$109, y 5 de las 10 también tienen un plan gratis. Outlayr es nuestra: gratis, o US$29.99 al año por Pro, y vincular un banco es opcional con Pro + Banking."
+meta:
+    description: "Precios actuales en EE. UU. de 10 apps de presupuesto: plan gratis, al mes, al año y conexión al banco, con fuentes. Outlayr es nuestra."
+    title: ¿Cuánto cuestan las apps de presupuesto? (precios 2026)
+apps:
+    - facts:
+          - label: Ideal para
+            text: Controlar tus gastos sin vincular un banco, con un plan gratis
+          - label: Plan gratis
+            text: Sí, sin anuncios. 30 notificaciones de pago, notas de voz y recibos al mes
+          - label: Al mes
+            text: US$4.99
+          - label: Al año
+            text: US$29.99
+          - label: Conexión al banco
+            text: "{{bestOf.outlayrBank}}"
+          - label: Ten en cuenta
+            text: El plan gratis comparte 30 registros al mes con las notas de voz y los recibos, y los precios de Pro cambian según el país
+      name: Outlayr
+      slug: outlayr
+      summary: "{{bestOf.outlayr}}"
+    - facts:
+          - label: Ideal para
+            source: https://www.copilot.money/
+            text: Usuarios de Apple que quieren sus gastos, ahorros e inversiones en una sola app
+          - label: Plan gratis
+            source: https://www.copilot.money/pricing
+            text: No aparece ninguno
+          - label: Al mes
+            source: https://apps.apple.com/us/app/copilot-track-budget-money/id1447330651
+            text: US$18 en el App Store de EE. UU.
+          - label: Al año
+            source: https://www.copilot.money/pricing
+            text: US$109, como oferta por tiempo limitado en lugar de US$119
+          - label: Conexión al banco
+            source: https://www.copilot.money/pricing
+            text: Sí, incluye más de 16,000 bancos
+          - label: Ten en cuenta
+            source: https://www.copilot.money/pricing
+            text: Funciona en iPhone, iPad, Mac y la web. No aparece una app para Android
+      name: Copilot Money
+      slug: copilot
+      summary: Copilot Money es una app de finanzas de pago para dispositivos Apple y la web, con la conexión al banco incluida en su único plan.
+    - facts:
+          - label: Ideal para
+            source: https://www.ramseysolutions.com/money/everydollar
+            text: Presupuesto base cero, solo o compartido con tu pareja
+          - label: Plan gratis
+            source: https://www.ramseysolutions.com/money/everydollar
+            text: Sí, con los movimientos registrados a mano
+          - label: Al mes
+            source: https://www.ramseysolutions.com/money/everydollar
+            text: US$17.99
+          - label: Al año
+            source: https://www.ramseysolutions.com/money/everydollar
+            text: US$79.99, después de una prueba de Premium de 14 días
+          - label: Conexión al banco
+            source: https://www.ramseysolutions.com/money/everydollar
+            text: Opcional, con Premium
+          - label: Ten en cuenta
+            source: https://www.ramseysolutions.com/money/everydollar
+            text: La conexión al banco, el seguimiento de deudas, los reportes y exportar a CSV requieren Premium
+      name: EveryDollar
+      slug: everydollar
+      summary: "{{rivals.everydollar}}"
+    - facts:
+          - label: Ideal para
+            source: https://goodbudget.com/how-it-works/
+            text: Familias y parejas que hacen su presupuesto con sobres
+          - label: Plan gratis
+            source: https://goodbudget.com/signup
+            text: "Sí: 10 + 10 sobres, 1 cuenta, 2 dispositivos y 1 año de historial"
+          - label: Al mes
+            source: https://goodbudget.com/signup
+            text: US$10
+          - label: Al año
+            source: https://goodbudget.com/signup
+            text: US$80
+          - label: Conexión al banco
+            source: https://goodbudget.com/signup
+            text: Opcional, bancos de EE. UU., con Premium
+          - label: Ten en cuenta
+            source: https://goodbudget.com/signup
+            text: El plan gratis guarda 1 año de historial en 2 dispositivos
+      name: Goodbudget
+      slug: goodbudget
+      summary: Goodbudget es una app de presupuesto por sobres para la web, iPhone y Android, gratis para empezar.
+    - facts:
+          - label: Ideal para
+            source: https://lunchmoney.app/features/
+            text: Hacer tu presupuesto en la web con movimientos del banco en más de una moneda
+          - label: Plan gratis
+            source: https://lunchmoney.app/pricing
+            text: No, una prueba de 30 días
+          - label: Al mes
+            source: https://lunchmoney.app/pricing
+            text: US$10
+          - label: Al año
+            source: https://lunchmoney.app/pricing
+            text: De US$60 a US$150, según el precio que elijas
+          - label: Conexión al banco
+            source: https://support.lunchmoney.app/guides/automatic-imports
+            text: Opcional, a través de Plaid
+          - label: Ten en cuenta
+            source: https://lunchmoney.app/pricing
+            text: No tiene plan gratis después de la prueba, y la app del teléfono complementa a la web
+      name: Lunch Money
+      slug: lunch-money
+      summary: Lunch Money es una app web de presupuesto de pago que suma cuentas en más de 160 monedas en tu moneda principal.
+    - facts:
+          - label: Ideal para
+            source: https://www.monarch.com/pricing
+            text: Un presupuesto completo con lista y calendario de cobros recurrentes, desde cuentas vinculadas
+          - label: Plan gratis
+            source: https://www.monarch.com/pricing
+            text: No, una prueba de 7 días
+          - label: Al mes
+            source: https://apps.apple.com/us/app/monarch-budget-track-money/id1459319842
+            text: US$14.99
+          - label: Al año
+            source: https://www.monarch.com/pricing
+            text: US$99.99. Plus cuesta US$199.99
+          - label: Conexión al banco
+            source: https://help.monarch.com/hc/en-us/articles/4890751141908-Tracking-Recurring-Expenses-and-Bills
+            text: Opcional. Puedes agregar cuentas y pagos recurrentes a mano; la detección automática necesita cuentas vinculadas
+          - label: Ten en cuenta
+            source: https://www.monarch.com/pricing
+            text: No tiene plan gratis después de la prueba de 7 días
+      name: Monarch
+      slug: monarch
+      summary: "{{monarch.summary}}"
+    - facts:
+          - label: Ideal para
+            source: https://apps.apple.com/us/app/pocketguard-budget-app/id949414211
+            text: Un presupuesto desde cuentas vinculadas o en efectivo, con bancos de EE. UU., Canadá o Reino Unido
+          - label: Plan gratis
+            source: https://www.pocketguard.com/pricing
+            text: No, una prueba de 7 días
+          - label: Al mes
+            source: https://www.pocketguard.com/pricing
+            text: US$12.99
+          - label: Al año
+            source: https://www.pocketguard.com/pricing
+            text: US$74.99, o un plan de por vida con precio según dónde estés
+          - label: Conexión al banco
+            source: https://apps.apple.com/us/app/pocketguard-budget-app/id949414211
+            text: Opcional. Las cuentas de efectivo funcionan sin banco
+          - label: Ten en cuenta
+            source: https://www.pocketguard.com/pricing
+            text: No tiene plan gratis después de la prueba de 7 días
+      name: PocketGuard
+      slug: pocketguard
+      summary: "{{pocketguard.summary}}"
+    - facts:
+          - label: Ideal para
+            source: https://help.rocketmoney.com/en/articles/2217739-how-much-does-rocket-money-cost
+            text: Quienes viven en Estados Unidos y quieren que les encuentren y cancelen sus suscripciones
+          - label: Plan gratis
+            source: https://help.rocketmoney.com/en/articles/2217739-how-much-does-rocket-money-cost
+            text: "Sí: seguimiento de suscripciones, revisión de gastos y avisos de facturas"
+          - label: Al mes
+            source: https://www.rocketmoney.com/learn/personal-finance/how-much-does-rocket-money-cost
+            text: Premium es paga lo que quieras, normalmente de US$7 a US$14. Premium+ cuesta US$15
+          - label: Al año
+            source: https://help.rocketmoney.com/en/articles/2217739-how-much-does-rocket-money-cost
+            text: No aparece ninguno
+          - label: Conexión al banco
+            source: https://help.rocketmoney.com/en/articles/79778-does-rocket-money-support-international-banks
+            text: Sí, solo bancos de EE. UU.
+          - label: Ten en cuenta
+            source: https://help.rocketmoney.com/en/articles/79778-does-rocket-money-support-international-banks
+            text: Solo en Estados Unidos, y la cancelación requiere Premium
+      name: Rocket Money
+      slug: rocket-money
+      summary: "{{rivals.rocketMoney}}"
+    - facts:
+          - label: Ideal para
+            source: https://apps.apple.com/us/app/expense-budget-app-spendee/id635861140
+            text: Un presupuesto económico en el teléfono, también de viaje
+          - label: Plan gratis
+            source: https://www.spendee.com/pricing
+            text: Sí, una billetera de efectivo y un presupuesto
+          - label: Al mes
+            source: https://www.spendee.com/pricing
+            text: Plus US$3.99, Premium US$7.99
+          - label: Al año
+            source: https://www.spendee.com/pricing
+            text: Plus US$27.99, Premium US$44.99
+          - label: Conexión al banco
+            source: https://www.spendee.com/help/connect-bank-account/
+            text: Opcional, con Premium
+          - label: Ten en cuenta
+            source: https://www.spendee.com/pricing
+            text: Los precios cambian según el país y la tienda, y el plan gratis tiene una sola billetera
+      name: Spendee
+      slug: spendee
+      summary: Spendee es una app de presupuesto para el teléfono y la web, gratis para una billetera, con dos planes de pago.
+    - facts:
+          - label: Ideal para
+            source: https://www.ynab.com/
+            text: Un método práctico en el que decides para qué es cada dólar antes de gastarlo
+          - label: Plan gratis
+            source: https://www.ynab.com/pricing
+            text: No, una prueba de 34 días
+          - label: Al mes
+            source: https://www.ynab.com/pricing
+            text: US$14.99
+          - label: Al año
+            source: https://www.ynab.com/pricing
+            text: US$109, para compartir con hasta 6 personas
+          - label: Conexión al banco
+            source: https://www.ynab.com/pricing
+            text: Importa directo de algunos bancos de EE. UU., Canadá, Reino Unido y la UE, o desde un archivo
+          - label: Ten en cuenta
+            source: https://www.ynab.com/pricing
+            text: No tiene plan gratis después de la prueba de 34 días
+      name: YNAB
+      slug: ynab
+      summary: "{{rivals.ynab}}"
+columns:
+    - Plan gratis
+    - Al mes
+    - Al año
+    - Conexión al banco
+faq:
+    - answer: "En EE. UU., el plan anual más barato de cada app de esta lista cuesta de US$27.99 a US$109, y 5 de las 10 también tienen un plan gratis: Outlayr, EveryDollar, Goodbudget, Rocket Money y Spendee. YNAB, Monarch, Copilot Money, PocketGuard y Lunch Money son de pago después de una prueba."
+      question: ¿Cuánto cuesta una app de presupuesto?
+    - answer: Sí, en todas las apps de esta lista que muestran ambos, aunque Lunch Money te deja elegir pagar más. YNAB cuesta US$14.99 al mes o US$109 al año, EveryDollar US$17.99 o US$79.99, Goodbudget US$10 o US$80, y Outlayr US$4.99 o US$29.99. Paga mes a mes solo si no estás seguro de quedarte con la app.
+      question: ¿Sale más barato el plan anual que pagar cada mes?
+    - answer: El plan gratis de Rocket Money vincula bancos de EE. UU. para encontrar suscripciones. EveryDollar, Goodbudget y Spendee dejan la conexión al banco para sus planes de pago, y Monarch, Copilot Money, YNAB, PocketGuard y Lunch Money no tienen plan gratis. Outlayr vincula bancos de EE. UU. y Canadá solo con Pro + Banking.
+      question: ¿Qué apps de presupuesto gratis se vinculan al banco?
+    - answer: "{{costFaq.answer}}"
+      question: ¿Cuánto cuesta Outlayr?
+more:
+    - body:
+          - "Lo que más pagas es la conexión al banco. Monarch, Copilot Money, YNAB y Lunch Money la incluyen en su único plan de pago, y EveryDollar, Goodbudget y Spendee la agregan en un plan de pago. Los planes gratis limitan otra cosa: Goodbudget a 1 cuenta y 1 año de historial, Spendee a una billetera, y Outlayr a 4 cuentas y personas y 30 notificaciones de pago, notas de voz y recibos al mes."
+          - "Los precios de esta lista son los que cada app muestra para EE. UU. Las tiendas de apps ponen precios locales en otros países, así que revisa el tuyo antes de comprar. Una prueba que se convierte en un cobro anual es fácil de olvidar: ponte un aviso para el día antes de que termine."
+      id: que-pagas
+      title: Qué pagas con el precio
+    - body:
+          - "Convierte cada plan en un costo anual: un precio mensual cuenta 12 veces, así que US$14.99 al mes son US$179.88 al año. Suma las otras suscripciones que pagas para ver cuánto agrega una app más. La calculadora de suscripciones que está enlazada abajo hace la cuenta, y nada de lo que escribes sale de tu navegador."
+      id: costo-anual
+      title: Cómo calcular cuánto te cuesta una app al año
+picked:
+    - Son 10 apps de presupuesto y gastos muy usadas con un precio publicado para EE. UU. Outlayr es nuestra, así que va primero; las demás van en orden alfabético, no por puesto.
+    - Cada precio se leyó en la página de precios, el centro de ayuda o la ficha del App Store de EE. UU. de la app en la fecha que aparece bajo la tabla, y enlaza a la página de donde salió. Cuando una app no muestra el precio de un plan, la tabla lo dice. Los precios cambian, así que revisa la app antes de pagar.
+related:
+    - /tools/subscription-cost-calculator
+    - /compare/ynab
+    - /compare/monarch
+    - /compare/rocket-money
+sources: Cada precio enlaza a la página donde se leyó

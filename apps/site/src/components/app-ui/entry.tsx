@@ -1,8 +1,9 @@
 import { decimalsFor } from "@outlayr/money/currency";
 import { roundMoney } from "@outlayr/money/round";
 import type { Locale } from "@outlayr/shared/i18n";
-import { getIntlayer } from "intlayer";
 import type { ReactNode } from "react";
+
+import { copyFor } from "@/lib/intlayer";
 
 import done from "../../../../native/assets/toolbar-symbols/done.svg?url";
 import { curtainShade, withAlpha } from "../../../../native/src/theme/shade";
@@ -80,7 +81,7 @@ export function sheetLabel(
     locale: Locale,
     label: "entrySheet" | "typeFilm" = "entrySheet"
 ) {
-    return interpolate(getIntlayer("appUi", locale).labels[label], {
+    return interpolate(copyFor("appUi", locale).labels[label], {
         sentence: sentenceText(ledger, state, now, locale, appTranslator(locale)),
     });
 }
@@ -187,7 +188,7 @@ export interface SentenceCardProps extends CanvasProps {
 export function SentenceCard({ now = DEMO_NOW, state, ...canvas }: SentenceCardProps) {
     const ledger = useLedger();
     const shown = state ?? entryStates(ledger).FILLED;
-    const label = interpolate(getIntlayer("appUi", canvas.locale).labels.entrySentence, {
+    const label = interpolate(copyFor("appUi", canvas.locale).labels.entrySentence, {
         sentence: sentenceText(ledger, shown, now, canvas.locale, appTranslator(canvas.locale)),
     });
     return (
@@ -210,7 +211,7 @@ function todayLabel(section: DaySection, code: string, now: Date, locale: Locale
         (row) =>
             `${row.note} ${row.income ? "+" : "-"}${formatAmount(row.amount, code, locale)} ${formatTime(row.date, locale, t)}`
     );
-    return interpolate(getIntlayer("appUi", locale).labels.entryToday, {
+    return interpolate(copyFor("appUi", locale).labels.entryToday, {
         day: formatDayTitle(section.day, now, locale, t),
         rows: rows.join(", "),
         total: formatDayTotal(section.total, code, locale),

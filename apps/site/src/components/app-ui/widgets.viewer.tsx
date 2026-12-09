@@ -1,5 +1,6 @@
-import { getIntlayer } from "intlayer";
 import type { ReactNode } from "react";
+
+import { copyFor } from "@/lib/intlayer";
 
 import { AppScreen, useLedger, useReplica } from "./canvas";
 import type { AppTheme, CanvasProps } from "./canvas";
@@ -25,7 +26,7 @@ function Ground() {
 
 function HomeScreen({ children, ...canvas }: CanvasProps & { children: ReactNode }) {
     return (
-        <AppScreen {...canvas} label={getIntlayer("appUi", canvas.locale).labels.homeWidgets}>
+        <AppScreen {...canvas} label={copyFor("appUi", canvas.locale).labels.homeWidgets}>
             <Ground />
             {children}
         </AppScreen>

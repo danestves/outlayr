@@ -1,0 +1,67 @@
+title: Scan a receipt into an expense
+lead: Take a photo of a receipt and Outlayr reads the store, the date, the total, and every line, then fills in the entry for you to save.
+meta:
+    description: Take a photo of a receipt and Outlayr reads the store, the date, the total, and every line, then fills in the entry for you to save.
+    title: "Receipt Scanner App: Photo to Expense · Outlayr"
+facts:
+    - label: Reads
+      text: The store, the date, the total, and every line
+    - label: From
+      text: The camera, or a photo in your library
+    - label: Review
+      text: The entry comes back filled in for you to check and save
+    - label: Free plan
+      text: 30 payment notifications, voice entries and receipt scans a month
+    - label: Pro
+      text: Unlimited captures, and receipt photo backup
+    - label: Needs
+      text: An account or Pro, and a connection
+faq:
+    - answer: Take a photo of the receipt or pick one from your library. Outlayr reads the store, the date, the total, and every line, then fills in the entry for you to save. Scanning needs an account or Pro, and each scan counts as one of the 30 a month on the free plan.
+      question: How does receipt scanning work?
+    - answer: Yes, up to a limit. The free plan includes 30 payment notifications, voice entries and receipt scans a month. Outlayr Pro has no monthly limit.
+      question: Is receipt scanning free?
+    - answer: No. Scanning a receipt needs a connection. Typing an entry works with no signal.
+      question: Does receipt scanning work offline?
+    - answer: The photo you scan is read by Anthropic's Claude and isn't stored after the scan. With Outlayr Pro, receipt photo backup keeps the photo with its entry through sync.
+      question: Does Outlayr keep my receipt photos?
+    - answer: Yes. It keeps store and item names as printed, without translating them, and reads the currency from the printed code, or from the symbol and your region. The entry converts at the rate from the receipt's date.
+      question: Can it read receipts in other languages and currencies?
+more:
+    - body:
+          - Outlayr's receipt scanner reads the store name the way the brand writes it, the purchase date, and the total you paid after tax, tip, and discounts. It also reads up to 60 lines with their quantity and price, the subtotal, tax, and tip lines, and how you paid, like Visa •••• 4242, when the receipt prints them.
+          - It picks one of your own categories for the store and its items. If the payment line names a card that appears in one of your account names, the entry goes to that account. The currency comes from the code printed on the receipt, or from the symbol and your region when only a symbol is printed. A refund slip comes back as money in, not as a purchase.
+      id: reads
+      title: What a scan reads
+    - body:
+          - Nothing is saved until you look at it. The review shows the amount, the store, the category, the date, how you paid, and every line read from the receipt. Tap Save, or Finish in the form to change anything by hand, and Scan another if you have a stack of receipts to get through.
+          - If the photo has no receipt in it, or the receipt can't be read, Outlayr says so, and you can try again or pick another photo. A receipt in another currency is converted at the rate from its date, like any other entry.
+      id: review
+      title: Check it before you save
+    - body:
+          - "Scanning needs an account or Pro, a connection, and your OK to send the photo to an AI provider. The photo is read by Anthropic's Claude, and it isn't stored after the scan. Each scan counts as one capture: 30 every 30 days on the free plan, shared with voice entry, and no monthly limit with Outlayr Pro, which also backs up the receipt photo once you sign in and turn on sync."
+          - Typing works with no signal, so when you're offline you can type the purchase as one sentence and scan the next receipt later.
+      id: needs
+      title: What a scan needs
+    - body:
+          - Besides store receipts, the scanner reads invoices and bills, like a utility bill or a restaurant check with the tip written in. A menu, a product, or a photo of a screen isn't a receipt, and Outlayr says it didn't find one instead of guessing.
+          - A printed date is read against today, so a two-digit year means the most recent one and a receipt is never dated in the future. Scanning a stack in a hurry? If you send many in a short time, Outlayr asks you to give it a moment before the next one.
+      id: what-counts
+      title: Receipts, invoices, and bills
+plateAlt: "A Target receipt read into an entry: store, date, total, and category, then saved to the Log."
+related:
+    - /guides/voice-expense-tracker
+    - /guides/ai-expense-tracker
+    - /guides/budget-planner
+steps:
+    - text: Take a photo, or pick one from your library.
+      title: Tap Scan a receipt
+    - text: The store, the date, and the total come back filled in.
+      title: Check the entry
+    - text: It lands on the Log, and your budgets update.
+      title: Save
+takeaways:
+    - Take a photo of a receipt and Outlayr reads the store, the date, the total, and every line, then fills in the entry for you to save.
+    - It reads up to 60 lines with their quantity and price, and keeps store and item names as printed.
+    - The free plan includes 30 payment notifications, voice entries and receipt scans a month. Outlayr Pro has no monthly limit.
+    - Scanning needs an account or Pro, and a connection. Anthropic's Claude reads the photo and doesn't keep it. With Outlayr Pro and sync on, receipt photo backup keeps it with the entry.

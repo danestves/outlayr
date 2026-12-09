@@ -1,0 +1,26 @@
+title: Verknüpft Outlayr meine Bank?
+lead: Nur wenn du es willst. Mit Pro + Banking kannst du Konten bei Banken in den USA und Kanada über Stripe verknüpfen. Ein Pro, das vor dem 30. November 2026 gekauft wurde, und ein Bank-Sync-Add-on, das vor dem 1. Dezember 2026 gekauft wurde, behalten ebenfalls verknüpfte Banken. Outlayr sieht deinen Bank-Login nie und legt Transaktionen als Einträge in deinem synchronisierten Haushaltsbuch ab. Ohne Verknüpfung erfasst du deine Käufe selbst oder importierst eine Datei. {{productDefinition}}
+meta:
+    description: Eine Bank zu verknüpfen ist optional und braucht Pro + Banking, ein früheres Pro oder ein früheres Bank-Sync-Add-on. So erfasst du Käufe ohne Bankverbindung und importierst vergangene Ausgaben aus einer CSV oder einem PDF.
+    title: Verknüpft Outlayr mein Bankkonto?
+faq:
+    - answer: Deine Einträge werden zuerst auf deinem Handy gespeichert. Sie erreichen die Server von Outlayr nur, wenn du dich anmeldest und die Synchronisierung aktivierst oder eine Funktion nutzt, die den Server braucht, etwa Spracheingabe oder Belegscan.
+      question: Wo werden meine Daten gespeichert?
+related:
+    - /guides/budget-app-without-bank-account
+    - /guides/how-to-track-expenses
+    - /guides/apple-pay-expense-tracker
+steps:
+    - id: log
+      items:
+          - "Tippe auf +, um einen Kauf zu erfassen: Schreib den Satz, sprich ihn ein oder scanne den Beleg."
+          - Aktiviere auf dem iPhone die Apple-Pay-Erfassung in Einstellungen › Integrationen › Apple Pay.
+          - Erlaube Outlayr auf Android, die Benachrichtigungen deiner Bank zu lesen, in Einstellungen › Integrationen › Google Wallet und Banken.
+      title: Erfassen ohne Bankverbindung
+    - id: import
+      items:
+          - Lade eine CSV deiner Transaktionen von der Webseite oder der App deiner Bank herunter.
+          - Öffne in Outlayr Einstellungen › Daten › Importieren und wähle CSV-Datei. Der CSV-Import ist gratis.
+          - Mit Pro wählst du Kontoauszug als PDF, um einen Auszug so zu importieren, wie deine Bank ihn schickt.
+          - Duplikate werden übersprungen, dieselbe Datei zweimal zu importieren verdoppelt deine Ausgaben also nicht.
+      title: Vergangene Ausgaben übernehmen

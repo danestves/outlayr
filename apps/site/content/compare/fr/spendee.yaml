@@ -1,0 +1,58 @@
+title: Outlayr comme alternative à Spendee
+lead: "{{outlayrLead}} {{rivals.spendee}}"
+meta:
+    description: Spendee est une app de budget avec synchro bancaire en Premium. Outlayr est open source et convertit au taux du jour.
+    title: "Alternative à Spendee : Outlayr vs Spendee"
+bestFor:
+    outlayr: Dicter ou scanner un achat, au taux de son jour
+    rival: Des portefeuilles d'espèces en plusieurs devises, avec la synchronisation bancaire dans Premium
+faq:
+    - answer: Oui, si vous {{sayOrScan}}, si vous {{dayRate}} ou si vous voulez deux budgets dans l'offre gratuite. Spendee convient mieux si vous voulez la synchronisation bancaire.
+      question: Outlayr est-il une bonne alternative à Spendee ?
+    - answer: "{{rateFaq.answer}}"
+      question: "{{rateFaq.question}}"
+    - answer: "{{costFaq.answer}}"
+      question: Combien coûte Outlayr ?
+fit:
+    outlayr:
+        - "{{sayOrScan}}"
+        - "{{dayRate}}"
+        - voulez deux budgets dans l'offre gratuite
+    rival:
+        - "{{syncAccounts}}"
+moving:
+    - label: Export
+      source: https://help.spendee.com/article/137-export-transactions
+      text: Dans l'application mobile, ouvrez More, puis Export, choisissez les portefeuilles et la période, et choisissez CSV. L'export n'est pas encore dans l'application Web de Spendee.
+    - label: Le fichier
+      source: https://help.spendee.com/article/137-export-transactions
+      text: CSV ou XLS. L'offre gratuite exporte les 365 derniers jours ; Plus et Premium n'ont pas de limite de date.
+    - label: Dans Outlayr
+      text: Choisissez CSV, car Outlayr ne lit pas les fichiers XLS, puis importez-le dans Réglages, sous Importer des données, en fichier CSV. Spendee ne publie pas ses colonnes ; vérifiez donc qu'Outlayr a bien choisi la date, le montant et la catégorie avant d'importer.
+    - label: Ce qui ne passe pas
+      text: Les étiquettes, les portefeuilles et les budgets, et, dans l'offre gratuite de Spendee, tout ce qui date de plus d'un an.
+related:
+    - /guides/best-expense-tracker-apps
+    - /compare/money-lover
+    - /compare/monefy
+rival: Spendee
+rows:
+    - label: Prix
+      outlayr: "{{fintonicRows.1.outlayr}}"
+      rival: Offre de base gratuite avec 1 portefeuille et 1 budget. Plus coûte 1,99 $ US par mois ou 14,99 $ US par an, Premium 5,99 $ US par mois ou 35,99 $ US par an, après un essai de 7 jours. Les prix varient selon le pays
+    - label: Saisie des opérations
+      outlayr: "{{fintonicRows.2.outlayr}}"
+      rival: Portefeuilles d'espèces à la main. Synchronisation bancaire dans Premium
+    - label: Devises
+      outlayr: "{{outlayr.currencies}}"
+      rival: Plusieurs devises
+    - label: Fonctionne sur
+      outlayr: "{{fintonicRows.5.outlayr}}"
+      rival: iPhone, Android et Web. Les budgets sur le Web arrivent bientôt
+    - label: Licence
+      outlayr: Open source, GPL-3.0
+      rival: Code fermé
+site: spendee.com
+source: https://www.spendee.com/pricing
+summary: "{{rivals.spendee}}"
+verdict: Spendee si vous voulez des portefeuilles d'espèces en plusieurs devises et la synchronisation bancaire dans Premium ; Outlayr si vous préférez dicter ou scanner un achat, voulez chaque achat au taux de son jour ou deux budgets dans l'offre gratuite.

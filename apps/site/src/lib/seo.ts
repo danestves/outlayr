@@ -4,12 +4,13 @@ import { LANGUAGES, isPublished, pageUrl, sitePageUrl } from "@outlayr/shared/i1
 import type { Locale } from "@outlayr/shared/i18n";
 import { APP_STORE_URL, APP_URL, PLAY_STORE_URL, SITE_URL } from "@outlayr/shared/urls";
 import { getIntlayer } from "intlayer";
-import type { JSX } from "react";
 
 import { OG_HEIGHT, OG_WIDTH, ogCard, ogImagePath } from "./og";
 import { PRICED_REGIONS } from "./pro-prices";
 import { APP_LANGUAGES, SOURCE_URL, WIKIDATA_URL, X_URL, legalInForce } from "./site";
 import type { LEGAL_DAYS } from "./site";
+
+export type MetaTag = Readonly<{ content?: string; name?: string; property?: string; title?: string }>;
 
 type Json = string | number | boolean | null | readonly Json[] | { readonly [key: string]: Json | undefined };
 
@@ -20,7 +21,7 @@ export function branded(title: string): string {
     return full.length > TITLE_LIMIT ? title : full;
 }
 
-export function imageMeta(url: string, alt: string): JSX.IntrinsicElements["meta"][] {
+export function imageMeta(url: string, alt: string): MetaTag[] {
     return [
         { content: url, property: "og:image" },
         { content: String(OG_WIDTH), property: "og:image:width" },
@@ -31,11 +32,7 @@ export function imageMeta(url: string, alt: string): JSX.IntrinsicElements["meta
     ];
 }
 
-export function pageMeta(
-    title: string,
-    description: string,
-    card?: Parameters<typeof ogCard>[2]
-): JSX.IntrinsicElements["meta"][] {
+export function pageMeta(title: string, description: string, card?: Parameters<typeof ogCard>[2]): MetaTag[] {
     const text = [
         { title },
         { content: description, name: "description" },

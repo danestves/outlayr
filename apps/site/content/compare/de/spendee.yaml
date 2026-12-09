@@ -1,0 +1,58 @@
+title: Outlayr als Alternative zu Spendee
+lead: "{{outlayrLead}} Spendee ist eine Budget-App mit Bargeld-Wallets in mehreren Währungen und Banksynchronisierung im Premium-Plan."
+meta:
+    description: Spendee ist eine Budget-App mit Banksync in Premium. Outlayr ist eine Open-Source-Alternative mit dem Tageskurs jedes Einkaufs.
+    title: "Spendee-Alternative: Outlayr vs. Spendee"
+bestFor:
+    outlayr: Einen Einkauf sagen oder scannen, zum Kurs seines Tages
+    rival: Bargeld-Wallets in mehreren Währungen, mit Banksynchronisierung in Premium
+faq:
+    - answer: Ja, wenn du {{sayOrScan}}, {{dayRate}} oder zwei Budgets im Gratis-Plan möchtest. Spendee passt besser, wenn du Banksynchronisierung willst.
+      question: Ist Outlayr eine gute Alternative zu Spendee?
+    - answer: "{{rateFaq.answer}}"
+      question: "{{rateFaq.question}}"
+    - answer: "{{costFaq.answer}}"
+      question: Was kostet Outlayr?
+fit:
+    outlayr:
+        - "{{sayOrScan}}"
+        - "{{dayRate}}"
+        - zwei Budgets im Gratis-Plan möchtest
+    rival:
+        - "{{syncAccounts}}"
+moving:
+    - label: Export
+      source: https://help.spendee.com/article/137-export-transactions
+      text: Öffne in der Handy-App „More“, dann „Export“, wähle die Wallets und den Zeitraum und dann CSV. Der Export ist in der Web-App von Spendee noch nicht verfügbar.
+    - label: Die Datei
+      source: https://help.spendee.com/article/137-export-transactions
+      text: CSV oder XLS. Der Gratis-Plan exportiert die letzten 365 Tage, Plus und Premium haben kein Datumslimit.
+    - label: In Outlayr
+      text: Wähle CSV, denn Outlayr liest keine XLS-Dateien, und importiere sie dann in den Einstellungen unter „Daten importieren“ als CSV-Datei. Spendee führt seine Spalten nicht auf, prüfe also vor dem Import, ob Outlayr Datum, Betrag und Kategorie zugeordnet hat.
+    - label: Kommt nicht mit
+      text: Labels, Wallets und Budgets, und im Gratis-Plan von Spendee alles, was älter als ein Jahr ist.
+related:
+    - /guides/best-expense-tracker-apps
+    - /compare/money-lover
+    - /compare/monefy
+rival: Spendee
+rows:
+    - label: Preis
+      outlayr: "{{fintonicRows.1.outlayr}}"
+      rival: Kostenloser Basis-Plan mit 1 Wallet und 1 Budget. Plus 1,99 $ im Monat oder 14,99 $ im Jahr, Premium 5,99 $ im Monat oder 35,99 $ im Jahr, nach einer 7-tägigen Testphase. Die Preise unterscheiden sich je nach Land
+    - label: Einträge hinzufügen
+      outlayr: "{{fintonicRows.2.outlayr}}"
+      rival: Bargeld-Wallets von Hand. Banksynchronisierung in Premium
+    - label: Währungen
+      outlayr: "{{outlayr.currencies}}"
+      rival: Mehrere Währungen
+    - label: Läuft auf
+      outlayr: "{{fintonicRows.5.outlayr}}"
+      rival: iPhone, Android und Web. Budgets im Web kommen noch
+    - label: Lizenz
+      outlayr: Open Source, GPL-3.0
+      rival: Closed Source
+site: spendee.com
+source: https://www.spendee.com/pricing
+summary: Spendee ist eine Budget-App mit Bargeld-Wallets in mehreren Währungen und Banksynchronisierung im Premium-Plan.
+verdict: Spendee, wenn du Bargeld-Wallets in mehreren Währungen und Banksynchronisierung in Premium willst; Outlayr, wenn du einen Einkauf lieber sagst oder scannst, jeden Einkauf zum Kurs seines Tages oder zwei Budgets im Gratis-Plan willst.

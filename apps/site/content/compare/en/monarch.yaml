@@ -1,0 +1,59 @@
+title: Outlayr as a Monarch alternative
+lead: "{{outlayrLead}} {{monarch.summary}}"
+meta:
+    description: Monarch is a paid money dashboard that syncs accounts in the US and Canada. Outlayr is an open source alternative in 175 countries.
+    title: "Monarch Money Alternative: Outlayr vs Monarch"
+bestFor:
+    outlayr: Not linking a bank, or spending in more than one currency
+    rival: Linked accounts in the US or Canada
+faq:
+    - answer: It is if you want to start free, live outside the United States and Canada, or spend in more than one currency. Monarch fits better if you want linked accounts to sync on their own, or track investments next to spending.
+      question: Is Outlayr a good Monarch alternative?
+    - answer: Yes. Outlayr is offered in 175 countries and regions, in English, Spanish, Portuguese, French, and German. Monarch is available in the United States and Canada.
+      question: Is Outlayr available outside the United States and Canada?
+    - answer: "{{costFaq.answer}}"
+      question: How much does Outlayr cost?
+fit:
+    outlayr:
+        - Want to start free
+        - "{{outsideUs}} and Canada"
+        - "{{severalCurrencies}}"
+    rival:
+        - "{{syncAccounts}}"
+        - Track investments alongside spending
+moving:
+    - label: Export
+      source: https://help.monarch.com/hc/en-us/articles/15526600975764-Downloading-Transaction-or-Account-History
+      text: On the web, open Settings, then Data, and choose Download Transactions. For one account, open it, click Edit, then Download transactions.
+    - label: The file
+      source: https://help.monarch.com/hc/en-us/articles/15526600975764-Downloading-Transaction-or-Account-History
+      text: A CSV. Monarch suggests 5,000 transactions or fewer per download, split by date range, and your history stays downloadable after your subscription or trial ends.
+    - label: Into Outlayr
+      text: Import it in Settings, under Import data, as a CSV file. The date, the merchant, the category, and the amount come across. If amounts carry a minus sign, Outlayr drops it and reads every amount as positive, so refunds and income come in as expenses unless their category is an income category in Outlayr.
+    - label: Doesn't come across
+      text: Accounts, tags, balance history, and budgets.
+related:
+    - /guides/best-subscription-tracker-apps
+    - /compare/copilot
+    - /guides/mint-alternative
+rival: Monarch
+rows:
+    - label: Price
+      outlayr: "{{fintonicRows.1.outlayr}}"
+      rival: "{{monarch.facts.1.text}}"
+    - label: Adding entries
+      outlayr: "{{fintonicRows.2.outlayr}}"
+      rival: Synced from linked accounts
+    - label: Tracks
+      outlayr: "{{fintonicRows.3.outlayr}}"
+      rival: Budgets, net worth, and investments across linked accounts
+    - label: Runs on
+      outlayr: "{{fintonicRows.5.outlayr}}"
+      rival: iPhone, iPad, Android, web
+    - label: License
+      outlayr: Open source, GPL-3.0
+      rival: Closed source
+site: monarch.com
+source: https://www.monarch.com/pricing
+summary: "{{monarch.summary}}"
+verdict: Monarch if you live in the US or Canada and want linked accounts; Outlayr if you'd rather not link a bank or you spend in more than one currency.

@@ -1,0 +1,58 @@
+title: Outlayr as a Spendee alternative
+lead: "{{outlayrLead}} {{rivals.spendee}}"
+meta:
+    description: Spendee is a budget app with cash wallets and bank sync in Premium. Outlayr is an open source alternative that uses each day's rate.
+    title: "Spendee Alternative: Outlayr vs Spendee"
+bestFor:
+    outlayr: Saying or scanning a purchase, at the rate from its day
+    rival: Cash wallets in several currencies, with bank sync in Premium
+faq:
+    - answer: It is if you would rather say or scan a purchase than fill in a form, want each purchase converted at the rate from its day, or want two budgets on the free plan. Spendee fits better if you want bank sync.
+      question: Is Outlayr a good Spendee alternative?
+    - answer: "{{rateFaq.answer}}"
+      question: "{{rateFaq.question}}"
+    - answer: "{{costFaq.answer}}"
+      question: How much does Outlayr cost?
+fit:
+    outlayr:
+        - "{{sayOrScan}}"
+        - "{{dayRate}}"
+        - Want two budgets on the free plan
+    rival:
+        - "{{syncAccounts}}"
+moving:
+    - label: Export
+      source: https://help.spendee.com/article/137-export-transactions
+      text: In the phone app, open More, then Export, pick the wallets and the time period, and choose CSV. Export isn't in Spendee's web app yet.
+    - label: The file
+      source: https://help.spendee.com/article/137-export-transactions
+      text: CSV or XLS. The free plan exports the last 365 days; Plus and Premium have no date limit.
+    - label: Into Outlayr
+      text: Choose CSV, since Outlayr doesn't read XLS files, then import it in Settings, under Import data, as a CSV file. Spendee doesn't list its columns, so check that Outlayr picked the date, the amount, and the category before you import.
+    - label: Doesn't come across
+      text: Labels, wallets, and budgets, and on Spendee's free plan, anything older than a year.
+related:
+    - /guides/best-expense-tracker-apps
+    - /compare/money-lover
+    - /compare/monefy
+rival: Spendee
+rows:
+    - label: Price
+      outlayr: "{{fintonicRows.1.outlayr}}"
+      rival: Free basic plan with 1 wallet and 1 budget. Plus $3.99 a month or $27.99 a year, Premium $7.99 a month or $44.99 a year, after a 7-day trial. Prices vary by country
+    - label: Adding entries
+      outlayr: "{{fintonicRows.2.outlayr}}"
+      rival: Cash wallets by hand. Bank sync in Premium
+    - label: Currencies
+      outlayr: "{{outlayr.currencies}}"
+      rival: Several currencies
+    - label: Runs on
+      outlayr: "{{fintonicRows.5.outlayr}}"
+      rival: iPhone, Android, and web. Budgets on the web are coming
+    - label: License
+      outlayr: Open source, GPL-3.0
+      rival: Closed source
+site: spendee.com
+source: https://www.spendee.com/pricing
+summary: "{{rivals.spendee}}"
+verdict: Spendee if you want cash wallets in several currencies and bank sync in Premium; Outlayr if you would rather say or scan a purchase, want each purchase at the rate from its day, or want two budgets on the free plan.

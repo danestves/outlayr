@@ -1,0 +1,225 @@
+title: Las mejores apps de presupuesto, según cómo presupuestas
+lead: "Una app de presupuesto define cuánto planeas gastar y sigue lo que de verdad gastas contra ese plan. Aquí van ocho, cada una mejor para una forma distinta de presupuestar: Actual Budget, EveryDollar, Goodbudget, Monarch Money, Outlayr, PocketGuard, Spendee y YNAB. Outlayr es nuestra; las otras siete no."
+meta:
+    description: "Ocho apps de presupuesto por estilo: sobres, base cero o un límite con ritmo. Precio, plataformas y monedas, a octubre de 2026."
+    title: Mejores apps de presupuesto, comparadas (2026) · Outlayr
+apps:
+    - facts:
+          - label: Precio
+            source: https://actualbudget.org/docs/install/
+            text: "{{actual.facts.1.text}}"
+          - label: Tipo de presupuesto
+            source: https://actualbudget.org/
+            text: Sobres
+          - label: Cómo registras
+            source: https://actualbudget.org/
+            text: "{{actual.facts.3.text}}"
+          - label: Monedas
+            source: https://actualbudget.org/docs/budgeting/multi-currency/
+            text: "{{actual.facts.4.text}}"
+          - label: Funciona en
+            source: https://actualbudget.org/docs/install/
+            text: "{{actual.facts.5.text}}"
+          - label: En el celular
+            source: https://actualbudget.org/docs/install/
+            text: "{{actual.facts.6.text}}"
+          - label: Ten en cuenta
+            source: https://actualbudget.org/docs/advanced/bank-sync/
+            text: "{{actual.facts.7.text}}"
+      name: Actual Budget
+      slug: actual
+      summary: "{{actual.summary}}"
+    - facts:
+          - label: Precio
+            source: https://everydollar.help.ramseysolutions.com/hc/en-us/articles/21544207900685-EveryDollar-Premium-Subscription-Cost
+            text: "{{everydollarFacts.1.text}}"
+          - label: Tipo de presupuesto
+            source: https://www.ramseysolutions.com/money/everydollar
+            text: "{{everydollarFacts.2.text}}"
+          - label: Cómo registras
+            source: https://everydollar.help.ramseysolutions.com/hc/en-us/articles/360040571391-Export-Tracked-Transactions
+            text: "{{everydollarFacts.3.text}}"
+          - label: Disponible en
+            source: https://everydollar.help.ramseysolutions.com/hc/en-us/articles/21544207900685-EveryDollar-Premium-Subscription-Cost
+            text: "{{everydollarFacts.4.text}}"
+          - label: Funciona en
+            source: https://www.ramseysolutions.com/money/everydollar
+            text: "{{everydollarFacts.5.text}}"
+          - label: Ten en cuenta
+            source: https://everydollar.help.ramseysolutions.com/hc/en-us/articles/21544207900685-EveryDollar-Premium-Subscription-Cost
+            text: Fuera de EE. UU. solo tienes el presupuesto gratis en la web, sin app móvil
+      name: EveryDollar
+      slug: everydollar
+      summary: "{{rivals.everydollar}}"
+    - facts:
+          - label: Precio
+            source: https://goodbudget.com/blog/2024/08/changes-to-goodbudgets-plan-offerings/
+            text: "{{goodbudget.facts.1.text}}"
+          - label: Plan gratis
+            source: https://goodbudget.com/help/billing/subscribe-to-goodbudget/
+            text: "{{goodbudget.facts.2.text}}"
+          - label: Tipo de presupuesto
+            source: https://goodbudget.com/help/billing/subscribe-to-goodbudget/
+            text: Sobres
+          - label: Cómo registras
+            source: https://goodbudget.com/help/using-accounts/import/
+            text: "{{goodbudget.facts.4.text}}"
+          - label: Monedas
+            source: https://goodbudget.com/help/budgeting-with-goodbudget/5/
+            text: "{{goodbudget.facts.5.text}}"
+          - label: Funciona en
+            source: https://goodbudget.com/help/mobile-apps/
+            text: Web, Android, iPhone
+          - label: Ten en cuenta
+            source: https://goodbudget.com/help/billing/subscribe-to-goodbudget/
+            text: "{{goodbudget.facts.7.text}}"
+      name: Goodbudget
+      slug: goodbudget
+      summary: "{{goodbudget.summary}}"
+    - facts:
+          - label: Precio
+            source: https://www.monarch.com/pricing
+            text: "{{monarch.facts.1.text}}"
+          - label: Cómo registras
+            source: https://help.monarch.com/hc/en-us/articles/4409682789908-Importing-Transactions-Manually
+            text: "{{monarch.facts.2.text}}"
+          - label: Monedas
+            source: https://help.monarch.com/hc/en-us/articles/360048393552-International-Accounts-and-Currency
+            text: "{{monarch.facts.3.text}}"
+          - label: Funciona en
+            source: https://www.monarch.com/download
+            text: "{{monarch.facts.4.text}}"
+          - label: Ten en cuenta
+            source: https://help.monarch.com/hc/en-us/articles/360048393552-International-Accounts-and-Currency
+            text: "{{monarch.facts.5.text}}"
+      name: Monarch Money
+      slug: monarch
+      summary: "{{monarch.summary}}"
+    - facts:
+          - label: Precio
+            text: "{{fintonicRows.1.outlayr}}"
+          - label: Tipo de presupuesto
+            text: "{{outlayr.budgets}}"
+          - label: Cómo registras
+            text: "{{fintonicRows.2.outlayr}}"
+          - label: Monedas
+            text: "{{outlayr.currencies}}"
+          - label: Funciona en
+            text: "{{fintonicRows.5.outlayr}}"
+          - label: Plan gratis
+            text: "{{outlayrFacts.6.text}}"
+          - label: Ten en cuenta
+            text: La app web requiere Pro. El plan gratis permite 2 presupuestos por categoría más uno para el mes
+      name: Outlayr
+      slug: outlayr
+      summary: "{{outlayrLead}}"
+    - facts:
+          - label: Precio
+            source: https://pocketguard.com/pricing/
+            text: "{{pocketguard.facts.1.text}}"
+          - label: Tipo de presupuesto
+            source: https://pocketguard.com/pricing/
+            text: "{{pocketguard.facts.2.text}}"
+          - label: Cómo registras
+            source: https://pocketguard.com/help/pocketguard-plus-overview/
+            text: "{{pocketguard.facts.3.text}}"
+          - label: Funciona en
+            source: https://pocketguard.com/pricing/
+            text: "{{pocketguard.facts.4.text}}"
+          - label: Ten en cuenta
+            source: https://pocketguard.com/pricing/
+            text: "{{pocketguard.facts.5.text}}"
+      name: PocketGuard
+      slug: pocketguard
+      summary: "{{pocketguard.summary}}"
+    - facts:
+          - label: Precio
+            source: https://www.spendee.com/pricing
+            text: "{{spendee.facts.1.text}}"
+          - label: Cómo registras
+            source: https://help.spendee.com/article/209-data-import
+            text: "{{spendee.facts.2.text}}"
+          - label: Monedas
+            source: https://help.spendee.com/article/231-how-to-setchange-the-currency-and-exchange-rate
+            text: "{{spendee.facts.3.text}}"
+          - label: Funciona en
+            source: https://www.spendee.com/pricing
+            text: "{{spendee.facts.4.text}}"
+          - label: Ten en cuenta
+            source: https://help.spendee.com/article/137-export-transactions
+            text: "{{spendee.facts.5.text}}"
+      name: Spendee
+      slug: spendee
+      summary: "{{rivals.spendee}}"
+    - facts:
+          - label: Precio
+            source: https://www.ynab.com/pricing
+            text: "{{ynab.facts.1.text}}"
+          - label: Tipo de presupuesto
+            source: https://www.ynab.com/
+            text: "{{ynab.facts.2.text}}"
+          - label: Cómo registras
+            source: https://www.ynab.com/whats-new/file-based-import-elevated
+            text: "{{ynab.facts.3.text}}"
+          - label: Monedas
+            source: https://www.ynab.com/pricing
+            text: Una por plan
+          - label: Funciona en
+            source: https://www.ynab.com/pricing
+            text: "{{ynab.facts.5.text}}"
+          - label: Ten en cuenta
+            source: https://support.ynab.com/en_us/how-to-export-plan-data-Sy_CouWA9
+            text: "{{ynab.facts.6.text}}"
+      name: YNAB
+      slug: ynab
+      summary: "{{rivals.ynab}}"
+facts:
+    - label: Actual Budget
+      text: Ideal si quieres presupuestar por sobres gratis en la computadora y puedes montar o rentar un servidor para sincronizar
+    - label: EveryDollar
+      text: Ideal si vives en EE. UU. y quieres un presupuesto mensual de base cero con versión gratis
+    - label: Goodbudget
+      text: Ideal si quieres sobres en la web, Android y iPhone, empezando gratis
+    - label: Monarch Money
+      text: Ideal si vives en EE. UU. o Canadá y quieres tus presupuestos junto a tu patrimonio, reportes y metas desde cuentas vinculadas
+    - label: Outlayr
+      text: Ideal si quieres un límite por categoría o para el mes que te diga a dónde te lleva tu ritmo, en cualquiera de 165 monedas
+    - label: PocketGuard
+      text: Ideal si vives en EE. UU. o Canadá y quieres presupuestos de base cero, por sobres o por categoría desde cuentas vinculadas
+    - label: Spendee
+      text: Ideal si quieres billeteras en distintas monedas, con sincronización en Premium para bancos de Europa y Latinoamérica
+    - label: YNAB
+      text: Ideal si quieres decidir para qué es cada dólar antes de gastarlo y no te molesta pagar después de la prueba
+faq:
+    - answer: La que coincide con cómo presupuestas. Para sobres, Actual Budget es gratis en la computadora y Goodbudget funciona en la web y en los dos celulares. Para planear cada dólar por adelantado, EveryDollar es de base cero en EE. UU., y YNAB te pide decidir para qué es tu dinero antes de gastarlo. PocketGuard ofrece varios estilos con cuentas vinculadas en EE. UU. y Canadá. Outlayr pone un límite por categoría o por mes y te dice a dónde te lleva tu ritmo.
+      question: ¿Cuál es la mejor app de presupuesto?
+    - answer: Actual Budget es software gratis, con un servidor necesario para sincronizar dispositivos. El plan gratis de Goodbudget tiene 20 sobres, 1 cuenta y 1 año de historial. Spendee Basic tiene 1 billetera y 1 presupuesto. EveryDollar tiene una versión gratis, solo en la web fuera de EE. UU. El plan gratis de Outlayr tiene 2 presupuestos por categoría más uno para el mes, y 4 cuentas y personas. Monarch, PocketGuard y YNAB son de pago después de una prueba.
+      question: ¿Cuál es la mejor app de presupuesto gratis?
+    - answer: Outlayr convierte 165 monedas a tu moneda principal con la tasa del día de cada compra. Spendee le da a cada billetera su propia moneda y te deja poner una tasa por movimiento. YNAB usa una moneda por plan, Actual Budget una con una regla experimental de tasa fija y Monarch lo muestra todo en dólares. Goodbudget no muestra símbolos de moneda. EveryDollar y PocketGuard no lo dicen.
+      question: ¿Qué app de presupuesto funciona con más de una moneda?
+    - answer: La app móvil y el Premium de EveryDollar son solo para EE. UU., y Monarch es para EE. UU. y Canadá. PocketGuard vincula cuentas de EE. UU. y Canadá, y la sincronización de Goodbudget es para bancos de EE. UU. YNAB importa desde algunos bancos de EE. UU., Canadá, Reino Unido y la UE. Spendee conecta bancos de muchos países, entre ellos buena parte de Europa y Latinoamérica. Outlayr funciona en inglés, español, portugués, francés y alemán, con 165 monedas.
+      question: ¿Qué apps de presupuesto funcionan fuera de Estados Unidos?
+    - answer: "{{costFaq.answer}}"
+      question: ¿Cuánto cuesta Outlayr?
+more:
+    - body:
+          - Sobres. Divides tu dinero en sobres, uno por categoría, y gastas solo lo que hay en cada uno. Cuando uno se vacía, ese gasto se detiene hasta que lo vuelvas a llenar. Actual Budget y Goodbudget funcionan con sobres, y PocketGuard también los ofrece.
+          - "Base cero. Antes de que empiece el mes, le das un trabajo a cada unidad de tu ingreso hasta que no queda nada por asignar. EveryDollar es un presupuesto mensual de base cero, y PocketGuard también lo ofrece. YNAB funciona igual, en sus propias palabras: decides para qué es tu dinero antes de gastarlo."
+          - Un límite con ritmo. Pones un límite por categoría, o uno para el mes, y registras sobre la marcha. La app te dice cuánto queda y a dónde te lleva tu ritmo. Outlayr funciona así, acumula lo que no gastaste y te dice cuánto te va a faltar a este ritmo o el día en que se acabó el dinero.
+          - Si quieres planear cada peso por adelantado, empieza con base cero. Si quieres dejar de pasarte en unas pocas categorías sin planear todo el mes, un límite con ritmo pide menos trabajo. Los sobres son para quien piensa en efectivo, aunque pague con tarjeta.
+      id: kinds
+      title: Qué tipo de app de presupuesto te conviene
+picked:
+    - Cada app de esta lista planea lo que vas a gastar, no solo lo que ya gastaste, y cada una sirve para una forma distinta de presupuestar, de los sobres a la base cero o a un límite con ritmo. Van en orden alfabético, no por puesto.
+    - "{{listPickedFacts}}"
+    - "{{listPickedOurs}}"
+related:
+    - /guides/best-budget-apps-canada
+    - /guides/ynab-alternatives
+    - /guides/best-budget-apps-france
+sources: "{{listSources}}"
+takeaways:
+    - Una app de presupuesto define cuánto piensas gastar y compara lo que de verdad gastas con eso.
+    - "Ocho apps, revisadas en octubre de 2026: Actual Budget, EveryDollar, Goodbudget, Monarch Money, Outlayr, PocketGuard, Spendee y YNAB."
+    - El plan gratis de Goodbudget tiene 20 sobres, 1 cuenta y 1 año de historial. El de Outlayr tiene 2 presupuestos por categoría más uno para el mes, y 4 cuentas y personas.
+    - "Elige según cómo presupuestas: los sobres van con Actual Budget o Goodbudget, el presupuesto base cero con EveryDollar o YNAB, y un límite con ritmo con Outlayr."

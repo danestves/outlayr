@@ -1,0 +1,120 @@
+---
+import "@/index.css";
+import geist from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
+import { LANGUAGES, fallbackLocale, pageUrl, publishedLocales } from "@outlayr/shared/i18n";
+import { THEME_SCRIPT } from "@outlayr/shared/theme";
+import { SITE_URL } from "@outlayr/shared/urls";
+import { getPathWithoutLocale } from "intlayer";
+import type { HTMLAttributes } from "astro/types";
+
+import { ConsentBanner } from "@/components/consent-banner";
+import { GetAppDialog } from "@/components/get-app-dialog";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { imageMeta, ldJson } from "@/lib/seo";
+import type { MetaTag, ldJson as LdJson } from "@/lib/seo";
+import { siteGraph } from "@/lib/site-graph";
+
+interface Props {
+    /** False on a page that draws its own top bar, so the site header and footer stay out. */
+    chrome?: boolean;
+    /** False on the 404 page, which has no canonical URL. */
+    found?: boolean;
+    links?: HTMLAttributes<"link">[];
+    meta?: MetaTag[];
+    scripts?: ReturnType<typeof LdJson>[];
+}
+
+const WEBMCP_ORIGIN_TRIAL_TOKEN =
+    "AmXsqnUfQanGf2Z3U7kIUNIS15/9h0sdWrJfGJ1okqWUu4XO/D5tck+LGejaRD+S9FRKDutkkQFKZLMHpR5KTgoAAABOeyJvcmlnaW4iOiJodHRwczovL3RyeW91dGxheXIuY29tOjQ0MyIsImZlYXR1cmUiOiJXZWJNQ1AiLCJleHBpcnkiOjE4MDYzNjQ4MDB9";
+const HTML_FILE = /\.html$/u;
+
+const { chrome = true, found = true, links = [], meta = [], scripts = [] } = Astro.props;
+const { locale } = useLocale();
+const { hero, meta: home } = useIntlayer("home");
+// With build.format "file" a prerendered page sees its own file name.
+const path = getPathWithoutLocale(Astro.url.pathname.replace(HTML_FILE, "")) || "/";
+const alternates = publishedLocales(path);
+
+const tags = new Map<string, MetaTag>();
+let title: string = home.title;
+const all: MetaTag[] = [
+    { content: "max-image-preview:large", name: "robots" },
+    { content: "#ffffff", name: "theme-color" },
+    { content: "Outlayr", property: "og:site_name" },
+    { content: "website", property: "og:type" },
+    { content: LANGUAGES[locale].og, property: "og:locale" },
+    { content: home.title, property: "og:title" },
+    { content: home.description, property: "og:description" },
+    { content: pageUrl(path, locale), property: "og:url" },
+    ...imageMeta(`${SITE_URL}${LANGUAGES[locale].image}`, `Outlayr. ${hero.title}`),
+    { content: "summary_large_image", name: "twitter:card" },
+    { content: "@tryoutlayr", name: "twitter:site" },
+    { content: "app-id=6801652978", name: "apple-itunes-app" },
+    ...meta,
+];
+for (const tag of all) {
+    if (tag.title !== undefined) {
+        ({ title } = tag);
+        continue;
+    }
+    // The page's own tag replaces the site-wide one.
+    tags.set(tag.name ?? tag.property ?? "", tag);
+}
+---
+
+<!doctype html>
+<html lang={LANGUAGES[locale].lang}>
+    <head>
+        <meta charset="utf-8" />
+        <meta content="width=device-width, initial-scale=1" name="viewport" />
+        <meta content={WEBMCP_ORIGIN_TRIAL_TOKEN} http-equiv="origin-trial" />
+        <title>{title}</title>
+        {[...tags.values()].map((tag) => <meta {...tag} />)}
+        {
+            alternates
+                .filter((alternate) => alternate !== locale)
+                .map((alternate) => <meta content={LANGUAGES[alternate].og} property="og:locale:alternate" />)
+        }
+        {found ? <link href={pageUrl(path, locale)} rel="canonical" /> : null}
+        {
+            found
+                ? alternates.map((alternate) => (
+                      <link href={pageUrl(path, alternate)} hreflang={LANGUAGES[alternate].hreflang} rel="alternate" />
+                  ))
+                : null
+        }
+        {found ? <link href={pageUrl(path, fallbackLocale(path))} hreflang="x-default" rel="alternate" /> : null}
+        {links.map((link) => <link {...link} />)}
+        <link as="font" crossorigin="anonymous" href={geist} rel="preload" type="font/woff2" />
+        <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
+        <link
+            href="/favicon-light.png"
+            media="(prefers-color-scheme: light)"
+            rel="icon"
+            sizes="96x96"
+            type="image/png"
+        />
+        <link href="/favicon-dark.png" media="(prefers-color-scheme: dark)" rel="icon" sizes="96x96" type="image/png" />
+        <link href="/apple-touch-icon.png" rel="apple-touch-icon" />
+        <link href="/llms.txt" rel="service-doc" type="text/plain" />
+        <script is:inline set:html={THEME_SCRIPT} />
+        {
+            [ldJson(siteGraph(locale)), ...scripts].map((script) => (
+                <script is:inline set:html={script.children} type={script.type} />
+            ))
+        }
+        <slot name="head" />
+    </head>
+    <body class="flex min-h-dvh flex-col">
+        {chrome ? <SiteHeader path={path} /> : null}
+        <div class="flex-1"><slot /></div>
+        {chrome ? <SiteFooter path={path} /> : null}
+        <ConsentBanner />
+        <GetAppDialog />
+        <script>
+            import "@/scripts/site";
+        </script>
+    </body>
+</html>

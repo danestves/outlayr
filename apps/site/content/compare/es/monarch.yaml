@@ -1,0 +1,59 @@
+title: Outlayr como alternativa a Monarch
+lead: "{{outlayrLead}} {{monarch.summary}}"
+meta:
+    description: Monarch es un panel de finanzas de pago para EE. UU. y Canadá. Outlayr es una alternativa de código abierto y gratis en 175 países.
+    title: "Alternativa a Monarch Money: Outlayr vs Monarch"
+bestFor:
+    outlayr: No vincular un banco o gastar en más de una moneda
+    rival: Cuentas vinculadas en EE. UU. o Canadá
+faq:
+    - answer: Sí, si quieres empezar gratis, vives fuera de Estados Unidos y Canadá o gastas en más de una moneda. Monarch te conviene más si quieres que tus cuentas vinculadas se sincronicen solas, o seguir tus inversiones junto con tus gastos.
+      question: ¿Outlayr es una buena alternativa a Monarch?
+    - answer: Sí. Outlayr se ofrece en 175 países y regiones, en inglés, español, portugués, francés y alemán. Monarch está disponible en Estados Unidos y Canadá.
+      question: ¿Outlayr está disponible fuera de Estados Unidos y Canadá?
+    - answer: "{{costFaq.answer}}"
+      question: ¿Cuánto cuesta Outlayr?
+fit:
+    outlayr:
+        - Quieres empezar gratis
+        - "{{outsideUs}} y Canadá"
+        - Gastas en más de una moneda
+    rival:
+        - "{{syncAccounts}}"
+        - Sigues tus inversiones junto con tus gastos
+moving:
+    - label: Exportar
+      source: https://help.monarch.com/hc/en-us/articles/15526600975764-Downloading-Transaction-or-Account-History
+      text: En la web, abre Settings, luego Data, y elige Download Transactions. Para una sola cuenta, ábrela, haz clic en Edit y luego en Download transactions.
+    - label: El archivo
+      source: https://help.monarch.com/hc/en-us/articles/15526600975764-Downloading-Transaction-or-Account-History
+      text: Un CSV. Monarch sugiere 5,000 movimientos o menos por descarga, divididos por fechas, y tu historial se puede descargar aunque termine tu suscripción o tu prueba.
+    - label: En Outlayr
+      text: Impórtalo en Configuración, en Importar datos, como archivo CSV. Pasan la fecha, el comercio, la categoría y el monto. Si los montos llevan signo menos, Outlayr lo quita y lee cada monto en positivo, así que los reembolsos y los ingresos entran como gastos salvo que su categoría sea de ingresos en Outlayr.
+    - label: Lo que no pasa
+      text: Las cuentas, las etiquetas, el historial de saldos y los presupuestos.
+related:
+    - /guides/best-subscription-tracker-apps
+    - /compare/copilot
+    - /guides/mint-alternative
+rival: Monarch
+rows:
+    - label: Precio
+      outlayr: "{{fintonicRows.1.outlayr}}"
+      rival: "{{monarch.facts.1.text}}"
+    - label: Cómo registras
+      outlayr: "{{fintonicRows.2.outlayr}}"
+      rival: Sincronizados desde cuentas vinculadas
+    - label: Sigue
+      outlayr: "{{fintonicRows.3.outlayr}}"
+      rival: Presupuestos, patrimonio e inversiones en tus cuentas vinculadas
+    - label: Funciona en
+      outlayr: "{{fintonicRows.5.outlayr}}"
+      rival: iPhone, iPad, Android, web
+    - label: Licencia
+      outlayr: Código abierto, GPL-3.0
+      rival: Código cerrado
+site: monarch.com
+source: https://www.monarch.com/pricing
+summary: "{{monarch.summary}}"
+verdict: Monarch si vives en Estados Unidos o Canadá y quieres cuentas vinculadas; Outlayr si prefieres no vincular un banco o gastas en más de una moneda.

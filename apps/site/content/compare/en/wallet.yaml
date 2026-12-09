@@ -1,0 +1,57 @@
+title: Outlayr as an alternative to Wallet by BudgetBakers
+lead: "{{outlayrLead}} {{rivals.wallet}}"
+meta:
+    description: Wallet by BudgetBakers is free to track by hand, with bank sync in Premium. Outlayr is an open source alternative, free to start.
+    title: "Wallet by BudgetBakers Alternative: Outlayr vs Wallet"
+bestFor:
+    outlayr: Logging by voice or receipt, at each day's rate
+    rival: Bank sync in Premium, on the phone and the web
+faq:
+    - answer: It is if you would rather say or scan a purchase than fill in a form, or want each purchase converted at the rate from its day. Wallet fits better if you want bank sync.
+      question: Is Outlayr a good alternative to Wallet by BudgetBakers?
+    - answer: "{{rateFaq.answer}}"
+      question: "{{rateFaq.question}}"
+    - answer: "{{costFaq.answer}}"
+      question: How much does Outlayr cost?
+fit:
+    outlayr:
+        - "{{sayOrScan}}"
+        - "{{dayRate}}"
+    rival:
+        - "{{syncAccounts}}"
+moving:
+    - label: Export
+      source: https://support.budgetbakers.com/hc/en-us/articles/7151606064018-How-to-export-transactions-from-Wallet
+      text: On Android, open the menu at the top left, then Others, then Export, set any filters, and choose CSV. In the web app, open Records, select the rows, and choose Export, then Export to CSV. The iPhone app can't export.
+    - label: The file
+      source: https://support.budgetbakers.com/hc/en-us/articles/10105401036690-Backup-Measures-and-Data-Loss
+      text: CSV, XLS, or PDF, with each record's date, amount, category, and account. Export is a Premium feature, and it leaves out budgets, goals, and recurring payments.
+    - label: Into Outlayr
+      text: Import the CSV in Settings, under Import data, as a CSV file. The date, the category, and the amount come across.
+    - label: Doesn't come across
+      text: Accounts, payment types, and transfers as transfers.
+related:
+    - /guides/best-expense-tracker-apps
+    - /guides/best-open-source-expense-tracker-apps
+    - /compare/fintonic
+rival: Wallet by BudgetBakers
+rows:
+    - label: Price
+      outlayr: "{{fintonicRows.1.outlayr}}"
+      rival: Free tier. Premium monthly, yearly, or lifetime, priced in the app
+    - label: Adding entries
+      outlayr: "{{fintonicRows.2.outlayr}}"
+      rival: By hand on the free tier. Bank sync with over 15,000 institutions in Premium
+    - label: Currencies
+      outlayr: "{{outlayr.currencies}}"
+      rival: Several, converted at real-time rates
+    - label: Runs on
+      outlayr: "{{fintonicRows.5.outlayr}}"
+      rival: iPhone, Android, web
+    - label: License
+      outlayr: Open source, GPL-3.0
+      rival: Closed source
+site: budgetbakers.com
+source: https://budgetbakers.com/en/products/wallet/
+summary: "{{rivals.wallet}}"
+verdict: Wallet if you want bank sync in Premium on iPhone, Android, and the web; Outlayr if you would rather say or scan a purchase, or want each purchase converted at the rate from its day.

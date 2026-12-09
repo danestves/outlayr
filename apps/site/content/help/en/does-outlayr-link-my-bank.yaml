@@ -1,0 +1,26 @@
+title: Does Outlayr link my bank?
+lead: Only if you choose to. With Pro + Banking, you can link accounts at banks in the US and Canada through Stripe. Pro bought before November 30, 2026 and a bank sync add-on bought before December 1, 2026 keep linked banks too. Outlayr never sees your bank login, and files transactions into your synced ledger as entries. Without a link, you log purchases yourself or import a file. {{bestOf.outlayr}}
+meta:
+    description: Linking a bank is optional and needs Pro + Banking, earlier Pro or an earlier bank sync add-on. How to log purchases without a bank connection and import past spending from a CSV or a PDF.
+    title: Does Outlayr link my bank account?
+faq:
+    - answer: Your entries are stored on your phone first. They reach Outlayr's servers only if you sign in and turn on sync, or use a feature that needs the server, such as voice entry or receipt scanning.
+      question: Where is my data kept?
+related:
+    - /guides/budget-app-without-bank-account
+    - /guides/how-to-track-expenses
+    - /guides/apple-pay-expense-tracker
+steps:
+    - id: log
+      items:
+          - "Tap + to log a purchase: fill in the sentence, speak it, or scan the receipt."
+          - On iPhone, turn on Apple Pay logging in Settings › Integrations › Apple Pay.
+          - On Android, let Outlayr read your bank's notifications in Settings › Integrations › Google Wallet and banks.
+      title: Log without a bank connection
+    - id: import
+      items:
+          - Download a CSV of your transactions from your bank's website or app.
+          - In Outlayr, open Settings › Data › Import and choose CSV file. CSV import is free.
+          - With Pro, choose Bank statement PDF to import a statement as your bank sends it.
+          - Duplicates are skipped, so importing the same file twice doesn't double your spending.
+      title: Bring in past spending

@@ -1,73 +1,19 @@
 import { pageUrl } from "@outlayr/shared/i18n";
 import { SITE_URL } from "@outlayr/shared/urls";
-import { allGuides } from "content-collections";
-import type { Post } from "content-collections";
 import { getIntlayer } from "intlayer";
 
-import { docOnlyCards, guideCard } from "./guide-docs";
+import { answerPages, guideCards, guideDocs } from "./answers";
+import type { AnswerPage } from "./answers";
 import { llmsTxt } from "./llms-txt";
 import { postsIn } from "./posts";
+import type { Post } from "./posts";
 import { usPrices } from "./pro-prices";
 import { FOUNDER_NAME } from "./seo";
 import { SOURCE_URL } from "./site";
 
-const POST_FILES = import.meta.glob<string>("../../content/posts/en/*.mdx", {
-    eager: true,
-    import: "default",
-    query: "?raw",
-});
-
-const GUIDE_FILES = import.meta.glob<string>("../../content/guides/en/*.mdx", {
-    eager: true,
-    import: "default",
-    query: "?raw",
-});
-
 type Faq = readonly { answer: string; question: string }[];
-interface Fact {
-    label: string;
-    text: string;
-}
+type Guide = Pick<AnswerPage<"guides">, "faq" | "lead" | "title"> & Partial<AnswerPage<"guides">>;
 
-// Structural, not the dictionary's union: narrowing 30+ guide types with `in` costs tsc ~450 MB.
-interface Guide {
-    apps?: readonly { facts: readonly Fact[]; name: string; summary: string }[];
-    downloads?: readonly { href: string; label: string }[];
-    facts?: readonly Fact[];
-    faq: Faq;
-    lead: string;
-    more?: readonly { body: readonly string[]; title: string }[];
-    picked?: readonly string[];
-    reading?: {
-        after: string;
-        before: string;
-        href: string;
-        label: string;
-        link: string;
-        title: string;
-    };
-    steps?: readonly { text: string; title: string }[];
-    table?: {
-        caption: string;
-        columns: readonly string[];
-        corner: string;
-        rows: readonly { cells: readonly string[]; label: string }[];
-    };
-    takeaways?: readonly string[];
-    title: string;
-}
-
-interface Comparison {
-    faq: Faq;
-    lead: string;
-    moving?: readonly Fact[];
-    rival: string;
-    rows: readonly { label: string; outlayr: string; rival: string }[];
-    title: string;
-    verdict: string;
-}
-
-const FRONTMATTER = /^---\n[\s\S]*?\n---\n/u;
 const SITE_LINK = /\]\(\//gu;
 
 function questions(faq: Faq): string[] {
@@ -87,7 +33,7 @@ function guideText(path: string, guide: Guide): string {
     if (guide.takeaways) {
         lines.push(list(guide.takeaways));
     }
-    if (guide.facts) {
+    if (guide.facts?.length) {
         lines.push(list(guide.facts.map((fact) => `${fact.label}: ${fact.text}`)));
     }
     if (guide.table) {
@@ -120,34 +66,30 @@ function guideText(path: string, guide: Guide): string {
     return [...lines, ...questions(guide.faq)].join("\n\n");
 }
 
-function compareText(slug: string, page: Comparison): string {
+function compareText(page: AnswerPage<"compare">): string {
     return [
         `## ${page.title}`,
-        pageUrl(`/compare/${slug}`, "en"),
+        pageUrl(`/compare/${page.slug}`, "en"),
         page.lead,
         page.verdict,
         list(page.rows.map((item) => `${item.label}: Outlayr, ${item.outlayr}; ${page.rival}, ${item.rival}`)),
-        ...(page.moving
-            ? [`### Moving from ${page.rival}`, list(page.moving.map((step) => `${step.label}: ${step.text}`))]
-            : []),
+        `### Moving from ${page.rival}`,
+        list(page.moving.map((step) => `${step.label}: ${step.text}`)),
         ...questions(page.faq),
     ].join("\n\n");
 }
 
-function guideDocText(slug: string): string {
-    const doc = allGuides.find((guide) => guide.slug === slug && guide.locale === "en");
-    const body = (GUIDE_FILES[`../../content/guides/en/${slug}.mdx`] ?? "").replace(FRONTMATTER, "").trim();
+function guideDocText({ entry: { body = "", data }, slug }: Awaited<ReturnType<typeof guideDocs>>[number]): string {
     return [
-        `## ${doc?.title ?? slug}`,
+        `## ${data.title}`,
         pageUrl(`/guides/${slug}`, "en"),
-        doc?.lead ?? "",
-        body.replaceAll(SITE_LINK, `](${SITE_URL}/`),
-        ...questions(doc?.faq ?? []),
+        data.lead,
+        body.trim().replaceAll(SITE_LINK, `](${SITE_URL}/`),
+        ...questions(data.faq),
     ].join("\n\n");
 }
 
-function postText(post: Post): string {
-    const body = (POST_FILES[`../../content/posts/en/${post.slug}.mdx`] ?? "").replace(FRONTMATTER, "").trim();
+function postText({ body = "", ...post }: Post): string {
     return [
         `## ${post.title}`,
         pageUrl(`/blog/${post.slug}`, "en"),
@@ -157,7 +99,7 @@ function postText(post: Post): string {
                   `${post.figure.from.label}: ${post.figure.from.value}. ${post.figure.to.label}: ${post.figure.to.value}.`,
               ]
             : []),
-        body.replaceAll(SITE_LINK, `](${SITE_URL}/`),
+        body.trim().replaceAll(SITE_LINK, `](${SITE_URL}/`),
         ...(post.shipped.length > 0
             ? [
                   "### Shipped",
@@ -172,26 +114,31 @@ function postText(post: Post): string {
     ].join("\n\n");
 }
 
-export function llmsFull(): string {
-    const { compare, guides } = getIntlayer("answers", "en");
-    const { pages: countries } = getIntlayer("countries", "en");
+export async function llmsFull(): Promise<string> {
     const { citable } = getIntlayer("site", "en");
+    const [cards, guides, docs, countries, compare, posts] = await Promise.all([
+        guideCards("en"),
+        answerPages("guides", "en"),
+        guideDocs("en"),
+        answerPages("countries", "en"),
+        answerPages("compare", "en"),
+        postsIn("en"),
+    ]);
+    const guideTexts = new Map([
+        ...guides.map((guide) => [guide.slug, guideText(`/guides/${guide.slug}`, guide)] as const),
+        ...docs.map((doc) => [doc.slug, guideDocText(doc)] as const),
+    ]);
     return [
         llmsTxt.trim(),
         "# Full text",
         citable(usPrices("en")),
         "# Guides",
-        ...Object.entries(guides).map(([slug, guide]) =>
-            guideCard(slug, "en") ? guideDocText(slug) : guideText(`/guides/${slug}`, guide)
-        ),
-        ...docOnlyCards("en", Object.keys(guides)).map((card) => guideDocText(card.slug)),
+        ...cards.map(({ slug }) => guideTexts.get(slug)),
         "# Countries",
-        ...Object.entries(countries).map(([slug, page]) =>
-            guideText(`/countries/${slug}`, { ...page, more: page.sections })
-        ),
+        ...countries.map((page) => guideText(`/countries/${page.slug}`, { ...page, more: page.sections })),
         "# Comparisons",
-        ...Object.entries(compare).map(([slug, page]) => compareText(slug, page)),
+        ...compare.map(compareText),
         "# Build log",
-        ...postsIn("en").map(postText),
+        ...posts.map(postText),
     ].join("\n\n");
 }

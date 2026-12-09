@@ -1,6 +1,7 @@
 import { addDays, startOfDay } from "@outlayr/money/calendar";
-import { getIntlayer } from "intlayer";
 import type { ReactNode } from "react";
+
+import { copyFor } from "@/lib/intlayer";
 
 import type { CanvasProps } from "./canvas";
 import { useLedger, useReplica } from "./canvas";
@@ -201,7 +202,7 @@ function useSnapshot({ locale, now = DEMO_NOW, snapshot, withSaved = false }: Wa
 
 export function WatchToday({ now = DEMO_NOW, snapshot, withSaved, ...canvas }: WatchProps) {
     const data = useSnapshot({ ...canvas, now, snapshot, withSaved });
-    const label = interpolate(getIntlayer("appUi", canvas.locale).labels.watchToday, {
+    const label = interpolate(copyFor("appUi", canvas.locale).labels.watchToday, {
         caption: data.budget.remainingCaption.toLowerCase(),
         date: dayMonth(now, canvas.locale, appTranslator(canvas.locale)),
         percent: data.budget.percent,
@@ -298,7 +299,7 @@ export function WatchAmount({ entry: given, now = DEMO_NOW, snapshot, withSaved,
     const { money } = useSnapshot({ ...canvas, now, snapshot, withSaved });
     const ledger = useLedger();
     const entry = given ?? demoEntry(ledger);
-    const label = interpolate(getIntlayer("appUi", canvas.locale).labels.watchAmount, {
+    const label = interpolate(copyFor("appUi", canvas.locale).labels.watchAmount, {
         amount: formatUnits(money, entryUnits(entry, money)),
     });
     return (
@@ -365,7 +366,7 @@ export function WatchCategory({ entry: given, now = DEMO_NOW, snapshot, withSave
     const ledger = useLedger();
     const entry = given ?? demoEntry(ledger);
     const amount = formatUnits(data.money, entryUnits(entry, data.money));
-    const label = interpolate(getIntlayer("appUi", canvas.locale).labels.watchCategory, {
+    const label = interpolate(copyFor("appUi", canvas.locale).labels.watchCategory, {
         amount,
         recent: recentCategories(data)
             .map((category) => category.name)
@@ -400,15 +401,15 @@ function WaitingBody() {
         >
             <Kicker>Outlayr</Kicker>
             <Compact size={16} wraps>
-                {getIntlayer("appUi", locale).labels.watch.waiting}
+                {copyFor("appUi", locale).labels.watch.waiting}
             </Compact>
         </div>
     );
 }
 
 export function WatchWaiting({ now = DEMO_NOW, ...canvas }: Omit<WatchProps, "withSaved" | "snapshot">) {
-    const label = interpolate(getIntlayer("appUi", canvas.locale).labels.watchWaiting, {
-        message: getIntlayer("appUi", canvas.locale).labels.watch.waiting,
+    const label = interpolate(copyFor("appUi", canvas.locale).labels.watchWaiting, {
+        message: copyFor("appUi", canvas.locale).labels.watch.waiting,
     });
     return (
         <WatchFragment {...canvas} label={label}>

@@ -22,8 +22,18 @@ import story from "../content/story.content";
 import support from "../content/support.content";
 import tools from "../content/tools.content";
 
-const MDX = /\.mdx$/u;
+const CONTENT = join(import.meta.dirname, "../../content");
+const EXTENSION = /\.(?:mdx|yaml)$/u;
 const SHELL = [site.content];
+const ANSWER = [...SHELL, answers.content.labels];
+// Folders under content/ with a file per page and language, and what the page around that file renders.
+const COLLECTIONS = [
+    { around: [...SHELL, blog.content.minutes, blog.content.next, blog.content.questions], hub: "/blog/", in: "posts" },
+    { around: ANSWER, hub: "/compare/", in: "compare" },
+    { around: ANSWER, hub: "/countries/", in: "countries" },
+    { around: ANSWER, hub: "/guides/", in: "guides" },
+    { around: ANSWER, hub: "/help/", in: "help" },
+] as const;
 const TOOL = [...SHELL, tools.content.labels, answers.content.labels];
 
 // What each gated page renders, so a string missing its locale cannot fall back to English there.
@@ -39,64 +49,12 @@ const PAGE_CONTENT: Record<string, readonly unknown[]> = {
     ],
     "/about": [...SHELL, about.content],
     "/blog": [...SHELL, blog.content.lead, blog.content.meta, blog.content.minutes, blog.content.title],
-    ...Object.fromEntries(
-        Object.values(TRANSLATED)
-            .flatMap((paths) => [...paths].filter((path) => path.startsWith("/blog/")))
-            .map((path) => [path, [...SHELL, blog.content.minutes, blog.content.next, blog.content.questions]])
-    ),
     "/brand": [...SHELL, brand.content],
     "/guides": [...SHELL, answers.content.hubs.guides],
-    // Guide documents render their own text; the page around them is the shared labels.
-    "/guides/50-30-20-rule": [...SHELL, answers.content.labels],
-    "/guides/split-expenses": [...SHELL, answers.content.labels],
-    "/guides/best-budget-apps-canada": [
-        ...SHELL,
-        answers.content.labels,
-        answers.content.guides["best-budget-apps-canada"],
-    ],
-    "/guides/best-budget-apps-france": [
-        ...SHELL,
-        answers.content.labels,
-        answers.content.guides["best-budget-apps-france"],
-    ],
-    "/guides/best-expense-tracker-apps-brazil": [
-        ...SHELL,
-        answers.content.labels,
-        answers.content.guides["best-expense-tracker-apps-brazil"],
-    ],
-    "/guides/expense-tracker-template": [
-        ...SHELL,
-        answers.content.labels,
-        answers.content.guides["expense-tracker-template"],
-    ],
-    "/compare": [
-        ...SHELL,
-        answers.content.hubs.compare,
-        ...Object.values(answers.content.compare).map((page) => [page.rival, page.site, page.summary]),
-    ],
-    ...Object.fromEntries(
-        Object.entries(answers.content.compare).map(([slug, page]) => [
-            `/compare/${slug}`,
-            [...SHELL, answers.content.labels, page],
-        ])
-    ),
+    "/compare": [...SHELL, answers.content.hubs.compare],
     "/delete-account": SHELL,
-    "/faq": [
-        ...SHELL,
-        faq.content,
-        home.content.faq,
-        help.content.articles,
-        help.content.hub,
-        answers.content.labels,
-        story.content,
-    ],
+    "/faq": [...SHELL, faq.content, home.content.faq, help.content.hub, answers.content.labels, story.content],
     "/help": [...SHELL, help.content.hub],
-    ...Object.fromEntries(
-        Object.entries(help.content.articles).map(([slug, page]) => [
-            `/help/${slug}`,
-            [...SHELL, answers.content.labels, page],
-        ])
-    ),
     "/open": [...SHELL, open.content],
     "/privacy": SHELL,
     "/support": [...SHELL, support.content],
@@ -122,23 +80,22 @@ function untranslated(node: unknown, locale: string, path: string): string[] {
 it("translates every string a gated page renders", () => {
     for (const [locale, paths] of Object.entries(TRANSLATED)) {
         for (const path of paths) {
-            const content = PAGE_CONTENT[path];
+            const content = PAGE_CONTENT[path] ?? COLLECTIONS.find(({ hub }) => path.startsWith(hub))?.around;
             expect(content, `${path} has no PAGE_CONTENT entry`).toBeDefined();
             expect(content?.flatMap((node) => untranslated(node, locale, path))).toEqual([]);
         }
     }
 });
 
-it("publishes a post in exactly the languages it is written in", () => {
-    const posts = join(import.meta.dirname, "../../content/posts");
+it.each(COLLECTIONS)("publishes a page of $in in exactly the languages it is written in", ({ hub, in: folder }) => {
     const written = new Map(
         locales.map((locale) => {
-            const directory = join(posts, locale);
+            const directory = join(CONTENT, folder, locale);
             const files = existsSync(directory) ? readdirSync(directory) : [];
-            return [locale, new Set(files.map((file) => `/blog/${file.replace(MDX, "")}`))] as const;
+            return [locale, new Set(files.map((file) => `${hub}${file.replace(EXTENSION, "")}`))] as const;
         })
     );
-    const listed = Object.values(TRANSLATED).flatMap((paths) => [...paths].filter((path) => path.startsWith("/blog/")));
+    const listed = Object.values(TRANSLATED).flatMap((paths) => [...paths].filter((path) => path.startsWith(hub)));
     for (const page of new Set([...listed, ...[...written.values()].flatMap((pages) => [...pages])])) {
         const inFiles = locales.filter((locale) => written.get(locale)?.has(page));
         expect(publishedLocales(page), page).toEqual(inFiles);

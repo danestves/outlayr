@@ -1,0 +1,82 @@
+title: Kostenlose Haushaltsbuch-Vorlage für Excel
+lead: Eine Haushaltsbuch-Vorlage ist eine Tabelle, in der du jede Ausgabe erfasst und die sie für dich zusammenrechnet. Diese hier ist eine kostenlose Excel-Arbeitsmappe mit einer Monatsübersicht, den Ausgaben gegen ein Budget pro Kategorie und einem Diagramm, und es gibt sie auch als einfache CSV-Datei. Beide haben die Spalten, die der CSV-Import von Outlayr liest, für den Tag, an dem du in die App wechselst.
+meta:
+    description: "Kostenlose Haushaltsbuch-Vorlage für Excel: Monatsübersicht in deiner Währung, Budget pro Kategorie und Diagramm. Auch als CSV."
+    title: Kostenlose Haushaltsbuch-Vorlage für Excel (2026) · Outlayr
+downloads:
+    - href: /templates/vorlage-haushaltsbuch.xlsx
+      label: Für Excel herunterladen (.xlsx)
+    - href: /templates/vorlage-haushaltsbuch.csv
+      label: CSV herunterladen
+facts:
+    - label: Tabellenblätter
+      text: Buchungen, Übersicht und So importierst du, in einer Excel-Arbeitsmappe. Die CSV-Datei ist nur das Blatt Buchungen
+    - label: Übersicht
+      text: Einnahmen, Ausgaben und Saldo für den Monat und die Währung, die du wählst, die Ausgaben gegen ein Budget pro Kategorie und ein Diagramm
+    - label: Spalten
+      text: Datum, Notiz, Betrag, Währung, Kategorie und Typ, mit dem englischen Namen in Klammern, wenn er abweicht
+    - label: Öffnet sich in
+      text: Excel, Numbers und Google Sheets
+    - label: Daten
+      text: Zuerst das Jahr, wie 2026-10-09. Daten wie 09.10.2026 funktionieren auch
+    - label: Beträge
+      text: Eine Zahl, mit Punkt oder Komma als Dezimaltrennzeichen
+    - label: Typ
+      text: Expense für eine Ausgabe, Income für eine Einnahme
+    - label: Import
+      text: In den Einstellungen unter Daten importieren, als CSV-Datei. Speichere aus der Arbeitsmappe zuerst das Blatt Buchungen als CSV
+    - label: Pläne
+      text: Zeilen, deren Kategorie namentlich einer deiner Kategorien entspricht, werden in jedem Plan importiert. Outlayr Pro ordnet den Rest mit KI zu, bis zu 5.000 Zeilen und 2 MB pro Datei, und legt für jede weiterhin nicht zugeordnete eine Kategorie an
+faq:
+    - answer: Ja, die Excel-Arbeitsmappe und die CSV-Datei. Nutze sie in jeder Tabellen-App, so lange du willst. Auch der Import in Outlayr ist kostenlos, für jede Zeile, deren Kategorie namentlich einer deiner Kategorien entspricht. Outlayr Pro ordnet andere Kategorienamen mit KI deinen zu und legt für jeden weiterhin nicht zugeordneten eine Kategorie an.
+      question: Ist die Vorlage kostenlos?
+    - answer: Ja, und auch mit Numbers. Outlayr liest eine CSV-Datei mit Kommas zwischen den Spalten. Manche Tabellen-Apps speichern CSV-Dateien mit Semikolons, wo Dezimalstellen mit Komma geschrieben werden, wie in Deutschland. Wenn deine das tut, lade die CSV-Datei aus Google Sheets herunter, das Kommas verwendet.
+      question: Funktioniert sie mit Excel und Google Sheets?
+    - answer: Nein. Outlayr importiert nur CSV-Dateien. Öffne das Blatt Buchungen und speichere es als CSV UTF-8, was Excel nur für dieses eine Blatt schreibt, und importiere dann diese Datei.
+      question: Kann ich die Excel-Datei direkt importieren?
+    - answer: Nein. Nur die Zeilen auf Buchungen kommen herein. Lege deine Budgets in Outlayr neu an, unter Kontostände, bei Kategorien, wo die App auch zeigt, wo dein Tempo endet.
+      question: Werden meine Budgets auch importiert?
+    - answer: "Sie wird vor dem Speichern als übersprungen aufgeführt, mit dem Grund: ein nicht lesbares Datum oder ein nicht lesbarer Betrag oder keine passende Kategorie. Mit Pro wird stattdessen eine Kategorie angelegt, die Outlayr noch nicht hat. Zeilen, die schon importiert aussehen, werden ebenfalls markiert, damit du sie weglassen kannst."
+      question: Was, wenn eine Zeile nicht lesbar ist?
+related:
+    - /guides/mint-alternative
+    - /guides/how-to-track-expenses
+    - /guides/best-expense-tracker-apps-brazil
+steps:
+    - text: Lösche die Beispielzeilen und füge pro Ausgabe oder Einnahme eine Zeile hinzu. Lass die Kopfzeile unverändert, damit Outlayr jede Spalte findet.
+      title: Fülle sie aus
+    - text: Speichere aus der Excel-Arbeitsmappe nur das Blatt Buchungen als CSV UTF-8. Behalte die Kommas zwischen den Spalten und speichere die Datei in Dateien oder iCloud Drive auf deinem iPhone. Auf Android speicherst du sie in Downloads oder Google Drive.
+      title: Als CSV speichern
+    - text: Tippe in den Einstellungen auf Daten importieren, dann auf CSV-Datei, und wähle die Datei. Prüfe die Zeilen und tippe auf Importieren.
+      title: In Outlayr importieren
+table:
+    caption: "Das Blatt Übersicht mit den Beispielzeilen, für Oktober 2026 in Euro: 2.400,00 Einnahmen, 1.087,99 Ausgaben, 1.312,01 netto. Essengehen bleibt bei 0,00, weil das Abendessen in kanadischen Dollar bezahlt wurde. Gib neben jeder Kategorie ein Budget ein, und Übrig füllt sich. Ändere den Monat oder die Währung oben im Blatt."
+    columns:
+        - Ausgegeben
+    corner: Kategorie
+    rows:
+        - cells:
+              - 850,00
+          label: Miete
+        - cells:
+              - 96,40
+          label: Lebensmittel
+        - cells:
+              - 18,90
+          label: Gesundheit
+        - cells:
+              - 64,20
+          label: Nebenkosten
+        - cells:
+              - 0,00
+          label: Essengehen
+        - cells:
+              - 13,49
+          label: Unterhaltung
+        - cells:
+              - 45,00
+          label: Mobilität
+takeaways:
+    - Eine Ausgaben-Vorlage ist eine Tabelle, in die du jede Ausgabe einträgst und die sie für dich zusammenrechnet.
+    - Diese hier ist eine kostenlose Excel-Arbeitsmappe mit 3 Blättern, Transactions, Summary und How to import, die sich in Excel, Numbers und Google Sheets öffnen lässt.
+    - Zeilen, deren Kategorie einer deiner Kategorien entspricht, kommen in jedem Plan in Outlayr an. Outlayr Pro ordnet den Rest per KI zu, bis zu 5.000 Zeilen und 2 MB pro Datei.

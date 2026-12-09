@@ -1,0 +1,32 @@
+---
+import { pageUrl } from "@outlayr/shared/i18n";
+
+import { AnswerHub } from "@/components/answer-hub";
+import Base from "@/layouts/base.astro";
+import { answerPages } from "@/lib/answers";
+import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { hubTrail, itemList, ldJson, pageMeta } from "@/lib/seo";
+import { localeParams } from "@/lib/static-paths";
+
+export const getStaticPaths = () => localeParams("/help").map((params) => ({ params }));
+
+const { locale } = useLocale();
+const { hub } = useIntlayer("help");
+const pages = await answerPages("help", locale);
+const items = pages.map(({ lead, slug, title }, index) => ({
+    kicker: String(index + 1).padStart(2, "0"),
+    name: title,
+    path: `/help/${slug}` as const,
+    text: lead,
+}));
+---
+
+<Base
+    meta={pageMeta(hub.meta.title, hub.lead, { kind: "help", locale })}
+    scripts={[
+        ldJson(itemList(pages.map(({ slug, title }) => ({ name: title, url: pageUrl(`/help/${slug}`, locale) })))),
+        ldJson(hubTrail(locale, "help")),
+    ]}
+>
+    <AnswerHub items={items} lead={hub.lead} title={hub.title} />
+</Base>

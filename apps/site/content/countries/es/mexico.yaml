@@ -1,0 +1,58 @@
+title: Controla tus gastos en México, con cada tarjeta y cada mensualidad
+lead: Outlayr es una app para controlar gastos en México que junta tus tarjetas, Mercado Pago y el efectivo en un solo lugar. Registra cada compra en segundos, lleva tus meses sin intereses y tus pagos a plazos, y ve a dónde se va tu dinero.
+meta:
+    description: Controla tus gastos en México en pesos y dólares. Lleva tus meses sin intereses, Kueski Pay y Aplazo en una sola app. Gratis.
+    title: "App para controlar gastos en México: pesos, tarjetas y meses · Outlayr"
+country: México
+facts:
+    - label: Monedas
+      text: Pesos y dólares juntos, 165 en total
+    - label: Tipo de cambio
+      text: El del día, o Mi tasa si te dieron otro
+    - label: Meses y cuotas
+      text: Meses con tarjeta de crédito, Kueski Pay, Aplazo y Coppel, con un aviso el día antes de cada pago
+    - label: Cuentas
+      text: BBVA, Banorte, Banamex, Mercado Pago y efectivo, cada una con su saldo
+    - label: Conexión al banco
+      text: Ninguna con bancos mexicanos. Registras tú cada compra
+    - label: Precio
+      text: Gratis para empezar, de código abierto, en iPhone y Android
+faq:
+    - answer: Outlayr es una app de código abierto para iPhone y Android que registra cada compra en la moneda en que pagaste, pesos o dólares, y suma todo en tu moneda principal. La llenas con una frase, con tu voz o con un recibo, y es gratis para empezar.
+      question: ¿Qué app sirve para controlar gastos en México?
+    - answer: Sí. Registra la compra en la tarjeta, elige a cuántos meses, y Outlayr acomoda cada mensualidad junto al resto de tus gastos, con un aviso el día antes de cada pago.
+      question: ¿Puedo llevar mis compras a meses sin intereses?
+    - answer: "Sí. Outlayr lleva las compras en cuotas de Kueski Pay, Aplazo y Coppel: cada pago en su fecha y lo que ya pagaste. Para una compra que ya va por la mitad, una captura de su plan de pagos la llena. Outlayr no está afiliada a ninguna, y el pago se sigue haciendo en sus apps."
+      question: ¿Funciona con Kueski Pay o Aplazo?
+    - answer: No. Outlayr no se conecta a bancos mexicanos, y funciona sin cuenta. Dictar registros, escanear recibos y las sugerencias de comercios necesitan una cuenta o Pro, y sincronizar entre dispositivos necesita las dos cosas.
+      question: ¿Tengo que conectar mi banco o crear una cuenta?
+    - answer: Sí. Registrar en cualquier moneda, los presupuestos, las metas, las estadísticas y las suscripciones son gratis. El plan gratis permite cuentas en 2 monedas, y Outlayr Pro permite las que quieras.
+      question: ¿Es gratis?
+links:
+    - /tools/installment-calculator
+    - /guides/expense-tracker-template
+    - /guides/best-expense-tracker-apps-latin-america
+    - /guides/budget-app-without-bank-account
+sections:
+    - body:
+          - Cada tarjeta, tu saldo de Mercado Pago y tu efectivo llevan su propio saldo. Escribe una frase como "tacos 180 en efectivo", dila en voz alta o escanea el ticket, y el registro cae en la cuenta y la categoría correctas.
+          - Pagar la tarjeta desde tu cuenta de débito es una transferencia, no un gasto, así que nada cuenta dos veces.
+      id: accounts
+      title: Tarjetas, Mercado Pago y efectivo
+    - body:
+          - Una compra a meses sin intereses es un solo cargo que se vuelve un pago cada mes. Outlayr deja cada mensualidad en su fecha, junto al resto de tus gastos, con un aviso el día antes.
+          - "Kueski Pay, Aplazo y Coppel funcionan igual: cada pago en su fecha y lo que ya pagaste. Para ver cuánto cuesta de verdad una compra a plazos, usa la calculadora de cuotas."
+      id: installments
+      title: Meses sin intereses y pagos a plazos
+    - body:
+          - Registra una compra en dólares en la moneda en que pagaste. Outlayr pone el tipo de cambio del día, o eliges Mi tasa y escribes el que te dio tu tarjeta o la casa de cambio. Todos los totales se leen en tu moneda principal, pesos o dólares.
+      id: two-currencies
+      title: Pesos y dólares
+    - body:
+          - Outlayr no se conecta a bancos mexicanos, así que no se trae nada de tu cuenta. Tu registro se guarda en tu celular, y sin una cuenta ni Pro tus registros, montos y notas nunca salen de él.
+      id: privacy
+      title: Sin banco conectado y sin cuenta
+summary:
+    currencies: Pesos y dólares
+    installments: Meses con tarjeta, Kueski Pay, Aplazo, Coppel
+    rates: El del día o el tuyo

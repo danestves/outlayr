@@ -1,0 +1,59 @@
+title: Outlayr as a Copilot alternative
+lead: "{{outlayrLead}} {{rivals.copilot}}"
+meta:
+    description: Copilot is a paid money app for Apple and the web that syncs linked accounts. Outlayr is an open source alternative, free to start.
+    title: "Copilot Money Alternative: Outlayr vs Copilot"
+bestFor:
+    outlayr: Starting free outside the US, logging by sentence, voice, or receipt
+    rival: Linked accounts in the US, on a Mac, an iPad, or the web
+faq:
+    - answer: It is if you want to start free, live outside the United States, or would rather say or scan a purchase than fill in a form. Copilot fits better if you want linked accounts to sync on their own, or use it on a Mac or an iPad.
+      question: Is Outlayr a good Copilot alternative?
+    - answer: Yes, 165 of them, converted to your main currency at the rate from the day of each purchase. Copilot supports US dollars only.
+      question: Does Outlayr support currencies other than US dollars?
+    - answer: "{{costFaq.answer}}"
+      question: How much does Outlayr cost?
+fit:
+    outlayr:
+        - Want to start free
+        - "{{outsideUs}}"
+        - "{{sayOrScan}}"
+    rival:
+        - "{{syncAccounts}}"
+        - Use a Mac or an iPad as much as your phone
+moving:
+    - label: Export
+      source: https://help.copilot.money/en/articles/5944414-exporting-your-transaction-data
+      text: On iPhone, open Settings, scroll to Account, tap Export your transactions, and save the CSV to Files. On a Mac, an iPad, or the web, export from the Transactions tab, all of them or a filtered set.
+    - label: The file
+      source: https://help.copilot.money/en/articles/5944414-exporting-your-transaction-data
+      text: A CSV with the date, name, amount, category and parent category, transaction type, account, notes, and whether each transaction was excluded.
+    - label: Into Outlayr
+      text: Import it in Settings, under Import data, as a CSV file. The date, the name, the category, and the amount come across. Delete the excluded rows first, since Outlayr imports every row, and check the columns Outlayr picked before you import.
+    - label: Doesn't come across
+      text: Parent categories, accounts, pending status, and links to recurring charges.
+related:
+    - /guides/ynab-alternatives
+    - /compare/monarch
+    - /compare/everydollar
+rival: Copilot
+rows:
+    - label: Price
+      outlayr: "{{fintonicRows.1.outlayr}}"
+      rival: $95 a year, after a 1-month free trial. No free plan
+    - label: Adding entries
+      outlayr: "{{fintonicRows.2.outlayr}}"
+      rival: Synced from linked accounts
+    - label: Currencies
+      outlayr: "{{outlayr.currencies}}"
+      rival: US dollars only
+    - label: Runs on
+      outlayr: "{{fintonicRows.5.outlayr}}"
+      rival: iPhone, iPad, Mac, web
+    - label: License
+      outlayr: Open source, GPL-3.0
+      rival: Closed source
+site: copilot.money
+source: https://www.copilot.money/faq
+summary: "{{rivals.copilot}}"
+verdict: Copilot if you live in the US, use a Mac or an iPad as much as your phone, and want linked accounts; Outlayr if you want to start free, live outside the US, or would rather say or scan a purchase.
