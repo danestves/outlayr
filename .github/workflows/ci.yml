@@ -23,6 +23,7 @@ jobs:
             typecheck: ${{ steps.detect.outputs.typecheck }}
             test: ${{ steps.detect.outputs.test }}
             native: ${{ steps.detect.outputs.native }}
+            web: ${{ steps.detect.outputs.web }}
         steps:
             - uses: actions/checkout@v7
               with:
@@ -42,7 +43,7 @@ jobs:
                   inert='^(apps|packages)/|^docs/|^\.(agents|claude)/|^[^/]+\.md$|^LICENSE$'
                   if [ "$EVENT_NAME" != pull_request ] || git diff --name-only --no-renames HEAD^1 HEAD | grep -qvE "$inert"; then
                     echo "Runs everything"
-                    { echo "typecheck=-r"; echo "test=-r"; echo "native=true"; } >> "$GITHUB_OUTPUT"
+                    { echo "typecheck=-r"; echo "test=-r"; echo "native=true"; echo "web=true"; } >> "$GITHUB_OUTPUT"
                     exit 0
                   fi
                   dirs=$(vp pm list -r --filter '...[HEAD^1]' --filter '!outlayr' --depth 0 --json | jq -r '.[].path')
@@ -53,7 +54,9 @@ jobs:
                   }
                   native=false
                   grep -qx "$PWD/apps/native" <<<"$dirs" && native=true
-                  { echo "typecheck=$(filters check-types)"; echo "test=$(filters test)"; echo "native=$native"; } | tee -a "$GITHUB_OUTPUT"
+                  web=false
+                  grep -qx "$PWD/apps/app" <<<"$dirs" && web=true
+                  { echo "typecheck=$(filters check-types)"; echo "test=$(filters test)"; echo "native=$native"; echo "web=$web"; } | tee -a "$GITHUB_OUTPUT"
 
     lint:
         name: Lint
@@ -177,10 +180,49 @@ jobs:
               working-directory: apps/native
               run: node --import tsx scripts/licenses.ts --check
 
+    web:
+        name: Web build (budget, boot)
+        needs: changes
+        if: needs.changes.outputs.web == 'true'
+        runs-on: ubuntu-26.04
+        timeout-minutes: 15
+        env:
+            # The boot check needs a configured Convex client, not a backend; .invalid never resolves.
+            VITE_CONVEX_URL: http://convex.invalid
+            VITE_CONVEX_SITE_URL: http://convex.invalid
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: ./.github/actions/setup-native
+              with:
+                  hugeicons-token: ${{ secrets.HUGEICONS_PRO_TOKEN }}
+                  minimum-release-age: ${{ vars.PNPM_MINIMUM_RELEASE_AGE }}
+
+            - name: Build
+              working-directory: apps/app
+              run: vp build
+
+            - name: Bundle budget
+              working-directory: apps/app
+              run: vp run bundle-budget
+
+            - uses: browser-actions/setup-chrome@v2
+              id: chrome
+
+            # Ubuntu's AppArmor default blocks the unprivileged user namespaces Chrome's sandbox needs.
+            - name: Allow the Chrome sandbox
+              run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+            - name: Boot check
+              working-directory: apps/app
+              env:
+                  CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+              run: vp run boot-check
+
     check:
         name: Check
         if: always()
-        needs: [changes, lint, types, tests, bundle]
+        needs: [changes, lint, types, tests, bundle, web]
         runs-on: ubuntu-26.04
         timeout-minutes: 5
         steps:
@@ -190,5 +232,5 @@ jobs:
               run: |
                   jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<<"$RESULTS"
                   jq -e '.changes.outputs as $o
-                    | {types: (($o.typecheck // "") == ""), tests: (($o.test // "") == ""), bundle: ($o.native != "true")} as $skippable
+                    | {types: (($o.typecheck // "") == ""), tests: (($o.test // "") == ""), bundle: ($o.native != "true"), web: ($o.web != "true")} as $skippable
                     | all(to_entries[]; .value.result == "success" or (.value.result == "skipped" and $skippable[.key]))' <<<"$RESULTS" > /dev/null
