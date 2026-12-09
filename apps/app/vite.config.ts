@@ -1,8 +1,9 @@
+import babel from "@rolldown/plugin-babel";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import { redact } from "@tanstack/redact/vite";
 import { varlockVitePlugin } from "@varlock/vite-integration";
-import viteReact from "@vitejs/plugin-react";
+import viteReact, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
 import { intlayer } from "vite-intlayer";
 import { defineConfig } from "vite-plus";
@@ -76,6 +77,9 @@ export default defineConfig({
             ),
         }),
         viteReact(),
+        // Babel, not the `compiler` option's Rust port, so this is the compiler apps/native runs. Client only:
+        // a server render runs each component once, so a memo cache there is pure cost.
+        babel({ presets: [reactCompilerPreset()] }),
         redact(),
     ],
     resolve: {
