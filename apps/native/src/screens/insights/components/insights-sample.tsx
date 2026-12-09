@@ -122,10 +122,8 @@ export function InsightsSample({ onAddTransaction, title }: InsightsSampleProps)
         <>
             {/* A ScrollView that does not scroll: it exists for the large-title inset. */}
             <ScrollView
-                accessibilityElementsHidden
                 className="bg-background"
                 contentInsetAdjustmentBehavior="automatic"
-                importantForAccessibility="no-hide-descendants"
                 pointerEvents="none"
                 scrollEnabled={false}
             >
@@ -138,6 +136,12 @@ export function InsightsSample({ onAddTransaction, title }: InsightsSampleProps)
                             {title}
                         </Text>
                     )}
+                </View>
+                <View
+                    accessibilityElementsHidden
+                    importantForAccessibility="no-hide-descendants"
+                    style={{ paddingHorizontal: gutter }}
+                >
                     <View className="bg-surface-secondary self-start rounded-full px-2 py-1">
                         <MonoLabel>{t("insights.sample.badge")}</MonoLabel>
                     </View>

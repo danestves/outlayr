@@ -1,4 +1,4 @@
-import { isMatchableKey, merchantKey } from "@outlayr/money/merchant-key";
+import { merchantKey } from "@outlayr/money/merchant-key";
 
 import type { Database } from "@/db/client";
 import { transactions } from "@/db/schema";
@@ -37,7 +37,7 @@ export function useMerchantHistory(
     { excludeId: id, income, isPending, merchant, nowMs }: MerchantHistoryCriteria
 ): TransactionWithCategory[] {
     const key = merchantKey(merchant);
-    const matchable = id !== null && isMatchableKey(key);
+    const matchable = id !== null && key !== "";
     const rows = useLiveQuery(
         transactions,
         () => (id === null || !matchable ? NO_READ : merchantDetailQuery(db, { excludeId: id, income, nowMs })),

@@ -4,6 +4,7 @@ import type { RateTable } from "@outlayr/money/valuation";
 import { use } from "react";
 import type { ReactNode } from "react";
 import { Pressable, ScrollView, useWindowDimensions, View } from "react-native";
+import Animated, { FadeIn, FadeOut, LayoutAnimationConfig, LinearTransition } from "react-native-reanimated";
 
 import type { ActionMenuItem } from "@/components/action-menu";
 import { AmountsHiddenContext } from "@/components/amount-text";
@@ -21,7 +22,7 @@ import type { TransactionWithCategory } from "@/data/transactions";
 import { formatSignedAmount } from "@/domain/account-display";
 import { amountHeroFontSize } from "@/domain/amount-hero-size";
 import { formatChargeDate, formatDueDay, formatTime } from "@/domain/dates";
-import { valueRows } from "@/domain/day-sections";
+import { foldFees, valueRows } from "@/domain/day-sections";
 import { amountParts, formatAmount, maskedAmount } from "@/domain/money";
 import { FALLBACK_IDENTITY_COLOR } from "@/domain/transaction-identity";
 import { useLanguage, useTranslation } from "@/i18n/context";
@@ -219,18 +220,26 @@ function EntryHistory({ currency, hidden, language, onPressRow, rates, rows, sho
               .join(" / ");
     return (
         <View className="pt-8">
-            <View className="flex-row items-baseline justify-between gap-2 pb-2">
-                <Text className="text-muted text-caption shrink" numberOfLines={1}>
-                    {title}
-                </Text>
-                <Text className="text-muted text-caption tabular-nums" numberOfLines={1}>
-                    {sum}
-                </Text>
-            </View>
-            <View className="bg-border h-px" />
+            {/* `skipEntering` drops the nativeID that stops flattening, and a flattened view can't fade out. */}
+            <Animated.View collapsable={false} entering={FadeIn.duration(160)} exiting={FadeOut.duration(160)}>
+                <View className="flex-row items-baseline justify-between gap-2 pb-2">
+                    <Text className="text-muted text-caption shrink" numberOfLines={1}>
+                        {title}
+                    </Text>
+                    <Text className="text-muted text-caption tabular-nums" numberOfLines={1}>
+                        {sum}
+                    </Text>
+                </View>
+                <View className="bg-border h-px" />
+            </Animated.View>
             <CompactRowsContext value>
-                {valued.map((entry, index) => (
-                    <View key={entry.id}>
+                {foldFees(valued).map((entry, index) => (
+                    <Animated.View
+                        entering={FadeIn.duration(160)}
+                        exiting={FadeOut.duration(160)}
+                        key={entry.id}
+                        layout={LinearTransition}
+                    >
                         {index > 0 ? <View className="bg-border ml-11 h-px" /> : null}
                         <TransactionRow
                             currency={currency}
@@ -239,7 +248,7 @@ function EntryHistory({ currency, hidden, language, onPressRow, rates, rows, sho
                             rates={rates}
                             transaction={entry}
                         />
-                    </View>
+                    </Animated.View>
                 ))}
             </CompactRowsContext>
         </View>
@@ -321,7 +330,8 @@ export function EntryDetail({
         : formatAmount(Math.abs(shown.total), shown.currency, showCents, language);
     const named = row.note.trim();
     const title = named === "" ? (row.categoryName ?? named) : named;
-    const spoken = !future && (isTransfer || title !== "");
+    // An entry saved without a merchant takes its category's name, and nobody spends "at Groceries".
+    const spoken = !future && (isTransfer || (title !== "" && title !== row.categoryName));
     const heading = spoken
         ? entrySentence({
               accountName: facts.accountName,
@@ -394,18 +404,22 @@ export function EntryDetail({
                     t={t}
                 />
 
-                {history.length > 0 ? (
-                    <EntryHistory
-                        currency={currency}
-                        hidden={hidden}
-                        language={language}
-                        onPressRow={onPressRow}
-                        rates={rates}
-                        rows={history}
-                        showCents={showCents}
-                        title={title}
-                    />
-                ) : null}
+                <LayoutAnimationConfig skipEntering skipExiting>
+                    <View>
+                        {history.length > 0 ? (
+                            <EntryHistory
+                                currency={currency}
+                                hidden={hidden}
+                                language={language}
+                                onPressRow={onPressRow}
+                                rates={rates}
+                                rows={history}
+                                showCents={showCents}
+                                title={title}
+                            />
+                        ) : null}
+                    </View>
+                </LayoutAnimationConfig>
             </View>
         </ScrollView>
     );

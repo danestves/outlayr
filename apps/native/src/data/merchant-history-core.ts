@@ -1,5 +1,5 @@
 import { merchantKey } from "@outlayr/money/merchant-key";
-import { and, desc, eq, isNotNull, isNull, lte, ne, or } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, isNull, lte, ne, or } from "drizzle-orm";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
@@ -106,9 +106,10 @@ export interface MerchantDetailCriteria {
 }
 
 // `merchantKey` folds diacritics, which SQLite cannot, so the window is read whole and matched in JS.
+// Card fees come on top of the window, or an entry at its edge would list without its own.
 export function merchantDetailQuery(db: Database, criteria: MerchantDetailCriteria) {
-    return db
-        .select(LOG_COLUMNS)
+    const window = db
+        .select({ id: transactions.id })
         .from(transactions)
         .where(
             and(
@@ -123,9 +124,20 @@ export function merchantDetailQuery(db: Database, criteria: MerchantDetailCriter
         )
         .orderBy(desc(transactions.day), desc(transactions.date))
         .limit(MERCHANT_DETAIL_WINDOW);
+    return db
+        .select(LOG_COLUMNS)
+        .from(transactions)
+        .where(
+            and(
+                isNull(transactions.deletedAt),
+                or(inArray(transactions.id, window), inArray(transactions.feeForId, window))
+            )
+        )
+        .orderBy(desc(transactions.day), desc(transactions.date));
 }
 
-export function merchantDetailRows<Row extends { id: string; note: string }>(
+/** The matches, then their card fees, for `foldFees`. */
+export function merchantDetailRows<Row extends { feeForId: string | null; id: string; note: string }>(
     rows: readonly Row[],
     key: string,
     excludeId: string,
@@ -133,7 +145,7 @@ export function merchantDetailRows<Row extends { id: string; note: string }>(
 ): Row[] {
     const matches: Row[] = [];
     for (const row of rows) {
-        if (row.id === excludeId || merchantKey(row.note) !== key) {
+        if (row.feeForId !== null || row.id === excludeId || merchantKey(row.note) !== key) {
             continue;
         }
         matches.push(row);
@@ -141,7 +153,8 @@ export function merchantDetailRows<Row extends { id: string; note: string }>(
             break;
         }
     }
-    return matches;
+    const ids = new Set(matches.map((row) => row.id));
+    return [...matches, ...rows.filter((row) => row.feeForId !== null && ids.has(row.feeForId))];
 }
 
 // Folded on `merchantKey` for the same reason as the category lookup; the spelling kept is the most recent.
