@@ -7,14 +7,14 @@ import { APP_ICONS, appIconTransition } from "./app-icons";
 import type { AppIconState } from "./app-icons";
 
 const nativeRoot = join(import.meta.dirname, "../..");
-const ALTERNATE_ICON_NAMES = APP_ICONS.map((icon) => icon.name).filter((name) => name !== null);
+const APP_ICON_NAMES = APP_ICONS.flatMap((icon) => (icon.name === null ? [] : [icon.name]));
 
-function declaredInAppConfig(): string[] {
+function declaredInAppConfig(name: "ALTERNATE_ICONS" | "ALTERNATE_IMAGE_ICONS"): string[] {
     const source = readFileSync(join(nativeRoot, "app.config.ts"), "utf-8");
-    const block = /const ALTERNATE_ICONS = \[([\s\S]*?)\];/.exec(source);
+    const block = new RegExp(`const ${name} = \\[([\\s\\S]*?)\\];`).exec(source);
     const body = block?.[1];
     if (body === undefined) {
-        throw new Error("app.config.ts no longer declares ALTERNATE_ICONS");
+        throw new Error(`app.config.ts no longer declares ${name}`);
     }
     return [...body.matchAll(/"([^"]+)"/g)].flatMap((match) => (match[1] === undefined ? [] : [match[1]]));
 }
@@ -33,12 +33,21 @@ function primaryIconsInAppConfig(): string[] {
 
 describe("app icon catalogue", () => {
     it("offers the same alternates the build registers", () => {
-        expect(declaredInAppConfig()).toStrictEqual([...ALTERNATE_ICON_NAMES]);
+        expect([
+            ...declaredInAppConfig("ALTERNATE_ICONS"),
+            ...declaredInAppConfig("ALTERNATE_IMAGE_ICONS"),
+        ]).toStrictEqual(APP_ICON_NAMES);
     });
 
-    it("ships a bundle for every alternate it offers", () => {
-        for (const name of ALTERNATE_ICON_NAMES) {
+    it("ships a bundle for every alternate icon bundle it offers", () => {
+        for (const name of declaredInAppConfig("ALTERNATE_ICONS")) {
             expect(existsSync(join(nativeRoot, "assets", `${name}.icon`, "icon.json"))).toBeTruthy();
+        }
+    });
+
+    it("ships a PNG for every alternate image it offers", () => {
+        for (const name of declaredInAppConfig("ALTERNATE_IMAGE_ICONS")) {
+            expect(existsSync(join(nativeRoot, "assets", "app-icons", `${name}.png`))).toBeTruthy();
         }
     });
 

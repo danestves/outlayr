@@ -60,6 +60,10 @@ keep the effect. Icon Composer 2.0 ignores them on input: a probe bundle carryin
 identically to the stripped one, not to the original. There is no way to keep refractivity in a
 file Xcode 26 can parse.
 
+## Raster alternates
+
+The illustrated alternates in `apps/native/assets/app-icons/` ship as single-size `.appiconset`s rather than `.icon` bundles: Icon Composer's glass and specular passes wash out rendered art. `with-alternate-icons.ts` copies each PNG into `Images.xcassets` as `icon.png` with a `1024x1024` universal entry. They need no resource entry, because the catalog is already a build file.
+
 ## How to put it back
 
 Store builds now run on GitHub's `xcode-27` runner, whose default is Xcode 27.0. So this can be

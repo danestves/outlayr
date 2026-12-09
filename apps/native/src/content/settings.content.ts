@@ -124,6 +124,27 @@ const settings = {
             pt: "Tela de início",
             "pt-PT": "Ecrã principal",
         }),
+        "settings.appIcon.sectionMark": t({
+            en: "The mark",
+            de: "Das Zeichen",
+            es: "La marca",
+            fr: "La marque",
+            pt: "A marca",
+        }),
+        "settings.appIcon.sectionObjects": t({
+            en: "Objects",
+            de: "Objekte",
+            es: "Objetos",
+            fr: "Objets",
+            pt: "Objetos",
+        }),
+        "settings.appIcon.sectionOri": t({
+            en: "Ori",
+            de: "Ori",
+            es: "Ori",
+            fr: "Ori",
+            pt: "Ori",
+        }),
         "settings.appIcon.unsupported": t({
             en: "This device does not allow the app icon to be changed.",
             de: "Dieses Gerät erlaubt es nicht, das App-Symbol zu ändern.",
