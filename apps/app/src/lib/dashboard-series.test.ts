@@ -842,6 +842,8 @@ describe("a ledger rebuilt after one table changes", () => {
                 currencyCode: "USD",
                 dateKey: "2026-06-01",
                 income: true,
+                unconvertedAmount: 0,
+                unconvertedCount: 0,
             },
         ],
         cutoff: at("2026-07-01T04:00:00Z"),
