@@ -2435,13 +2435,13 @@
         "id": "duo-out-outlayr",
         "layout": "hero",
         "label": {
-          "en": "OUTLAYR",
-          "es": "OUTLAYR",
-          "es-ES": "OUTLAYR",
-          "fr": "OUTLAYR",
-          "pt-BR": "OUTLAYR",
-          "pt-PT": "OUTLAYR",
-          "de": "OUTLAYR"
+          "en": "",
+          "es": "",
+          "es-ES": "",
+          "fr": "",
+          "pt-BR": "",
+          "pt-PT": "",
+          "de": ""
         },
         "headline": {
           "en": "Expense tracker.\nOne calm place.",
@@ -2455,71 +2455,270 @@
         "screenshot": "/screenshots/apple/duo-outer/{locale}/01.png",
         "backgroundColor": "#F7F2E9",
         "headlineAccentColor": "#C2371B",
+        "glow": {
+          "color": "#FFC9B3",
+          "x": 0.5,
+          "y": 0.52,
+          "size": 1.2
+        },
+        "transforms": {
+          "caption": {
+            "x": 93,
+            "y": 90,
+            "width": 1240,
+            "height": 480
+          },
+          "device": {
+            "x": 300,
+            "y": 640,
+            "width": 1020,
+            "height": 1426.5,
+            "rotation": -5
+          }
+        },
+        "imageElements": [
+          {
+            "id": "ori-0",
+            "src": "/mascot/ori-happy.png",
+            "transform": {
+              "x": -60,
+              "y": 1412.7,
+              "width": 640,
+              "height": 581.3
+            },
+            "fit": "contain"
+          },
+          {
+            "id": "flag-us",
+            "src": "/flags/us.png",
+            "transform": {
+              "x": 180,
+              "y": 580,
+              "width": 234,
+              "height": 234,
+              "rotation": -10
+            },
+            "fit": "contain"
+          },
+          {
+            "id": "flag-eu",
+            "src": "/flags/eu.png",
+            "transform": {
+              "x": 1180,
+              "y": 1290,
+              "width": 210.6,
+              "height": 210.6
+            },
+            "fit": "contain"
+          },
+          {
+            "id": "flag-gb",
+            "src": "/flags/gb.png",
+            "transform": {
+              "x": 850,
+              "y": 505,
+              "width": 210.6,
+              "height": 210.6,
+              "rotation": 8
+            },
+            "fit": "contain"
+          }
+        ],
         "typography": {
-          "headlineScale": 0.93
+          "headlineScale": 0.88
         }
       },
       {
         "id": "duo-out-log",
         "layout": "hero",
         "label": {
-          "en": "LOGGING",
-          "es": "REGISTRO",
-          "es-ES": "REGISTRO",
-          "fr": "SAISIE",
-          "pt-BR": "REGISTRO",
-          "pt-PT": "REGISTO",
-          "de": "ERFASSUNG"
+          "en": "",
+          "es": "",
+          "es-ES": "",
+          "fr": "",
+          "pt-BR": "",
+          "pt-PT": "",
+          "de": ""
         },
         "headline": {
-          "en": "One line.\nLogged.",
-          "es": "Una línea.\nAnotado.",
-          "es-ES": "Una línea.\nApuntado.",
-          "fr": "Une ligne.\nC'est noté.",
-          "pt-BR": "Uma linha.\nAnotado.",
-          "pt-PT": "Uma linha.\nRegistado.",
-          "de": "Eine Zeile.\nErfasst."
+          "en": "Talk to it.\nIt listens.",
+          "es": "Háblale.\nTe escucha.",
+          "es-ES": "Háblale.\nTe escucha.",
+          "fr": "Parlez-lui.\nIl vous écoute.",
+          "pt-BR": "Fale com ele.\nEle escuta.",
+          "pt-PT": "Fale com ele.\nEle ouve.",
+          "de": "Sag es einfach.\nEs hört zu."
         },
         "screenshot": "/screenshots/apple/duo-outer/{locale}/02.png",
         "backgroundColor": "#F7F2E9",
-        "headlineAccentColor": "#C2371B"
+        "headlineAccentColor": "#C2371B",
+        "glow": {
+          "color": "#BFE6CC",
+          "x": 0.5,
+          "y": 0.52,
+          "size": 1.2
+        },
+        "transforms": {
+          "caption": {
+            "x": 93,
+            "y": 90,
+            "width": 1240,
+            "height": 480
+          },
+          "device": {
+            "x": 300,
+            "y": 640,
+            "width": 1020,
+            "height": 1426.5,
+            "rotation": -5
+          }
+        },
+        "imageElements": [
+          {
+            "id": "ori-0",
+            "src": "/mascot/ori-mic.png",
+            "transform": {
+              "x": -70,
+              "y": 1378.1,
+              "width": 820,
+              "height": 655.9
+            },
+            "fit": "contain"
+          }
+        ],
+        "cardElements": [
+          {
+            "id": "card-voice",
+            "variant": "bubble",
+            "transform": {
+              "x": 70,
+              "y": 1180,
+              "width": 580,
+              "height": 214,
+              "rotation": -3
+            },
+            "body": {
+              "en": "“Costco,\n12.50”",
+              "es": "“Costco,\n45”",
+              "es-ES": "“Carrefour,\n458”",
+              "fr": "« Carrefour,\n42,50 »",
+              "pt-BR": "“Carrefour,\n42,50”",
+              "pt-PT": "“Lidl,\n42,50”",
+              "de": "„Lidl,\n42,50“"
+            }
+          }
+        ]
       },
       {
         "id": "duo-out-insights",
         "layout": "hero",
         "label": {
-          "en": "INSIGHTS",
-          "es": "ESTADÍSTICAS",
-          "es-ES": "ESTADÍSTICAS",
-          "fr": "STATISTIQUES",
-          "pt-BR": "ESTATÍSTICAS",
-          "pt-PT": "ESTATÍSTICAS",
-          "de": "AUSWERTUNGEN"
+          "en": "",
+          "es": "",
+          "es-ES": "",
+          "fr": "",
+          "pt-BR": "",
+          "pt-PT": "",
+          "de": ""
         },
         "headline": {
-          "en": "See the month\nbefore it ends.",
-          "es": "Mira el mes\nantes del final.",
-          "es-ES": "Mira el mes\nantes del final.",
-          "fr": "Voyez le mois\navant la fin.",
-          "pt-BR": "Veja o mês\nantes do fim.",
-          "pt-PT": "Veja o mês\nantes de acabar.",
-          "de": "Sieh den Monat,\nbevor er endet."
+          "en": "See the week\nbefore it ends.",
+          "es": "Mira la semana\nantes del final.",
+          "es-ES": "Mira la semana\nantes del final.",
+          "fr": "Voyez la semaine\navant la fin.",
+          "pt-BR": "Veja a semana\nantes do fim.",
+          "pt-PT": "Veja a semana\nantes de acabar.",
+          "de": "Sieh die Woche,\nbevor sie endet."
         },
         "screenshot": "/screenshots/apple/duo-outer/{locale}/03.png",
         "backgroundColor": "#F7F2E9",
-        "headlineAccentColor": "#C2371B"
+        "headlineAccentColor": "#C2371B",
+        "glow": {
+          "color": "#D8CCF5",
+          "x": 0.5,
+          "y": 0.52,
+          "size": 1.2
+        },
+        "transforms": {
+          "caption": {
+            "x": 93,
+            "y": 90,
+            "width": 1240,
+            "height": 480
+          },
+          "device": {
+            "x": 300,
+            "y": 640,
+            "width": 1020,
+            "height": 1426.5,
+            "rotation": -5
+          }
+        },
+        "imageElements": [
+          {
+            "id": "ori-0",
+            "src": "/mascot/ori-idea.png",
+            "transform": {
+              "x": -70,
+              "y": 1374.6,
+              "width": 470,
+              "height": 619.4
+            },
+            "fit": "contain"
+          }
+        ],
+        "cardElements": [
+          {
+            "id": "card-insights",
+            "variant": "stat",
+            "transform": {
+              "x": 370,
+              "y": 1610,
+              "width": 780,
+              "height": 250,
+              "rotation": 4
+            },
+            "label": {
+              "en": "ON PACE",
+              "es": "VAS BIEN",
+              "es-ES": "VAS BIEN",
+              "fr": "DANS LES CLOUS",
+              "pt-BR": "NO RITMO",
+              "pt-PT": "NO RITMO",
+              "de": "IM PLAN"
+            },
+            "title": {
+              "en": "$623",
+              "es": "MX$12,294",
+              "es-ES": "€623",
+              "fr": "€611",
+              "pt-BR": "R$3.055",
+              "pt-PT": "€611",
+              "de": "€611"
+            },
+            "body": {
+              "en": "this week",
+              "es": "esta semana",
+              "es-ES": "esta semana",
+              "fr": "cette semaine",
+              "pt-BR": "esta semana",
+              "pt-PT": "esta semana",
+              "de": "diese Woche"
+            }
+          }
+        ]
       },
       {
         "id": "duo-out-budgets",
         "layout": "hero",
         "label": {
-          "en": "BUDGETS",
-          "es": "PRESUPUESTOS",
-          "es-ES": "PRESUPUESTOS",
-          "fr": "BUDGETS",
-          "pt-BR": "ORÇAMENTOS",
-          "pt-PT": "ORÇAMENTOS",
-          "de": "BUDGETS"
+          "en": "",
+          "es": "",
+          "es-ES": "",
+          "fr": "",
+          "pt-BR": "",
+          "pt-PT": "",
+          "de": ""
         },
         "headline": {
           "en": "Every category.\nIts own pace.",
@@ -2532,7 +2731,81 @@
         },
         "screenshot": "/screenshots/apple/duo-outer/{locale}/04.png",
         "backgroundColor": "#F7F2E9",
-        "headlineAccentColor": "#C2371B"
+        "headlineAccentColor": "#C2371B",
+        "glow": {
+          "color": "#BFDBF5",
+          "x": 0.5,
+          "y": 0.52,
+          "size": 1.2
+        },
+        "transforms": {
+          "caption": {
+            "x": 93,
+            "y": 90,
+            "width": 1240,
+            "height": 480
+          },
+          "device": {
+            "x": 300,
+            "y": 640,
+            "width": 1020,
+            "height": 1426.5,
+            "rotation": -5
+          }
+        },
+        "imageElements": [
+          {
+            "id": "ori-0",
+            "src": "/mascot/ori-thinking.png",
+            "transform": {
+              "x": -130,
+              "y": 1461.2,
+              "width": 560,
+              "height": 532.8
+            },
+            "fit": "contain"
+          }
+        ],
+        "cardElements": [
+          {
+            "id": "card-pace",
+            "variant": "stat",
+            "transform": {
+              "x": 450,
+              "y": 1570,
+              "width": 700,
+              "height": 250,
+              "rotation": 4
+            },
+            "label": {
+              "en": "A DAY",
+              "es": "AL DÍA",
+              "es-ES": "AL DÍA",
+              "fr": "PAR JOUR",
+              "pt-BR": "POR DIA",
+              "pt-PT": "POR DIA",
+              "de": "PRO TAG"
+            },
+            "title": {
+              "en": "$59",
+              "es": "MX$1,031",
+              "es-ES": "€62",
+              "fr": "€62",
+              "pt-BR": "R$308",
+              "pt-PT": "€62",
+              "de": "€62"
+            },
+            "body": {
+              "en": "to stay on pace",
+              "es": "para ir a buen ritmo",
+              "es-ES": "para ir a buen ritmo",
+              "fr": "pour garder le rythme",
+              "pt-BR": "para manter o ritmo",
+              "pt-PT": "para manter o ritmo",
+              "de": "um im Plan zu bleiben"
+            }
+          }
+        ]
       }
     ],
     "duo-outer-landscape": [
@@ -2624,13 +2897,13 @@
         "id": "duo-in-outlayr",
         "layout": "hero",
         "label": {
-          "en": "OUTLAYR",
-          "es": "OUTLAYR",
-          "es-ES": "OUTLAYR",
-          "fr": "OUTLAYR",
-          "pt-BR": "OUTLAYR",
-          "pt-PT": "OUTLAYR",
-          "de": "OUTLAYR"
+          "en": "",
+          "es": "",
+          "es-ES": "",
+          "fr": "",
+          "pt-BR": "",
+          "pt-PT": "",
+          "de": ""
         },
         "headline": {
           "en": "Expense tracker.\nOne calm place.",
@@ -2645,124 +2918,365 @@
         "backgroundColor": "#F7F2E9",
         "headlineAccentColor": "#C2371B",
         "transforms": {
+          "caption": {
+            "x": 170,
+            "y": 126,
+            "width": 2000,
+            "height": 505
+          },
           "device": {
-            "x": 371,
-            "y": 830,
-            "width": 2111,
-            "height": 1534
+            "x": 850,
+            "y": 700,
+            "width": 1960,
+            "height": 1403,
+            "rotation": -5
           }
-        }
+        },
+        "glow": {
+          "color": "#FFC9B3",
+          "x": 0.545,
+          "y": 0.56,
+          "size": 0.72
+        },
+        "imageElements": [
+          {
+            "id": "ori-0",
+            "src": "/mascot/ori-happy.png",
+            "transform": {
+              "x": 40,
+              "y": 1165.9,
+              "width": 860,
+              "height": 781.1
+            },
+            "fit": "contain"
+          },
+          {
+            "id": "flag-eu",
+            "src": "/flags/eu.png",
+            "transform": {
+              "x": 1560,
+              "y": 530,
+              "width": 280.8,
+              "height": 280.8
+            },
+            "fit": "contain"
+          },
+          {
+            "id": "flag-us",
+            "src": "/flags/us.png",
+            "transform": {
+              "x": 2190,
+              "y": 430,
+              "width": 327.6,
+              "height": 327.6,
+              "rotation": 10
+            },
+            "fit": "contain"
+          },
+          {
+            "id": "flag-gb",
+            "src": "/flags/gb.png",
+            "transform": {
+              "x": 760,
+              "y": 1690,
+              "width": 280.8,
+              "height": 280.8,
+              "rotation": -8
+            },
+            "fit": "contain"
+          }
+        ]
       },
       {
         "id": "duo-in-budgets",
         "layout": "hero",
         "label": {
-          "en": "BUDGETS",
-          "es": "PRESUPUESTOS",
-          "es-ES": "PRESUPUESTOS",
-          "fr": "BUDGETS",
-          "pt-BR": "ORÇAMENTOS",
-          "pt-PT": "ORÇAMENTOS",
-          "de": "BUDGETS"
+          "en": "",
+          "es": "",
+          "es-ES": "",
+          "fr": "",
+          "pt-BR": "",
+          "pt-PT": "",
+          "de": ""
         },
         "headline": {
-          "en": "Pick a budget.\nSee its month.",
-          "es": "Elige un presupuesto.\nMira su mes.",
-          "es-ES": "Elige un presupuesto.\nMira su mes.",
-          "fr": "Choisissez un budget.\nVoyez son mois.",
-          "pt-BR": "Escolha um orçamento.\nVeja o mês inteiro.",
-          "pt-PT": "Escolha um orçamento.\nVeja o seu mês.",
-          "de": "Wähl ein Budget.\nSieh seinen Monat."
+          "en": "Every category.\nIts own pace.",
+          "es": "Cada categoría.\nA su ritmo.",
+          "es-ES": "Cada categoría.\nA su ritmo.",
+          "fr": "Chaque catégorie.\nSon rythme.",
+          "pt-BR": "Cada categoria.\nNo seu ritmo.",
+          "pt-PT": "Cada categoria.\nAo seu ritmo.",
+          "de": "Jede Kategorie.\nIhr eigenes Tempo."
         },
         "screenshot": "/screenshots/apple/duo-inner-landscape/{locale}/02.png",
         "backgroundColor": "#F7F2E9",
         "headlineAccentColor": "#C2371B",
         "transforms": {
+          "caption": {
+            "x": 170,
+            "y": 126,
+            "width": 2000,
+            "height": 505
+          },
           "device": {
-            "x": 371,
-            "y": 830,
-            "width": 2111,
-            "height": 1534
+            "x": 850,
+            "y": 700,
+            "width": 1960,
+            "height": 1403,
+            "rotation": -5
           }
-        }
+        },
+        "glow": {
+          "color": "#BFE6CC",
+          "x": 0.545,
+          "y": 0.56,
+          "size": 0.72
+        },
+        "imageElements": [
+          {
+            "id": "ori-0",
+            "src": "/mascot/ori-thinking.png",
+            "transform": {
+              "x": 40,
+              "y": 1128.8,
+              "width": 860,
+              "height": 818.2
+            },
+            "fit": "contain"
+          }
+        ],
+        "cardElements": [
+          {
+            "id": "card-pace",
+            "variant": "stat",
+            "transform": {
+              "x": 1640,
+              "y": 1480,
+              "width": 800,
+              "height": 365,
+              "rotation": 4
+            },
+            "label": {
+              "en": "A DAY",
+              "es": "AL DÍA",
+              "es-ES": "AL DÍA",
+              "fr": "PAR JOUR",
+              "pt-BR": "POR DIA",
+              "pt-PT": "POR DIA",
+              "de": "PRO TAG"
+            },
+            "title": {
+              "en": "$6.06",
+              "es": "MX$109",
+              "es-ES": "€6,06",
+              "fr": "€6,30",
+              "pt-BR": "R$31",
+              "pt-PT": "€6,30",
+              "de": "€6,30"
+            },
+            "body": {
+              "en": "to stay on pace",
+              "es": "para ir a buen ritmo",
+              "es-ES": "para ir a buen ritmo",
+              "fr": "pour garder le rythme",
+              "pt-BR": "para manter o ritmo",
+              "pt-PT": "para manter o ritmo",
+              "de": "um im Plan zu bleiben"
+            }
+          }
+        ]
       },
       {
         "id": "duo-in-insights",
         "layout": "hero",
         "label": {
-          "en": "INSIGHTS",
-          "es": "ESTADÍSTICAS",
-          "es-ES": "ESTADÍSTICAS",
-          "fr": "STATISTIQUES",
-          "pt-BR": "ESTATÍSTICAS",
-          "pt-PT": "ESTATÍSTICAS",
-          "de": "AUSWERTUNGEN"
+          "en": "",
+          "es": "",
+          "es-ES": "",
+          "fr": "",
+          "pt-BR": "",
+          "pt-PT": "",
+          "de": ""
         },
         "headline": {
-          "en": "See the month\nbefore it ends.",
-          "es": "Mira el mes\nantes del final.",
-          "es-ES": "Mira el mes\nantes del final.",
-          "fr": "Voyez le mois\navant la fin.",
-          "pt-BR": "Veja o mês\nantes do fim.",
-          "pt-PT": "Veja o mês\nantes de acabar.",
-          "de": "Sieh den Monat,\nbevor er endet."
+          "en": "See the week\nbefore it ends.",
+          "es": "Mira la semana\nantes del final.",
+          "es-ES": "Mira la semana\nantes del final.",
+          "fr": "Voyez la semaine\navant la fin.",
+          "pt-BR": "Veja a semana\nantes do fim.",
+          "pt-PT": "Veja a semana\nantes de acabar.",
+          "de": "Sieh die Woche,\nbevor sie endet."
         },
         "screenshot": "/screenshots/apple/duo-inner-landscape/{locale}/03.png",
         "backgroundColor": "#F7F2E9",
         "headlineAccentColor": "#C2371B",
         "transforms": {
+          "caption": {
+            "x": 170,
+            "y": 126,
+            "width": 2000,
+            "height": 505
+          },
           "device": {
-            "x": 371,
-            "y": 830,
-            "width": 2111,
-            "height": 1534
+            "x": 850,
+            "y": 700,
+            "width": 1960,
+            "height": 1403,
+            "rotation": -5
           }
-        }
+        },
+        "glow": {
+          "color": "#D8CCF5",
+          "x": 0.545,
+          "y": 0.56,
+          "size": 0.72
+        },
+        "imageElements": [
+          {
+            "id": "ori-0",
+            "src": "/mascot/ori-idea.png",
+            "transform": {
+              "x": 100,
+              "y": 1037.7,
+              "width": 690,
+              "height": 909.3
+            },
+            "fit": "contain"
+          }
+        ],
+        "cardElements": [
+          {
+            "id": "card-insights",
+            "variant": "stat",
+            "transform": {
+              "x": 1480,
+              "y": 1480,
+              "width": 960,
+              "height": 365,
+              "rotation": 4
+            },
+            "label": {
+              "en": "ON PACE",
+              "es": "VAS BIEN",
+              "es-ES": "VAS BIEN",
+              "fr": "DANS LES CLOUS",
+              "pt-BR": "NO RITMO",
+              "pt-PT": "NO RITMO",
+              "de": "IM PLAN"
+            },
+            "title": {
+              "en": "$623",
+              "es": "MX$10,994",
+              "es-ES": "€623",
+              "fr": "€611",
+              "pt-BR": "R$3.055",
+              "pt-PT": "€611",
+              "de": "€611"
+            },
+            "body": {
+              "en": "this week",
+              "es": "esta semana",
+              "es-ES": "esta semana",
+              "fr": "cette semaine",
+              "pt-BR": "esta semana",
+              "pt-PT": "esta semana",
+              "de": "diese Woche"
+            }
+          }
+        ]
       },
       {
         "id": "duo-in-log",
         "layout": "hero",
         "label": {
-          "en": "LOGGING",
-          "es": "REGISTRO",
-          "es-ES": "REGISTRO",
-          "fr": "SAISIE",
-          "pt-BR": "REGISTRO",
-          "pt-PT": "REGISTO",
-          "de": "ERFASSUNG"
+          "en": "",
+          "es": "",
+          "es-ES": "",
+          "fr": "",
+          "pt-BR": "",
+          "pt-PT": "",
+          "de": ""
         },
         "headline": {
-          "en": "One line.\nLogged.",
-          "es": "Una línea.\nAnotado.",
-          "es-ES": "Una línea.\nApuntado.",
-          "fr": "Une ligne.\nC'est noté.",
-          "pt-BR": "Uma linha.\nAnotado.",
-          "pt-PT": "Uma linha.\nRegistado.",
-          "de": "Eine Zeile.\nErfasst."
+          "en": "Talk to it.\nIt listens.",
+          "es": "Háblale.\nTe escucha.",
+          "es-ES": "Háblale.\nTe escucha.",
+          "fr": "Parlez-lui.\nIl vous écoute.",
+          "pt-BR": "Fale com ele.\nEle escuta.",
+          "pt-PT": "Fale com ele.\nEle ouve.",
+          "de": "Sag es einfach.\nEs hört zu."
         },
         "screenshot": "/screenshots/apple/duo-inner-landscape/{locale}/04.png",
         "backgroundColor": "#F7F2E9",
         "headlineAccentColor": "#C2371B",
         "transforms": {
+          "caption": {
+            "x": 170,
+            "y": 126,
+            "width": 2000,
+            "height": 505
+          },
           "device": {
-            "x": 371,
-            "y": 830,
-            "width": 2111,
-            "height": 1534
+            "x": 850,
+            "y": 700,
+            "width": 1960,
+            "height": 1403,
+            "rotation": -5
           }
-        }
+        },
+        "glow": {
+          "color": "#BFE6CC",
+          "x": 0.545,
+          "y": 0.56,
+          "size": 0.72
+        },
+        "imageElements": [
+          {
+            "id": "ori-0",
+            "src": "/mascot/ori-mic.png",
+            "transform": {
+              "x": -10,
+              "y": 1043.1,
+              "width": 1130,
+              "height": 903.9
+            },
+            "fit": "contain"
+          }
+        ],
+        "cardElements": [
+          {
+            "id": "card-voice",
+            "variant": "bubble",
+            "transform": {
+              "x": 360,
+              "y": 730,
+              "width": 740,
+              "height": 310,
+              "rotation": -3
+            },
+            "body": {
+              "en": "“Trader Joe’s,\n42.50”",
+              "es": "“Liverpool,\n450”",
+              "es-ES": "“Carrefour,\n42,50”",
+              "fr": "« Carrefour,\n42,50 »",
+              "pt-BR": "“Carrefour,\n42,50”",
+              "pt-PT": "“Lidl,\n42,50”",
+              "de": "„Lidl,\n42,50“"
+            }
+          }
+        ]
       },
       {
         "id": "duo-in-recap",
         "layout": "hero",
         "label": {
-          "en": "RECAP",
-          "es": "RESUMEN",
-          "es-ES": "RESUMEN",
-          "fr": "RÉCAP",
-          "pt-BR": "RESUMO",
-          "pt-PT": "RESUMO",
-          "de": "RÜCKBLICK"
+          "en": "",
+          "es": "",
+          "es-ES": "",
+          "fr": "",
+          "pt-BR": "",
+          "pt-PT": "",
+          "de": ""
         },
         "headline": {
           "en": "Last month,\nin one look.",
@@ -2777,46 +3291,178 @@
         "backgroundColor": "#F7F2E9",
         "headlineAccentColor": "#C2371B",
         "transforms": {
+          "caption": {
+            "x": 170,
+            "y": 126,
+            "width": 2000,
+            "height": 505
+          },
           "device": {
-            "x": 371,
-            "y": 830,
-            "width": 2111,
-            "height": 1534
+            "x": 850,
+            "y": 700,
+            "width": 1960,
+            "height": 1403,
+            "rotation": -5
           }
-        }
+        },
+        "glow": {
+          "color": "#FFC9B3",
+          "x": 0.545,
+          "y": 0.56,
+          "size": 0.72
+        },
+        "imageElements": [
+          {
+            "id": "ori-0",
+            "src": "/mascot/ori-celebrating.png",
+            "transform": {
+              "x": 40,
+              "y": 1122.5,
+              "width": 900,
+              "height": 824.5
+            },
+            "fit": "contain"
+          }
+        ],
+        "cardElements": [
+          {
+            "id": "card-recap",
+            "variant": "stat",
+            "transform": {
+              "x": 1600,
+              "y": 1480,
+              "width": 840,
+              "height": 365,
+              "rotation": 4
+            },
+            "label": {
+              "en": "NOVEMBER",
+              "es": "NOVIEMBRE",
+              "es-ES": "NOVIEMBRE",
+              "fr": "NOVEMBRE",
+              "pt-BR": "NOVEMBRO",
+              "pt-PT": "NOVEMBRO",
+              "de": "NOVEMBER"
+            },
+            "title": {
+              "en": "7 of 8",
+              "es": "7 de 8",
+              "es-ES": "7 de 8",
+              "fr": "7 sur 8",
+              "pt-BR": "7 de 8",
+              "pt-PT": "7 de 8",
+              "de": "7 von 8"
+            },
+            "body": {
+              "en": "budgets kept",
+              "es": "presupuestos cumplidos",
+              "es-ES": "presupuestos cumplidos",
+              "fr": "budgets respectés",
+              "pt-BR": "orçamentos cumpridos",
+              "pt-PT": "orçamentos cumpridos",
+              "de": "Budgets eingehalten"
+            }
+          }
+        ]
       },
       {
         "id": "duo-in-balances",
         "layout": "hero",
         "label": {
-          "en": "BALANCES",
-          "es": "SALDOS",
-          "es-ES": "SALDOS",
-          "fr": "SOLDE",
-          "pt-BR": "SALDOS",
-          "pt-PT": "SALDOS",
-          "de": "KONTOSTÄNDE"
+          "en": "",
+          "es": "",
+          "es-ES": "",
+          "fr": "",
+          "pt-BR": "",
+          "pt-PT": "",
+          "de": ""
         },
         "headline": {
-          "en": "Net worth,\naccount by account.",
-          "es": "Patrimonio,\ncuenta por cuenta.",
-          "es-ES": "Patrimonio,\ncuenta por cuenta.",
-          "fr": "Votre patrimoine,\ncompte par compte.",
-          "pt-BR": "Patrimônio,\nconta por conta.",
-          "pt-PT": "Património,\nconta por conta.",
-          "de": "Nettovermögen,\nKonto für Konto."
+          "en": "Every account.\nOne page.",
+          "es": "Cada cuenta.\nUna página.",
+          "es-ES": "Cada cuenta.\nUna página.",
+          "fr": "Tous vos comptes.\nUne seule page.",
+          "pt-BR": "Todas as contas.\nUma página.",
+          "pt-PT": "Todas as contas.\nUma página.",
+          "de": "Jedes Konto.\nEine Seite."
         },
         "screenshot": "/screenshots/apple/duo-inner-landscape/{locale}/06.png",
         "backgroundColor": "#F7F2E9",
         "headlineAccentColor": "#C2371B",
         "transforms": {
+          "caption": {
+            "x": 170,
+            "y": 126,
+            "width": 2000,
+            "height": 505
+          },
           "device": {
-            "x": 371,
-            "y": 830,
-            "width": 2111,
-            "height": 1534
+            "x": 850,
+            "y": 700,
+            "width": 1960,
+            "height": 1403,
+            "rotation": -5
           }
-        }
+        },
+        "glow": {
+          "color": "#BFDBF5",
+          "x": 0.545,
+          "y": 0.56,
+          "size": 0.72
+        },
+        "imageElements": [
+          {
+            "id": "ori-0",
+            "src": "/mascot/ori-proud.png",
+            "transform": {
+              "x": 40,
+              "y": 1188.8,
+              "width": 870,
+              "height": 758.2
+            },
+            "fit": "contain"
+          }
+        ],
+        "cardElements": [
+          {
+            "id": "card-balances",
+            "variant": "stat",
+            "transform": {
+              "x": 1480,
+              "y": 1480,
+              "width": 960,
+              "height": 365,
+              "rotation": 4
+            },
+            "label": {
+              "en": "IN TOTAL",
+              "es": "EN TOTAL",
+              "es-ES": "EN TOTAL",
+              "fr": "AU TOTAL",
+              "pt-BR": "NO TOTAL",
+              "pt-PT": "NO TOTAL",
+              "de": "INSGESAMT"
+            },
+            "title": {
+              "en": "$30,679",
+              "es": "MX$31,084",
+              "es-ES": "€30.058",
+              "fr": "€30 058",
+              "pt-BR": "R$142.914",
+              "pt-PT": "€30 058",
+              "de": "€30.058"
+            },
+            "body": {
+              "en": "across six accounts",
+              "es": "en seis cuentas",
+              "es-ES": "en seis cuentas",
+              "fr": "sur six comptes",
+              "pt-BR": "em seis contas",
+              "pt-PT": "em seis contas",
+              "de": "auf sechs Konten"
+            }
+          }
+        ]
       }
     ],
     "creative-universal": [

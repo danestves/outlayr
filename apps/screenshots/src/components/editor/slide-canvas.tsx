@@ -60,6 +60,7 @@ import {
   LightIPadLandscape,
   LightPhone,
   LIGHT_ASPECT,
+  LIGHT_DUO_FRAMES,
   MacWindow,
   Phone,
 } from "./device-frames";
@@ -797,9 +798,10 @@ function getLandscapeRects(
   }
 }
 
-function getDuoRects(layout: Slide["layout"], device: DuoDevice, cW: number, cH: number): LayoutRects | null {
-  const fa = duoGeometry(device).aspect;
-  const ca = duoGeometry(DUO_COMPANION[device]).aspect;
+function getDuoRects(layout: Slide["layout"], device: DuoDevice, cW: number, cH: number, orientation: Orientation, scene: Scene): LayoutRects | null {
+  const aspectOf = (d: DuoDevice) => lightFrameFor(d, orientation, scene)?.aspect ?? duoGeometry(d).aspect;
+  const fa = aspectOf(device);
+  const ca = aspectOf(DUO_COMPANION[device]);
   const landscape = cW > cH;
   const topCaption = { x: cW * 0.06, y: cH * 0.06, width: cW * 0.88, height: cH * (landscape ? 0.18 : 0.2), align: "center" as const };
 
@@ -877,6 +879,7 @@ const CONTAINED_DEVICES: ReadonlySet<Device> = new Set<Device>([
 function lightFrameFor(device: Device, orientation: Orientation, scene: Scene) {
   if (scene.deviceFinish !== "light") return null;
   if (device === "ipad-landscape") return { Comp: LightIPadLandscape, aspect: LIGHT_ASPECT[device] };
+  if (isDuoDevice(device)) return LIGHT_DUO_FRAMES[device] ?? null;
   if (orientation !== "portrait") return null;
   if (device === "iphone") return { Comp: LightPhone, aspect: LIGHT_ASPECT.iphone };
   if (device === "android") return { Comp: LightAndroidPhone, aspect: LIGHT_ASPECT.android };
@@ -904,7 +907,7 @@ function getSlideGeometry(slide: Slide, device: Device, orientation: Orientation
   }
   const fwFrac = widthFn(cW, cH);
   const fwSmallFrac = smallWidthFn(cW, cH);
-  const duo = isDuoDevice(device) ? getDuoRects(slide.layout, device, cW, cH) : null;
+  const duo = isDuoDevice(device) ? getDuoRects(slide.layout, device, cW, cH, orientation, sceneOf(scene)) : null;
   // The landscape iPad composes like the Duo landscape decks: caption across the
   // top, device as the hero, Hero bleeding off the bottom.
   const light = lightFrameFor(device, orientation, sceneOf(scene));
@@ -913,7 +916,7 @@ function getSlideGeometry(slide: Slide, device: Device, orientation: Orientation
     slide.layout, cW, cH, frameAspect, fwFrac, fwSmallFrac,
     CONTAINED_DEVICES.has(device),
   );
-  if (light && defaults.device) {
+  if (light && !duo && defaults.device) {
     defaults.device = { ...defaults.device, height: defaults.device.width / light.aspect };
     if (defaults.deviceSecondary) {
       defaults.deviceSecondary = { ...defaults.deviceSecondary, height: defaults.deviceSecondary.width / light.aspect };
@@ -1674,7 +1677,7 @@ function SlideElements({
         inverted={inverted}
         scene={scene}
         typeUnit={typeUnit}
-        lockupUnit={device === "ipad-landscape" ? typeUnit : undefined}
+        lockupUnit={device === "ipad-landscape" || device === "duo-inner-landscape" ? typeUnit : undefined}
         onFocus={() => edit?.onSelectElement?.("caption")}
       />
     );
@@ -1714,14 +1717,14 @@ function SlideElements({
   const companion = isDuoDevice(device) ? DUO_COMPANION[device] : null;
 
   function renderDevice(id: "device" | "deviceSecondary", rect: Rect, src: string, extraStyle?: React.CSSProperties) {
-    const light = lightFrameFor(device, orientation, scene);
+    const light = lightFrameFor(id === "deviceSecondary" && companion ? companion : device, orientation, scene);
     const DeviceFrame =
       id === "deviceSecondary" && companion
-        ? DUO_FRAMES[companion]
+        ? (light?.Comp ?? DUO_FRAMES[companion])
         : (light?.Comp ?? Frame);
     const aspect =
       id === "deviceSecondary" && companion
-        ? duoGeometry(companion).aspect
+        ? (light?.aspect ?? duoGeometry(companion).aspect)
         : (light?.aspect ?? frameAspect);
     const saved = slide.transforms?.[id];
     const rotation = saved?.rotation ?? 0;

@@ -543,6 +543,110 @@ function BezelFrame({ device, src, alt = "", style, hideEmpty }: FrameProps & { 
   );
 }
 
+type LightDuoDevice = Extract<DuoDevice, "duo-outer" | "duo-inner-landscape">;
+type Box = { x: number; y: number; w: number; h: number };
+// Top-left, top-right, bottom-right, bottom-left, like the CSS shorthand.
+type Corners = [number, number, number, number];
+
+// In the pixels of Apple's bezel for that display, cropped to the body.
+const LIGHT_DUO: Record<
+  LightDuoDevice,
+  { w: number; h: number; spine?: Box; body: Box; bodyCorners: Corners; screen: Box; screenCorners: Corners; buttons: Box[]; marks: Box[]; camera?: Box }
+> = {
+  "duo-outer": {
+    w: 1523,
+    h: 2130,
+    spine: { x: 0, y: 29, w: 90, h: 2072 },
+    body: { x: 36, y: 0, w: 1487, h: 2130 },
+    bodyCorners: [20, 262, 262, 20],
+    screen: { x: 77, y: 48, w: 1398, h: 2034 },
+    screenCorners: [28, 214, 214, 28],
+    buttons: [
+      { x: 705, y: -9, w: 197, h: 30 },
+      { x: 948, y: -9, w: 197, h: 30 },
+      { x: 1502, y: 607, w: 30, h: 338 },
+    ],
+    marks: [],
+    camera: { x: 1278, y: 137, w: 109, h: 109 },
+  },
+  "duo-inner-landscape": {
+    w: 2977,
+    h: 2131,
+    body: { x: 0, y: 0, w: 2977, h: 2131 },
+    bodyCorners: [252, 252, 252, 252],
+    screen: { x: 62, y: 62, w: 2853, h: 2007 },
+    screenCorners: [190, 190, 190, 190],
+    buttons: [
+      { x: 2160, y: -9, w: 197, h: 30 },
+      { x: 2403, y: -9, w: 197, h: 30 },
+      { x: 2956, y: 608, w: 30, h: 337 },
+    ],
+    // Where the hinge parts the rim.
+    marks: [
+      { x: 1480, y: 0, w: 17, h: 62 },
+      { x: 1480, y: 2069, w: 17, h: 62 },
+    ],
+  },
+};
+
+function DrawnLightDuo({ src, alt = "", style, hideEmpty, device }: FrameProps & { device: LightDuoDevice }) {
+  const resolved = img(src);
+  const { w, h, spine, body, bodyCorners, screen, screenCorners, buttons, marks, camera } = LIGHT_DUO[device];
+  const u = (px: number) => `${(px / w) * 100}cqw`;
+  const place = (box: Box): React.CSSProperties => ({ position: "absolute", left: u(box.x), top: u(box.y), width: u(box.w), height: u(box.h) });
+  const corners = (radii: Corners) => radii.map(u).join(" ");
+  return (
+    <div style={{ position: "relative", aspectRatio: `${w / h}`, containerType: "size", ...style }}>
+      {buttons.map((button) => (
+        <div key={`${button.x}-${button.y}`} style={{ ...place(button), background: "#cfc8ba", borderRadius: u(8) }} />
+      ))}
+      {spine && (
+        <div style={{ ...place(spine), background: "#ddd7ca", borderRadius: u(40), boxShadow: `inset 0 0 0 ${u(6)} #c3bbab` }} />
+      )}
+      <div
+        style={{
+          ...place(body),
+          borderRadius: corners(bodyCorners),
+          background: "#ece8df",
+          boxShadow: `inset 0 0 0 ${u(7)} #cfc8ba, inset 0 0 0 ${u(28)} #f9f7f2`,
+        }}
+      />
+      {marks.map((mark) => (
+        <div key={`${mark.x}-${mark.y}`} style={{ ...place(mark), background: "#cfc8ba" }} />
+      ))}
+      <div style={{ ...place(screen), borderRadius: corners(screenCorners), overflow: "hidden", background: "#ece8df" }}>
+        {resolved ? (
+          <img
+            src={resolved}
+            alt={alt}
+            style={{
+              display: "block",
+              width: "100%",
+              height: "100%",
+              objectFit: captureFits(src, screen.w / screen.h, DUO_FIT_TOLERANCE) ? "cover" : "contain",
+            }}
+            draggable={false}
+          />
+        ) : hideEmpty ? null : (
+          <EmptySlot />
+        )}
+      </div>
+      {camera && <div aria-hidden style={{ ...place(camera), background: "#050506", borderRadius: "50%", pointerEvents: "none" }} />}
+    </div>
+  );
+}
+
+export const LIGHT_DUO_FRAMES: Partial<Record<Device, { Comp: React.ComponentType<FrameProps>; aspect: number }>> = {
+  "duo-outer": {
+    Comp: (props) => <DrawnLightDuo device="duo-outer" {...props} />,
+    aspect: LIGHT_DUO["duo-outer"].w / LIGHT_DUO["duo-outer"].h,
+  },
+  "duo-inner-landscape": {
+    Comp: (props) => <DrawnLightDuo device="duo-inner-landscape" {...props} />,
+    aspect: LIGHT_DUO["duo-inner-landscape"].w / LIGHT_DUO["duo-inner-landscape"].h,
+  },
+};
+
 // One stable component per target, so switching decks doesn't remount frames.
 export const DUO_FRAMES: Record<DuoDevice, React.ComponentType<FrameProps>> = {
   "duo-outer": (props) => <BezelFrame device="duo-outer" {...props} />,
