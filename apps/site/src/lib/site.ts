@@ -58,6 +58,8 @@ const REVISED = new Map<string, Partial<Record<Locale, Date>>>([
     ],
     ["/guides/ynab-alternatives", { en: new Date(Date.UTC(2026, 11, 7)), es: new Date(Date.UTC(2026, 11, 7)) }],
     ["/guides/expense-tracker-template", { es: new Date(Date.UTC(2026, 11, 3)) }],
+    ["/guides/how-to-pay-cashea", { es: new Date(Date.UTC(2026, 11, 9)) }],
+    ["/guides/subscription-tracker", { es: new Date(Date.UTC(2026, 11, 9)) }],
 ]);
 
 export function revised(path: string, locale: Locale, shared: Date): Date {
