@@ -1,5 +1,9 @@
-const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-toc] a")];
-const clauses = [...new Set(links.map((link) => link.hash.slice(1)))];
+const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-toc] a")].map((link) => ({
+    // `hash` is percent-encoded, and heading ids carry accents.
+    id: decodeURIComponent(link.hash.slice(1)),
+    link,
+}));
+const clauses = [...new Set(links.map(({ id }) => id))];
 const passed = new Set<string>();
 
 const observer = new IntersectionObserver(
@@ -12,8 +16,8 @@ const observer = new IntersectionObserver(
             }
         }
         const current = clauses.findLast((id) => passed.has(id));
-        for (const link of links) {
-            if (link.hash !== `#${current}`) {
+        for (const { id, link } of links) {
+            if (id !== current) {
                 link.removeAttribute("aria-current");
                 continue;
             }

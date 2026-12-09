@@ -1,5 +1,9 @@
 const links = new Map(
-    [...document.querySelectorAll<HTMLAnchorElement>("[data-contents] a")].map((link) => [link.hash.slice(1), link])
+    [...document.querySelectorAll<HTMLAnchorElement>("[data-contents] a")].map((link) => [
+        // `hash` is percent-encoded, and heading ids carry accents.
+        decodeURIComponent(link.hash.slice(1)),
+        link,
+    ])
 );
 const ids = [...links.keys()];
 let current: string | undefined;
