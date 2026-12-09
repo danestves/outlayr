@@ -35,6 +35,8 @@ const DECEMBER_6_NOTICE_AT_MS = Date.UTC(2026, 11, 6);
 
 export const DECEMBER_7_NOTICE_AT_MS = Date.UTC(2026, 11, 7);
 
+const DECEMBER_14_NOTICE_AT_MS = Date.UTC(2026, 11, 14);
+
 export const REMINDER_ANALYTICS_AT_MS = LATE_NOVEMBER_NOTICE_AT_MS;
 
 export const VOICE_KEYTERMS_AT_MS = LATE_NOVEMBER_NOTICE_AT_MS;
@@ -1898,6 +1900,43 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
         document: "privacy",
         effectiveAtMs: DECEMBER_7_NOTICE_AT_MS,
         postedAtMs: Date.UTC(2026, 11, 8),
+    },
+    {
+        changes: {
+            de: [
+                {
+                    detail: "Absturzberichte sind jetzt von den Nutzungsanalysen getrennt. Sie enthalten den Fehler und die Stelle im Code, eine zufällige ID, die sich bei jedem Öffnen der App ändert, und werden nie mit dir oder deinem Konto verknüpft. Sie sind in jeder Region eingeschaltet, auch im EWR und im Vereinigten Königreich, gestützt auf unser berechtigtes Interesse, die App funktionsfähig zu halten. Schalte sie unter Einstellungen › Absturzberichte aus.",
+                    label: "Anonyme Absturzberichte, auch im EWR und im Vereinigten Königreich",
+                },
+            ],
+            en: [
+                {
+                    detail: "Crash reports are now separate from usage analytics. They carry the error and where in the code it happened, a random ID that changes every time the app opens, and are never linked to you or your account. They're on in every region, including the EEA and UK, under our legitimate interest in keeping the app working. Turn them off in Settings › Crash reports.",
+                    label: "Anonymous crash reports, including in the EEA and UK",
+                },
+            ],
+            es: [
+                {
+                    detail: "Los reportes de fallas ahora están separados de las analíticas de uso. Llevan el error y el lugar del código donde ocurrió, un ID aleatorio que cambia cada vez que abres la app, y nunca se vinculan contigo ni con tu cuenta. Están activados en todas las regiones, incluidos el EEE y el Reino Unido, por nuestro interés legítimo en que la app funcione. Desactívalos en Configuración › Reportes de fallas.",
+                    label: "Reportes de fallas anónimos, también en el EEE y el Reino Unido",
+                },
+            ],
+            fr: [
+                {
+                    detail: "Les rapports de plantage sont désormais séparés des statistiques d’utilisation. Ils contiennent l’erreur et l’endroit du code où elle s’est produite, un identifiant aléatoire qui change à chaque ouverture de l’app, et ne sont jamais liés à vous ni à votre compte. Ils sont activés dans toutes les régions, y compris l’EEE et le Royaume-Uni, au titre de notre intérêt légitime à faire fonctionner l’app. Désactivez-les dans Réglages › Rapports de plantage.",
+                    label: "Rapports de plantage anonymes, y compris dans l’EEE et au Royaume-Uni",
+                },
+            ],
+            pt: [
+                {
+                    detail: "Os relatórios de falhas agora são separados das análises de uso. Eles levam o erro e o ponto do código em que aconteceu, um ID aleatório que muda cada vez que o app abre, e nunca são vinculados a você ou à sua conta. Ficam ativados em todas as regiões, incluindo o EEE e o Reino Unido, com base no nosso interesse legítimo em manter o app funcionando. Desative-os em Ajustes › Relatórios de falhas.",
+                    label: "Relatórios de falhas anônimos, também no EEE e no Reino Unido",
+                },
+            ],
+        },
+        document: "privacy",
+        effectiveAtMs: DECEMBER_14_NOTICE_AT_MS,
+        postedAtMs: Date.UTC(2026, 11, 10),
     },
 ];
 
