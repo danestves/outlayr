@@ -126,7 +126,7 @@ function Overview({ draft }: { draft: AppImportDraft }) {
     const goPro = () => {
         if (onboarding) {
             appImportSession.resumeInLedger(draft.source);
-            router.push("/onboarding/currency");
+            router.push("/onboarding/money");
             return;
         }
         // The account caps' own paywall counts what the ledger holds today, which says nothing about this backup.

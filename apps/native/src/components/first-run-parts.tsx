@@ -1,136 +1,136 @@
+import { Stack } from "expo-router";
+import { Button } from "panelui-native/components/button";
+import { createContext, use } from "react";
 import type { ReactNode } from "react";
-import { View } from "react-native";
+import { Platform, useWindowDimensions, View } from "react-native";
 import Animated, {
-    Easing,
-    useAnimatedReaction,
+    createAnimatedComponent,
+    useAnimatedProps,
     useAnimatedStyle,
     useReducedMotion,
     useSharedValue,
-    withDelay,
     withTiming,
 } from "react-native-reanimated";
+import Svg, { Defs, Path, RadialGradient, Rect, Stop } from "react-native-svg";
+import { useCSSVariable } from "uniwind";
 
 import { LARGEST_STANDARD_FONT_SCALE } from "@/hooks/use-accessibility-text-size";
+import { useOnChange, useOnMount } from "@/lib/lifecycle";
+import { useIsDark } from "@/theme/use-is-dark";
 
-import { MonoLabel } from "./mono-label";
+import { EASE_OUT } from "./first-run-motion";
+import type { OriPose } from "./ori";
 import { Text } from "./text";
 
-const EASE = Easing.bezier(0.19, 1, 0.22, 1);
-const FADE_MS = 200;
+// On short Android phones the three-button bar leaves no room for the keypad,
+// so the step's spacing tightens.
+export const AsideShownContext = createContext(false);
 
-const RING_SIZES = [220, 340, 480, 640] as const;
-const RING_OPACITY = [1, 0.72, 0.48, 0.28] as const;
-const RING_STAGGER_MS = 70;
-
-export const ENTRANCE = {
-    cover: { dock: 400, object: 0, rings: 100, text: 220 },
-    step: { dock: 160, object: 0, rings: 0, text: 60 },
-} as const;
-
-export function useRise(active: boolean, delayMs: number, distance = 6) {
-    const reduced = useReducedMotion();
-    const progress = useSharedValue(active ? 0 : 1);
-
-    useAnimatedReaction(
-        () => active,
-        (rising) => {
-            if (rising) {
-                progress.set(
-                    withDelay(reduced ? 0 : delayMs, withTiming(1, { duration: reduced ? FADE_MS : 480, easing: EASE }))
-                );
-            }
-        }
-    );
-
-    return useAnimatedStyle(() => ({
-        opacity: progress.get(),
-        transform: [{ translateY: reduced ? 0 : (1 - progress.get()) * distance }],
-    }));
+/** Step art that the receipt column already draws on a roomy landscape iPad. */
+export function UnlessAside({ children }: { children: ReactNode }) {
+    return use(AsideShownContext) ? null : children;
 }
 
-function Ring({
-    size,
-    targetOpacity,
-    delayMs,
-    fitScale,
-}: {
-    size: number;
-    targetOpacity: number;
-    delayMs: number;
-    fitScale: number;
-}) {
-    const reduced = useReducedMotion();
-    const progress = useSharedValue(0);
+export const SHORT_SCREEN_HEIGHT = 700;
 
-    useAnimatedReaction(
-        () => delayMs,
-        (delay) => {
-            progress.set(
-                withDelay(reduced ? 0 : delay, withTiming(1, { duration: reduced ? FADE_MS : 600, easing: EASE }))
-            );
-        }
-    );
+// Four 56dp Android keys and their gaps: past that the room goes to the step, so the keys stay by the thumb.
+export const FIRST_RUN_KEYPAD = "android:max-h-62 android:grow";
 
-    const style = useAnimatedStyle(() => ({
-        opacity: progress.get() * targetOpacity,
-        transform: [{ scale: (reduced ? 1 : 0.85 + progress.get() * 0.15) * fitScale }],
-    }));
+const AnimatedPath = createAnimatedComponent(Path);
 
-    return (
-        <Animated.View
-            className="border-fr-rule absolute rounded-full border"
-            style={[{ borderRadius: size / 2, height: size, width: size }, style]}
-        />
-    );
+const SMILE_PATH = "M2 3 Q64 17 126 3";
+const SMILE_WIDTH = 128;
+const SMILE_HEIGHT = 14;
+const SMILE_STROKE = 3;
+const SMILE_MS = 500;
+const SMILE_BACK = 0.2;
+
+function smileLength(): number {
+    const from = { x: 2, y: 3 };
+    const control = { x: 64, y: 17 };
+    const to = { x: 126, y: 3 };
+    const point = (t: number) => ({
+        x: (1 - t) ** 2 * from.x + 2 * (1 - t) * t * control.x + t ** 2 * to.x,
+        y: (1 - t) ** 2 * from.y + 2 * (1 - t) * t * control.y + t ** 2 * to.y,
+    });
+    let total = 0;
+    let previous = point(0);
+    for (let step = 1; step <= 96; step += 1) {
+        const next = point(step / 96);
+        total += Math.hypot(next.x - previous.x, next.y - previous.y);
+        previous = next;
+    }
+    return total;
 }
 
-export function Rings({ delayMs, maxSize }: { delayMs: number; maxSize?: number }) {
-    const largest = RING_SIZES.at(-1) ?? 1;
-    const fitScale = maxSize === undefined ? 1 : Math.min(1, maxSize / largest);
+const SMILE_LENGTH = smileLength();
+
+/** The step's arc sits in the OS header, beside its own back button. */
+export function SmileProgress({ value }: { value: number }) {
+    const reduced = useReducedMotion();
+    const target = Math.min(Math.max(value, 0), 1);
+    // SAFETY: both are declared in global.css for both schemes, so they always resolve.
+    const [rule, vermilion] = useCSSVariable(["--color-fr-rule", "--color-fr-vermilion"]) as [string, string];
+    const draw = useSharedValue(reduced ? target : Math.max(0, target - SMILE_BACK));
+
+    useOnMount(() => {
+        if (!reduced) {
+            draw.set(withTiming(target, { duration: SMILE_MS, easing: EASE_OUT }));
+        }
+    });
+    useOnChange([target, reduced], ([next, still]) => {
+        draw.set(still ? next : withTiming(next, { duration: SMILE_MS, easing: EASE_OUT }));
+    });
+
+    const animatedProps = useAnimatedProps(() => ({ strokeDashoffset: SMILE_LENGTH * (1 - draw.get()) }));
+
     return (
-        <View className="absolute inset-0 items-center justify-center" pointerEvents="none">
-            {RING_SIZES.map((size, index) => (
-                <Ring
-                    delayMs={delayMs + index * RING_STAGGER_MS}
-                    fitScale={fitScale}
-                    key={size}
-                    size={size}
-                    targetOpacity={RING_OPACITY[index] ?? 1}
+        <View
+            accessibilityRole="progressbar"
+            accessibilityValue={{ max: 1, min: 0, now: target }}
+            style={{ height: SMILE_HEIGHT, width: SMILE_WIDTH }}
+        >
+            <Svg height={SMILE_HEIGHT} viewBox={`0 0 ${SMILE_WIDTH} ${SMILE_HEIGHT}`} width={SMILE_WIDTH}>
+                <Path d={SMILE_PATH} fill="none" stroke={rule} strokeLinecap="round" strokeWidth={SMILE_STROKE} />
+                <AnimatedPath
+                    animatedProps={animatedProps}
+                    d={SMILE_PATH}
+                    fill="none"
+                    stroke={vermilion}
+                    strokeDasharray={[SMILE_LENGTH, SMILE_LENGTH]}
+                    strokeLinecap="round"
+                    strokeWidth={SMILE_STROKE}
                 />
-            ))}
+            </Svg>
         </View>
     );
 }
 
-export function StageObject({ children, cover }: { children: ReactNode; cover: boolean }) {
-    const reduced = useReducedMotion();
-    const progress = useSharedValue(0);
+const GLOW_HEIGHT = 420;
+const GLOW_TOP = "#EDAE3C";
+const GLOW_MID = "#C2371B";
 
-    useAnimatedReaction(
-        () => cover,
-        (covering) => {
-            const arrivalMs = covering ? 480 : 380;
-            progress.set(
-                withTiming(1, {
-                    duration: reduced ? FADE_MS : arrivalMs,
-                    easing: EASE,
-                })
-            );
-        }
+/** A static wash of the icon's own amber, brighter in light where the paper would otherwise stay flat. */
+export function FirstRunGlow() {
+    const dark = useIsDark();
+    const opacity = dark ? 0.5 : 1;
+    return (
+        <View
+            pointerEvents="none"
+            style={{ height: GLOW_HEIGHT, left: "-10%", position: "absolute", right: "-10%", top: 0 }}
+        >
+            <Svg height={GLOW_HEIGHT} width="100%">
+                <Defs>
+                    <RadialGradient cx="50%" cy="0%" id="first-run-glow" rx="60%" ry="45%">
+                        <Stop offset="0" stopColor={GLOW_TOP} stopOpacity={0.34 * opacity} />
+                        <Stop offset="0.5" stopColor={GLOW_MID} stopOpacity={0.1 * opacity} />
+                        <Stop offset="1" stopColor={GLOW_MID} stopOpacity={0} />
+                    </RadialGradient>
+                </Defs>
+                <Rect fill="url(#first-run-glow)" height={GLOW_HEIGHT} width="100%" />
+            </Svg>
+        </View>
     );
-
-    const style = useAnimatedStyle(() => {
-        if (reduced) {
-            return { opacity: progress.get() };
-        }
-        const scale = cover ? 0.92 + progress.get() * 0.08 : 1.05 - progress.get() * 0.05;
-        return {
-            opacity: progress.get(),
-            transform: [{ scale }, { translateY: cover ? (1 - progress.get()) * 6 : 0 }],
-        };
-    });
-
-    return <Animated.View style={style}>{children}</Animated.View>;
 }
 
 export interface FirstRunAction {
@@ -144,73 +144,182 @@ export interface FirstRunSkip {
     onPress: () => void;
 }
 
+export interface FirstRunLink {
+    label: string;
+    onPress: () => void;
+}
+
+export type FirstRunLayout = "cover" | "stage" | "beside" | "plain";
+
+export interface FirstRunOri {
+    hop?: number;
+    onPress?: () => void;
+    pose: OriPose;
+    wave?: boolean;
+}
+
 export interface FirstRunProps {
     action?: FirstRunAction;
+    /** Shown in place of Ori and the head in the landscape split's left column on roomy screens. */
+    aside?: ReactNode;
     body?: string;
-    centered?: boolean;
     children?: ReactNode;
-    /**
-     * iPad plain steps: `child` bounds the step's own scroll view under a centered head, and `fill` gives a child
-     * that grows (`flex-1`) the room instead. The default scrolls the whole column.
-     */
-    contentScroll?: "frame" | "child" | "fill";
-    cover?: boolean;
-    /** Rendered in reserved space, so an appearing error never shifts the buttons under the thumb. Short Android
-     * phones skip the reserve. */
+    /** Shown above the buttons, or in space reserved below them, so it never moves them under the thumb. */
     error?: string | null;
-    eyebrow?: string;
     footerHidden?: boolean;
     footnote?: ReactNode;
-    note?: string;
-    /** Without one, the head sits at the top and `children` fill the space. */
-    object?: ReactNode;
+    layout?: FirstRunLayout;
+    /** Ghost buttons stacked under the action. */
+    links?: readonly FirstRunLink[];
+    ori?: FirstRunOri;
     progress?: number;
     skip?: FirstRunSkip;
-    title: string;
+    /** The children bring their own entrances, row by row. */
+    staggered?: boolean;
+    /** Left out by the plan, whose receipt is its own heading. */
+    title?: string;
 }
 
-/** 34/40 as the picked wide designs draw the head, in place of the phone's 28pt stage title. */
+export const STEP_TITLE_CLASS =
+    "font-sans-semibold text-fr-ink text-center text-[28px] leading-[33px] tracking-[-0.5px]";
+export const STEP_TITLE_LEFT_CLASS = "font-sans-semibold text-fr-ink text-[28px] leading-[33px] tracking-[-0.5px]";
+export const COVER_TITLE_CLASS =
+    "font-sans-semibold text-fr-ink text-center text-[36px] leading-[42px] tracking-[-0.5px]";
+export const STEP_TITLE_LEADING = 33;
+export const COVER_TITLE_LEADING = 42;
 export const WIDE_TITLE_CLASS = "font-sans-semibold text-fr-ink text-[34px] leading-[40px] tracking-[-0.5px]";
 
-/** The step head. `wide` ignores centering and keeps only the eyebrow's per-variant tone. */
-export function PlainHead({
-    body,
-    centered,
-    eyebrow,
-    title,
-    wide = false,
-}: Pick<FirstRunProps, "body" | "eyebrow" | "title"> & { centered: boolean; wide?: boolean }) {
-    if (centered && !wide) {
-        return (
-            <View className="items-center gap-2">
-                {eyebrow ? <MonoLabel className="text-fr-vermilion text-center">{eyebrow}</MonoLabel> : null}
+const DISABLED_OPACITY = 0.35;
+
+export function InkButton({ action }: { action: FirstRunAction }) {
+    const reduced = useReducedMotion();
+    const disabled = action.disabled === true;
+    const shade = useSharedValue(disabled ? DISABLED_OPACITY : 1);
+    useOnChange([disabled], ([off]) => {
+        shade.set(withTiming(off ? DISABLED_OPACITY : 1, { duration: 180, easing: EASE_OUT }));
+    });
+    const shadeStyle = useAnimatedStyle(() => ({ opacity: shade.get() }));
+
+    return (
+        <Animated.View style={shadeStyle}>
+            <Button
+                className="bg-fr-ink rounded-full border-0 opacity-100 shadow-none"
+                disabled={disabled}
+                fullWidth
+                onPress={action.onPress}
+                pressScale={reduced ? 1 : undefined}
+                size="lg"
+            >
                 <Text
-                    className="font-sans-semibold text-fr-ink text-center text-[28px] leading-[33px] tracking-[-0.5px]"
+                    className="font-sans-semibold text-body text-fr-ground text-center"
                     maxFontSizeMultiplier={LARGEST_STANDARD_FONT_SCALE}
                 >
-                    {title}
+                    {action.label}
                 </Text>
-            </View>
-        );
+            </Button>
+        </Animated.View>
+    );
+}
+
+function GhostButton({ label, onPress }: FirstRunLink) {
+    const reduced = useReducedMotion();
+    return (
+        <Button
+            className="rounded-full"
+            fullWidth
+            onPress={onPress}
+            pressScale={reduced ? 1 : undefined}
+            size="md"
+            variant="ghost"
+        >
+            <Text
+                className="font-sans-medium text-body text-fr-ink text-center"
+                maxFontSizeMultiplier={LARGEST_STANDARD_FONT_SCALE}
+            >
+                {label}
+            </Text>
+        </Button>
+    );
+}
+
+export function ErrorLine({ compact, error }: { compact: boolean; error: string | null | undefined }) {
+    if (error === undefined || (compact && !error)) {
+        return null;
     }
     return (
-        <View className="gap-2">
-            {eyebrow ? (
-                <MonoLabel className={wide && centered ? "text-fr-vermilion" : "text-fr-muted"}>{eyebrow}</MonoLabel>
+        <View className={`justify-start ${compact ? "pt-1" : "min-h-9 pt-2"}`}>
+            {error ? (
+                <Text
+                    accessibilityLiveRegion="polite"
+                    className="text-danger text-subtitle text-center leading-snug"
+                    role="alert"
+                >
+                    {error}
+                </Text>
             ) : null}
-            <Text className={wide ? WIDE_TITLE_CLASS : "font-sans-semibold text-fr-ink text-title"}>{title}</Text>
-            {body ? <Text className="text-fr-muted text-subtitle leading-snug">{body}</Text> : null}
         </View>
     );
 }
 
-export function ProgressBar({ value }: { value: number }) {
-    const filled = Math.min(Math.max(value, 0), 1);
+export function Footer({
+    footerHidden,
+    footnote,
+    links,
+    skip,
+}: {
+    footerHidden: boolean;
+    footnote?: ReactNode;
+    links?: readonly FirstRunLink[];
+    skip?: FirstRunSkip;
+}) {
+    const ghosts = skip ? [skip, ...(links ?? [])] : (links ?? []);
     return (
-        <View accessibilityRole="progressbar" accessibilityValue={{ max: 1, min: 0, now: filled }} className="pb-4">
-            <View className="bg-fr-rule h-1 overflow-hidden rounded-full">
-                <View className="bg-fr-ink h-1 rounded-full" style={{ width: `${filled * 100}%` }} />
-            </View>
+        <View
+            accessibilityElementsHidden={footerHidden}
+            className={footerHidden ? "opacity-0" : undefined}
+            importantForAccessibility={footerHidden ? "no-hide-descendants" : "auto"}
+            pointerEvents={footerHidden ? "none" : "auto"}
+        >
+            {ghosts.length > 0 ? (
+                <View className={footnote ? "pt-1" : "-mb-2 pt-1"}>
+                    {ghosts.map((ghost) => (
+                        <GhostButton key={ghost.label} {...ghost} />
+                    ))}
+                </View>
+            ) : null}
+            {/* Padding on the Text itself would shift its links' tap areas off the drawn words. */}
+            {footnote ? (
+                <View className="pt-3">
+                    <Text className="text-footnote text-fr-muted text-center">{footnote}</Text>
+                </View>
+            ) : null}
         </View>
     );
+}
+
+export function Title({ className, leading, title }: { className: string; leading?: number; title: string }) {
+    const { fontScale } = useWindowDimensions();
+    // Android scales the line height by the whole font scale, past the cap on the glyphs.
+    const overscaled = Platform.OS === "android" && leading !== undefined && fontScale > LARGEST_STANDARD_FONT_SCALE;
+    return (
+        <Text
+            accessibilityRole="header"
+            className={className}
+            maxFontSizeMultiplier={LARGEST_STANDARD_FONT_SCALE}
+            style={overscaled ? { lineHeight: (leading * LARGEST_STANDARD_FONT_SCALE) / fontScale } : undefined}
+        >
+            {title}
+        </Text>
+    );
+}
+
+function HeaderArc({ value }: { value: number }) {
+    return <SmileProgress value={value} />;
+}
+
+const headerArcFor = (value: number) => HeaderArc.bind(null, { value });
+
+/** The arc replaces the header's title, so the step's own progress sits beside the OS back button. */
+export function ProgressHeader({ value }: { value: number }) {
+    return <Stack.Screen options={{ headerTitle: headerArcFor(value), headerTitleAlign: "center" }} />;
 }

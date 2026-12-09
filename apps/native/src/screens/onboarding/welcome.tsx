@@ -1,39 +1,79 @@
+import * as Cause from "effect/Cause";
 import { useRouter } from "expo-router";
+import { useRef, useState } from "react";
 
 import { FirstRun } from "@/components/first-run";
-import { OutlayrMark } from "@/components/outlayr-mark";
-import { useNow } from "@/data/use-now";
-import { flyleafDate } from "@/domain/flyleaf";
-import { useLanguage, useTranslation } from "@/i18n/context";
+import { useDatabase } from "@/contexts/local-data-context";
+import { useGlobalCurrency } from "@/data/app-meta";
+import { useTranslation } from "@/i18n/context";
 import { useAppImportSession } from "@/lib/app-import-session";
 import { useWhen } from "@/lib/lifecycle";
+import { notifyFailure } from "@/lib/notify";
+import { posthog } from "@/lib/posthog";
+import { useHaptics } from "@/lib/use-haptics";
+import { SILENT } from "@/state/atom-command";
+import { finishAsExistingCommand } from "@/state/settings-flow-commands";
+import { useAtomAction } from "@/state/use-atom-action";
 
 export function OnboardingWelcome() {
-    const nowMs = useNow();
+    const db = useDatabase();
     const router = useRouter();
     const t = useTranslation();
-    const { language } = useLanguage();
+    const haptics = useHaptics();
+    const currency = useGlobalCurrency(db);
     const { pending } = useAppImportSession();
+    const [hop, setHop] = useState(0);
+    const finishing = useRef(false);
 
     // A backup opened in Outlayr before the first run lands here, since the guard keeps the ledger's routes shut.
     useWhen(pending !== null, () => {
         router.push("/onboarding/import/money-manager/open");
     });
 
+    const finishAsExisting = useAtomAction(
+        finishAsExistingCommand,
+        {
+            onFailure: (cause) => {
+                console.error("Finishing as an existing account failed", Cause.squash(cause));
+                finishing.current = false;
+                notifyFailure({
+                    body: t("onboarding.currency.saveFailed.body"),
+                    title: t("onboarding.currency.saveFailed.title"),
+                });
+            },
+        },
+        SILENT
+    );
+    const existingAccount = () => {
+        if (finishing.current) {
+            return;
+        }
+        finishing.current = true;
+        finishAsExisting({
+            code: currency,
+            db,
+            track: () => posthog?.capture("onboarding_currency_saved", { onboarding_path: "finish" }),
+        });
+    };
+
     return (
         <FirstRun
-            action={{
-                label: t("common.continue"),
-                onPress: () => router.push("/onboarding/goal"),
+            action={{ label: t("onboarding.welcome.start"), onPress: () => router.push("/onboarding/goal") }}
+            body={t("onboarding.welcome.body")}
+            layout="cover"
+            links={[
+                { label: t("appImport.welcome.switching"), onPress: () => router.push("/onboarding/import") },
+                { label: t("onboarding.currency.shortcut"), onPress: existingAccount },
+            ]}
+            ori={{
+                hop,
+                onPress: () => {
+                    haptics("light");
+                    setHop((count) => count + 1);
+                },
+                pose: "cover",
+                wave: true,
             }}
-            body={t("onboarding.cover.line")}
-            cover
-            eyebrow={t("onboarding.welcome.begun", {
-                date: flyleafDate(new Date(nowMs), language),
-            })}
-            note={t("onboarding.cover.noSignUp")}
-            object={<OutlayrMark size={92} />}
-            skip={{ label: t("appImport.welcome.switching"), onPress: () => router.push("/onboarding/import") }}
             title={t("onboarding.welcome.title")}
         />
     );

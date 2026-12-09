@@ -2,7 +2,7 @@ import { currencyDisplayFor } from "@outlayr/money/currency";
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
 import { router } from "expo-router";
-import { View } from "react-native";
+import { ScrollView, View } from "react-native";
 
 import { ProviderSignInButtons } from "@/components/account/provider-sign-in-buttons";
 import { FirstRun } from "@/components/first-run";
@@ -20,6 +20,7 @@ import { openInAppBrowser } from "@/lib/app-handoff";
 import { authClient } from "@/lib/auth-client";
 import { legalUrl } from "@/lib/legal-url";
 import { useProviderSignIn } from "@/lib/use-provider-sign-in";
+import { useWideScreen } from "@/navigation/screen-frame";
 import { SILENT } from "@/state/atom-command";
 import { deferAccountCommand } from "@/state/lifecycle-commands";
 import { useAtomAction } from "@/state/use-atom-action";
@@ -36,28 +37,22 @@ export function SignIn() {
 }
 
 /** Splits rather than interpolates: `t` leaves `{braces}` alone when no params are passed. */
-function FlyleafLine({ template, value, quiet }: { template: string; value: string; quiet?: boolean }) {
+function FlyleafLine({ template, value }: { template: string; value: string }) {
     const [before, after] = template.split(PLACEHOLDER);
     // "Bs." plus the template's own full stop would print "Bs..", so the value's period absorbs the sentence's.
     const tail = value.endsWith(".") && after?.startsWith(".") ? after.slice(1) : after;
     return (
-        <Text className={quiet ? "text-fr-muted text-label" : "font-sans-medium text-callout text-fr-ink leading-8"}>
-            {before}
-            <Text
-                className={
-                    quiet
-                        ? "text-fr-ink text-micro font-mono tabular-nums"
-                        : "font-mono-medium text-body text-fr-ink tabular-nums"
-                }
-            >
-                {value}
+        <View className="border-fr-rule border-b py-3">
+            <Text className="text-body text-fr-ink">
+                {before}
+                <Text className="font-mono-medium text-body text-fr-ink tabular-nums">{value}</Text>
+                {tail}
             </Text>
-            {tail}
-        </Text>
+        </View>
     );
 }
 
-function FlyleafCard() {
+function Flyleaf() {
     const nowMs = useNow();
     const db = useDatabase();
     const t = useTranslation();
@@ -71,8 +66,8 @@ function FlyleafCard() {
     const time = reminderTime(option, clampTimeOfDay(hour, minute));
 
     return (
-        <View className="border-fr-rule bg-fr-card w-64 gap-1 rounded-3xl border px-5 py-4">
-            <FlyleafLine quiet template={t("auth.signIn.begun")} value={flyleafDate(new Date(nowMs), language)} />
+        <View className="border-fr-rule border-t">
+            <FlyleafLine template={t("auth.signIn.begun")} value={flyleafDate(new Date(nowMs), language)} />
             <FlyleafLine
                 template={t("auth.signIn.kept")}
                 value={`${currency} ${currencyDisplayFor(currency).symbol}`}
@@ -110,6 +105,7 @@ function Agreement() {
 }
 
 function SignInContent({ client }: { client: AuthClient }) {
+    const wide = useWideScreen();
     const db = useDatabase();
     const t = useTranslation();
     const deferOffer = useAtomAction(
@@ -125,7 +121,6 @@ function SignInContent({ client }: { client: AuthClient }) {
         <FirstRun
             body={t("auth.signIn.body")}
             error={error ?? null}
-            eyebrow={t("auth.signIn.eyebrow")}
             footnote={
                 <>
                     {t("auth.signIn.offline")}
@@ -133,14 +128,24 @@ function SignInContent({ client }: { client: AuthClient }) {
                     <Agreement />
                 </>
             }
-            object={<FlyleafCard />}
+            layout="stage"
+            ori={{ pose: "proud" }}
             skip={{
                 label: t("auth.signIn.notNow"),
                 onPress: () => deferOffer(db),
             }}
             title={t("auth.signIn.title")}
         >
-            <ProviderSignInButtons busy={busy} emailRoute="/auth/email" start={start} />
+            <ScrollView
+                alwaysBounceVertical={false}
+                className="flex-1"
+                contentContainerClassName="grow justify-between gap-6"
+            >
+                <View className={wide ? "my-auto" : undefined}>
+                    <Flyleaf />
+                </View>
+                <ProviderSignInButtons busy={busy} emailRoute="/auth/email" start={start} />
+            </ScrollView>
         </FirstRun>
     );
 }

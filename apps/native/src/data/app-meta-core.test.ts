@@ -85,6 +85,7 @@ const STORED_TODAY = {
     firstWeekday: ["7"],
     groundedLookup: BOOL,
     haptics: ["0"],
+    heardFromDue: BOOL,
     hideAmounts: BOOL,
     incomeTracking: BOOL,
     insightsMeasure: ["0"],

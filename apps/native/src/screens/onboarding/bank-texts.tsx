@@ -26,7 +26,7 @@ const NO_BREAK_SPACE = "\u00A0";
 export function OnboardingBankTexts({ bankTexts }: { bankTexts: BankTexts }) {
     const router = useRouter();
     const t = useTranslation();
-    const next = () => router.push("/onboarding/smart-features");
+    const next = () => router.push("/onboarding/spend");
     const skip = () => {
         if (!setupStarted("bank_texts")) {
             trackAutologSetup({ outcome: "skipped", surface: "onboarding", trigger: "bank_texts" });
@@ -41,9 +41,10 @@ export function OnboardingBankTexts({ bankTexts }: { bankTexts: BankTexts }) {
                     ? { label: t("common.continue"), onPress: next }
                     : { label: t("onboarding.bankTexts.action"), onPress: bankTexts.onSetUp }
             }
-            eyebrow={t("onboarding.autoLog.eyebrow")}
             footerHidden={bankTexts.done}
             footnote={t("onboarding.bankTexts.footnote")}
+            layout="stage"
+            ori={{ pose: "point" }}
             progress={STEP_PROGRESS["auto-log"]}
             skip={{ label: t("aiConsent.notNow"), onPress: skip }}
             title={t("onboarding.bankTexts.title")}

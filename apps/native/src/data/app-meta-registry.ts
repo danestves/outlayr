@@ -125,6 +125,7 @@ const BOOKKEEPING = defineMeta({
     enrichmentOutbox: { elements: Schema.String, scope: "device" },
     favouriteCurrencies: { default: [], schema: FavouriteCurrenciesText, scope: "device" },
     firstLaunch: { default: false, schema: BoolText, scope: "device" },
+    heardFromDue: { default: false, schema: BoolText, scope: "device" },
     lastRatesPullAt: { default: null, schema: NumberText, scope: "device" },
     lastTransactionAccount: { default: null, schema: Schema.String, scope: "device" },
     lastTransferFeeCategory: { default: null, schema: Schema.String, scope: "device" },

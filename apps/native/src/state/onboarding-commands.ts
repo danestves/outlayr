@@ -4,11 +4,13 @@ import * as Option from "effect/Option";
 
 import { accountsRepo } from "@/data/accounts-core";
 import { Meta } from "@/data/app-meta-core";
-import { finishFirstRun, releaseAccountOffer } from "@/data/onboarding-core";
+import { budgetsRepo } from "@/data/budgets-core";
+import { clearReminderChosen, finishFirstRun, markReminderChosen, releaseAccountOffer } from "@/data/onboarding-core";
+import { setCurrency } from "@/data/settings-core";
 import type { Database } from "@/db/client";
 import type { MoneyGoal } from "@/domain/money-goal";
 import type { AccountPick } from "@/domain/onboarding-accounts";
-import { armChosenReminder } from "@/lib/chosen-reminder";
+import { armChosenReminder, askForReminder, settleChosenReminder } from "@/lib/chosen-reminder";
 import { fetchMerchantImage } from "@/lib/logo-fetch";
 import { trackOnboarding } from "@/lib/onboarding-events";
 import { persistLogo } from "@/lib/persist-logo";
@@ -99,21 +101,54 @@ const createPicks = Effect.fn("Onboarding.createPicks")(function* createPicks(
     }
 });
 
-export const createOnboardingAccountsCommand = createRuntimeCommand(appRuntime, {
-    execute: Effect.fn("Onboarding.createAccounts")(function* createAccounts(input: {
+export const saveOnboardingMoneyCommand = createRuntimeCommand(appRuntime, {
+    execute: Effect.fn("Onboarding.saveMoney")(function* saveMoney(input: {
+        code: string;
         db: Database;
         now: readonly AccountPick[];
         waiting: readonly AccountPick[];
     }) {
+        yield* setCurrency(input.db, input.code);
         yield* createPicks(input.db, input.now);
         yield* Meta.set(input.db, "onboardingWaitingAccounts", input.waiting);
-        posthog?.capture("onboarding_accounts", {
-            created: input.now.length,
-            currencies: new Set([...input.now, ...input.waiting].map((pick) => pick.currency)).size,
-            waiting: input.waiting.length,
+        yield* Effect.sync(() => {
+            posthog?.capture("onboarding_currency_saved", { onboarding_path: "continue" });
+            posthog?.capture("onboarding_accounts", {
+                created: input.now.length,
+                currencies: new Set([...input.now, ...input.waiting].map((pick) => pick.currency)).size,
+                waiting: input.waiting.length,
+            });
         });
     }),
-    label: "onboarding:create-accounts",
+    label: "onboarding:save-money",
+});
+
+export const saveOnboardingPlanCommand = createRuntimeCommand(appRuntime, {
+    execute: Effect.fn("Onboarding.savePlan")(function* savePlan(input: {
+        budget: { amount: number; type: number } | null;
+        db: Database;
+        reminder: number | null;
+    }) {
+        if (input.reminder === null) {
+            yield* clearReminderChosen(input.db);
+        } else {
+            yield* Effect.all(
+                [Meta.set(input.db, "notificationOption", input.reminder), markReminderChosen(input.db)],
+                { concurrency: "unbounded" }
+            );
+            yield* settleChosenReminder(input.db);
+        }
+        if (input.budget !== null) {
+            yield* budgetsRepo.createMainBudget(input.db, input.budget);
+            yield* Effect.sync(() => trackOnboarding("onboarding_budget", { outcome: "kept" }));
+        }
+    }),
+    label: "onboarding:save-plan",
+});
+
+export const askForReminderCommand = createRuntimeCommand(appRuntime, {
+    execute: () => askForReminder(),
+    label: "onboarding:ask-for-reminder",
 });
 
 export const setMoneyGoalCommand = createRuntimeCommand(appRuntime, {

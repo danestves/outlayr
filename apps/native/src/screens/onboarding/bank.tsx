@@ -163,8 +163,9 @@ export function OnboardingBank() {
                     onPress: link,
                 }}
                 body={t("onboarding.bank.body")}
-                eyebrow={t("onboarding.bank.eyebrow")}
                 footnote={t("onboarding.bank.footnote")}
+                layout="stage"
+                ori={{ pose: "point" }}
                 skip={{ label: t("auth.signIn.notNow"), onPress: leave }}
                 title={t("onboarding.bank.title")}
             >

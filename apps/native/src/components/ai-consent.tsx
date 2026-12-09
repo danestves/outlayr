@@ -39,6 +39,17 @@ const FEATURES = [
 // Leaves the sheet room for the buttons: the intro outgrows a phone screen at the default text size.
 const INTRO_MAX_SCREEN_SHARE = 0.6;
 
+// panelui sizes a native sheet to the window, but the open iPhone Duo draws it as a 653pt card.
+const CARD_WIDTH = 653;
+const SHEET_FIT = "max-w-[653px]";
+
+// The folded Duo centers the sheet's content in the safe area, which pushes a window-wide sheet off its left edge.
+function useSheetShift() {
+    const { left, right } = useSafeAreaInsets();
+    const { width } = useWindowDimensions();
+    return width > CARD_WIDTH ? 0 : Math.max((right - left) / 2, 0);
+}
+
 export function useRecordAiConsent() {
     const saveAiConsent = useAtomAction(
         saveAiConsentCommand,
@@ -62,16 +73,18 @@ export function AiConsentDetails() {
                     <Text className="text-footnote text-muted pt-0.5 leading-snug">{t(feature.sends)}</Text>
                 </View>
             ))}
-            <Text className="text-footnote text-muted pt-3 leading-snug">
-                {t("aiConsent.fine")}{" "}
-                <Text
-                    accessibilityRole="link"
-                    className="text-tint"
-                    onPress={() => openInAppBrowser(legalUrl("privacy", language, "ai"))}
-                >
-                    {t("aiConsent.privacy")}
+            <View className="pt-3">
+                <Text className="text-footnote text-muted leading-snug">
+                    {t("aiConsent.fine")}{" "}
+                    <Text
+                        accessibilityRole="link"
+                        className="text-tint"
+                        onPress={() => openInAppBrowser(legalUrl("privacy", language, "ai"))}
+                    >
+                        {t("aiConsent.privacy")}
+                    </Text>
                 </Text>
-            </Text>
+            </View>
         </View>
     );
 }
@@ -157,10 +170,38 @@ function AiConsentSheetBody({ consent }: { consent: AiConsent }) {
     return <AiConsentPromptSheet onAnswer={(allowed) => recordAiConsent(db, allowed)} open={open} />;
 }
 
+/** Read-only detail: closing it records nothing. */
+export function AiConsentDetailsSheet({
+    onOpenChange,
+    open,
+}: {
+    onOpenChange: (open: boolean) => void;
+    open: boolean;
+}) {
+    const colors = useColors();
+    const sheetInsets = useSheetInsets();
+    const { height: screenHeight } = useWindowDimensions();
+    const paddingLeft = useSheetShift();
+    return (
+        <BottomSheet native nativeBackground={colors.background} onOpenChange={onOpenChange} open={open}>
+            <SafeAreaInsetsContext.Provider value={sheetInsets}>
+                <BottomSheet.Content className={SHEET_FIT} size="auto">
+                    <BottomSheet.Body style={{ maxHeight: screenHeight * INTRO_MAX_SCREEN_SHARE }}>
+                        <View style={{ paddingLeft }}>
+                            <AiConsentIntro />
+                        </View>
+                    </BottomSheet.Body>
+                </BottomSheet.Content>
+            </SafeAreaInsetsContext.Provider>
+        </BottomSheet>
+    );
+}
+
 export function AiConsentPromptSheet({ onAnswer, open }: { onAnswer: (allowed: boolean) => void; open: boolean }) {
     const colors = useColors();
     const sheetInsets = useSheetInsets();
     const { height: screenHeight } = useWindowDimensions();
+    const paddingLeft = useSheetShift();
     return (
         <BottomSheet
             native
@@ -174,11 +215,13 @@ export function AiConsentPromptSheet({ onAnswer, open }: { onAnswer: (allowed: b
             open={open}
         >
             <SafeAreaInsetsContext.Provider value={sheetInsets}>
-                <BottomSheet.Content size="auto">
+                <BottomSheet.Content className={SHEET_FIT} size="auto">
                     <BottomSheet.Body style={{ maxHeight: screenHeight * INTRO_MAX_SCREEN_SHARE }}>
-                        <AiConsentIntro />
+                        <View style={{ paddingLeft }}>
+                            <AiConsentIntro />
+                        </View>
                     </BottomSheet.Body>
-                    <View className="pt-5">
+                    <View className="pt-5" style={{ paddingLeft }}>
                         <AiConsentActions onAnswer={onAnswer} />
                     </View>
                 </BottomSheet.Content>

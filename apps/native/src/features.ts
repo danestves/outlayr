@@ -24,24 +24,26 @@ export const features = {
         steps: [{ press: 'label="Open source licenses"' }, { see: "@babel/runtime, MIT" }],
     },
     "onboarding-first-line": {
-        link: "/onboarding/first-line",
-        proves: "A new user's first entry starts from auto-log or a receipt scan, with typing as the fallback.",
-        says: ["onboarding first entry", "the first line step", "set up auto-log during onboarding"],
+        link: "/onboarding/first-entry",
+        proves: "A new user's first entry is typed, scanned or logged from card taps, with Later carrying on to spend.",
+        says: ["onboarding first entry", "the first entry step", "set up auto-log during onboarding"],
         steps: [
-            { see: "Your first entry, without typing" },
-            { press: 'label="Type one instead"' },
             { see: "What did you last pay for?" },
+            { press: 'label="Later"' },
+            { see: "Roughly what goes out in a month?" },
         ],
     },
     "onboarding-analytics": {
         link: "/onboarding/analytics",
-        proves: "Declining the analytics question carries on to monthly spend.",
+        proves: "Declining the analytics question carries on to the plan.",
         says: ["share usage analytics", "the analytics question in onboarding", "opt out of analytics"],
-        steps: [
-            { see: "Share how you use Outlayr?" },
-            { press: 'label="Don\'t share"' },
-            { see: "Roughly what goes out in a month?" },
-        ],
+        steps: [{ see: "Share how you use Outlayr?" }, { press: 'label="Don\'t share"' }, { see: "Open my ledger" }],
+    },
+    "onboarding-plan": {
+        link: "/onboarding/plan?amount=1800",
+        proves: "The plan prints the goal, the money, the month and the daily figure before the ledger opens.",
+        says: ["the onboarding plan", "the receipt before my ledger", "what I can spend a day"],
+        steps: [{ see: "Open my ledger" }, { see: "To spend a day" }],
     },
     "onboarding-spend": {
         link: "/onboarding/spend",

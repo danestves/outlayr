@@ -1,333 +1,220 @@
-import { useState } from "react";
 import type { ReactNode } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
-import Animated from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
+import Animated, { useReducedMotion } from "react-native-reanimated";
 
-import { isPad } from "@/lib/is-pad";
 import { ScreenPane } from "@/navigation/screen-frame";
 
-import type { FirstRunAction, FirstRunProps, FirstRunSkip } from "./first-run-parts";
-import { ENTRANCE, PlainHead, ProgressBar, Rings, StageObject, useRise, WIDE_TITLE_CLASS } from "./first-run-parts";
-import { MonoLabel } from "./mono-label";
+import { dockEntering, riseEntering } from "./first-run-motion";
+import {
+    AsideShownContext,
+    ErrorLine,
+    FirstRunGlow,
+    Footer,
+    InkButton,
+    ProgressHeader,
+    Title,
+    WIDE_TITLE_CLASS,
+} from "./first-run-parts";
+import type { FirstRunProps } from "./first-run-parts";
+import { Ori } from "./ori";
 import { Text } from "./text";
 import { cn } from "./tw";
 
-const COLUMN_WIDTH = 340;
-const PAD_COLUMN_WIDTH = 520;
-const RIGHT_INSET = 56;
-const LEFT_INSET = 72;
-const PROGRESS_TOP = 28;
-const PROGRESS_LEFT = 72;
-const PROGRESS_RIGHT = 48;
-// Centers the bar on the back button, which iPad draws under the status bar.
-const PAD_PROGRESS_TOP = 20;
-// A step with a keypad fills the column, but not a whole iPad's height.
-const PAD_FILL_HEIGHT = 680;
-// The bar ends at 48pt (28 top, 20 tall); the step keeps another 24pt clear under it.
-const PLAIN_TOP = 72;
-// Keeps the largest ring off the pane's edges, where `overflow: hidden` would cut a hard vertical line.
-const RING_FIT = 0.9;
+const COLUMN_MAX_WIDTH = 460;
+const RECEIPT_MAX_WIDTH = 440;
+const STACK_WIDTH = 560;
+// Past these the layout stops growing, so the button stays near the step on a tall iPad.
+const SPLIT_MAX_HEIGHT = 620;
+const STACK_MAX_HEIGHT = 840;
+const ROOMY_HEIGHT = 800;
+const COVER_ORI = 320;
+const STACK_COVER_ORI = 360;
+const STEP_ORI = 180;
+const ROOMY_STEP_ORI = 220;
+const STACK_TITLE_CLASS = "font-sans-semibold text-fr-ink text-center text-[40px] leading-[46px] tracking-[-0.5px]";
 
-function ActionButton({ action }: { action: FirstRunAction }) {
-    return (
-        <Pressable
-            accessibilityRole="button"
-            className="bg-fr-ink items-center rounded-full px-7 py-3.5 active:opacity-80 disabled:opacity-50"
-            disabled={action.disabled}
-            onPress={action.onPress}
-        >
-            <Text className="font-sans-semibold text-body text-fr-ground">{action.label}</Text>
-        </Pressable>
-    );
-}
+type Parts = Omit<FirstRunProps, "action" | "error" | "footerHidden" | "footnote" | "links" | "skip"> & {
+    dock: ReactNode;
+    oriSize: number;
+    reduced: boolean;
+    step: ReactNode;
+};
 
-function Footer({
-    footerHidden,
-    footnote,
-    skip,
-}: {
-    footerHidden: boolean;
-    footnote?: ReactNode;
-    skip?: FirstRunSkip;
-}) {
-    return (
-        <View
-            accessibilityElementsHidden={footerHidden}
-            className={footerHidden ? "opacity-0" : undefined}
-            importantForAccessibility={footerHidden ? "no-hide-descendants" : "auto"}
-            pointerEvents={footerHidden ? "none" : "auto"}
-        >
-            {skip ? (
-                <Pressable accessibilityRole="button" onPress={skip.onPress}>
-                    <Text className="font-sans-medium text-fr-muted text-subtitle pt-3 text-center">{skip.label}</Text>
-                </Pressable>
-            ) : null}
-            {footnote ? <Text className="text-footnote text-fr-muted pt-3 text-left">{footnote}</Text> : null}
-        </View>
-    );
-}
-
-function ErrorLine({ error }: { error: string | null | undefined }) {
-    if (error === undefined) {
-        return null;
-    }
-    return (
-        <View className="min-h-9 justify-start pt-2">
-            {error ? (
-                <Text
-                    accessibilityLiveRegion="polite"
-                    className="text-danger text-subtitle text-center leading-snug"
-                    role="alert"
-                >
-                    {error}
-                </Text>
-            ) : null}
-        </View>
-    );
-}
-
-/** iPad plain steps: one centered column, with the head over the step's own content. */
-function PadHead({
-    body,
-    centered,
-    eyebrow,
-    note,
-    title,
-}: Pick<FirstRunProps, "body" | "eyebrow" | "note" | "title"> & { centered: boolean }) {
-    return (
-        <View className={centered ? "items-center" : undefined}>
-            {eyebrow ? (
-                <MonoLabel className={centered ? "text-fr-vermilion" : "text-fr-muted"}>{eyebrow}</MonoLabel>
-            ) : null}
-            <Text
-                className={cn(
-                    "font-sans-semibold text-fr-ink text-[44px] leading-[50px] tracking-[-0.5px]",
-                    eyebrow && "pt-2",
-                    centered && "text-center"
-                )}
-            >
-                {title}
-            </Text>
-            {body ? (
-                <Text className={cn("text-fr-muted pt-3 text-[17px] leading-[24px]", centered && "text-center")}>
-                    {body}
-                </Text>
-            ) : null}
-            {note ? (
-                <Text className={cn("text-fr-ink pt-1.5 text-[17px] leading-[24px]", centered && "text-center")}>
-                    {note}
-                </Text>
-            ) : null}
-        </View>
-    );
-}
-
-function StageRings({ delayMs }: { delayMs: number }) {
-    const [side, setSide] = useState(0);
-    return (
-        <View
-            className="absolute inset-0"
-            onLayout={({ nativeEvent: { layout } }) => {
-                const next = Math.min(layout.width, layout.height) * RING_FIT;
-                setSide((prev) => (prev === next ? prev : next));
-            }}
-            pointerEvents="none"
-        >
-            {side > 0 ? <Rings delayMs={delayMs} maxSize={side} /> : null}
-        </View>
-    );
-}
-
-function PadPlain({
-    action,
-    body,
-    centered = false,
-    children,
-    contentScroll = "frame",
-    error,
-    eyebrow,
-    footerHidden = false,
-    footnote,
-    note,
-    skip,
-    title,
-}: FirstRunProps) {
-    const hasChildren = children !== undefined && children !== null && children !== false;
-    const childrenBox = <View className={contentScroll === "fill" ? "flex-1 pt-8" : "shrink pt-8"}>{children}</View>;
-    const content = (
-        <>
-            <PadHead body={body} centered={centered} eyebrow={eyebrow} note={note} title={title} />
-            {hasChildren ? childrenBox : null}
-            {action ? (
-                <View className={hasChildren ? "pt-5" : "pt-8"}>
-                    <ActionButton action={action} />
-                </View>
-            ) : null}
-            <Footer footerHidden={footerHidden} footnote={footnote} skip={skip} />
-            <ErrorLine error={error} />
-        </>
-    );
-    if (contentScroll === "frame") {
-        return (
-            <ScrollView
-                alwaysBounceVertical={false}
-                className="flex-1"
-                contentContainerClassName="grow justify-center px-6 pt-[72px]"
-            >
-                <ScreenPane style={styles.padColumn}>{content}</ScreenPane>
-            </ScrollView>
-        );
-    }
-    return (
-        <View className="flex-1 justify-center px-6 pt-[72px]">
-            <ScreenPane style={contentScroll === "fill" ? styles.padColumnFill : styles.padColumnBounded}>
-                {content}
-            </ScreenPane>
-        </View>
-    );
-}
-
-/** The open Duo's split: the stage beside the head and actions, or the head beside the step's own body. */
+/** Wide screens: the open Duo and landscape iPad split Ori and the head from the step; portrait iPad stacks them. */
 export function FirstRunWide({
     action,
-    body,
-    centered = false,
-    children,
-    contentScroll = "frame",
-    cover = false,
     error,
-    eyebrow,
     footerHidden = false,
     footnote,
-    note,
-    object,
-    progress,
+    links,
     skip,
-    title,
+    staggered = false,
+    ...rest
 }: FirstRunProps) {
-    const insets = useSafeAreaInsets();
-    const timing = cover ? ENTRANCE.cover : ENTRANCE.step;
-    const textStyle = useRise(object !== undefined, timing.text);
-    const dockStyle = useRise(object !== undefined, timing.dock, 0);
-    const hasChildren = children !== undefined && children !== null && children !== false;
-    const plain = isPad ? (
-        <PadPlain
-            action={action}
-            body={body}
-            centered={centered}
-            contentScroll={contentScroll}
-            error={error}
-            eyebrow={eyebrow}
-            footerHidden={footerHidden}
-            footnote={footnote}
-            note={note}
-            skip={skip}
-            title={title}
-        >
-            {children}
-        </PadPlain>
-    ) : (
-        <View style={styles.pair}>
-            <View style={styles.pairLeft}>
-                <View style={styles.column}>
-                    <PlainHead body={body} centered={centered} eyebrow={eyebrow} title={title} wide />
-                </View>
-            </View>
-            <View style={styles.pairRight}>
-                <ScreenPane style={styles.columnFill}>
-                    <View className="flex-1 justify-center">{children}</View>
-                    {action ? (
-                        <View className={hasChildren ? "pt-5" : "pt-6"}>
-                            <ActionButton action={action} />
-                        </View>
-                    ) : null}
-                    <Footer footerHidden={footerHidden} footnote={footnote} skip={skip} />
-                    <ErrorLine error={error} />
-                </ScreenPane>
-            </View>
-        </View>
+    const reduced = useReducedMotion();
+    const { height, width } = useWindowDimensions();
+    // Halving a portrait iPad leaves two phone-narrow columns under a tall empty band, so it gets one column.
+    const split = width > height;
+    const roomy = height >= ROOMY_HEIGHT;
+    const cover = rest.layout === "cover";
+
+    const dock = (
+        <Animated.View entering={dockEntering(reduced)}>
+            {action ? <InkButton action={action} /> : null}
+            <Footer footerHidden={footerHidden} footnote={footnote} links={links} skip={skip} />
+        </Animated.View>
+    );
+    const step = (
+        <>
+            <Animated.View
+                className="flex-1 justify-center"
+                entering={staggered ? undefined : riseEntering(2, reduced)}
+            >
+                {rest.children}
+            </Animated.View>
+            <ErrorLine compact error={error} />
+            <View className="pt-4">{dock}</View>
+        </>
     );
 
-    return (
-        <View className="bg-fr-ground flex-1 pb-6">
-            <View className="flex-1 flex-row">
-                {object === undefined ? (
-                    plain
-                ) : (
-                    <>
-                        <ScreenPane style={styles.stagePane}>
-                            <StageRings delayMs={timing.rings} />
-                            <StageObject cover={cover}>{object}</StageObject>
-                        </ScreenPane>
-                        <View style={styles.stageText}>
-                            <ScrollView
-                                alwaysBounceVertical={false}
-                                className="flex-1"
-                                contentContainerClassName="grow justify-center"
-                            >
-                                <ScreenPane style={styles.column}>
-                                    <Animated.View style={textStyle}>
-                                        {eyebrow ? (
-                                            <MonoLabel className="text-fr-vermilion">{eyebrow}</MonoLabel>
-                                        ) : null}
-                                        <Text className={`${WIDE_TITLE_CLASS} pt-2`}>{title}</Text>
-                                        {body ? (
-                                            <Text className="text-fr-muted text-subtitle pt-3 leading-snug">
-                                                {body}
-                                            </Text>
-                                        ) : null}
-                                        {note ? (
-                                            <Text className="text-fr-ink text-subtitle pt-1.5 leading-snug">
-                                                {note}
-                                            </Text>
-                                        ) : null}
-                                    </Animated.View>
-                                    {hasChildren || action ? (
-                                        <Animated.View className="pt-6" style={dockStyle}>
-                                            {children}
-                                            {action ? (
-                                                <View className={hasChildren ? "pt-5" : undefined}>
-                                                    <ActionButton action={action} />
-                                                </View>
-                                            ) : null}
-                                        </Animated.View>
-                                    ) : null}
-                                    <Footer footerHidden={footerHidden} footnote={footnote} skip={skip} />
-                                    <ErrorLine error={error} />
-                                </ScreenPane>
-                            </ScrollView>
-                        </View>
-                    </>
-                )}
+    if (split) {
+        const stepOri = roomy ? ROOMY_STEP_ORI : STEP_ORI;
+        const oriSize = cover ? COVER_ORI : stepOri;
+        return <Split {...rest} dock={dock} oriSize={oriSize} reduced={reduced} roomy={roomy} step={step} />;
+    }
+    const oriSize = cover ? STACK_COVER_ORI : ROOMY_STEP_ORI;
+    return <Stack {...rest} dock={dock} oriSize={oriSize} reduced={reduced} step={step} />;
+}
+
+function Split({
+    aside,
+    body,
+    children,
+    dock,
+    layout,
+    ori,
+    oriSize,
+    progress,
+    reduced,
+    roomy,
+    step,
+    title,
+}: Parts & { roomy: boolean }) {
+    const cover = layout === "cover";
+    const head =
+        title === undefined ? null : (
+            <Animated.View className="gap-2" entering={riseEntering(ori === undefined ? 0 : 1, reduced)}>
+                <Title className={WIDE_TITLE_CLASS} title={title} />
+                {body === undefined ? null : <Text className="text-fr-muted text-subtitle leading-snug">{body}</Text>}
+            </Animated.View>
+        );
+    const asideShown = aside !== undefined && roomy && !cover;
+
+    let pane: ReactNode = step;
+    if (cover) {
+        pane = (
+            <View className="flex-1 justify-center gap-6">
+                {head}
+                {children}
+                {dock}
             </View>
-            {/* Last so the bar crosses the rings, and inset from the back chevron the transparent header draws. */}
-            {progress === undefined ? null : (
-                <View style={isPad ? [styles.padProgress, { top: insets.top + PAD_PROGRESS_TOP }] : styles.progress}>
-                    <ProgressBar value={progress} />
+        );
+    } else if (asideShown) {
+        pane = (
+            <AsideShownContext value>
+                {head}
+                <View className="flex-1 pt-6">{step}</View>
+            </AsideShownContext>
+        );
+    }
+
+    return (
+        <View
+            className={cn(
+                "bg-fr-ground pt-safe-offset-14 android:pt-safe-offset-19 flex-1 justify-center",
+                roomy ? "pb-safe-offset-4" : "pb-6"
+            )}
+        >
+            {progress === undefined ? null : <ProgressHeader value={progress} />}
+            <FirstRunGlow />
+            {title === undefined ? (
+                <ScreenPane style={styles.receipt}>{step}</ScreenPane>
+            ) : (
+                <View className="flex-row justify-center gap-14 pr-10 pl-16" style={styles.split}>
+                    <View
+                        className={cn(
+                            cover ? "items-center justify-center" : "gap-4",
+                            // Pinned so the paper grows down from the slot instead of re-centering.
+                            !cover && (asideShown ? "justify-start" : "justify-center")
+                        )}
+                        style={styles.column}
+                    >
+                        {asideShown ? (
+                            <Animated.View entering={riseEntering(0, reduced)}>{aside}</Animated.View>
+                        ) : (
+                            <>
+                                {ori === undefined ? null : <Ori {...ori} size={oriSize} />}
+                                {cover ? null : head}
+                            </>
+                        )}
+                    </View>
+                    <ScreenPane style={styles.column}>{pane}</ScreenPane>
                 </View>
             )}
         </View>
     );
 }
 
+function Stack({ body, children, dock, layout, ori, oriSize, progress, reduced, step, title }: Parts) {
+    const oriView = ori === undefined ? null : <Ori {...ori} size={oriSize} />;
+    const head =
+        title === undefined ? null : (
+            <Animated.View className="items-center gap-3" entering={riseEntering(ori === undefined ? 0 : 1, reduced)}>
+                <Title className={STACK_TITLE_CLASS} title={title} />
+                {body === undefined ? null : (
+                    <View style={styles.stackBody}>
+                        <Text className="text-fr-muted text-subtitle text-center leading-snug">{body}</Text>
+                    </View>
+                )}
+            </Animated.View>
+        );
+
+    let content: ReactNode = step;
+    if (title !== undefined && layout === "cover") {
+        content = (
+            <View className="flex-1 items-center justify-center gap-6">
+                {oriView}
+                {head}
+                {children}
+                <View className="self-stretch">{dock}</View>
+            </View>
+        );
+    } else if (title !== undefined) {
+        content = (
+            <>
+                <View className="items-center gap-5 pb-8">
+                    {oriView}
+                    {head}
+                </View>
+                {step}
+            </>
+        );
+    }
+
+    return (
+        <View className="bg-fr-ground pt-safe-offset-14 android:pt-safe-offset-19 pb-safe-offset-6 flex-1 items-center justify-center px-10">
+            {progress === undefined ? null : <ProgressHeader value={progress} />}
+            <FirstRunGlow />
+            <ScreenPane style={title === undefined ? styles.stackReceipt : styles.stack}>{content}</ScreenPane>
+        </View>
+    );
+}
+
 const styles = StyleSheet.create({
-    column: { maxWidth: "100%", width: COLUMN_WIDTH },
-    columnFill: { flex: 1, maxWidth: "100%", width: COLUMN_WIDTH },
-    padColumn: { alignSelf: "center", maxWidth: "100%", width: PAD_COLUMN_WIDTH },
-    padColumnBounded: { alignSelf: "center", maxHeight: "100%", maxWidth: "100%", width: PAD_COLUMN_WIDTH },
-    padColumnFill: {
-        alignSelf: "center",
-        flex: 1,
-        maxHeight: PAD_FILL_HEIGHT,
-        maxWidth: "100%",
-        width: PAD_COLUMN_WIDTH,
-    },
-    padProgress: { alignSelf: "center", position: "absolute", width: PAD_COLUMN_WIDTH },
-    pair: { flex: 1, flexDirection: "row", maxHeight: "100%", paddingTop: PLAIN_TOP },
-    pairLeft: { alignSelf: "flex-start", flex: 1, paddingLeft: LEFT_INSET },
-    pairRight: { flex: 1, paddingLeft: RIGHT_INSET },
-    progress: { left: PROGRESS_LEFT, position: "absolute", right: PROGRESS_RIGHT, top: PROGRESS_TOP },
-    stagePane: { alignItems: "center", flex: 1, justifyContent: "center", overflow: "hidden" },
-    stageText: { flex: 1, justifyContent: "center", paddingLeft: RIGHT_INSET },
+    column: { flex: 1, maxWidth: COLUMN_MAX_WIDTH },
+    receipt: { alignSelf: "center", flex: 1, maxWidth: RECEIPT_MAX_WIDTH, width: "100%" },
+    split: { flex: 1, maxHeight: SPLIT_MAX_HEIGHT },
+    stack: { flex: 1, maxHeight: STACK_MAX_HEIGHT, maxWidth: "100%", width: STACK_WIDTH },
+    stackBody: { maxWidth: 440 },
+    stackReceipt: { flex: 1, maxHeight: STACK_MAX_HEIGHT, maxWidth: "100%", width: RECEIPT_MAX_WIDTH },
 });

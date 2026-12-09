@@ -36,11 +36,7 @@ export function LedgerAdoption() {
 
     if (confirming) {
         return (
-            <FirstRun
-                body={t(COPY[confirming].confirm)}
-                eyebrow={t("auth.adopt.eyebrow")}
-                title={t("auth.adopt.confirm.title")}
-            >
+            <FirstRun body={t(COPY[confirming].confirm)} layout="plain" title={t("auth.adopt.confirm.title")}>
                 <View className="gap-3">
                     <Pressable
                         accessibilityRole="button"
@@ -75,7 +71,7 @@ export function LedgerAdoption() {
     }
 
     return (
-        <FirstRun body={t("auth.adopt.body")} eyebrow={t("auth.adopt.eyebrow")} title={t("auth.adopt.title")}>
+        <FirstRun body={t("auth.adopt.body")} layout="stage" title={t("auth.adopt.title")}>
             <View className="border-border border-t">
                 {ADOPTION_CHOICES.map((choice, index) => (
                     <Pressable
