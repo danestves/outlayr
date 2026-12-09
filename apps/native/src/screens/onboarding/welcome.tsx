@@ -7,6 +7,8 @@ import { useDatabase } from "@/contexts/local-data-context";
 import { useGlobalCurrency } from "@/data/app-meta";
 import { useTranslation } from "@/i18n/context";
 import { useAppImportSession } from "@/lib/app-import-session";
+import { authClient } from "@/lib/auth-client";
+import { useAuthSession } from "@/lib/auth-session";
 import { useWhen } from "@/lib/lifecycle";
 import { notifyFailure } from "@/lib/notify";
 import { posthog } from "@/lib/posthog";
@@ -15,6 +17,9 @@ import { SILENT } from "@/state/atom-command";
 import { finishAsExistingCommand } from "@/state/settings-flow-commands";
 import { useAtomAction } from "@/state/use-atom-action";
 
+import { ExistingAccountSheet } from "./existing-account-sheet";
+import { existingHeldForSignIn, holdExistingForSignIn } from "./scan-sign-in";
+
 export function OnboardingWelcome() {
     const db = useDatabase();
     const router = useRouter();
@@ -22,7 +27,9 @@ export function OnboardingWelcome() {
     const haptics = useHaptics();
     const currency = useGlobalCurrency(db);
     const { pending } = useAppImportSession();
+    const { gate } = useAuthSession();
     const [hop, setHop] = useState(0);
+    const [signInOpen, setSignInOpen] = useState(false);
     const finishing = useRef(false);
 
     // A backup opened in Outlayr before the first run lands here, since the guard keeps the ledger's routes shut.
@@ -44,7 +51,7 @@ export function OnboardingWelcome() {
         },
         SILENT
     );
-    const existingAccount = () => {
+    const finish = () => {
         if (finishing.current) {
             return;
         }
@@ -56,25 +63,54 @@ export function OnboardingWelcome() {
         });
     };
 
+    const existingAccount = () => {
+        if (authClient === null || gate === "signed-in") {
+            finish();
+            return;
+        }
+        setSignInOpen(true);
+    };
+
+    useWhen(gate === "signed-in" && existingHeldForSignIn(), () => {
+        if (!existingHeldForSignIn()) {
+            return;
+        }
+        holdExistingForSignIn(false);
+        setSignInOpen(false);
+        finish();
+    });
+
     return (
-        <FirstRun
-            action={{ label: t("onboarding.welcome.start"), onPress: () => router.push("/onboarding/goal") }}
-            body={t("onboarding.welcome.body")}
-            layout="cover"
-            links={[
-                { label: t("appImport.welcome.switching"), onPress: () => router.push("/onboarding/import") },
-                { label: t("onboarding.currency.shortcut"), onPress: existingAccount },
-            ]}
-            ori={{
-                hop,
-                onPress: () => {
-                    haptics("light");
-                    setHop((count) => count + 1);
-                },
-                pose: "cover",
-                wave: true,
-            }}
-            title={t("onboarding.welcome.title")}
-        />
+        <>
+            <FirstRun
+                action={{ label: t("onboarding.welcome.start"), onPress: () => router.push("/onboarding/goal") }}
+                body={t("onboarding.welcome.body")}
+                layout="cover"
+                links={[
+                    { label: t("appImport.welcome.switching"), onPress: () => router.push("/onboarding/import") },
+                    { label: t("onboarding.currency.shortcut"), onPress: existingAccount },
+                ]}
+                ori={{
+                    hop,
+                    onPress: () => {
+                        haptics("light");
+                        setHop((count) => count + 1);
+                    },
+                    pose: "cover",
+                    wave: true,
+                }}
+                title={t("onboarding.welcome.title")}
+            />
+            {authClient === null ? null : (
+                <ExistingAccountSheet
+                    client={authClient}
+                    onOpenChange={(next) => {
+                        holdExistingForSignIn(next && existingHeldForSignIn());
+                        setSignInOpen(next);
+                    }}
+                    open={signInOpen}
+                />
+            )}
+        </>
     );
 }

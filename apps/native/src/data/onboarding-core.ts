@@ -16,7 +16,7 @@ export class OnboardingError extends Schema.TaggedError<OnboardingError>()("Onbo
     }
 }
 
-// The sole writer of `onboardingComplete`: the first-entry step, or the currency step's "I already have an account".
+// The sole writer of `onboardingComplete`: the first-entry step, or the welcome screen's "I already have an account".
 // The gate reads this marker, not the ledger: erasing every transaction must not re-open the flow.
 export const finishOnboarding = Effect.fn("Onboarding.finishOnboarding")(function* finishOnboarding(
     db: Database,

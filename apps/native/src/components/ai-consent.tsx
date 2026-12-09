@@ -170,33 +170,6 @@ function AiConsentSheetBody({ consent }: { consent: AiConsent }) {
     return <AiConsentPromptSheet onAnswer={(allowed) => recordAiConsent(db, allowed)} open={open} />;
 }
 
-/** Read-only detail: closing it records nothing. */
-export function AiConsentDetailsSheet({
-    onOpenChange,
-    open,
-}: {
-    onOpenChange: (open: boolean) => void;
-    open: boolean;
-}) {
-    const colors = useColors();
-    const sheetInsets = useSheetInsets();
-    const { height: screenHeight } = useWindowDimensions();
-    const paddingLeft = useSheetShift();
-    return (
-        <BottomSheet native nativeBackground={colors.background} onOpenChange={onOpenChange} open={open}>
-            <SafeAreaInsetsContext.Provider value={sheetInsets}>
-                <BottomSheet.Content className={SHEET_FIT} size="auto">
-                    <BottomSheet.Body style={{ maxHeight: screenHeight * INTRO_MAX_SCREEN_SHARE }}>
-                        <View style={{ paddingLeft }}>
-                            <AiConsentIntro />
-                        </View>
-                    </BottomSheet.Body>
-                </BottomSheet.Content>
-            </SafeAreaInsetsContext.Provider>
-        </BottomSheet>
-    );
-}
-
 export function AiConsentPromptSheet({ onAnswer, open }: { onAnswer: (allowed: boolean) => void; open: boolean }) {
     const colors = useColors();
     const sheetInsets = useSheetInsets();

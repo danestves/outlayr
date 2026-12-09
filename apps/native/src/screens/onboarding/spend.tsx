@@ -18,7 +18,6 @@ import { Text } from "@/components/text";
 import { useDatabase } from "@/contexts/local-data-context";
 import { useGlobalCurrency } from "@/data/app-meta";
 import { META } from "@/data/app-meta-registry";
-import { useAiConsent } from "@/data/settings";
 import { currencySymbol, formatAmount, minorUnitsFor, symbolPrefix } from "@/domain/money";
 import { numberToNumpad, numpadToNumber } from "@/domain/numpad";
 import { nextAfterSpend } from "@/domain/onboarding-steps";
@@ -40,7 +39,6 @@ export function OnboardingSpend() {
     const { language } = useLanguage();
     const reduced = useReducedMotion();
     const currency = useGlobalCurrency(db);
-    const aiConsent = useAiConsent(db);
     const { height } = useWindowDimensions();
     const { amount: rawAmount, edit } = useLocalSearchParams<{ amount?: string; edit?: string }>();
     const editing = edit === "1";
@@ -72,7 +70,6 @@ export function OnboardingSpend() {
         }
         router.push(
             nextAfterSpend({
-                aiConsentAnswered: aiConsent !== "unanswered",
                 amount: typed,
                 europe: META.shareAnalytics.default === false,
             })
