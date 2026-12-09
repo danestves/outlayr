@@ -119,10 +119,11 @@ export function OnboardingWelcome() {
             {authClient === null ? null : (
                 <ExistingAccountSheet
                     client={authClient}
-                    onOpenChange={(next) => {
-                        holdExistingForSignIn(next && existingHeldForSignIn());
-                        setSignInOpen(next);
+                    onEmail={() => {
+                        setSignInOpen(false);
+                        finish();
                     }}
+                    onOpenChange={setSignInOpen}
                     open={signInOpen}
                 />
             )}

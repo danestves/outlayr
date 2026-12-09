@@ -2,6 +2,7 @@ import { BottomSheet } from "panelui-native/components/bottom-sheet";
 import { View } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
+import { EmailSignInButton } from "@/components/account/email-sign-in-button";
 import { ProviderSignInButtons } from "@/components/account/provider-sign-in-buttons";
 import { Text } from "@/components/text";
 import { useSheetInsets } from "@/components/use-sheet-insets";
@@ -15,10 +16,12 @@ import type { AuthClient } from "./scan-sign-in";
 
 export function ExistingAccountSheet({
     client,
+    onEmail,
     onOpenChange,
     open,
 }: {
     client: AuthClient;
+    onEmail: () => void;
     onOpenChange: (open: boolean) => void;
     open: boolean;
 }) {
@@ -26,7 +29,8 @@ export function ExistingAccountSheet({
     const colors = useColors();
     const sheetInsets = useSheetInsets();
     const restoring = useAiGate() === "restoring";
-    const { busy, error, start } = useProviderSignIn(client);
+    // The hold outlives a dismissed sheet so a sign-in still in flight finishes onboarding; a failure drops it.
+    const { busy, error, start } = useProviderSignIn(client, { onFailed: () => holdExistingForSignIn(false) });
     const begin: typeof start = (request) => {
         holdExistingForSignIn(true);
         start(request);
@@ -44,6 +48,8 @@ export function ExistingAccountSheet({
                     </View>
                     <View className="gap-3 pt-5">
                         <ProviderSignInButtons busy={busy} disabled={restoring} start={begin} />
+                        {/* The email flow lives behind onboarding, so it finishes first and signs in there. */}
+                        <EmailSignInButton disabled={restoring || busy !== null} onPress={onEmail} />
                         {error === null ? null : (
                             <Text
                                 accessibilityLiveRegion="polite"

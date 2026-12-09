@@ -22,6 +22,7 @@ export interface ProviderSignIn {
 
 interface ProviderSignInOptions {
     onAppleFailure?: () => Effect.Effect<void, unknown>;
+    onFailed?: () => void;
 }
 
 export function useProviderSignIn(client: AuthClient, options: ProviderSignInOptions = {}): ProviderSignIn {
@@ -35,6 +36,7 @@ export function useProviderSignIn(client: AuthClient, options: ProviderSignInOpt
             onFailure: (failed) => {
                 const failure = Cause.squash(failed);
                 const cause = failure instanceof ProviderSignInError ? failure.cause : failure;
+                options.onFailed?.();
                 if (!isSignInCancellation(cause)) {
                     console.warn("[outlayr] sign-in failed", signInFailureDetail(cause));
                     setError(signInFailureMessage(cause, t));
