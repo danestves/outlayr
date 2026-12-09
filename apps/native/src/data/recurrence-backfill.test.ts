@@ -895,7 +895,7 @@ describe("repairOrphanedRecurrence", () => {
     });
 });
 
-// The duplicate-charge case from §8.1 of `docs/internals/convex-sync.md`.
+// Two devices minting their own child ids for one recurring parent shipped duplicate charges.
 describe("occurrence identity across devices", () => {
     it("derives the same ids on two devices sweeping the same schedule", async () => {
         const first = makeDb();

@@ -2,43 +2,26 @@
 
 Every model call goes through `@outlayr/ai` (`packages/ai`), which wraps TanStack AI. The harness (prompts, schemas, routing, consent, quotas, tracing) is ours and stays the same whatever model answers. A deployment picks providers with env vars; the code never names one outside `packages/ai/src/providers/`.
 
-## How a call finds its model
-
-- A provider is on when its credentials are set: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `XAI_API_KEY`, `OPENROUTER_API_KEY`, or `OPENAI_COMPATIBLE_BASE_URL` (with an optional `OPENAI_COMPATIBLE_API_KEY`).
-- `AI_PROVIDER` names the default provider (`anthropic` when unset).
-- `AI_MODEL_ID` (standard tier), `AI_FAST_MODEL_ID` (fast tier) and `AI_GROUNDED_MODEL_ID` (grounded lookups, falling back to the fast model) override the default provider's models.
-- A model id may name its provider: `openai:gpt-5.5`, `openrouter:anthropic/claude-sonnet-5.5`. The prefix is read only up to the first `:` and only when it is a provider name, so ids like `llama3.3:70b` stay whole. Mixing providers per tier needs both keys.
-- `resolveTextModel(route)` answers None when the chosen provider has no credentials or no model, and callers answer `notConfigured`.
-
 ## Speech to text
 
 Voice entry transcribes through the same package, with its own registry (`speechProviders` in `speech-registry.ts`) so the Convex bundle does not pull every text SDK in.
 
-- `STT_PROVIDER` picks `elevenlabs` (default), `openai`, `groq`, `grok` or `openai-compatible`. Credentials are shared with text: `ELEVENLABS_API_KEY`, `OPENAI_API_KEY`, `GROQ_API_KEY`, `XAI_API_KEY`. `openai-compatible` reads `STT_BASE_URL` and an optional `STT_API_KEY`, and needs `STT_MODEL_ID` since it has no default.
-- `STT_MODEL_ID` overrides the clip model (`scribe_v2`, `gpt-4o-transcribe`, `whisper-large-v3-turbo`, `grok-stt`). `STT_REALTIME_MODEL_ID` overrides the streaming one (`scribe_v3_live`, `gpt-live-transcribe`).
-- `openStream` answers a `session`: `elevenlabs` (a single-use Scribe token), `openai` (a short-lived transcription client secret from `/v1/realtime/client_secrets`) or `clip`. Groq, Grok and OpenAI-compatible servers have no stream, so the phone records an M4A and sends it to `speak`, which transcribes and parses in one action. `clip` counts no capture and grants no stream credit; `speak` counts it.
+- Groq, Grok and OpenAI-compatible servers have no stream, so the phone records an M4A and sends it to `speak`, which transcribes and parses in one action. A `clip` session counts no capture and grants no stream credit; `speak` counts it.
 - `token` is still filled for ElevenLabs so builds older than `session` keep streaming.
 
 **Why OpenAI skips the relay.** `apps/voice-relay` exists so ElevenLabs never sees the phone, which is what the privacy policy promises for the hosted app. Hosted Outlayr stays on ElevenLabs. A deployment that picks OpenAI is self-hosted and chose that provider, so the phone opens `wss://api.openai.com/v1/realtime` itself with the ephemeral secret, sent as the `openai-insecure-api-key.` subprotocol. The secret expires in two minutes and is scoped to one transcription session, so the API key never leaves Convex.
 
 ## Voice threads
 
-A voice conversation is a `voiceThreads` row (owner is the `tokenIdentifier`) with one `voiceTurns` row per sentence. A turn stores what was said, the model's raw JSON answer as `reply`, and the normalized `proposed` draft. Each turn is one `generateObject` call on the `voice_entry` route; the last 12 answered turns go back as user and assistant messages, so a correction re-issues the previous draft. The screen reads `turns`; nothing streams, since only the final draft is shown.
-
-- The idle sweep (`expireThread`) and account deletion (`forgetUser`) delete turns 200 per mutation and reschedule until the thread is gone.
-- `listTurns` answers builds from before #647, which read `@convex-dev/agent`'s `useUIMessages` shape: each turn becomes a user message and an assistant message with a `tool-proposeDraft` part, and `streams` is always empty. Their old agent thread ids fail `normalizeId`, so the call answers `invalid` and the build opens a fresh thread.
-- We dropped `@convex-dev/agent` so voice runs on every text provider; it only takes an AI SDK model.
+We dropped `@convex-dev/agent` so voice runs on every text provider; it only takes an AI SDK model.
 
 ## Adding a provider
 
-1. Add the TanStack adapter to `packages/ai/package.json`, pinned exactly to a release at least a week old.
-2. Write `packages/ai/src/providers/<name>.ts` exporting a `TextProvider`: `connect` reads its env with `secret`/`setting` and returns a `(modelId) => adapter` factory, `defaultModels` gives a fast and a standard model (or `Option.none()` when there is no sensible default), `outputLimit` maps a token cap to the provider option that holds it, and the optional `webSearch` returns the provider's hosted search tool for grounded lookups.
-3. Add the name to `TextProviderName` in `provider.ts` and the provider to `textProviders` in `registry.ts`; the `satisfies` there fails until both agree.
-4. Run the receipt and grounded live tests against it before claiming support.
+Run the receipt and grounded live tests against it before claiming support.
 
 ## Testing
 
-`@outlayr/ai/testing` has `fakeModel(responses)`, a `TextModel` over TanStack's fake adapter that records each request; `answers(value)` and `fails(message)` build its steps. With `webSearch: true` the fake also has a hosted search, and `searched(text, urls)` answers as if it had searched and found those urls. Live tests resolve their model with `liveModel(feature)`, which is undefined unless `RUN_LIVE_MODEL_TESTS=1` and the configured provider has a key. A test that mocks `@outlayr/ai/model` must not import `@outlayr/ai/testing` inside the mock factory: it imports the module being mocked and the import never settles.
+A test that mocks `@outlayr/ai/model` must not import `@outlayr/ai/testing` inside the mock factory: it imports the module being mocked and the import never settles.
 
 ## Traps
 

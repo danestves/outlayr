@@ -1,12 +1,6 @@
 {
   "version": 1,
   "skills": {
-    "ai-sdk": {
-      "source": "vercel/ai",
-      "sourceType": "github",
-      "skillPath": "skills/use-ai-sdk/SKILL.md",
-      "computedHash": "0883204d11b055e968dee697c5858e68064c27dfd4deb6310212895daa65c5ad"
-    },
     "animate-expo": {
       "source": "emilkowalski/skills",
       "sourceType": "github",
@@ -19,12 +13,6 @@
       "skillPath": "skills/apple-targets/SKILL.md",
       "computedHash": "6e144cc599c0ad3cfab8db217682d87de535e829d386383962e3bbc1f8ce1cc7"
     },
-    "conventional-commit": {
-      "source": "github/awesome-copilot",
-      "sourceType": "github",
-      "skillPath": "skills/conventional-commit/SKILL.md",
-      "computedHash": "f29c9486cede6c7b2df0cfb0a2e4aa67446552b991bcf17d1b309e903171f03d"
-    },
     "eas-app-stores": {
       "source": "expo/skills",
       "sourceType": "github",
@@ -36,12 +24,6 @@
       "sourceType": "github",
       "skillPath": "plugins/expo/skills/eas-observe/SKILL.md",
       "computedHash": "e6c6b69976dd2f287809ca4304fac91faa5a9836bdc676b527f9929bc2c7efd5"
-    },
-    "eas-simulator": {
-      "source": "expo/skills",
-      "sourceType": "github",
-      "skillPath": "plugins/expo/skills/eas-simulator/SKILL.md",
-      "computedHash": "6200ea860cdbd07f78915e055a70b96a1758ff5e215144ee0f746f98a5cca4fc"
     },
     "eas-update-insights": {
       "source": "expo/skills",
@@ -66,12 +48,6 @@
       "sourceType": "github",
       "skillPath": "plugins/expo/skills/expo-dev-client/SKILL.md",
       "computedHash": "9560a3f40e699af7b3317dbd3887cca646901d6addf7d78eb9429922e2d3baf3"
-    },
-    "expo-examples": {
-      "source": "expo/skills",
-      "sourceType": "github",
-      "skillPath": "plugins/expo/skills/expo-examples/SKILL.md",
-      "computedHash": "f6a8135a8222365e7360e139bc5a7cfed883cc1ed53f9ed47cec595b41ca7c74"
     },
     "expo-module": {
       "source": "expo/skills",
@@ -132,12 +108,6 @@
       "sourceType": "github",
       "skillPath": "skills/uniwind/SKILL.md",
       "computedHash": "d886797a7bf8989393c3f784b48242e4d6baeb9ad85ef765143010f893ea3656"
-    },
-    "vercel-composition-patterns": {
-      "source": "vercel-labs/agent-skills",
-      "sourceType": "github",
-      "skillPath": "skills/composition-patterns/SKILL.md",
-      "computedHash": "575757e3e25761c8c562d6e395d29f0b76c98b1273c0bd72d88e6ab1bc9c7d42"
     }
   }
 }

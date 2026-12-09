@@ -5524,7 +5524,7 @@ const dashboardImport = {
                 pt: "Seu arquivo",
                 it: "Il tuo file",
                 nl: "Je bestand",
-                ja: "あなたのファイル",
+                ja: "ファイル",
                 ko: "내 파일",
             }),
         },

@@ -80,7 +80,7 @@ export const ROOT_STACK: readonly { group: RootStackGroup; screens: readonly Roo
         ],
     },
     // Behind onboarding: only the currency step writes `currencyChosen`, and canonicalization declines every row on
-    // a ledger that lacks it (`docs/internals/convex-sync.md` §1.7).
+    // a ledger that lacks it (`data/canonicalize-backfill.ts`).
     {
         group: "sign-in",
         screens: [

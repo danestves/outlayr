@@ -168,6 +168,11 @@ jobs:
               working-directory: apps/native
               run: npx expo export --platform ios --output-dir /tmp/export-ci
 
+            # Covers the JS packages only: without an ios/ build the pod entries are carried over, so release checks those.
+            - name: Licenses list matches the bundle
+              working-directory: apps/native
+              run: node --import tsx scripts/licenses.ts --check
+
     check:
         name: Check
         if: always()

@@ -84,7 +84,24 @@ const ICON_BARREL_IMPORTS = ["solid", "stroke"].map((weight) => ({
     message: `The pack barrel is 6-12MB and Metro ships all of it. Import the icon by path: @hugeicons-pro/core-${weight}-rounded/<Name>Icon.`,
     name: `@hugeicons-pro/core-${weight}-rounded`,
 }));
-const NATIVE_RESTRICTED_IMPORTS = [LIVE_QUERY_IMPORT, HAPTICS_IMPORT, SECURE_STORE_IMPORT, ...ICON_BARREL_IMPORTS];
+const EFFECT_ROOT_IMPORT = {
+    message:
+        "The effect root re-exports every module and Metro does not tree-shake. Import the subpath: effect/Schema.",
+    name: "effect",
+};
+const RENDER_TEST_IMPORT = {
+    importNames: ["fireEvent", "render", "screen"],
+    message:
+        "Render tests live only under lib, data, i18n and theme, to guard auth, sync or data reset. Test the logic as a pure function and check the screen on a simulator.",
+    name: "@testing-library/react",
+};
+const NATIVE_RESTRICTED_IMPORTS = [
+    EFFECT_ROOT_IMPORT,
+    LIVE_QUERY_IMPORT,
+    HAPTICS_IMPORT,
+    SECURE_STORE_IMPORT,
+    ...ICON_BARREL_IMPORTS,
+];
 const DOMAIN_RESTRICTED_PATTERNS = [
     {
         allowTypeImports: true,
@@ -347,7 +364,7 @@ export default defineConfig({
                 rules: {
                     "no-restricted-imports": [
                         "error",
-                        { paths: [HAPTICS_IMPORT, SECURE_STORE_IMPORT, ...ICON_BARREL_IMPORTS] },
+                        { paths: [EFFECT_ROOT_IMPORT, HAPTICS_IMPORT, SECURE_STORE_IMPORT, ...ICON_BARREL_IMPORTS] },
                     ],
                 },
             },
@@ -356,7 +373,7 @@ export default defineConfig({
                 rules: {
                     "no-restricted-imports": [
                         "error",
-                        { paths: [LIVE_QUERY_IMPORT, SECURE_STORE_IMPORT, ...ICON_BARREL_IMPORTS] },
+                        { paths: [EFFECT_ROOT_IMPORT, LIVE_QUERY_IMPORT, SECURE_STORE_IMPORT, ...ICON_BARREL_IMPORTS] },
                     ],
                 },
             },
@@ -402,6 +419,14 @@ export default defineConfig({
                 },
             },
             {
+                files: [
+                    "apps/native/src/{app,components,content,contexts,db,domain,hooks,navigation,screens,state,tour,widgets}/**/*.test.{ts,tsx}",
+                ],
+                rules: {
+                    "no-restricted-imports": ["error", { paths: [...NATIVE_RESTRICTED_IMPORTS, RENDER_TEST_IMPORT] }],
+                },
+            },
+            {
                 files: ["apps/native/src/db/transaction.ts"],
                 rules: {
                     "outlayr/no-drizzle-transaction": "off",
@@ -436,6 +461,15 @@ export default defineConfig({
                     "outlayr/no-polling-loop-in-tests": "error",
                     "outlayr/no-test-in-loop": "error",
                 },
+            },
+            {
+                files: [
+                    ...SHIPPED_SOURCE,
+                    "apps/{files,logos,voice-relay}/src/**",
+                    "packages/backend/{confect,convex}/**",
+                ],
+                excludeFiles: [...TEST_FILES, "**/_generated/**"],
+                rules: { "no-console": ["error", { allow: ["warn", "error"] }] },
             },
             {
                 files: SHIPPED_SOURCE,
@@ -496,6 +530,7 @@ export default defineConfig({
             "no-redeclare": "off",
             "no-use-before-define": ["error", { classes: false, functions: false, variables: false }],
             "node/global-require": "off",
+            "no-restricted-imports": ["error", { paths: [EFFECT_ROOT_IMPORT] }],
             "one-var": ["error", "never"],
             "outlayr/no-inline-schema-compile": "error",
             "outlayr/no-low-value-comments": "error",

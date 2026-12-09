@@ -10,7 +10,7 @@ sheet show nothing until they update.
    `apps/site/src/lib/site.ts`.
 2. Append a notice to `POLICY_NOTICES` in `packages/backend/confect/legal.ts`: the document,
    `effectiveAtMs` as UTC midnight of that day, and the changes in en, de, es, fr and pt, one short
-   label each with an optional detail. Pick a UTC day a few days after the send, because the documents promise notice before a change takes effect. The gates only read the clock, so merging early is safe as long as every email is delivered before that midnight. Sends go out in pages, so start the send a day or more ahead. If the send slips to that day or later, move the date first. Pro losing something material, or Outlayr shutting down, still gets the lead time the terms promise: the email goes out first and the notice carries the later date. Once a date has been emailed, new changes need a new date.
+   label each with an optional detail. The date rules are in the `policy-notice` skill.
 3. Merge, then run **Deploy the backend** for `production`. Merging also deploys the site, which shows the new
    text right away, and new signups agree to it. For a material terms change, merge the `POLICY_NOTICES` entry first and hold the document edits in a second PR merged on the effective day. Once it is live, the app shows the
    sheet on its next launch to anyone who installed before that day, until they tap Got it.

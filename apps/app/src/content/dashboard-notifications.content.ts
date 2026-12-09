@@ -195,7 +195,7 @@ const dashboardNotifications = {
             pt: "O horário que escolher, no seu fuso horário.",
             it: "L'orario che preferisci, nel tuo fuso orario.",
             nl: "Elk tijdstip, in je eigen tijdzone.",
-            ja: "好きな時刻を、あなたのタイムゾーンで。",
+            ja: "好きな時刻を、タイムゾーンで。",
             ko: "원하는 시간을, 내 시간대 기준으로.",
         }),
         next: insert(
