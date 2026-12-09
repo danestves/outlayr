@@ -26,7 +26,7 @@ import type {
 
 import { OG_HEIGHT, OG_WIDTH, ogCard, ogImagePath } from "./og";
 import { PRICED_REGIONS } from "./pro-prices";
-import { APP_LANGUAGES, SOURCE_URL, WIKIDATA_URL, X_URL, legalInForce } from "./site";
+import { APP_LANGUAGES, BRAND_NOTE, SOURCE_URL, WEB_APP_LANGUAGES, WIKIDATA_URL, X_URL, legalInForce } from "./site";
 import type { LEGAL_DAYS } from "./site";
 
 export type MetaTag = Readonly<{ content?: string; name?: string; property?: string; title?: string }>;
@@ -194,6 +194,7 @@ export function mobileApp(
         "@type": "MobileApplication",
         applicationCategory: "FinanceApplication",
         description,
+        disambiguatingDescription: BRAND_NOTE,
         downloadUrl: [APP_STORE_URL, PLAY_STORE_URL],
         inLanguage: APP_LANGUAGES,
         name: "Outlayr",
@@ -214,7 +215,7 @@ export function webApp(description: string): WebApplication {
         browserRequirements: "Requires JavaScript",
         conditionsOfAccess: "Requires an Outlayr Pro subscription",
         description,
-        inLanguage: APP_LANGUAGES,
+        inLanguage: WEB_APP_LANGUAGES,
         name: "Outlayr",
         operatingSystem: "Web",
         publisher: { "@id": ORGANIZATION_ID },

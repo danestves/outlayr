@@ -4,10 +4,14 @@ import { hasKey } from "./has-key";
 
 export type PageRef = `/${string}`;
 
-/** The app speaks more languages than this site, which stays English and Spanish. */
+/** The phone apps' languages, kept in step with apps/native/intlayer.config.ts. */
 export const APP_LANGUAGES = ["en", "de", "es-419", "es-ES", "fr", "pt-BR", "pt-PT"] as const;
+/** The web app adds these, per apps/app/intlayer.config.ts; this site publishes no page in them. */
+export const WEB_APP_LANGUAGES = [...APP_LANGUAGES, "it", "nl", "ja", "ko"] as const;
 export const COMPANY = "danestves LLC";
 export const COMPANY_URL = "https://danestves.com/";
+// Outlayr, Inc. outranks us on branded and price queries, so the schema says who is who.
+export const BRAND_NOTE = `Outlayr is an expense tracker app made by ${COMPANY}. It is not affiliated with Outlayr, Inc., a payments company at outlayr.com.`;
 export const LICENSE = "GPL-3.0";
 export const SOURCE_URL = "https://github.com/danestves/outlayr";
 export const WIKIDATA_URL = "https://www.wikidata.org/wiki/Q141838558";

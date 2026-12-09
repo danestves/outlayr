@@ -5,9 +5,7 @@ import { getIntlayer } from "intlayer";
 import type { Graph, SearchAction, WithActionConstraints } from "schema-dts";
 
 import { APP_ID, FOUNDER_ID, FOUNDER_NAME, ORGANIZATION_ID, WEBSITE_ID, mobileApp, webApp } from "./seo";
-import { COMPANY, FOUNDER, INSTAGRAM_URL, LINKEDIN_URL, SOURCE_URL, TIKTOK_URL, X_URL } from "./site";
-
-const ORGANIZATION_NOTE = `Outlayr is an expense tracker app made by ${COMPANY}. It is not affiliated with Outlayr, Inc., a payments company at outlayr.com.`;
+import { BRAND_NOTE, COMPANY, FOUNDER, INSTAGRAM_URL, LINKEDIN_URL, SOURCE_URL, TIKTOK_URL, X_URL } from "./site";
 
 const SEARCH: WithActionConstraints<SearchAction> = {
     "@type": "SearchAction",
@@ -43,7 +41,7 @@ export function siteGraph(locale: Locale): Graph {
                     email: SUPPORT_EMAIL,
                 },
                 description: meta.description,
-                disambiguatingDescription: ORGANIZATION_NOTE,
+                disambiguatingDescription: BRAND_NOTE,
                 email: SUPPORT_EMAIL,
                 founder: { "@id": FOUNDER_ID },
                 legalName: COMPANY,
