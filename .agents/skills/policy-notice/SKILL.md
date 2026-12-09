@@ -14,7 +14,7 @@ This is an engineering checklist, not legal advice. When a case isn't clearly co
 Since 9 December 2026, Privacy `## Changes` and Terms `## Changes to these terms` promise:
 
 - **Notice:** a change to what we already collect, who receives it, how we use it, how long we keep it, or people's rights and obligations is shown in the app and emailed before it takes effect. The notice names the day, never earlier than the day the email goes out. Privacy caps these emails at one a month, unless a change can't wait, such as a security problem or a legal requirement.
-- **Analytics by kind:** the Privacy analytics item lists kinds of events. A new event that fits a listed kind and carries nothing the item says is never sent is **NOTHING**. A new kind, or anything on the never list, needs notice.
+- **Analytics by kind:** the Privacy analytics item lists kinds of events. A new event that fits a listed kind and carries only the kinds of detail the item already describes is **NOTHING**. A new kind of event or detail, or anything on the never list, needs notice.
 - **New optional features:** described in the policy from the day they ship, explained in the app on first use, and listed in the next email.
 - **A different use of existing data:** ask in the app first.
 - **Corrections:** a fix to a wrong statement applies right away and is listed in the next email.

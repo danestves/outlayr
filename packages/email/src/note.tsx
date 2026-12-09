@@ -34,11 +34,8 @@ const itemCell: CSSProperties = {
 };
 const itemLabel: CSSProperties = { color: INK, fontSize: 15, lineHeight: "21px" };
 const itemDetail: CSSProperties = { color: MUTED, fontSize: 14, lineHeight: "20px", margin: 0 };
-const buttonCell: CSSProperties = { backgroundColor: INK, borderRadius: 8 };
+const buttonCell = { backgroundColor: INK, borderRadius: 8, msoPaddingAlt: "12px 20px" };
 const button: CSSProperties = {
-    backgroundColor: INK,
-    border: `1px solid ${INK}`,
-    borderRadius: 8,
     color: "#ffffff",
     display: "inline-block",
     fontSize: 15,
@@ -181,7 +178,7 @@ export function Note({ after, facts, footer, heading, language, lead, preview, s
                                             </table>
                                         ) : null}
                                         {link ? (
-                                            // Outlook drops padding on links, so the cell paints the button.
+                                            // Outlook drops link padding and reads the cell's instead.
                                             <table
                                                 cellPadding={0}
                                                 cellSpacing={0}
