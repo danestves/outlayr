@@ -39,6 +39,7 @@ export function OnboardingWelcome() {
 
     // A backup opened in Outlayr before the first run lands here, since the guard keeps the ledger's routes shut.
     useWhen(pending !== null, () => {
+        holdExistingForSignIn(false);
         router.push("/onboarding/import/money-manager/open");
     });
 
@@ -88,7 +89,14 @@ export function OnboardingWelcome() {
     return (
         <>
             <FirstRun
-                action={{ label: t("onboarding.welcome.start"), onPress: () => router.push("/onboarding/goal") }}
+                action={{
+                    label: t("onboarding.welcome.start"),
+                    onPress: () => {
+                        // Only a sign-in begun here finishes as an existing account; any later one is the flow's own.
+                        holdExistingForSignIn(false);
+                        router.push("/onboarding/goal");
+                    },
+                }}
                 body={t("onboarding.welcome.body")}
                 coverLine={
                     example === null ? undefined : (
@@ -102,7 +110,13 @@ export function OnboardingWelcome() {
                 }
                 layout="cover"
                 links={[
-                    { label: t("appImport.welcome.switching"), onPress: () => router.push("/onboarding/import") },
+                    {
+                        label: t("appImport.welcome.switching"),
+                        onPress: () => {
+                            holdExistingForSignIn(false);
+                            router.push("/onboarding/import");
+                        },
+                    },
                     { label: t("onboarding.currency.shortcut"), onPress: existingAccount },
                 ]}
                 ori={{
@@ -117,15 +131,7 @@ export function OnboardingWelcome() {
                 title={t("onboarding.welcome.title")}
             />
             {authClient === null ? null : (
-                <ExistingAccountSheet
-                    client={authClient}
-                    onEmail={() => {
-                        setSignInOpen(false);
-                        finish();
-                    }}
-                    onOpenChange={setSignInOpen}
-                    open={signInOpen}
-                />
+                <ExistingAccountSheet client={authClient} onOpenChange={setSignInOpen} open={signInOpen} />
             )}
         </>
     );

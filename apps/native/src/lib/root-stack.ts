@@ -71,6 +71,7 @@ export const ROOT_STACK: readonly { group: RootStackGroup; screens: readonly Roo
             { chrome: "firstRunStep", name: "onboarding/scan" },
             { chrome: "firstRunStep", name: "onboarding/spend" },
             { chrome: "firstRunStep", name: "onboarding/plan" },
+            { chrome: "firstRunStep", name: "onboarding/email" },
             { chrome: "firstRunStep", locked: true, name: "onboarding/pro" },
             { chrome: "firstRunStep", locked: true, name: "onboarding/bank" },
             { chrome: "titled", name: "onboarding/bank-link", titleKey: "settings.banks.linkTitle" },
