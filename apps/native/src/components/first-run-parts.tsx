@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { Platform, useWindowDimensions, View } from "react-native";
 import Animated, {
     createAnimatedComponent,
+    Easing,
     useAnimatedProps,
     useAnimatedStyle,
     useReducedMotion,
@@ -43,7 +44,8 @@ const SMILE_WIDTH = 128;
 const SMILE_HEIGHT = 14;
 const SMILE_STROKE = 3;
 const SMILE_MS = 500;
-const SMILE_BACK = 0.2;
+const SMILE_EASE = Easing.inOut(Easing.cubic);
+let smileShown = 0;
 
 function smileLength(): number {
     const from = { x: 2, y: 3 };
@@ -71,15 +73,17 @@ export function SmileProgress({ value }: { value: number }) {
     const target = Math.min(Math.max(value, 0), 1);
     // SAFETY: both are declared in global.css for both schemes, so they always resolve.
     const [rule, vermilion] = useCSSVariable(["--color-fr-rule", "--color-fr-vermilion"]) as [string, string];
-    const draw = useSharedValue(reduced ? target : Math.max(0, target - SMILE_BACK));
+    const draw = useSharedValue(reduced ? target : Math.min(smileShown, target));
 
     useOnMount(() => {
+        smileShown = target;
         if (!reduced) {
-            draw.set(withTiming(target, { duration: SMILE_MS, easing: EASE_OUT }));
+            draw.set(withTiming(target, { duration: SMILE_MS, easing: SMILE_EASE }));
         }
     });
     useOnChange([target, reduced], ([next, still]) => {
-        draw.set(still ? next : withTiming(next, { duration: SMILE_MS, easing: EASE_OUT }));
+        smileShown = next;
+        draw.set(still ? next : withTiming(next, { duration: SMILE_MS, easing: SMILE_EASE }));
     });
 
     const animatedProps = useAnimatedProps(() => ({ strokeDashoffset: SMILE_LENGTH * (1 - draw.get()) }));

@@ -59,7 +59,7 @@ export function FirstRunWide({
     const cover = rest.layout === "cover";
 
     const dock = (
-        <Animated.View entering={dockEntering(reduced)}>
+        <Animated.View entering={dockEntering(reduced, cover)}>
             {action ? <InkButton action={action} /> : null}
             <Footer footerHidden={footerHidden} footnote={footnote} links={links} skip={skip} />
         </Animated.View>

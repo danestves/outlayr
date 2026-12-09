@@ -3,7 +3,7 @@ import * as Cause from "effect/Cause";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
-import Animated, { Keyframe, LinearTransition, useReducedMotion } from "react-native-reanimated";
+import Animated, { Keyframe, LinearTransition, ReduceMotion, useReducedMotion } from "react-native-reanimated";
 import { useCSSVariable } from "uniwind";
 
 import { FirstRun } from "@/components/first-run";
@@ -61,7 +61,13 @@ const GOALS: readonly GoalRow[] = [
 ];
 
 const ROW_MOVE = LinearTransition.duration(220).easing(EASE_OUT);
-const ANSWER_FADE = new Keyframe({ 0: { opacity: 0 }, 100: { opacity: 1 } }).duration(200);
+const ANSWER_RISE = new Keyframe({
+    0: { opacity: 0, transform: [{ translateY: 6 }] },
+    100: { easing: EASE_OUT, opacity: 1, transform: [{ translateY: 0 }] },
+})
+    .duration(350)
+    .delay(200)
+    .reduceMotion(ReduceMotion.System);
 
 export function OnboardingGoal() {
     const db = useDatabase();
@@ -149,7 +155,7 @@ export function OnboardingGoal() {
                                     <View className="flex-1">
                                         <Text className="text-body text-fr-ink">{t(goal.label)}</Text>
                                         {selected ? (
-                                            <Animated.View entering={ANSWER_FADE}>
+                                            <Animated.View entering={ANSWER_RISE}>
                                                 <Text className="text-footnote text-fr-muted pt-0.5 leading-snug">
                                                     {t(goal.answer)}
                                                 </Text>
