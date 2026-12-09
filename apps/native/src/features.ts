@@ -35,9 +35,14 @@ export const features = {
     },
     "onboarding-analytics": {
         link: "/onboarding/analytics",
-        proves: "Declining the analytics question carries on to the plan.",
-        says: ["share usage analytics", "the analytics question in onboarding", "opt out of analytics"],
-        steps: [{ see: "Share how you use Outlayr?" }, { press: 'label="Don\'t share"' }, { see: "Open my ledger" }],
+        proves: "The consent step offers usage and crash toggles, then carries on to the plan.",
+        says: ["usage analytics consent", "the analytics question in onboarding", "crash reports setting"],
+        steps: [
+            { see: "What can Outlayr send?" },
+            { see: "Crash reports" },
+            { press: 'label="Continue"' },
+            { see: "Open my ledger" },
+        ],
     },
     "onboarding-plan": {
         link: "/onboarding/plan?amount=1800",

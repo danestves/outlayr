@@ -210,6 +210,7 @@ export function Settings() {
     const showNotifications = settings.get("showNotifications");
     const biometricLock = settings.get("biometricLock");
     const shareAnalytics = settings.get("shareAnalytics");
+    const shareCrashReports = settings.get("shareCrashReports");
     const aiConsent = settings.get("aiConsentV2");
     const smartFill = remoteEnrichmentOn(settings.get);
     const incomeTracking = settings.get("incomeTracking");
@@ -595,6 +596,17 @@ export function Settings() {
                         }}
                         title={t("settings.row.shareAnalytics")}
                         value={shareAnalytics}
+                    />
+                </RowAnchor>
+                <RowAnchor flash={flashId === "shareCrashReports"} id="shareCrashReports" register={registerRow}>
+                    <ToggleRow
+                        detail={t("settings.row.shareCrashReportsDetail")}
+                        icon="Bug01"
+                        onValueChange={(next) => {
+                            setBool({ db, key: "shareCrashReports", value: next });
+                        }}
+                        title={t("settings.row.shareCrashReports")}
+                        value={shareCrashReports}
                     />
                 </RowAnchor>
                 <RowAnchor flash={flashId === "sendToAi"} id="sendToAi" register={registerRow}>

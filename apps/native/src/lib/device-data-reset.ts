@@ -2,7 +2,7 @@ import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
-import { posthog } from "@/lib/posthog";
+import { crashReporter } from "@/lib/posthog";
 
 import { createNativeDeviceDataStores, DEVICE_STORES, KEYCHAIN_STORES } from "./device-data-stores";
 import type {
@@ -23,7 +23,7 @@ const reported =
         clear().pipe(
             Effect.tapError((error) =>
                 Effect.sync(() => {
-                    posthog?.captureException(error.cause, { device_store: error.store });
+                    crashReporter?.captureException(error.cause, { device_store: error.store });
                 })
             )
         );

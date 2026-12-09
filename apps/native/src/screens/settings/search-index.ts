@@ -236,6 +236,14 @@ export const SETTINGS_SEARCH_INDEX = [
         target: "row",
     },
     {
+        id: "shareCrashReports",
+        title: "settings.row.shareCrashReports",
+        icon: "Bug01",
+        section: "settings.section.privacy",
+        keywords: "settings.search.keywords.shareCrashReports",
+        target: "row",
+    },
+    {
         id: "sendToAi",
         title: "settings.row.sendToAi",
         icon: "Sparkles",
