@@ -187,9 +187,9 @@ reading:
     link: Free Instead Of's open-source budgeting apps guide
     title: Further reading
 related:
+    - /guides/free-open-source-ynab-alternatives
     - /guides/best-expense-tracker-apps
     - /compare/wallet
-    - /compare/spendee
 sources: "{{listSources}}"
 takeaways:
     - "Four open source expense trackers whose current code anyone can read: Actual Budget, Firefly III, Flow, and Outlayr."

@@ -190,7 +190,7 @@ picked:
     - "{{listPickedOurs}}"
 related:
     - /compare/ynab
-    - /guides/best-budget-apps
+    - /guides/free-open-source-ynab-alternatives
     - /compare/goodbudget
 sources: "{{listSources}}"
 takeaways:
