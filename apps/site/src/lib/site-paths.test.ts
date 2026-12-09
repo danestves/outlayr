@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { expect, it } from "vite-plus/test";
 
-import tools from "../content/tools.content";
+import tools from "../content/tools";
 import { SITE_PATHS } from "./site-paths";
 
 const EXTENSION = /\.(?:mdx|yaml)$/u;
@@ -22,7 +22,7 @@ it.each([
     ["compare", slugs("compare")],
     ["countries", slugs("countries")],
     ["guides", slugs("guides")],
-    ["tools", Object.keys(tools.content.pages)],
+    ["tools", Object.keys(tools.pages)],
 ])("lists every page under /%s", (hub, written) => {
     const listed = SITE_PATHS.filter((path) => path.startsWith(`/${hub}/`));
     expect(listed.toSorted()).toEqual([...new Set(written)].map((slug) => `/${hub}/${slug}`).toSorted());

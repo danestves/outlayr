@@ -1,7 +1,7 @@
 import { LANGUAGES } from "@outlayr/shared/i18n";
 import type { ReactNode } from "react";
 
-import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { useCopy, useLocale } from "@/lib/copy";
 import { CONTAINER } from "@/lib/layout";
 import type { OpenStats } from "@/lib/open-stats";
 import { crowdScale, openWeeks, oriCount, visibleWeeks } from "@/lib/open-weeks";
@@ -16,7 +16,7 @@ import { Weeks } from "./weeks";
 import "./open.css";
 
 export function Open({ stats }: { stats: OpenStats | null }) {
-    const { empty, hero, lead, title, updated } = useIntlayer("open");
+    const { empty, hero, lead, title, updated } = useCopy("open");
     const { locale } = useLocale();
     const { count } = useNumbers();
     const latest = stats?.posthog?.weeks.at(-1);

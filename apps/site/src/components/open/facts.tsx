@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 import { CONTAINER } from "@/lib/layout";
 import type { OpenStats } from "@/lib/open-stats";
 
@@ -34,7 +34,7 @@ function Fact({
 }
 
 export function Facts({ stats }: { stats: OpenStats }) {
-    const { rows } = useIntlayer("open");
+    const { rows } = useCopy("open");
     if (!stats.revenue && !stats.github) {
         return null;
     }

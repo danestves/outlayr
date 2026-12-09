@@ -1,0 +1,19 @@
+{
+  "effective": "En vigueur le {date}",
+  "kinds": {
+    "blog": "Journal de bord",
+    "compare": "Comparatif",
+    "country": "Par pays",
+    "guide": "Guide",
+    "help": "Aide",
+    "home": "Suivi des dépenses",
+    "legal": "Mentions légales",
+    "page": "",
+    "pricing": "Tarifs",
+    "tool": "Outil gratuit"
+  },
+  "minutes": "{minutes} min de lecture",
+  "noAds": "sans publicité",
+  "perMonth": "/mois",
+  "yearly": "ou {price} par an"
+}

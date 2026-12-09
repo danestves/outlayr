@@ -5,7 +5,7 @@ import { Citable } from "@/components/citable";
 import { HubTrail } from "@/components/hub-trail";
 import { Icon } from "@/components/icon";
 import { LocalizedLink } from "@/components/localized-link";
-import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { useCopy, useLocale } from "@/lib/copy";
 import { CONTAINER } from "@/lib/layout";
 import type { Post as PostData } from "@/lib/posts";
 import { postDay } from "@/lib/posts";
@@ -34,7 +34,7 @@ function Shift({ figure }: { figure: NonNullable<PostData["figure"]> }) {
 }
 
 export function BlogPost({ children, post }: { children: ReactNode; post: Post }) {
-    const blog = useIntlayer("blog");
+    const blog = useCopy("blog");
     const { locale } = useLocale();
     const { date } = LANGUAGES[locale];
     const day = postDay(post.date);

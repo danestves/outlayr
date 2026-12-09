@@ -7,7 +7,7 @@ import { startOfDay } from "@outlayr/money/calendar";
 import { decimalsFor } from "@outlayr/money/currency";
 import { roundMoney } from "@outlayr/money/round";
 import type { RateTable } from "@outlayr/money/valuation";
-import type { Locale } from "@outlayr/shared/i18n";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 
 import { dominantCategory } from "../../../../native/src/domain/budget-dominant";
 import { compareBudgetSeverity } from "../../../../native/src/domain/budget-severity";
@@ -45,11 +45,11 @@ function roundsToNothing(amount: number, code: string): boolean {
     return roundMoney(magnitude, 0) === 0 && roundMoney(magnitude, decimalsFor(code)) !== 0;
 }
 
-export function formatMoney(amount: number, code: string, locale: Locale, showCents: boolean): string {
+export function formatMoney(amount: number, code: string, locale: SiteLocale, showCents: boolean): string {
     return showCents ? formatAmount(amount, code, locale) : formatWhole(amount, code, locale);
 }
 
-export function formatWhole(amount: number, code: string, locale: Locale): string {
+export function formatWhole(amount: number, code: string, locale: SiteLocale): string {
     const parts = amountParts(amount, code, locale);
     if (roundsToNothing(amount, code)) {
         return `${symbolPrefix(parts.symbol)}${parts.integer}${parts.decimal}${parts.fraction}`;
@@ -98,7 +98,7 @@ export const timeLeftLabel = (window: BudgetWindow, now: Date, t: AppT) =>
 
 const BLAME_SHARE = 0.2;
 
-export function burndownVerdict(burndown: Burndown, code: string, locale: Locale, t: AppT): string | null {
+export function burndownVerdict(burndown: Burndown, code: string, locale: SiteLocale, t: AppT): string | null {
     const { projectedBalance, runwayDate, runwayDay, totalDays } = burndown;
     if (runwayDate && runwayDay != null) {
         const date = dayMonth(runwayDate, locale, t).toUpperCase();
@@ -113,7 +113,7 @@ export function burndownVerdict(burndown: Burndown, code: string, locale: Locale
     return null;
 }
 
-export function heroVerdict(main: MainBudget, code: string, locale: Locale, t: AppT): string | null {
+export function heroVerdict(main: MainBudget, code: string, locale: SiteLocale, t: AppT): string | null {
     const sentence = burndownVerdict(main.burndown, code, locale, t);
     if (!sentence) {
         return null;

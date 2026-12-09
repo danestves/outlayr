@@ -4,7 +4,7 @@ import { AccountsListFragment } from "@/components/app-ui/accounts";
 import { GLOBAL } from "@/components/app-ui/global-brands";
 import { UpcomingListFragment } from "@/components/app-ui/upcoming";
 import { MediumWidget, SmallWidget } from "@/components/app-ui/widgets";
-import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { useCopy, useLocale } from "@/lib/copy";
 
 import { BrandLogo } from "./brand-logo";
 import { bankSide } from "./feature-screens/bank";
@@ -25,7 +25,7 @@ const THEMES = [
 ] as const;
 
 function Push() {
-    const { chores } = useIntlayer("landingSections");
+    const { chores } = useCopy("landingSections");
     const { cast, format, local } = useScreenMoney();
     const stream = streamFor(cast);
     const telco = brandFor(cast, "telco", "utility", "grocery");
@@ -84,7 +84,7 @@ function Tile({
 }
 
 function BentoGrid() {
-    const { chores } = useIntlayer("landingSections");
+    const { chores } = useCopy("landingSections");
     const { locale } = useLocale();
     return (
         <div className="ld-bento" data-reveal="group">
@@ -140,7 +140,7 @@ function BentoGrid() {
 }
 
 function Bank() {
-    const { chores } = useIntlayer("landingSections");
+    const { chores } = useCopy("landingSections");
     const { amount, bank, cast } = bankSide(useScreenMoney());
     const coffee = brandFor(cast, "grocery2", "store", "grocery");
     const store = brandFor(cast, "store", "grocery3", "grocery");
@@ -197,7 +197,7 @@ function Bank() {
 }
 
 export function Chores() {
-    const { chores } = useIntlayer("landingSections");
+    const { chores } = useCopy("landingSections");
     return (
         <section aria-labelledby="chores-title" className="ld-s2 ld-bento-sec" id="bank">
             <div className="ld-wrap">

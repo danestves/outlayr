@@ -1,6 +1,6 @@
 {
     "extends": "@outlayr/config/tsconfig.base.json",
-    "include": [".astro/types.d.ts", "**/*.ts", "**/*.tsx", "**/*.astro", ".intlayer/types/**/*.ts"],
+    "include": [".astro/types.d.ts", "**/*.ts", "**/*.tsx", "**/*.astro"],
     "exclude": ["node_modules", "dist"],
     "compilerOptions": {
         "jsx": "react-jsx",

@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 
 import { formatAmount, installmentCost, parseAmount, parsePercent } from "@/lib/calculators";
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 import { formatPercent } from "@/lib/money";
 
 import {
@@ -41,7 +41,7 @@ function formatRate(rate: number, tag: string): string {
 }
 
 export function InstallmentTool() {
-    const { labels, pages } = useIntlayer("tools");
+    const { labels, pages } = useCopy("tools");
     const page = pages[SLUG];
     const cadences = useCadences(CADENCES);
     const { home, tag } = useToolLocale();

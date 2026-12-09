@@ -3,7 +3,7 @@ import { TabBar } from "@/components/app-ui/chrome";
 import { COUNTRY_CASTS } from "@/components/app-ui/country-casts";
 import { formatAmount } from "@/components/app-ui/money";
 import { CategoryIconTile } from "@/components/app-ui/tile";
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 
 import { FlDayHeader, FlLogRow, Header, ScreenStage, useScreenMoney, vars } from "./kit";
 import type { ScreenProps } from "./kit";
@@ -41,7 +41,7 @@ function Yesterday({
     amount: (usd: number) => string;
     merchants: ReturnType<typeof useBankSide>["merchants"];
 }) {
-    const copy = useIntlayer("landing-feature-screens");
+    const copy = useCopy("landing-feature-screens");
     const rows = [
         { brand: merchants.grocery2 ?? merchants.grocery, icon: "ShoppingCart01", time: "19:02", usd: -54.3 },
         { brand: merchants.fuel ?? merchants.grocery, icon: "Fuel01", time: "17:45", usd: -38 },
@@ -67,7 +67,7 @@ function Yesterday({
 }
 
 export function BankScreen({ locale, theme }: ScreenProps) {
-    const copy = useIntlayer("landing-feature-screens");
+    const copy = useCopy("landing-feature-screens");
     const side = useBankSide();
     const { bank, merchants } = side;
     const food = merchants.delivery ?? merchants.grocery;

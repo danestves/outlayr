@@ -1,11 +1,11 @@
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 
 import { LocalizedLink } from "./localized-link";
 import { SELECT } from "./select";
 
 /** Hidden until scripts/site.ts learns that this visitor has to be asked. */
 export function ConsentBanner() {
-    const { consent: labels } = useIntlayer("site");
+    const { consent: labels } = useCopy("site");
     return (
         <section
             aria-label={labels.label}
@@ -45,7 +45,7 @@ export function ConsentBanner() {
 }
 
 export function ConsentSwitch() {
-    const { consent: labels } = useIntlayer("site");
+    const { consent: labels } = useCopy("site");
     return (
         <label className="relative" data-consent="switch" hidden>
             <span className="sr-only">{labels.label}</span>

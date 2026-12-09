@@ -1,0 +1,138 @@
+{
+  "extras": [
+    {
+      "label": "Objectifs",
+      "text": "Épargnez pour une date et voyez combien il vous faut chaque mois."
+    },
+    {
+      "label": "Répartir",
+      "text": "Répartissez un achat entre plusieurs catégories."
+    },
+    {
+      "label": "Devises",
+      "text": "Saisissez dans l'une des 165 devises et lisez les totaux dans la vôtre, au taux du jour de l'opération."
+    },
+    {
+      "label": "Widgets",
+      "text": "Quatre pour l'écran d'accueil et l'écran verrouillé de l'iPhone, et six pour l'écran d'accueil Android, dont un + en 1×1 qui ouvre une nouvelle dépense."
+    },
+    {
+      "label": "Apple Pay",
+      "text": "Sur iPhone, payez avec Apple Pay et une automatisation Raccourcis enregistre l'achat."
+    },
+    {
+      "label": "Rechercher",
+      "text": "Retrouvez n'importe quelle opération par note, catégorie ou montant. Sur iPhone, les opérations apparaissent aussi dans Spotlight."
+    },
+    {
+      "label": "Hors ligne",
+      "text": "Les opérations sont d'abord enregistrées sur le téléphone, donc la saisie au clavier marche sans réseau."
+    },
+    {
+      "label": "Exporter",
+      "text": "Un CSV, ou une archive complète à partir de laquelle restaurer."
+    },
+    {
+      "label": "Verrouillage",
+      "text": "Face ID ou Touch ID pour ouvrir l'app sur iPhone, ou votre empreinte ou votre visage sur Android. Le sélecteur d'apps de l'iPhone n'affiche jamais votre journal."
+    },
+    {
+      "label": "Apparence",
+      "text": "Clair et sombre, cinq couleurs d'accent et cinq icônes d'app."
+    }
+  ],
+  "faq": [
+    {
+      "answer": "Outlayr est l'app de suivi des dépenses qui n'a pas besoin de votre banque : saisissez par une phrase, la voix, un ticket ou Apple Pay, dans l'une des 165 devises. C'est une app open source pour votre budget et vos abonnements, sur iPhone et Android, créée par danestves LLC. Les budgets, les objectifs d'épargne, les abonnements et les statistiques se mettent à jour au fil de vos saisies, en anglais, espagnol, portugais, français ou allemand.",
+      "question": "Qu'est-ce qu'Outlayr ?"
+    },
+    {
+      "answer": "Non. Lier une banque est facultatif, et Outlayr ne voit jamais vos identifiants bancaires. Vous saisissez par une phrase, la voix, un ticket ou Apple Pay, ou vous importez un CSV.",
+      "question": "Outlayr a-t-il besoin de mes identifiants bancaires ?"
+    },
+    {
+      "answer": "Oui. La saisie, les budgets, les objectifs, les statistiques, les abonnements et les widgets sont gratuits. La formule gratuite comprend 30 notifications de paiement, saisies vocales et scans de tickets par mois, 4 comptes et personnes et 2 budgets par catégorie. Outlayr Pro relève ces limites et ajoute la synchronisation entre appareils et la sauvegarde des photos de vos tickets.",
+      "question": "Outlayr est-il gratuit ?"
+    },
+    {
+      "answer": "Oui. Les abonnements, les factures et les salaires s'enregistrent tout seuls le jour venu. À venir liste les prochains prélèvements et ce que vos abonnements et factures coûtent par mois, et un rappel peut vous prévenir avant chaque prélèvement.",
+      "question": "Outlayr suit-il les abonnements et les factures ?"
+    },
+    {
+      "answer": "Oui. Outlayr est sur l'App Store pour iPhone sous iOS 18 ou version ultérieure, et sur Google Play pour Android. Vous pouvez aussi l'utiliser sur le Web à app.tryoutlayr.com avec Pro, avec le même compte et vos opérations synchronisées.",
+      "question": "Outlayr est-il disponible sur iPhone, Android et le Web ?"
+    },
+    {
+      "answer": "Outlayr lit le commerce, la date, le total et chaque ligne sur une photo du ticket, puis remplit l'opération pour que vous l'enregistriez. Prenez la photo ou choisissez-en une dans votre galerie. Le scan nécessite un compte ou Pro, et chaque scan compte dans les 30 par mois de la formule gratuite.",
+      "question": "Comment fonctionne le scan de tickets ?"
+    },
+    {
+      "answer": "Oui, 165 devises. Les totaux sont convertis dans votre devise principale au taux du jour de chaque achat.",
+      "question": "Outlayr prend-il en charge plusieurs devises ?"
+    },
+    {
+      "answer": "Oui. Les opérations s'enregistrent d'abord sur votre téléphone, vous pouvez donc en saisir une sans réseau. La saisie vocale et le scan de tickets nécessitent une connexion. Avec Pro, la synchronisation envoie vos opérations vers vos autres appareils dès que vous êtes de nouveau en ligne.",
+      "question": "Outlayr fonctionne-t-il hors ligne ?"
+    },
+    {
+      "answer": "Oui. Exportez un CSV depuis votre banque ou une autre app, puis importez-le. Les doublons sont ignorés, et les noms de catégorie identiques aux vôtres, ou les commerçants qu'Outlayr connaît déjà, sont associés à vos catégories sur votre téléphone. Une ligne sans correspondance est listée comme ignorée. Avec Pro, la correspondance IA complète le reste, et un nom de catégorie toujours sans correspondance devient une nouvelle catégorie, que vous voyez avant d'enregistrer.",
+      "question": "Puis-je importer un CSV de ma banque ?"
+    },
+    {
+      "answer": "Votre journal est stocké sur votre téléphone. Il n'atteint nos serveurs que si vous vous connectez et activez la synchronisation, ou si vous utilisez une fonction qui en a besoin, comme le scan de tickets. Outlayr n'a pas de publicité, et vos données ne sont jamais vendues.",
+      "question": "Qui peut voir mes données financières ?"
+    },
+    {
+      "answer": "Oui. Le code de l'app et de son serveur est public sur GitHub, à l'adresse github.com/danestves/outlayr. L'app est sous licence GPL-3.0 et le serveur sous AGPL-3.0.",
+      "question": "Outlayr est-il open source ?"
+    }
+  ],
+  "hero": {
+    "title": "Notez chaque dépense en une phrase"
+  },
+  "limits": [
+    {
+      "free": "30",
+      "label": "Notifications de paiement, saisies vocales et scans de tickets par mois",
+      "pro": "illimité"
+    },
+    {
+      "free": "4",
+      "label": "Comptes et personnes",
+      "pro": "illimité"
+    },
+    {
+      "free": "2",
+      "label": "Budgets par catégorie",
+      "pro": "illimité"
+    },
+    {
+      "free": "2",
+      "label": "Devises des comptes",
+      "pro": "illimité"
+    },
+    {
+      "free": "1",
+      "label": "Icônes de l'app",
+      "pro": "5"
+    }
+  ],
+  "meta": {
+    "description": "Appli budget gratuite : notez une dépense en une phrase, à la voix ou depuis un ticket, et gardez un œil sur vos abonnements.",
+    "title": "Application de gestion de budget et dépenses · Outlayr"
+  },
+  "plansCopy": {
+    "footnote": "Les notifications de paiement, les saisies vocales, les scans de tickets et les imports d’échéanciers partagent 30 par mois dans la formule gratuite, et nécessitent un compte ou Pro. Pro est facturé au mois ou à l'année, au prix affiché par votre boutique d'apps dans votre pays. La liaison bancaire est incluse dans Pro + Banking, pour les banques aux États-Unis et au Canada.",
+    "lead": "L'app est gratuite. Pro lève les limites et ajoute la synchronisation."
+  },
+  "proOnly": [
+    "Synchronisation entre appareils",
+    "Sauvegarde des photos de tickets",
+    "Correspondance IA à l'import",
+    "Import de relevés bancaires en PDF",
+    "Connexion à Notion",
+    "Profils en plus de Personnel",
+    "Partager un profil supplémentaire avec jusqu'à 5 personnes",
+    "Recherche web des commerçants"
+  ]
+}

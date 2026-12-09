@@ -3,9 +3,9 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { startOfDay } from "@outlayr/money/calendar";
 import { RECURRING_TYPE } from "@outlayr/money/recurrence";
 import { monthlySubscriptionCost } from "@outlayr/money/subscription-cost";
-import type { Locale } from "@outlayr/shared/i18n";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 
-import { copyFor } from "@/lib/intlayer";
+import { copyFor } from "@/lib/copy";
 
 import { daysBetween } from "../../../../native/src/domain/local-day";
 import { groupByMonth } from "../../../../native/src/domain/upcoming";
@@ -45,12 +45,12 @@ const CADENCE = new Map<number, AppKey>([
     [RECURRING_TYPE.yearly, "transaction.cadence.yearly"],
 ]);
 
-function chargeDate(date: Date, now: Date, locale: Locale, t: AppT): string {
+function chargeDate(date: Date, now: Date, locale: SiteLocale, t: AppT): string {
     const base = `${t(weekdayKey(date))}, ${dayOfMonth(date, locale)} ${t(monthKey(date))}`;
     return date.getFullYear() === now.getFullYear() ? base : `${base} ${date.getFullYear()}`;
 }
 
-function dueDay(date: Date, now: Date, locale: Locale, t: AppT): string {
+function dueDay(date: Date, now: Date, locale: SiteLocale, t: AppT): string {
     const days = daysBetween(startOfDay(now).getTime(), startOfDay(date).getTime());
     if (days === 0) {
         return t("common.today");
@@ -61,7 +61,7 @@ function dueDay(date: Date, now: Date, locale: Locale, t: AppT): string {
     return days > 1 && days < 7 ? t(weekdayLongKey(date)) : chargeDate(date, now, locale, t);
 }
 
-function upcomingLabel({ landing, row }: UpcomingCharge, now: Date, locale: Locale, t: AppT): string {
+function upcomingLabel({ landing, row }: UpcomingCharge, now: Date, locale: SiteLocale, t: AppT): string {
     const day = dueDay(landing, now, locale, t);
     const cadence = t(CADENCE.get(row.recurringType) ?? "transaction.cadence.monthly");
     return `${day.charAt(0).toUpperCase()}${day.slice(1)} · ${cadence}`;
@@ -72,7 +72,7 @@ const monthTitle = (month: Date, now: Date, t: AppT) =>
         ? t(monthLongKey(month))
         : `${t(monthLongKey(month))} ${month.getFullYear()}`;
 
-const chargeAmount = ({ row }: UpcomingCharge, locale: Locale) =>
+const chargeAmount = ({ row }: UpcomingCharge, locale: SiteLocale) =>
     `${row.income ? "+" : "-"}${formatAmount(row.amount, row.currency, locale)}`;
 
 const perMonth = (ledger: Ledger, now: Date) =>
@@ -102,9 +102,9 @@ function featuredCharge(ledger: Ledger, now: Date): UpcomingCharge {
     return charge;
 }
 
-const labels = (locale: Locale) => copyFor("appUi", locale).labels;
+const labels = (locale: SiteLocale) => copyFor("appUi", locale).labels;
 
-function entryText(charge: UpcomingCharge, now: Date, locale: Locale, t: AppT) {
+function entryText(charge: UpcomingCharge, now: Date, locale: SiteLocale, t: AppT) {
     return `${charge.row.note}, ${chargeAmount(charge, locale)}, ${upcomingLabel(charge, now, locale, t)}`;
 }
 
@@ -227,12 +227,12 @@ function LogSection() {
     return <SettingsSection title={t("settings.upcoming.section")}>{null}</SettingsSection>;
 }
 
-const perMonthText = (ledger: Ledger, now: Date, locale: Locale) =>
+const perMonthText = (ledger: Ledger, now: Date, locale: SiteLocale) =>
     perMonth(ledger, now)
         .map((bucket) => formatAmount(Math.abs(bucket.amount), bucket.currencyCode, locale))
         .join(" / ");
 
-function upcomingScreenLabel(ledger: Ledger, now: Date, locale: Locale): string {
+function upcomingScreenLabel(ledger: Ledger, now: Date, locale: SiteLocale): string {
     const t = appTranslator(locale);
     return interpolate(labels(locale).upcomingScreen, {
         entries: ledger

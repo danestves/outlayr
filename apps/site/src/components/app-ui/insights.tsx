@@ -4,10 +4,10 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import type { IconSvgElement } from "@hugeicons/react";
 import type { BudgetWindow } from "@outlayr/money/budget-window";
 import { addDays } from "@outlayr/money/calendar";
-import type { Locale } from "@outlayr/shared/i18n";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 import type { CSSProperties } from "react";
 
-import { copyFor } from "@/lib/intlayer";
+import { copyFor } from "@/lib/copy";
 
 import { MonoLabel } from "./budgets";
 import { formatWhole } from "./budgets-data";
@@ -50,14 +50,14 @@ interface Money {
     rounded: (amount: number) => string;
 }
 
-function moneyFor(code: string, locale: Locale): Money {
+function moneyFor(code: string, locale: SiteLocale): Money {
     return {
         exact: (amount) => formatAmount(amount, code, locale),
         rounded: (amount) => formatWhole(amount, code, locale),
     };
 }
 
-function weekLabel({ start }: BudgetWindow, locale: Locale, t: AppT): string {
+function weekLabel({ start }: BudgetWindow, locale: SiteLocale, t: AppT): string {
     const end = addDays(start, 6);
     const from = start.getMonth() === end.getMonth() ? dayOfMonth(start, locale) : dayMonth(start, locale, t);
     return `${from} - ${dayMonth(end, locale, t)}`;
@@ -243,7 +243,7 @@ function InsightsContent({ now }: { now: Date }) {
     );
 }
 
-export function insightsLabel(ledger: Ledger, locale: Locale, now: Date = DEMO_NOW): string {
+export function insightsLabel(ledger: Ledger, locale: SiteLocale, now: Date = DEMO_NOW): string {
     const t = appTranslator(locale);
     const money = moneyFor(ledger.currency, locale);
     const answers = weekAnswers(ledger, now);

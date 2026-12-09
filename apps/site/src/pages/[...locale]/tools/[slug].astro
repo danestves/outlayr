@@ -1,23 +1,22 @@
 ---
-import { isPublished, publishedLocales } from "@outlayr/shared/i18n";
-import { getIntlayer, getPrefix } from "intlayer";
+import { isPublished, localePrefix, publishedLocales } from "@outlayr/shared/i18n";
 
 import Tool from "@/components/tools/tool.astro";
-import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { copyFor, useCopy, useLocale } from "@/lib/copy";
 import { hasKey } from "@/lib/has-key";
 import { RATE_MARKETS } from "@/lib/rates";
 
 export const getStaticPaths = () =>
     publishedLocales("/tools").flatMap((locale) => {
-        const prefix = getPrefix(locale).localePrefix || undefined;
-        return Object.keys(getIntlayer("tools", locale).pages)
+        const prefix = localePrefix(locale) || undefined;
+        return Object.keys(copyFor("tools", locale).pages)
             .filter((slug) => !hasKey(RATE_MARKETS, slug) && isPublished(`/tools/${slug}`, locale))
             .map((slug) => ({ params: { locale: prefix, slug } }));
     });
 
 const { locale } = useLocale();
 const { slug } = Astro.params;
-if (!hasKey(useIntlayer("tools").pages, slug) || !isPublished(`/tools/${slug}`, locale) || hasKey(RATE_MARKETS, slug)) {
+if (!hasKey(useCopy("tools").pages, slug) || !isPublished(`/tools/${slug}`, locale) || hasKey(RATE_MARKETS, slug)) {
     return new Response(null, { status: 404 });
 }
 ---

@@ -6,14 +6,14 @@ import Tag01Icon from "@hugeicons/core-free-icons/Tag01Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 
 import { AppScreen } from "@/components/app-ui/canvas";
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 
 import { Mono, ScreenStage, brandFor, streamFor, useScreenMoney } from "./kit";
 import type { ScreenProps } from "./kit";
 import { dayMonth, monthYear } from "./timing";
 
 export function NotionScreen({ locale, theme }: ScreenProps) {
-    const copy = useIntlayer("landing-feature-screens");
+    const copy = useCopy("landing-feature-screens");
     const { cast, format, local, signedLocal } = useScreenMoney();
     const { grocery } = cast.merchants;
     const coffee = brandFor(cast, "store", "grocery2", "grocery");

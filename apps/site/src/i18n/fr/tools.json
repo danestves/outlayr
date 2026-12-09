@@ -1,0 +1,520 @@
+{
+  "hub": {
+    "lead": "Répartissez votre salaire, additionnez vos abonnements, voyez ce que coûte vraiment un paiement en plusieurs fois ou réglez une dépense partagée. Gratuit, et rien de ce que vous saisissez ne quitte votre navigateur.",
+    "meta": {
+      "description": "Calculateurs gratuits : salaire, abonnements, paiement en plusieurs fois, addition à partager. Rien ne quitte votre navigateur.",
+      "title": "Calculateurs de budget gratuits · Outlayr"
+    },
+    "title": "Calculateurs de budget gratuits pour le quotidien"
+  },
+  "labels": {
+    "at": {
+      "month": "au mois {{n}}",
+      "week": "la semaine {{n}}"
+    },
+    "cadences": {
+      "month": "Mois",
+      "quarter": "3 mois",
+      "twoWeeks": "2 semaines",
+      "week": "Semaine",
+      "year": "Année"
+    },
+    "currency": "Devise",
+    "every": "Fréquence",
+    "method": "Mode de calcul",
+    "more": "Et {{count}} de plus",
+    "rates": {
+      "amount": "Montant",
+      "buy": "achat",
+      "convert": "Convertir",
+      "kinds": {
+        "bcb": "Officiel (BCB)",
+        "bcv": "USD (BCV)",
+        "bcvEur": "EUR (BCV)",
+        "binance": "Parallèle (Binance P2P)",
+        "blue": "Blue",
+        "ccl": "CCL (contado con liquidación)",
+        "cripto": "Crypto",
+        "paralelo": "Parallèle",
+        "mayorista": "De gros",
+        "mep": "MEP (bolsa)",
+        "oficial": "Officiel",
+        "tarjeta": "Carte"
+      },
+      "rate": "Taux",
+      "result": "{{from}} font {{to}} au taux {{rate}}",
+      "sell": "vente",
+      "source": "Taux fournis par {{service}}, qui reprend chacun de la source liée sur sa ligne. Chaque ligne indique quand cette source l'a mis à jour pour la dernière fois.",
+      "unavailable": "Le taux n'est pas disponible pour le moment. Réessayez dans quelques minutes."
+    },
+    "remove": "Retirer",
+    "row": {
+      "month": "Mois {{n}}",
+      "today": "Aujourd'hui",
+      "week": "Semaine {{n}}"
+    }
+  },
+  "pages": {
+    "50-30-20-budget-calculator": {
+      "answer": "Dépensez jusqu'à {{needs}} pour les besoins et {{wants}} pour les envies, et épargnez {{savings}} par mois.",
+      "buckets": [
+        {
+          "name": "Besoins",
+          "text": "Loyer, courses, factures, transports, assurances, remboursements minimums de dettes"
+        },
+        {
+          "name": "Envies",
+          "text": "Restaurants, streaming, shopping, voyages"
+        },
+        {
+          "name": "Épargne",
+          "text": "Épargne de précaution, retraite, rembourser ses dettes plus vite"
+        }
+      ],
+      "columns": {
+        "month": "Par mois",
+        "share": "Part",
+        "year": "Par an"
+      },
+      "faq": [
+        {
+          "answer": "Sur le salaire net : ce qui arrive sur votre compte après impôts et cotisations. Si votre employeur prélève une épargne retraite sur votre salaire, vous pouvez la compter dans les 20 %.",
+          "question": "La règle 50/30/20 se calcule-t-elle sur le salaire brut ou net ?"
+        },
+        {
+          "answer": "Les remboursements minimums sont des besoins. Ce que vous remboursez au-delà compte comme de l'épargne, puisque cela réduit ce que vous devez.",
+          "question": "Où placer les remboursements de dettes ?"
+        },
+        {
+          "answer": "Suivez ce que vous dépensez dans chaque partie. Dans Outlayr, vous pouvez fixer un budget par catégorie ou un seul pour tout le mois, et voir où mène votre rythme actuel avant la fin du mois.",
+          "question": "Comment s'y tenir ?"
+        },
+        {
+          "answer": "Non. Les calculs se font dans votre navigateur, et rien de ce que vous saisissez n'est enregistré ni envoyé.",
+          "question": "Ce que je saisis est-il enregistré ?"
+        }
+      ],
+      "fields": {
+        "income": "Salaire net",
+        "split": "Répartition"
+      },
+      "lead": "Répartissez votre salaire net entre besoins, envies et épargne avec la règle 50/30/20 ou une répartition plus stricte.",
+      "meta": {
+        "title": "Règle 50/30/20 : calculateur de budget · Outlayr"
+      },
+      "method": [
+        "La règle 50/30/20 répartit ce que vous touchez après impôts : la moitié pour les besoins, 30 % pour les envies et 20 % pour l'épargne et le remboursement des dettes. Elizabeth Warren et sa fille, Amelia Warren Tyagi, l'ont présentée en 2005 dans leur livre All Your Worth: The Ultimate Lifetime Money Plan.",
+        "Payé chaque semaine ou toutes les deux semaines ? Le calculateur convertit d'abord votre salaire sur une année de 52 semaines, puis sur un mois : un mois compte donc 4,33 paies hebdomadaires, pas 4.",
+        "Si la moitié de votre salaire ne couvre pas vos besoins, comme dans une ville où les loyers sont élevés, partez de 60/20/20 ou 70/20/10 et ajustez peu à peu."
+      ],
+      "related": [
+        "/guides/budget-planner",
+        "/guides/best-budget-apps",
+        "/guides/how-to-track-expenses"
+      ],
+      "title": "Calculateur de la règle 50/30/20"
+    },
+    "subscription-cost-calculator": {
+      "answer": "Vos abonnements coûtent {{monthly}} par mois, {{yearly}} par an.",
+      "add": "Ajouter un abonnement",
+      "empty": "Ajoutez un abonnement pour voir ce qu'il coûte par an.",
+      "examples": [
+        "Streaming",
+        "Musique",
+        "Stockage en ligne",
+        "Salle de sport",
+        "Presse"
+      ],
+      "faq": [
+        {
+          "answer": "Cherchez les reçus dans vos e-mails et parcourez vos deux ou trois derniers relevés de carte à la recherche de prélèvements récurrents. Vérifiez aussi la page des abonnements de votre compte App Store ou Google Play.",
+          "question": "Comment retrouver tous mes abonnements ?"
+        },
+        {
+          "answer": "En général. Divisez le prix annuel par 12 et comparez-le au prix mensuel. Une formule annuelle ne fait économiser que si vous auriez payé toute l'année.",
+          "question": "Une formule annuelle revient-elle moins cher ?"
+        },
+        {
+          "answer": "Non. Outlayr enregistre chaque abonnement à sa date, affiche ce qu'ils coûtent par mois et peut vous prévenir avant chaque prélèvement. La résiliation se fait auprès de l'entreprise.",
+          "question": "Outlayr peut-il résilier mes abonnements ?"
+        },
+        {
+          "answer": "Non. Les calculs se font dans votre navigateur, et rien de ce que vous saisissez n'est enregistré ni envoyé.",
+          "question": "Ce que je saisis est-il enregistré ?"
+        }
+      ],
+      "fields": {
+        "name": "Abonnement",
+        "price": "Prix",
+        "year": "Par an"
+      },
+      "lead": "Additionnez ce que vos abonnements et adhésions coûtent par mois et par an, qu'ils soient prélevés chaque semaine, chaque mois, tous les 3 mois ou une fois par an.",
+      "meta": {
+        "description": "Additionnez ce que vos abonnements et adhésions coûtent par mois et par an, quelle que soit la fréquence de prélèvement.",
+        "title": "Calculateur du coût de vos abonnements · Outlayr"
+      },
+      "method": [
+        "Chaque prix devient d'abord un coût annuel : un prélèvement hebdomadaire compte 52 fois, un mensuel 12, un tous les 3 mois 4 et un annuel une fois. Le montant mensuel est ce total divisé par 12.",
+        "En formule : coût annuel = la somme de chaque prix × ses prélèvements par an, et coût mensuel = coût annuel ÷ 12.",
+        "C'est pourquoi un prélèvement de 5 € par semaine coûte 21,67 € par mois, et non 20 € : un mois compte un peu plus de 4 semaines.",
+        "L'écran des abonnements d'Outlayr calcule de la même façon, donc les totaux concordent une fois que vous les y enregistrez."
+      ],
+      "preview": {
+        "month": "par mois",
+        "title": "Abonnements"
+      },
+      "related": [
+        "/guides/subscription-tracker",
+        "/guides/best-subscription-tracker-apps",
+        "/compare/pocketguard"
+      ],
+      "title": "Calculateur d'abonnements"
+    },
+    "installment-calculator": {
+      "answer": {
+        "covered": "Ce que vous payez aujourd'hui couvre déjà le prix comptant : vous payez donc {{amount}} de plus qu'au comptant.",
+        "empty": "Saisissez le prix affiché et chaque échéance pour voir ce que coûte le paiement en plusieurs fois.",
+        "less": "Vous payez {{total}} au total, {{amount}} de moins qu'au comptant. Dernier paiement {{end}}.",
+        "more": "Vous payez {{total}} au total, {{amount}} de plus qu'au comptant, soit un taux annuel de {{rate}}. Dernier paiement {{end}}.",
+        "paid": "Ce que vous payez aujourd'hui couvre le prix comptant : il ne reste rien à financer.",
+        "same": "Vous payez {{total}} au total, soit le prix comptant, sans surcoût. Dernier paiement {{end}}.",
+        "verdict": {
+          "cash": "Payez comptant. Les échéances valent {{present}} en argent d'aujourd'hui contre {{cash}} au comptant, soit {{amount}} de plus.",
+          "installments": "Payez en plusieurs fois. Les échéances valent {{present}} en argent d'aujourd'hui contre {{cash}} au comptant, soit {{amount}} de moins.",
+          "same": "C'est à peu près pareil. Les échéances valent {{present}} en argent d'aujourd'hui contre {{cash}} au comptant."
+        }
+      },
+      "faq": [
+        {
+          "answer": "Comparez les échéances, ramenées en argent d'aujourd'hui, au prix comptant. Par exemple, un téléviseur affiché à 1 200 € se paie en 6 fois sans frais de 200 €, ou 1 080 € comptant avec 10 % de remise. Avec une inflation de 1 % par mois, les échéances valent aujourd'hui environ 1 159 €, donc le comptant revient moins cher. À 5 % par mois, elles valent environ 1 015 €, et le paiement en plusieurs fois l'emporte. Le point d'équilibre se situe vers 3 % par mois. Saisissez le prix affiché, la remise au comptant et l'inflation mensuelle que vous prévoyez, et le calculateur fait ce calcul pour n'importe quel plan.",
+          "question": "Payer en plusieurs fois ou comptant : que choisir ?"
+        },
+        {
+          "answer": "La hausse mensuelle des prix que vous prévoyez pendant vos paiements, par exemple le dernier chiffre mensuel de l'institut statistique de votre pays, comme l'Insee en France. Si votre argent rapporterait davantage entre-temps, saisissez plutôt ce taux mensuel, car c'est ce que vaut l'attente pour vous. Un chiffre plus élevé favorise le paiement en plusieurs fois.",
+          "question": "Quelle inflation mensuelle saisir ?"
+        },
+        {
+          "answer": "Pas toujours. Sans frais, les échéances s'additionnent jusqu'au prix affiché, donc sur le papier le plan ne coûte rien de plus. Mais si le magasin accorde une remise pour un paiement comptant, cette remise est le prix du paiement en plusieurs fois. Avec l'inflation, les dernières échéances valent aussi moins que les premières.",
+          "question": "Le paiement en plusieurs fois sans frais est-il vraiment gratuit ?"
+        },
+        {
+          "answer": "Parce que le plan est court. Avec l'exemple de départ, 15 $US de plus sur un achat de 400 $US en six semaines représentent environ 89 % par an : les frais paient six semaines de crédit, pas une année.",
+          "question": "Pourquoi le taux annuel est-il si élevé pour de petits frais ?"
+        },
+        {
+          "answer": "Oui. Outlayr suit les achats en plusieurs fois faits avec des apps de paiement fractionné comme Cashea, Klarna et Afterpay, ou par carte : l'apport initial, chaque échéance et les frais de retard, avec un rappel la veille de chaque échéance. Pour une commande déjà en cours, faites une capture d'écran de son échéancier et Outlayr remplit chaque échéance et ce qui est déjà payé. L'offre gratuite inclut 2 apps de paiement en plusieurs fois, et chaque capture d'écran compte dans les 30 par mois.",
+          "question": "Outlayr peut-il suivre mes paiements en plusieurs fois ?"
+        },
+        {
+          "answer": "Non. Les calculs se font dans votre navigateur, et rien de ce que vous saisissez n'est enregistré ni envoyé.",
+          "question": "Ce que je saisis est-il enregistré ?"
+        }
+      ],
+      "fields": {
+        "count": "Échéances",
+        "discount": "Remise au comptant",
+        "down": "Payé aujourd'hui",
+        "inflation": "Inflation par mois",
+        "payment": "Montant par échéance",
+        "price": "Prix affiché"
+      },
+      "lead": "Payer en plusieurs fois ou comptant ? Voyez le coût total des échéances, l'option la moins chère en argent d'aujourd'hui avec l'inflation et une remise au comptant, et le taux annuel derrière le surcoût.",
+      "meta": {
+        "description": "Payer en plusieurs fois ou comptant ? Voyez le coût total, l'option la moins chère avec l'inflation et le taux annuel du surcoût.",
+        "title": "Calculateur de paiement en plusieurs fois ou comptant"
+      },
+      "method": [
+        "Le calculateur additionne ce que vous payez aujourd'hui et chaque échéance, puis compare le total au prix comptant : total = payé aujourd'hui + échéances × montant par échéance, et surcoût = total − prix comptant.",
+        "Le taux annuel est le taux d'intérêt pour lequel ces échéances valent exactement ce que vous avez financé, soit le prix comptant moins ce que vous payez aujourd'hui. Il est composé sur un an, comme un taux annuel effectif, si bien que de petits frais sur un plan court montrent leur vrai poids.",
+        "En formule : trouvez le taux r par période où montant par échéance × (1 − (1 + r)^−n) ÷ r = prix comptant − payé aujourd'hui, avec n échéances. Le taux annuel est (1 + r)^k − 1, où k vaut 52 pour des échéances hebdomadaires, 26 pour des échéances toutes les 2 semaines et 12 pour des échéances mensuelles. Avec l'exemple de départ, 300 $US financés en 3 échéances de 105 $US toutes les 2 semaines, r vaut environ 2,48 %, et (1,0248)^26 − 1 donne environ 89 %.",
+        "Beaucoup de magasins affichent un prix et accordent une remise en pourcentage pour un paiement comptant. Saisissez le prix affiché et cette remise : le prix comptant est le prix affiché moins la remise, et le surcoût, le taux annuel et le verdict se comparent à lui.",
+        "Pour départager paiement en plusieurs fois et comptant quand les prix montent, chaque échéance est ramenée en argent d'aujourd'hui : valeur aujourd'hui = payé aujourd'hui + la somme de chaque échéance ÷ (1 + i)^t, où i est l'inflation mensuelle et t le nombre de mois jusqu'à cette échéance. Une semaine compte pour 12 ÷ 52 de mois : avec des échéances hebdomadaires, la 4e a t = 0,92, et avec des échéances mensuelles, la 4e a t = 4. Le paiement en plusieurs fois revient moins cher si la somme est inférieure au prix comptant, le comptant si elle est supérieure, et un écart de moins de 1 % compte comme à peu près pareil.",
+        "Les frais de retard ne sont pas inclus. La plupart des plans en facturent quand une échéance est payée en retard, ce qui augmente le coût réel."
+      ],
+      "preview": {
+        "left": "Reste à payer",
+        "paid": "{{paid}} échéances payées sur {{count}}"
+      },
+      "related": [
+        "/tools/loan-calculator",
+        "/guides/how-to-pay-cashea",
+        "/tools/split-expenses-calculator"
+      ],
+      "title": "Calculateur de paiement en plusieurs fois ou comptant"
+    },
+    "split-expenses-calculator": {
+      "add": "Ajouter une personne",
+      "answer": "{{total}} divisé entre {{count}} personnes, cela fait {{share}} chacune.",
+      "columns": {
+        "amount": "Montant",
+        "balance": "Solde",
+        "from": "Paie",
+        "to": "À"
+      },
+      "examples": [
+        "Ana",
+        "Luis",
+        "Marta"
+      ],
+      "faq": [
+        {
+          "answer": "Utilisez le calculateur une fois pour chaque partie du voyage, avec seulement les personnes présentes, puis additionnez ce que chacun doit.",
+          "question": "Et si quelqu'un n'a fait qu'une partie du voyage ?"
+        },
+        {
+          "answer": "Convertissez d'abord chaque montant dans une seule devise, au taux convenu entre vous, puis saisissez-les ici.",
+          "question": "Certains ont payé dans une autre devise. Que faire ?"
+        },
+        {
+          "answer": "Oui. Chaque personne a son propre compte dans Outlayr : ce que vous avez prêté ou emprunté, vendu à crédit ou ce que vous devez pour un travail ou un achat apparaît comme un solde jusqu'à ce qu'il soit réglé. Ajoutez un plan de remboursement avec une date, et Outlayr indique ce qu'il faut verser par mois et si vous êtes en avance ou en retard. L'offre gratuite inclut 4 comptes et personnes et 2 plans de remboursement.",
+          "question": "Outlayr peut-il suivre qui me doit de l'argent ?"
+        },
+        {
+          "answer": "Non. Les calculs se font dans votre navigateur, et rien de ce que vous saisissez n'est enregistré ni envoyé.",
+          "question": "Ce que je saisis est-il enregistré ?"
+        }
+      ],
+      "fields": {
+        "name": "Nom",
+        "paid": "A payé"
+      },
+      "lead": "Pour diviser l'addition d'un dîner ou partager les dépenses d'un voyage ou d'une colocation : indiquez ce que chacun a payé et voyez qui rembourse qui pour être quittes.",
+      "meta": {
+        "description": "Pour partager l'addition d'un dîner, d'un voyage ou d'une colocation : indiquez ce que chacun a payé et voyez qui rembourse qui.",
+        "title": "Partager les dépenses : qui doit combien à qui · Outlayr"
+      },
+      "method": [
+        "Le calculateur additionne ce que chacun a payé et le divise à parts égales. Ceux qui ont payé plus que leur part sont remboursés, et ceux qui ont payé moins remboursent.",
+        "Il solde d'abord la plus grosse dette avec la plus grosse créance, si bien qu'il ne faut jamais plus de paiements que le nombre de personnes moins un.",
+        "Quand le total ne se divise pas exactement, les centimes restants reviennent aux premières personnes de la liste."
+      ],
+      "related": [
+        "/guides/multi-currency-expense-tracker",
+        "/tools/50-30-20-budget-calculator",
+        "/guides/expense-tracker-template"
+      ],
+      "settled": "Chacun a payé sa part. Personne ne doit rien.",
+      "title": "Calculateur pour partager les dépenses"
+    },
+    "loan-calculator": {
+      "answer": {
+        "cost": "You pay {{payment}} a month for {{span}}. In total {{total}}, {{extra}} more than you borrowed.",
+        "empty": "Add the amount and the term to see your monthly payment.",
+        "free": "You pay {{payment}} a month for {{span}}, {{total}} in total, with no interest."
+      },
+      "faq": [
+        {
+          "answer": "Most banks use a fixed payment: amount × r ÷ (1 − (1 + r)^−n), where r is the annual rate ÷ 12 and n is the number of months. A $10,000 loan at 18% a year over 36 months has r = 1.5% and a payment of $361.52. Enter the amount, the rate and the term above and the calculator does this for any loan.",
+          "question": "How is a loan payment calculated?"
+        },
+        {
+          "answer": "The month by month list of your payments. Each row shows how much of the payment goes to interest, how much pays down the loan, and what you still owe. Interest takes its biggest share in the first months, and by the end almost all of the payment pays down the loan.",
+          "question": "What is an amortization schedule?"
+        },
+        {
+          "answer": "A longer term lowers the payment but raises the interest. The same $10,000 at 18% costs $499.24 a month and $1,981.78 in interest over 24 months, $361.52 and $3,014.89 over 36, and $253.93 and $5,236.20 over 60.",
+          "question": "Is a longer term better?"
+        },
+        {
+          "answer": "Enter the annual rate. If your lender quotes a monthly rate, multiply it by 12: 1.5% a month is 18% a year.",
+          "question": "Do I enter the annual or the monthly rate?"
+        },
+        {
+          "answer": "Yes. Log it as money you borrowed, under the bank or the person who lent it, and it shows as a balance until it is paid back. Add a payoff plan with a date and Outlayr shows what that takes a month, and whether you are ahead or behind. The free plan holds 4 accounts and people, and 2 payoff plans.",
+          "question": "Can Outlayr track my loan?"
+        },
+        {
+          "answer": "Non. Les calculs se font dans votre navigateur, et rien de ce que vous saisissez n'est enregistré ni envoyé.",
+          "question": "Ce que je saisis est-il enregistré ?"
+        }
+      ],
+      "fields": {
+        "amount": "Amount",
+        "fee": "Upfront fee",
+        "rate": "Annual rate",
+        "term": "Term",
+        "unit": "Term in"
+      },
+      "lead": "See the monthly payment on a personal, car or home loan, the interest you pay, and the month by month amortization schedule, with an optional upfront fee.",
+      "meta": {
+        "description": "See the monthly payment on a personal, car or home loan, the interest you pay, and the amortization schedule month by month.",
+        "title": "Loan Calculator: Monthly Payment and Amortization · Outlayr"
+      },
+      "method": [
+        "The calculator uses a fixed payment, the French system most banks use for personal, car and home loans. Interest takes its biggest share early on. Each payment lowers what you owe, so the interest shrinks and more of the payment goes to the loan.",
+        "As a formula: payment = amount × r ÷ (1 − (1 + r)^−n), where r is the annual rate ÷ 12 and n is the number of months. With the starting example, $10,000 at 18% over 36 months, r is 1.5% and the payment is $361.52. In the first month $150 is interest and $211.52 pays down the loan.",
+        "Each month the interest is what you owe × r, rounded to the cent. Because of that rounding the last payment can be a few cents off: it is the one that leaves the balance at zero. At 0% the payment is the amount ÷ the number of months.",
+        "The upfront fee is a percentage of the amount, charged once when you get the loan. It adds to the total you pay but not to the payment. Insurance, taxes and other charges a lender adds to each payment are not included, so your real payment can be higher."
+      ],
+      "preview": {
+        "payment": "Monthly payment",
+        "split": "Principal {{principal}} · Interest {{interest}}"
+      },
+      "related": [
+        "/tools/installment-calculator",
+        "/tools/50-30-20-budget-calculator",
+        "/guides/budget-planner"
+      ],
+      "table": {
+        "all": "See all {{count}} months",
+        "balance": "Balance",
+        "interest": "Interest",
+        "last": "Last payment {{amount}}",
+        "less": "Show less",
+        "month": "Month",
+        "principal": "Principal"
+      },
+      "term": {
+        "one": "1 month",
+        "other": "{{n}} months"
+      },
+      "title": "Loan calculator: monthly payment and amortization schedule",
+      "units": {
+        "months": "Months",
+        "years": "Years"
+      }
+    },
+    "dolar-bcv-hoy": {
+      "faq": [
+        {
+          "answer": "The official exchange rate the Banco Central de Venezuela publishes for the bolívar against the dollar. It comes from the operations at the exchange desks of the banks, and it is the official reference for turning dollars into bolívares.",
+          "question": "What is the BCV rate?"
+        },
+        {
+          "answer": "The BCV publishes an official rate for the euro too, on the same day as the dollar one. Pick EUR (BCV) in the calculator to turn euros into bolívares and back. Its row shows the date it is valid for.",
+          "question": "What is the BCV euro rate today?"
+        },
+        {
+          "answer": "The BCV publishes a rate for each business day, so it changes once a day and not minute by minute. Its row on this page shows the date it is valid for.",
+          "question": "How often does the BCV rate change?"
+        },
+        {
+          "answer": "The price of the dollar outside the banks, in what people pay each other. This page shows the average DolarApi publishes. It is not an official rate, it moves during the day, and it is usually above the BCV one.",
+          "question": "What is the parallel dollar?"
+        },
+        {
+          "answer": "Yes. Outlayr is a multi-currency expense tracker that keeps the rate it used next to every entry. For a purchase in bolívares it offers USD (BCV) and EUR (BCV), both from the central bank's published rates, and My rate when the one you got was different, like the parallel one.",
+          "question": "Can Outlayr log my spending in bolívares and dollars?"
+        },
+        {
+          "answer": "Non. Les calculs se font dans votre navigateur, et rien de ce que vous saisissez n'est enregistré ni envoyé.",
+          "question": "Ce que je saisis est-il enregistré ?"
+        }
+      ],
+      "lead": "Today's official BCV rates for the dollar and the euro in Venezuela, the parallel dollar, and a calculator to turn dollars or euros into bolívares and back.",
+      "live": {
+        "description": "The official BCV dollar rate is {{rate}} for {{when}}. Also the BCV euro, the parallel dollar and a calculator for bolívares, dollars and euros.",
+        "title": "BCV Dollar Rate Today: {{rate}} | Euro and Calculator"
+      },
+      "meta": {
+        "description": "Today's official BCV dollar and euro rates in Venezuela, the parallel dollar, and a calculator to turn dollars or euros into bolívares and back.",
+        "title": "BCV Dollar and Euro Rate Today, Bolívar Calculator"
+      },
+      "method": [
+        "The dollar and euro rates are the official ones the Banco Central de Venezuela publishes. Each is published for a date, so its row shows that date and no time. The parallel row is the average of the market outside the banks that DolarApi publishes. It is not official and moves during the day, so its row shows a time.",
+        "The calculator multiplies dollars or euros by the rate you pick, or divides bolívares by it, and rounds to the cent. Banks and shops can give you a different rate, so use it as a reference.",
+        "This page refreshes the rates from DolarApi every few hours, so a rate can be a few hours old, and each row shows when its source last updated it. If DolarApi can't be reached, the page says so instead of showing an old number."
+      ],
+      "related": [
+        "/guides/how-to-pay-cashea",
+        "/guides/best-expense-tracker-apps-latin-america",
+        "/countries/venezuela"
+      ],
+      "title": "BCV dollar and euro today: the official rates in Venezuela"
+    },
+    "dolar-hoy-argentina": {
+      "faq": [
+        {
+          "answer": "It depends on what you are doing. Official is the retail rate at banks, card is for paying in dollars with a card, MEP and CCL come from trading bonds or stocks, and blue is the informal market. Check the rate your bank, shop or card uses before you convert.",
+          "question": "Which dollar should I look at?"
+        },
+        {
+          "answer": "Both come from buying a bond or stock with pesos and selling it for dollars. With MEP the dollars stay in Argentina, and with CCL they go to an account abroad.",
+          "question": "What is the difference between MEP and CCL?"
+        },
+        {
+          "answer": "Because it adds the taxes charged on card purchases in dollars to the official rate.",
+          "question": "Why is the card dollar higher than the official one?"
+        },
+        {
+          "answer": "Yes. Outlayr is a multi-currency expense tracker that keeps the rate it used next to every entry. Choose My rate and type the rate you actually got, such as the blue or MEP rate you paid, and the entry keeps it.",
+          "question": "Can Outlayr log my spending in pesos and dollars?"
+        },
+        {
+          "answer": "Non. Les calculs se font dans votre navigateur, et rien de ce que vous saisissez n'est enregistré ni envoyé.",
+          "question": "Ce que je saisis est-il enregistré ?"
+        }
+      ],
+      "lead": "Today's blue, official, MEP, CCL, card, wholesale and crypto dollar in Argentina, with a calculator to turn dollars into pesos and back.",
+      "live": {
+        "description": "Argentina's blue dollar is at {{rate}} ({{when}}). Also the official, MEP, CCL, card, wholesale and crypto rates, with a calculator.",
+        "title": "Argentina Blue Dollar Today: {{rate}} | Official and MEP"
+      },
+      "meta": {
+        "description": "Today's blue, official, MEP, CCL, card, wholesale and crypto dollar in Argentina, with a calculator for dollars and pesos.",
+        "title": "Dollar Rate Today in Argentina: Blue, Official, MEP, Card"
+      },
+      "method": [
+        "Each row is a different dollar in Argentina. Official is the retail price at banks, and wholesale is the rate for operations between banks. Blue is the informal market, and crypto is what a dollar costs in stablecoins such as USDT.",
+        "MEP, also called bolsa, and CCL, contado con liquidación, both come from buying a bond or stock in pesos and selling it for dollars. With MEP the dollars stay in Argentina, and with CCL they end up abroad. Card is the official rate plus the taxes charged on card purchases in dollars.",
+        "Most rows have a buy and a sell price. The calculator uses the sell price, which is what it costs to buy one dollar. If you are selling dollars, the buy price is the one you get. Amounts are multiplied or divided by the rate and rounded to the cent.",
+        "This page refreshes the rates from DolarApi every few hours, so a rate can be a few hours old, and each row shows when its source last updated it. If DolarApi can't be reached, the page says so instead of showing an old number."
+      ],
+      "related": [
+        "/guides/track-money-sent-home",
+        "/guides/best-expense-tracker-apps-latin-america",
+        "/tools/dolar-hoy-bolivia",
+        "/countries/argentina"
+      ],
+      "title": "Dollar today in Argentina: blue, official, MEP and card"
+    },
+    "dolar-hoy-bolivia": {
+      "faq": [
+        {
+          "answer": "At the top of this page: the parallel row shows the buy and sell price of the blue dollar on Binance P2P, and the official row shows the Banco Central de Bolivia rate. Each row says when its source last updated it.",
+          "question": "How much is the dollar in Bolivia today?"
+        },
+        {
+          "answer": "The Binance P2P price moves all day, and this page fetches it from DolarApi every few hours, so it can be a few hours old. The official BCB rate changes once per business day. Each row shows its date, and the parallel row its time too.",
+          "question": "How often is the blue dollar in Bolivia updated?"
+        },
+        {
+          "answer": "It is the price people pay each other for dollars outside the banks, also called the parallel dollar. This page shows the Binance P2P price, where people trade USDT, a stablecoin worth one dollar, for bolivianos. It is the closest public number to the blue dollar, so many people call it the Binance dollar.",
+          "question": "What is the blue dollar in Bolivia?"
+        },
+        {
+          "answer": "The official rate is the one the Banco Central de Bolivia publishes for each day. The parallel rate comes from what people agree to pay each other on Binance, so it moves all day with supply and demand.",
+          "question": "Why is the parallel dollar different from the official one?"
+        },
+        {
+          "answer": "Yes. Outlayr is a multi-currency expense tracker that keeps the rate it used next to every entry. Choose My rate and type the rate you actually got, such as the parallel rate you paid, and the entry keeps it.",
+          "question": "Can Outlayr log my spending in bolivianos and dollars?"
+        },
+        {
+          "answer": "Non. Les calculs se font dans votre navigateur, et rien de ce que vous saisissez n'est enregistré ni envoyé.",
+          "question": "Ce que je saisis est-il enregistré ?"
+        }
+      ],
+      "lead": "Today's parallel dollar in Bolivia, also called the blue dollar, from the Binance P2P market, and the official rate from the BCB, with a calculator to turn dollars into bolivianos and back.",
+      "live": {
+        "description": "How much is the dollar in Bolivia today? The blue dollar is {{rate}} on Binance P2P, updated {{when}}. Also the official BCB rate and a calculator.",
+        "title": "Dollar Today in Bolivia: {{rate}} | Blue and Official"
+      },
+      "meta": {
+        "description": "How much is the dollar in Bolivia today? The blue or parallel dollar from Binance P2P and the official BCB rate, with the update time and a calculator.",
+        "title": "Dollar Today in Bolivia: Blue, Parallel and Official"
+      },
+      "method": [
+        "The parallel row is the USDT price on Binance P2P, the market people mean by the blue or parallel dollar. It is not a bank rate. The official row is the rate the Banco Central de Bolivia publishes for a date, so it shows that date and no time.",
+        "Each row has a buy and a sell price. The calculator uses the sell price, which is what it costs to buy one dollar. If you are selling dollars, the buy price is the one you get. Amounts are multiplied or divided by the rate and rounded to the cent.",
+        "This page refreshes the rates from DolarApi every few hours, so a rate can be a few hours old, and each row shows when its source last updated it. If DolarApi can't be reached, the page says so instead of showing an old number."
+      ],
+      "related": [
+        "/tools/dolar-bcv-hoy",
+        "/guides/best-expense-tracker-apps-latin-america",
+        "/tools/dolar-hoy-argentina"
+      ],
+      "title": "Dollar today in Bolivia: blue, parallel and official"
+    }
+  }
+}

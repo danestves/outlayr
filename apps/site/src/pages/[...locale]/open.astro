@@ -1,14 +1,14 @@
 ---
 import { Open } from "@/components/open/open";
 import Base from "@/layouts/base.astro";
-import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { useCopy, useLocale } from "@/lib/copy";
 import { getOpenStats } from "@/lib/open-stats";
 import { ldJson, pageMeta, webPage } from "@/lib/seo";
 
 export const prerender = false;
 
 const { locale } = useLocale();
-const { meta } = useIntlayer("open");
+const { meta } = useCopy("open");
 const stats = await getOpenStats();
 ---
 

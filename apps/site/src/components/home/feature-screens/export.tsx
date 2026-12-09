@@ -7,14 +7,14 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { CSV_HEADER } from "@outlayr/money/transaction-csv";
 
 import { AppScreen } from "@/components/app-ui/canvas";
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 
 import { AppSheet, Header, Mono, ScreenStage } from "./kit";
 import type { ScreenProps } from "./kit";
 import { count } from "./timing";
 
 export function ExportScreen({ locale, theme }: ScreenProps) {
-    const copy = useIntlayer("landing-feature-screens");
+    const copy = useCopy("landing-feature-screens");
     const total = count(1284, locale);
 
     return (

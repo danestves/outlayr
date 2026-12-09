@@ -14,12 +14,13 @@ import Base from "@/layouts/base.astro";
 import { pageLinks } from "@/lib/answers";
 import { loadRates } from "@/lib/get-rates";
 import { hasKey } from "@/lib/has-key";
-import { useIntlayer, useLocale } from "@/lib/intlayer";
-import type { Copy } from "@/lib/intlayer";
+import { useCopy, useLocale } from "@/lib/copy";
+import type { Copy } from "@/lib/copy";
 import { RATE_MARKETS, headlineValues } from "@/lib/rates";
 import type { Rate } from "@/lib/rates";
 import { OG_FIGURE_LIMIT, OG_WHEN_LIMIT } from "@/lib/og";
 import { ORGANIZATION_ID, TITLE_LIMIT, answerTrail, faqPage, ldJson, pageMeta } from "@/lib/seo";
+import type { PageRef } from "@/lib/site";
 
 interface Props {
     slug: string;
@@ -30,7 +31,7 @@ const isFiat = (rate: Rate) => !CRYPTO_KINDS.has(rate.kind);
 
 const { slug } = Astro.props;
 const { locale } = useLocale();
-const dictionary = useIntlayer("tools");
+const dictionary = useCopy("tools");
 if (!hasKey(dictionary.pages, slug)) {
     throw new Error(`No tool page for ${slug}`);
 }
@@ -45,7 +46,10 @@ const ogOptions =
     values && values.rate.length <= OG_FIGURE_LIMIT && values.when.length <= OG_WHEN_LIMIT
         ? ({ figure: values.rate, kind: "tool", locale, when: values.when } as const)
         : ({ kind: "tool", locale } as const);
-const cards = await pageLinks(page.related, locale);
+const cards = await pageLinks(
+    page.related.filter((href): href is PageRef => href.startsWith("/")),
+    locale
+);
 // SAFETY: the island only reads pages[slug], which this object holds.
 const pages = { [slug]: page } as Copy<"tools">["pages"];
 const islandCopy = { tools: { labels: dictionary.labels, pages } };

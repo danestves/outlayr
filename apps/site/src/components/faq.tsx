@@ -1,14 +1,14 @@
 import { H2, Questions } from "@/components/answers/article";
 import { LocalizedLink } from "@/components/localized-link";
 import { Page } from "@/components/page";
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 
 export function Faq({ articles }: { articles: readonly { lead: string; slug: string; title: string }[] }) {
-    const { lead, title } = useIntlayer("faq");
-    const { faq } = useIntlayer("home");
-    const { hub } = useIntlayer("help");
-    const { labels } = useIntlayer("answers");
-    const { faqLead, faqSupport } = useIntlayer("story");
+    const { lead, title } = useCopy("faq");
+    const { faq } = useCopy("home");
+    const { hub } = useCopy("help");
+    const { labels } = useCopy("answers");
+    const { faqLead, faqSupport } = useCopy("story");
     return (
         <Page lead={lead} title={title}>
             <section className="mt-16">

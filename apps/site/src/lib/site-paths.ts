@@ -1,5 +1,5 @@
 import { isPublished } from "@outlayr/shared/i18n";
-import type { Locale } from "@outlayr/shared/i18n";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 
 // Also the order hubs list their pages in. site-paths.test.ts keeps it in sync with the files under content/.
 export const SITE_PATHS = [
@@ -83,6 +83,6 @@ export const SITE_PATHS = [
     "/tools/dolar-hoy-bolivia",
 ] as const;
 
-export function publishedSitePaths(locale: Locale): string[] {
+export function publishedSitePaths(locale: SiteLocale): string[] {
     return SITE_PATHS.filter((path) => isPublished(path, locale));
 }

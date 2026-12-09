@@ -1,12 +1,12 @@
 import { AppScreen } from "@/components/app-ui/canvas";
 import { Fab, NavHeader, TabBar, TOOLBAR_SYMBOLS } from "@/components/app-ui/chrome";
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 
 import { brandFor, FlDayHeader, FlLogRow, ScreenStage, streamFor, useScreenMoney, vars } from "./kit";
 import type { ScreenProps } from "./kit";
 
 export function ApplePayScreen({ locale, theme }: ScreenProps) {
-    const copy = useIntlayer("landing-feature-screens");
+    const copy = useCopy("landing-feature-screens");
     const { cast, local, signed, signedLocal } = useScreenMoney();
     const { grocery } = cast.merchants;
     const coffee = brandFor(cast, "store", "grocery2", "grocery");

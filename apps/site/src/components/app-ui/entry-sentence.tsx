@@ -11,7 +11,7 @@ import SparklesIcon from "@hugeicons/core-free-icons/SparklesIcon";
 import Tag01Icon from "@hugeicons/core-free-icons/Tag01Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { IconSvgElement } from "@hugeicons/react";
-import type { Locale } from "@outlayr/shared/i18n";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 import type { CSSProperties, ReactNode } from "react";
 
 import { useReplica } from "./canvas";
@@ -192,7 +192,7 @@ function Input({ placeholder, value }: { placeholder: string; value: string }) {
     );
 }
 
-export function sentenceText(ledger: Ledger, state: EntryState, now: Date, locale: Locale, t: AppT): string {
+export function sentenceText(ledger: Ledger, state: EntryState, now: Date, locale: SiteLocale, t: AppT): string {
     const account = accountOf(ledger, state.account);
     const code = ledger.currency;
     const amount = formatAmount(amountOf(state) ?? 0, code, locale);

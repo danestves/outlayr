@@ -1,11 +1,11 @@
-import { isPublished, localeFromParam } from "@outlayr/shared/i18n";
-import type { Locale } from "@outlayr/shared/i18n";
+import { isPublished, localeFromParam, localePrefix } from "@outlayr/shared/i18n";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 import { getCollection, getEntry } from "astro:content";
 import type { CollectionEntry } from "astro:content";
-import { getIntlayer, getPrefix } from "intlayer";
 
 import type { AnswerItem } from "@/components/answer-hub";
 
+import { copyFor } from "./copy";
 import { hasKey } from "./has-key";
 import type { PageRef } from "./site";
 import { SITE_PATHS } from "./site-paths";
@@ -49,7 +49,7 @@ function fillSnippets<T>(data: T, snippets: Readonly<Record<string, string>>): T
 }
 
 /** The pages of one kind written in a language, in the order the hubs list them. */
-export async function answerPages<K extends Kind>(kind: K, locale: Locale): Promise<AnswerPage<K>[]> {
+export async function answerPages<K extends Kind>(kind: K, locale: SiteLocale): Promise<AnswerPage<K>[]> {
     const snippets = await getEntry("snippets", locale);
     const entries = await getCollection(kind, ({ id }) => id.startsWith(`${locale}/`));
     return inOrder(
@@ -58,7 +58,7 @@ export async function answerPages<K extends Kind>(kind: K, locale: Locale): Prom
     );
 }
 
-export async function answerPage<K extends Kind>(kind: K, slug: string, locale: Locale): Promise<AnswerPage<K>> {
+export async function answerPage<K extends Kind>(kind: K, slug: string, locale: SiteLocale): Promise<AnswerPage<K>> {
     const pages = await answerPages(kind, locale);
     const page = pages.find((item) => item.slug === slug);
     if (!page) {
@@ -68,12 +68,12 @@ export async function answerPage<K extends Kind>(kind: K, slug: string, locale: 
 }
 
 /** Guides written as one document: market guides, and languages whose refresh outgrew the YAML fields. */
-export async function guideDocs(locale?: Locale) {
+export async function guideDocs(locale?: SiteLocale) {
     const entries = await getCollection("guideDocs", ({ id }) => locale === undefined || id.startsWith(`${locale}/`));
     return entries.map((entry) => ({ entry, slug: slugOf(entry.id), updated: entry.data.updated ?? entry.data.date }));
 }
 
-export async function guideCards(locale: Locale) {
+export async function guideCards(locale: SiteLocale) {
     const [pages, docs] = await Promise.all([answerPages("guides", locale), guideDocs(locale)]);
     return inOrder("guides", [
         ...pages.map(({ lead, meta, slug, title }) => ({ lead, metaTitle: meta.title, slug, title })),
@@ -98,9 +98,9 @@ export async function answerSlugs(kind: Kind): Promise<string[]> {
 }
 
 /** The cards for a page's related links, without the ones this language doesn't have. */
-export async function pageLinks(refs: readonly PageRef[], locale: Locale): Promise<AnswerItem[]> {
-    const { footer } = getIntlayer("site", locale);
-    const { pages: tools } = getIntlayer("tools", locale);
+export async function pageLinks(refs: readonly PageRef[], locale: SiteLocale): Promise<AnswerItem[]> {
+    const { footer } = copyFor("site", locale);
+    const { pages: tools } = copyFor("tools", locale);
     const [compare, countries, guides] = await Promise.all([
         answerPages("compare", locale),
         answerPages("countries", locale),
@@ -136,6 +136,6 @@ export async function answerParams(kind: Kind) {
     const docs = kind === "guides" ? await getCollection("guideDocs") : [];
     return [...entries, ...docs].map(({ id }) => {
         const locale = localeFromParam(id.slice(0, id.indexOf("/")));
-        return { params: { locale: getPrefix(locale).localePrefix || undefined, slug: slugOf(id) } };
+        return { params: { locale: localePrefix(locale) || undefined, slug: slugOf(id) } };
     });
 }

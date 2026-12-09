@@ -1,0 +1,21 @@
+{
+  "bank": "Vincular un banco es opcional, viene con Pro + Banking, para bancos de EE. UU. y Canadá, y Outlayr nunca ve tus datos de acceso al banco.",
+  "cancel": "Cancela cuando quieras desde tu tienda de apps.",
+  "capture": "Las notificaciones de pago, las notas de voz, los recibos y las importaciones de planes de cuotas comparten 30 al mes en el plan gratis, y requieren una cuenta o Pro. Escribir una frase nunca gasta una. Pro no tiene límite mensual.",
+  "country": "Son precios de Estados Unidos. Tu tienda de apps te muestra el precio final de tu país antes de comprar.",
+  "lead": "Outlayr es la app de gastos que no necesita tu banco: registra con una frase, tu voz, un recibo o Apple Pay, en cualquiera de 165 monedas.",
+  "meta": {
+    "description": "Outlayr es gratis y sin anuncios. Outlayr Pro cuesta {{monthly}} al mes o {{yearly}} al año en EE. UU.",
+    "title": "Precios de Outlayr, la app de gastos: plan gratis y Pro"
+  },
+  "more": "Ver todos los precios",
+  "prices": "Outlayr es gratis y no tiene anuncios en ningún plan. Outlayr Pro cuesta {{monthly}} al mes o {{yearly}} al año.",
+  "regions": {
+    "country": "País",
+    "monthly": "Mensual",
+    "plan": "Plan",
+    "title": "Precios por país",
+    "yearly": "Anual"
+  },
+  "title": "Precios de Outlayr"
+}

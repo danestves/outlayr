@@ -1,0 +1,49 @@
+{
+  "hubs": {
+    "compare": {
+      "lead": "Outlayr ist ein Open-Source-Ausgaben-Tracker, den du per Satz, Sprache oder Beleg füllst, zum Start kostenlos. Jede Seite stellt Preis, Eingabewege und Plattformen nebeneinander, geprüft auf der Website der anderen App.",
+      "meta": {
+        "description": "Outlayr neben YNAB, Monarch, Copilot, Spendee und acht weiteren Apps: Preis, Eingabe und Plattformen, geprüft auf jeder Website.",
+        "title": "Outlayr vs. YNAB, Monarch, Copilot und mehr im Vergleich"
+      },
+      "title": "Outlayr neben den Apps, die du kennst"
+    },
+    "guides": {
+      "lead": "Wie jeder Teil von Outlayr funktioniert, Schritt für Schritt, mit dem, was der Gratis-Plan enthält.",
+      "meta": {
+        "title": "Guides zum Ausgabenverfolgen · Outlayr"
+      },
+      "title": "Guides zum Ausgabenverfolgen, Schritt für Schritt"
+    }
+  },
+  "labels": {
+    "bestFor": "Ideal für",
+    "feature": "Funktion",
+    "fit": "Welche passt",
+    "fitHeading": "{{name}}, wenn du",
+    "questions": "Fragen",
+    "checked": ", geprüft am {{date}}.",
+    "source": "Angaben zu {{name}} von",
+    "steps": "So funktioniert es",
+    "takeaways": "Das Wichtigste",
+    "summary": {
+      "app": "App",
+      "bestIf": "Für wen",
+      "platforms": "Läuft auf",
+      "price": "Preis"
+    },
+    "byline": "Von Daniel Esteves",
+    "updatedOn": "Aktualisiert am {{date}}",
+    "checkedOn": "Geprüft am {{date}}",
+    "contents": "Auf dieser Seite",
+    "picked": "So haben wir ausgewählt",
+    "cta": {
+      "lead": "Zum Start kostenlos. In keinem Plan gibt es Werbung.",
+      "title": "Erfasse jede Ausgabe in einem Satz"
+    },
+    "exportsChecked": "Jedes Export-Detail verlinkt auf die Seite, auf der es abgelesen wurde, geprüft am {{date}}.",
+    "movingFrom": "Von {{name}} zu Outlayr wechseln",
+    "related": "Weiterlesen",
+    "sideBySide": "Outlayr und {{name}} im Vergleich"
+  }
+}

@@ -1,6 +1,6 @@
 import { LANGUAGES } from "@outlayr/shared/i18n";
 
-import { useLocale } from "@/lib/intlayer";
+import { useLocale } from "@/lib/copy";
 
 export function useNumbers() {
     const { locale } = useLocale();

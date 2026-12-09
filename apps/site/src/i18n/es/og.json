@@ -1,0 +1,19 @@
+{
+  "effective": "Vigente desde el {date}",
+  "kinds": {
+    "blog": "Bitácora",
+    "compare": "Comparación",
+    "country": "Por país",
+    "guide": "Guía",
+    "help": "Ayuda",
+    "home": "App de gastos",
+    "legal": "Legal",
+    "page": "",
+    "pricing": "Precios",
+    "tool": "Herramienta gratis"
+  },
+  "minutes": "{minutes} min de lectura",
+  "noAds": "sin anuncios",
+  "perMonth": "/mes",
+  "yearly": "o {price} al año"
+}

@@ -4,7 +4,7 @@ import UserMultipleIcon from "@hugeicons/core-free-icons/UserMultipleIcon";
 import { HugeiconsIcon } from "@hugeicons/react";
 
 import { AppScreen } from "@/components/app-ui/canvas";
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 
 import { AppSheet, Avatar, Header, Mono, ScreenStage } from "./kit";
 import type { ScreenProps } from "./kit";
@@ -16,7 +16,7 @@ const MEMBERS = [
 ] as const;
 
 export function ProfilesScreen({ locale, theme }: ScreenProps) {
-    const copy = useIntlayer("landing-feature-screens");
+    const copy = useCopy("landing-feature-screens");
 
     return (
         <AppScreen fit label={copy.profiles.description} locale={locale} theme={theme}>

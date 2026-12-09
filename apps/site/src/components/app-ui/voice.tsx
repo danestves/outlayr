@@ -1,8 +1,8 @@
 import { addDays } from "@outlayr/money/calendar";
-import type { Locale } from "@outlayr/shared/i18n";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 import type { ReactNode } from "react";
 
-import { copyFor } from "@/lib/intlayer";
+import { copyFor } from "@/lib/copy";
 
 import { AppScreen, useLedger, useReplica } from "./canvas";
 import type { CanvasProps } from "./canvas";
@@ -135,7 +135,7 @@ export function VoiceSentence({ draft }: { draft: VoiceDraft }) {
     );
 }
 
-export function voiceTake(ledger: Ledger, locale: Locale) {
+export function voiceTake(ledger: Ledger, locale: SiteLocale) {
     const { labels } = copyFor("appUi", locale);
     const take = parseTake(labels.sayTake, {
         account: accountOf(ledger, "acc-bank")?.name,
@@ -150,7 +150,7 @@ const blank = (t: AppT, field: TakeField): VoicePart => ({
     text: t(BLANK_KEYS[field]),
 });
 
-function values(ledger: Ledger, locale: Locale, t: AppT): Record<TakeField, string> {
+function values(ledger: Ledger, locale: SiteLocale, t: AppT): Record<TakeField, string> {
     return {
         account: accountOf(ledger, "acc-bank")?.name ?? "",
         amount: formatAmount(ledger.hero.amount, ledger.currency, locale),
@@ -162,7 +162,7 @@ function values(ledger: Ledger, locale: Locale, t: AppT): Record<TakeField, stri
 
 const FIELDS = ["amount", "merchant", "category", "account", "when"] as const satisfies readonly TakeField[];
 
-export function liveDraft(take: Take, words: number, ledger: Ledger, locale: Locale, t: AppT): VoiceDraft | null {
+export function liveDraft(take: Take, words: number, ledger: Ledger, locale: SiteLocale, t: AppT): VoiceDraft | null {
     if (!heardBy(take, "amount", words)) {
         return null;
     }
@@ -180,7 +180,7 @@ export function liveDraft(take: Take, words: number, ledger: Ledger, locale: Loc
     };
 }
 
-export function resolvedDraft(ledger: Ledger, locale: Locale, t: AppT, corrected: boolean): VoiceDraft {
+export function resolvedDraft(ledger: Ledger, locale: SiteLocale, t: AppT, corrected: boolean): VoiceDraft {
     const filled = values(ledger, locale, t);
     const confirmed = (field: TakeField): VoicePart => ({ mark: "confirmed", text: filled[field] });
     return {
@@ -325,7 +325,7 @@ function statusKey(phase: VoicePhase) {
     return phase === "ready" || phase === "listening" ? "voice.state.listening" : "voice.state.thinking";
 }
 
-export function voiceLabel(phase: VoicePhase, ledger: Ledger, locale: Locale) {
+export function voiceLabel(phase: VoicePhase, ledger: Ledger, locale: SiteLocale) {
     const t = appTranslator(locale);
     const { labels } = copyFor("appUi", locale);
     const { fix, take } = voiceTake(ledger, locale);
@@ -356,7 +356,7 @@ const STILL_CELL: Record<VoicePhase, number> = {
     thinking: ORI_CELL.thinking,
 };
 
-function stillDraft(phase: VoicePhase, take: Take, words: number, ledger: Ledger, locale: Locale, t: AppT) {
+function stillDraft(phase: VoicePhase, take: Take, words: number, ledger: Ledger, locale: SiteLocale, t: AppT) {
     if (phase === "result" || phase === "corrected") {
         return resolvedDraft(ledger, locale, t, phase === "corrected");
     }

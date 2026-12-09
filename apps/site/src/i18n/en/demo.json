@@ -1,0 +1,99 @@
+{
+  "added": "Transaction added: {{merchant}}, {{money}}",
+  "amountNeeded": "Enter an amount first",
+  "blank": {
+    "account": "an account",
+    "category": "a category",
+    "merchant": "a merchant"
+  },
+  "cta": {
+    "add": "Add Transaction",
+    "next": "Next"
+  },
+  "currencies": {
+    "BRL": "Brazilian Real",
+    "COP": "Colombian Peso",
+    "EUR": "Euro",
+    "JPY": "Japanese Yen",
+    "KRW": "South Korean Won",
+    "MXN": "Mexican Peso",
+    "USD": "US Dollar"
+  },
+  "currency": "Currency, {{code}}",
+  "day": {
+    "today": "Today",
+    "yesterday": "Yesterday"
+  },
+  "delete": "Delete",
+  "importFootnote": "Only unmatched merchant names and your category names are sent.",
+  "importStatus": [
+    "Read the file · 5 rows read",
+    "Matched on device · 3 of 5 merchants",
+    "Asked the model · 2 merchant names sent",
+    "Imported · 5 rows"
+  ],
+  "kind": {
+    "expense": "Spent",
+    "income": "Received"
+  },
+  "lead": "That sentence is the whole form. Tap an underlined word to change it.",
+  "log": "Log",
+  "merchantField": "Merchant name",
+  "merchantPlaceholder": "Netflix, Groceries…",
+  "names": {
+    "Bonus": "Bonus",
+    "Business": "Business",
+    "Cash": "Cash",
+    "Coffee": "Coffee",
+    "Dining Out": "Dining Out",
+    "Entertainment": "Entertainment",
+    "Fashion": "Fashion",
+    "Freelance": "Freelance",
+    "Groceries": "Groceries",
+    "Interest": "Interest",
+    "Investments": "Investments",
+    "Part-Time": "Part-Time",
+    "Paycheck": "Paycheck",
+    "Shopping": "Shopping",
+    "Subscriptions": "Subscriptions",
+    "Tips": "Tips",
+    "Transport": "Transport",
+    "today": "today",
+    "yesterday": "yesterday"
+  },
+  "said": {
+    "first": "$12.50 at Blue Bottle for coffee on my Apple Card",
+    "fix": "Actually, that was yesterday"
+  },
+  "scan": {
+    "category": "Category",
+    "date": "Date",
+    "dateValue": "Sep 21",
+    "store": "Store",
+    "total": "Total"
+  },
+  "sentence": {
+    "expense": "{{kind}} {{amount}} at {{merchant}} for {{category}} from {{account}} {{when}}.",
+    "income": "{{kind}} {{amount}} from {{merchant}} for {{category}} into {{account}} {{when}}."
+  },
+  "sizer": "Received $1,450.00 USD from Upwork for Freelance into PayPal yesterday.",
+  "status": {
+    "draft": "Draft",
+    "fieldDate": "date",
+    "listening": "Listening…",
+    "reading": "Reading the receipt…",
+    "review": "Review",
+    "saved": "Saved",
+    "updated": "Updated",
+    "writing": "Writing it down…"
+  },
+  "steps": {
+    "account": "Account",
+    "amount": "Amount",
+    "category": "Category",
+    "currency": "Select a currency",
+    "merchant": "Name",
+    "when": "Date"
+  },
+  "voiceAt": "at"
+}

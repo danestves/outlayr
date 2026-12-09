@@ -1,0 +1,19 @@
+{
+  "effective": "Gültig ab {date}",
+  "kinds": {
+    "blog": "Entwicklungstagebuch",
+    "compare": "Vergleich",
+    "country": "Nach Land",
+    "guide": "Ratgeber",
+    "help": "Hilfe",
+    "home": "Ausgaben-Tracker",
+    "legal": "Rechtliches",
+    "page": "",
+    "pricing": "Preise",
+    "tool": "Kostenloses Tool"
+  },
+  "minutes": "{minutes} Min. Lesezeit",
+  "noAds": "keine Werbung",
+  "perMonth": "/Monat",
+  "yearly": "oder {price} pro Jahr"
+}

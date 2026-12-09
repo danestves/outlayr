@@ -2,13 +2,13 @@ import geistMono500 from "@fontsource/geist-mono/files/geist-mono-latin-500-norm
 import geist400 from "@fontsource/geist/files/geist-latin-400-normal.woff?inline";
 import geist600 from "@fontsource/geist/files/geist-latin-600-normal.woff?inline";
 import serif400 from "@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff?inline";
-import type { Locale } from "@outlayr/shared/i18n";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 import { LANGUAGES } from "@outlayr/shared/i18n";
 import { Resvg } from "@resvg/resvg-js";
-import { getIntlayer } from "intlayer";
 import type { CSSProperties } from "react";
 import satori from "satori";
 
+import { copyFor } from "@/lib/copy";
 import { hasKey } from "@/lib/has-key";
 import type { OgAccent, OgCard } from "@/lib/og";
 import { OG_HEIGHT, OG_WIDTH } from "@/lib/og";
@@ -115,7 +115,7 @@ function figureSize(figure: string): number {
     return length <= 14 ? 110 : 64;
 }
 
-function dayLabel(day: string, locale: Locale): string {
+function dayLabel(day: string, locale: SiteLocale): string {
     return new Intl.DateTimeFormat(LANGUAGES[locale].date, {
         day: "numeric",
         month: "short",
@@ -126,7 +126,7 @@ function dayLabel(day: string, locale: Locale): string {
         .toUpperCase();
 }
 
-function regionName(country: string, locale: Locale): string {
+function regionName(country: string, locale: SiteLocale): string {
     return new Intl.DisplayNames([LANGUAGES[locale].date], { type: "region" }).of(country) ?? country;
 }
 
@@ -213,7 +213,7 @@ function DefaultCard({ card, kicker }: { card: OgCard; kicker: string }) {
 }
 
 function Template({ card, kicker }: { card: OgCard; kicker: string }) {
-    const copy = getIntlayer("og", card.locale);
+    const copy = copyFor("og", card.locale);
 
     switch (card.kind) {
         case "blog": {

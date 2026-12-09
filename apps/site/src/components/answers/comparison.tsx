@@ -1,17 +1,17 @@
 import { LANGUAGES, isPublished } from "@outlayr/shared/i18n";
-import type { Locale } from "@outlayr/shared/i18n";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 
 import type { AnswerItem } from "@/components/answer-hub";
 import { Icon } from "@/components/icon";
 import type { AnswerPage } from "@/lib/answers";
-import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { useCopy, useLocale } from "@/lib/copy";
 import { EXPORTS_CHECKED, longDate, revised, rivalChecked } from "@/lib/site";
 import type { PageRef } from "@/lib/site";
 
 import { Article, CompareTable, DELAYS, FactList, Linked, Questions } from "./article";
 
 // A line that points at a guide written for one market, so it exists in that language only.
-const CROSSLINKS = new Map<string, Partial<Record<Locale, { href: PageRef; text: string }>>>([
+const CROSSLINKS = new Map<string, Partial<Record<SiteLocale, { href: PageRef; text: string }>>>([
     [
         "fintonic",
         {
@@ -24,7 +24,7 @@ const CROSSLINKS = new Map<string, Partial<Record<Locale, { href: PageRef; text:
 ]);
 
 export function Comparison({ cards, page }: { cards: readonly AnswerItem[]; page: AnswerPage<"compare"> }) {
-    const { labels } = useIntlayer("answers");
+    const { labels } = useCopy("answers");
     const { locale } = useLocale();
     const { slug } = page;
     const checked = revised(`/compare/${slug}`, locale, rivalChecked(slug));

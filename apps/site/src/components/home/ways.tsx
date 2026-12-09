@@ -1,13 +1,13 @@
 import { CAPTURE_WAYS, FILM_SECONDS } from "@/components/app-ui/capture-timing";
 import { NewEntryScreen } from "@/components/app-ui/entry";
-import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { useCopy, useLocale } from "@/lib/copy";
 
 import { DeviceFrame } from "./device-frame";
 
 import "./ways.css";
 
 export function Ways() {
-    const { ways } = useIntlayer("landingSections");
+    const { ways } = useCopy("landingSections");
     const { locale } = useLocale();
     return (
         <section aria-labelledby="how-title" className="ld-sec ld-s2 ld-ways-sec" id="how">

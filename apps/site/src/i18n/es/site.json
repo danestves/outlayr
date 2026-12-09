@@ -1,0 +1,151 @@
+{
+  "answerLinks": {
+    "compare": {
+      "copilot": "Copilot",
+      "everydollar": "EveryDollar",
+      "fintonic": "Fintonic",
+      "goodbudget": "Goodbudget",
+      "monarch": "Monarch",
+      "monefy": "Monefy",
+      "money-lover": "Money Lover",
+      "pocketguard": "PocketGuard",
+      "rocket-money": "Rocket Money",
+      "spendee": "Spendee",
+      "wallet": "Wallet by BudgetBakers",
+      "ynab": "YNAB"
+    },
+    "guides": {
+      "ai-expense-tracker": "Gastos con IA",
+      "apple-pay-expense-tracker": "Apple Pay",
+      "best-budget-apps": "Mejores apps de presupuesto",
+      "best-budget-apps-canada": "Apps de presupuesto en Canadá",
+      "best-budget-apps-france": "Apps de presupuesto en Francia",
+      "best-expense-tracker-apps": "Mejores apps de gastos",
+      "best-expense-tracker-apps-brazil": "Apps de gastos en Brasil",
+      "best-expense-tracker-apps-latin-america": "Apps de gastos en Latinoamérica",
+      "best-open-source-expense-tracker-apps": "Apps de código abierto",
+      "best-subscription-tracker-apps": "Mejores apps de suscripciones",
+      "best-multi-currency-budget-apps": "Mejores apps de presupuesto multimoneda",
+      "how-much-do-budget-apps-cost": "Cuánto cuestan las apps de presupuesto",
+      "budget-app-without-bank-account": "Presupuesto sin vincular el banco",
+      "budget-app-for-couples": "Presupuesto en pareja",
+      "budget-planner": "Presupuestos",
+      "budget-categories": "Categorías de presupuesto",
+      "50-30-20-rule": "La regla 50/30/20",
+      "what-is-rocket-money": "¿Qué es Rocket Money?",
+      "expense-tracker-template": "Plantilla de Excel",
+      "how-to-pay-cashea": "Cómo pagar Cashea",
+      "how-to-track-expenses": "Cómo controlar gastos",
+      "mint-alternative": "Alternativas a Mint",
+      "multi-currency-expense-tracker": "Varias monedas",
+      "receipt-scanner": "Escáner de recibos",
+      "subscription-tracker": "Suscripciones",
+      "how-to-cancel-a-subscription": "Cancelar una suscripción",
+      "cancel-google-play-subscription": "Cancelar en Google Play",
+      "cancel-app-store-subscription": "Cancelar en el App Store",
+      "cancel-chatgpt-subscription": "Cancelar ChatGPT",
+      "track-money-sent-home": "Dinero que envías a casa",
+      "voice-expense-tracker": "Registro por voz",
+      "ynab-alternatives": "Alternativas a YNAB"
+    }
+  },
+  "badges": {
+    "appStore": "Descárgalo en el App Store",
+    "googlePlay": "Disponible en Google Play"
+  },
+  "citable": "Outlayr es una app de código abierto para presupuestos, gastos y suscripciones en iPhone y Android, gratis para empezar y sin anuncios, y Outlayr Pro, que suma la app web, cuesta {{monthly}} al mes o {{yearly}} al año en EE. UU. Registras una compra escribiendo una frase, diciéndola o escaneando el recibo, y vincular un banco es opcional.",
+  "colon": ": ",
+  "consent": {
+    "allow": "Permitir",
+    "anchor": "este-sitio-web",
+    "body": "Una cookie nos permite contar las visitas que vuelven y ver qué páginas ayudan.",
+    "decline": "Rechazar",
+    "label": "Cookies",
+    "privacy": "Privacidad"
+  },
+  "footer": {
+    "about": "Acerca de",
+    "all": "Todos",
+    "brand": "Kit de marca",
+    "blog": "Blog",
+    "company": "Empresa",
+    "product": "Producto",
+    "resources": "Recursos",
+    "tagline": "La app de gastos que llenas con una sola frase.",
+    "compare": "Comparar",
+    "countries": "Países",
+    "deleteAccount": "Eliminar cuenta",
+    "designBy": "Diseño de",
+    "download": "Descargar",
+    "email": "Correo",
+    "guides": "Guías",
+    "help": "Ayuda",
+    "faq": "Preguntas frecuentes",
+    "legal": "Legal",
+    "language": "Idioma",
+    "listings": {
+      "alternativeTo": "En AlternativeTo",
+      "launchedTools": "En launched.tools · Revisado",
+      "peerPush": "Tendencia en PeerPush",
+      "productHunt": "En Product Hunt",
+      "sellWithBoost": "En Sell With boost"
+    },
+    "nav": "Pie de página",
+    "open": "Números abiertos",
+    "owners": "Todos los nombres de productos, logotipos y marcas son propiedad de sus respectivos dueños.",
+    "notAffiliated": "Outlayr es la app de gastos de danestves LLC. No tiene relación con Outlayr, Inc. (outlayr.com), una empresa de pagos.",
+    "privacy": "Privacidad",
+    "source": "Código fuente",
+    "support": "Soporte",
+    "supportDetail": "Preguntas frecuentes",
+    "terms": "Términos",
+    "tools": "Calculadoras",
+    "trademarks": "Apple, iPhone, Apple Watch y App Store son marcas comerciales de Apple Inc., registradas en EE. UU. y otros países. Google Play y el logotipo de Google Play son marcas comerciales de Google LLC.",
+    "updated": "{{date}}",
+    "watch": "Apple Watch y widgets",
+    "webApp": "App web"
+  },
+  "getApp": {
+    "close": "Cerrar",
+    "free": "Gratis para empezar",
+    "line": "Escanea con la cámara de tu celular para abrir la tienda correcta.",
+    "qr": "Código QR de la página de descarga de Outlayr",
+    "scan": "Escanea para instalar",
+    "title": "Descarga la app"
+  },
+  "home": "Inicio de Outlayr",
+  "nav": {
+    "bankStrip": "Vincula tu banco de EE. UU. o Canadá y los cobros se registran solos.",
+    "close": "Cerrar menú",
+    "features": "Funciones",
+    "github": "Outlayr en GitHub",
+    "how": "Cómo funciona",
+    "label": "Principal",
+    "open": "Abrir menú",
+    "pricing": "Precios",
+    "signIn": "Iniciar sesión",
+    "skip": "Saltar al contenido"
+  },
+  "legal": {
+    "contents": "Contenido",
+    "effective": "Vigente desde el {{date}}",
+    "updated": "Actualizado el {{date}}"
+  },
+  "notFound": {
+    "meta": "Error 404",
+    "pages": {
+      "deleteAccount": "Elimina tu cuenta",
+      "home": "Inicio",
+      "privacy": "Política de privacidad",
+      "support": "Soporte",
+      "terms": "Términos de uso"
+    },
+    "title": "No hay nada archivado en esta dirección"
+  },
+  "theme": {
+    "dark": "Oscuro",
+    "label": "Tema",
+    "light": "Claro",
+    "system": "Sistema"
+  }
+}

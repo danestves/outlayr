@@ -9,11 +9,10 @@ import { InsightsScreen } from "@/components/app-ui/insights";
 import { LogScreen } from "@/components/app-ui/log";
 import { LocalizedLink } from "@/components/localized-link";
 import { StoreBadges } from "@/components/store-badges";
-import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { useCopy, useLocale } from "@/lib/copy";
 import type { HomeStats } from "@/lib/open-stats";
 import { LICENSE, SOURCE_URL } from "@/lib/site";
 import type { StoreRating } from "@/lib/store-rating";
-import { template } from "@/lib/template";
 
 import { PhoneFit } from "./phone-fit";
 import { QrButton } from "./qr-button";
@@ -28,8 +27,8 @@ export interface ProofProps {
 }
 
 function Proof({ rating, stats }: ProofProps) {
-    const { hero } = useIntlayer("horizon");
-    const { people } = useIntlayer("landingHero");
+    const { hero } = useCopy("horizon");
+    const { people } = useCopy("landingHero");
     const { locale } = useLocale();
     const week = stats?.week;
     const value = rating?.rating;
@@ -40,12 +39,12 @@ function Proof({ rating, stats }: ProofProps) {
     if (week) {
         parts.push(
             <LocalizedLink key="entries" to="/open">
-                {template(hero.proofLink)({
+                {hero.proofLink({
                     entries: <b className="ld-num">{format.format(week.entries)}</b>,
                 })}
             </LocalizedLink>,
             <span key="people">
-                {template(people)({
+                {people({
                     countries: <b className="ld-num">{format.format(week.countries)}</b>,
                     people: <b className="ld-num">{format.format(week.people)}</b>,
                 })}
@@ -55,7 +54,7 @@ function Proof({ rating, stats }: ProofProps) {
     if (value !== undefined) {
         parts.push(
             <span key="rating">
-                {template(hero.proofRating)({ rating: <b className="ld-num">{ratingFormat.format(value)}</b> })}
+                {hero.proofRating({ rating: <b className="ld-num">{ratingFormat.format(value)}</b> })}
             </span>
         );
     }
@@ -82,7 +81,7 @@ const SIDES = [
 ] as const;
 
 function SourcePill() {
-    const { source } = useIntlayer("landingHero");
+    const { source } = useCopy("landingHero");
     return (
         <a className="ld-source-pill ld-settle" data-step="0" href={SOURCE_URL}>
             <svg
@@ -106,7 +105,7 @@ function SourcePill() {
 }
 
 export function Hero(proof: ProofProps) {
-    const { lead, titleLead, titleRest } = useIntlayer("landingHero");
+    const { lead, titleLead, titleRest } = useCopy("landingHero");
     const { locale } = useLocale();
     return (
         <section aria-labelledby="hero-title" className="ld-hero" data-away="" id="top">

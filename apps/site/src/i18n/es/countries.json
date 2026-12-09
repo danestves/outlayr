@@ -1,0 +1,28 @@
+{
+  "calculator": "Calcular un monto",
+  "faqHeading": "Preguntas",
+  "hub": {
+    "columns": {
+      "country": "País",
+      "currencies": "Monedas",
+      "installments": "Cuotas",
+      "rates": "Tasa"
+    },
+    "lead": "Outlayr funciona en cualquier país, con 165 monedas. Estas páginas cubren lo que cambia de un país a otro: las tasas que de verdad se pagan, las apps de cuotas y las cuentas que se usan.",
+    "meta": {
+      "description": "Outlayr en Venezuela, México, Argentina y Colombia: tasas locales, apps de cuotas y cuentas. App gratis para controlar gastos en iPhone y Android.",
+      "title": "App para controlar gastos por país · Outlayr"
+    },
+    "name": "Países",
+    "title": "Outlayr en tu país"
+  },
+  "linksHeading": "Herramientas y guías",
+  "prices": {
+    "heading": "Precios en {{country}}",
+    "monthly": "Al mes",
+    "note": "Gratis para empezar, sin anuncios en ningún plan. Pro + Banking vincula bancos de EE. UU. y Canadá. Tu tienda de apps te muestra el precio final antes de comprar.",
+    "plan": "Plan",
+    "yearly": "Al año"
+  },
+  "ratesHeading": "Tasas de hoy"
+}

@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 
 import type { AnswerItem } from "@/components/answer-hub";
 import { Article, Prose, Questions } from "@/components/answers/article";
-import type { Copy } from "@/lib/intlayer";
-import { useIntlayer } from "@/lib/intlayer";
+import type { Copy } from "@/lib/copy";
+import { useCopy } from "@/lib/copy";
 
 export type ToolSlug = keyof Copy<"tools">["pages"];
 
@@ -18,8 +18,8 @@ export function ToolView({
     live: { description: string; title: string } | null;
     page: Copy<"tools">["pages"][ToolSlug];
 }) {
-    const { labels } = useIntlayer("tools");
-    const { labels: answers } = useIntlayer("answers");
+    const { labels } = useCopy("tools");
+    const { labels: answers } = useCopy("answers");
     return (
         <Article
             badges={false}

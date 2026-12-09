@@ -1,0 +1,23 @@
+{
+  "pricing": {
+    "annual": "Jährlich",
+    "bankingLine": "Pro + Banking kostet {{price}} im Monat, für Banken in den USA und Kanada.",
+    "cadence": "Pro-Abrechnung",
+    "discount": "Jahresrabatt",
+    "eyebrow": "Outlayr Pro",
+    "freeLine": "Kostenlos sind {{captures}} Zahlungsbenachrichtigungen, Spracheingaben oder Belegscans im Monat, {{accounts}} Konten und {{budgets}} Kategorie-Budgets.",
+    "lead": "Kostenlos starten.",
+    "localCountry": "Preis für {{country}}. Derselbe wie im App Store und bei Google Play.",
+    "localNote": "Preise in Dollar. Hat dein Land einen lokalen Preis, siehst du ihn hier.",
+    "monthly": "Monatlich",
+    "perYearUnit": "/ Jahr",
+    "receiptFallback": "US-Dollar · derselbe wie im App Store und bei Google Play",
+    "receiptFooter": "Preis für {{country}} · derselbe wie im App Store und bei Google Play",
+    "rest": "Pro für alles.",
+    "save": "−{{n}} %",
+    "total": "Summe pro Monat"
+  },
+  "source": {
+    "lead": "Verlass dich nicht auf unser Wort."
+  }
+}

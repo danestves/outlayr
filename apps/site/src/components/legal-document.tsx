@@ -1,7 +1,7 @@
 import { LANGUAGES } from "@outlayr/shared/i18n";
 import type { ReactNode } from "react";
 
-import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { useCopy, useLocale } from "@/lib/copy";
 import { legalDate } from "@/lib/site";
 import type { LEGAL_DAYS } from "@/lib/site";
 
@@ -48,7 +48,7 @@ export function LegalDocument({
     title: string;
     toc: readonly Clause[];
 }) {
-    const { legal } = useIntlayer("site");
+    const { legal } = useCopy("site");
     const { locale } = useLocale();
     // Policies take effect on a date; the deletion how-to only says when it was last checked.
     const dated = slug === "delete-account" ? legal.updated : legal.effective;

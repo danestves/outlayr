@@ -1,6 +1,6 @@
 import { isPublished } from "@outlayr/shared/i18n";
 
-import { useLocale } from "@/lib/intlayer";
+import { useLocale } from "@/lib/copy";
 import type { PageRef } from "@/lib/site";
 
 import { Icon } from "./icon";

@@ -1,0 +1,83 @@
+{
+  "footer": "Compartido desde Outlayr. Los números son una copia hecha el {{date}}.",
+  "home": "Inicio de Outlayr",
+  "largest": "Mayor {{dimension}}",
+  "meta": {
+    "description": "Un reporte compartido desde Outlayr, la app para registrar gastos.",
+    "title": "{{name}} · Outlayr"
+  },
+  "off": {
+    "body": "Quien lo compartió lo desactivó, o venció.",
+    "home": "Ir a Outlayr",
+    "title": "Este enlace está desactivado"
+  },
+  "percentages": "Porcentajes",
+  "report": {
+    "chart": {
+      "label": "{{measure}} por {{rows}} y {{columns}}"
+    },
+    "dimensions": {
+      "account": "Cuenta",
+      "category": "Categoría",
+      "merchant": "Comercio",
+      "subcategory": "Subcategoría",
+      "tag": "Etiqueta"
+    },
+    "groupings": {
+      "month": {
+        "average": "Mes promedio",
+        "many": "meses",
+        "name": "Mes",
+        "one": "mes"
+      },
+      "none": {
+        "average": "Promedio",
+        "many": "periodos",
+        "name": "Ninguna",
+        "one": "periodo"
+      },
+      "quarter": {
+        "average": "Trimestre promedio",
+        "many": "trimestres",
+        "name": "Trimestre",
+        "one": "trimestre"
+      },
+      "week": {
+        "average": "Semana promedio",
+        "many": "semanas",
+        "name": "Semana",
+        "one": "semana"
+      },
+      "year": {
+        "average": "Año promedio",
+        "many": "años",
+        "name": "Año",
+        "one": "año"
+      }
+    },
+    "kpi": {
+      "rise": "Mayor alza, de {{from}} a {{to}}",
+      "riseNone": "Mayor alza",
+      "total": "Total, {{count}} {{unit}}",
+      "totalPlain": "Total"
+    },
+    "measures": {
+      "average": "Promedio por movimiento",
+      "count": "Cantidad de movimientos",
+      "income": "Ingresos",
+      "net": "Neto",
+      "spending": "Gastos"
+    },
+    "range": {
+      "until": "{{from}} a {{to}}"
+    },
+    "rowsBy": "{{rows}} por {{columns}}",
+    "table": {
+      "average": "Promedio",
+      "total": "Total",
+      "versus": "{{column}} vs promedio"
+    }
+  },
+  "try": "Probar Outlayr",
+  "updated": "Actualizado el {{date}}"
+}

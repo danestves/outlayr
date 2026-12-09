@@ -1,0 +1,99 @@
+{
+  "added": "Transacción agregada: {{merchant}}, {{money}}",
+  "amountNeeded": "Primero ingresa un monto",
+  "blank": {
+    "account": "una cuenta",
+    "category": "una categoría",
+    "merchant": "un comercio"
+  },
+  "cta": {
+    "add": "Agregar transacción",
+    "next": "Siguiente"
+  },
+  "currencies": {
+    "BRL": "Real brasileño",
+    "COP": "Peso colombiano",
+    "EUR": "Euro",
+    "JPY": "Yen japonés",
+    "KRW": "Won surcoreano",
+    "MXN": "Peso mexicano",
+    "USD": "Dólar estadounidense"
+  },
+  "currency": "Moneda, {{code}}",
+  "day": {
+    "today": "Hoy",
+    "yesterday": "Ayer"
+  },
+  "delete": "Borrar",
+  "importFootnote": "Solo se envían los nombres de comercios sin coincidencia y los de tus categorías.",
+  "importStatus": [
+    "Leímos el archivo · 5 filas leídas",
+    "Coincidencias en el celular · 3 de 5 comercios",
+    "Consultamos al modelo · 2 nombres enviados",
+    "Importado · 5 filas"
+  ],
+  "kind": {
+    "expense": "Gasté",
+    "income": "Recibí"
+  },
+  "lead": "Esa frase es todo el formulario. Toca una palabra subrayada para cambiarla.",
+  "log": "Registro",
+  "merchantField": "Nombre del comercio",
+  "merchantPlaceholder": "Netflix, Súper…",
+  "names": {
+    "Bonus": "Bonos",
+    "Business": "Negocio",
+    "Cash": "Efectivo",
+    "Coffee": "Café",
+    "Dining Out": "Restaurantes",
+    "Entertainment": "Entretenimiento",
+    "Fashion": "Moda",
+    "Freelance": "Freelance",
+    "Groceries": "Súper",
+    "Interest": "Intereses",
+    "Investments": "Inversiones",
+    "Part-Time": "Medio tiempo",
+    "Paycheck": "Sueldo",
+    "Shopping": "Compras",
+    "Subscriptions": "Suscripciones",
+    "Tips": "Propinas",
+    "Transport": "Transporte",
+    "today": "hoy",
+    "yesterday": "ayer"
+  },
+  "said": {
+    "first": "$12.50 de café en Juan Valdez con mi tarjeta Nu",
+    "fix": "En realidad, fue ayer"
+  },
+  "scan": {
+    "category": "Categoría",
+    "date": "Fecha",
+    "dateValue": "21 sep",
+    "store": "Tienda",
+    "total": "Total"
+  },
+  "sentence": {
+    "expense": "{{kind}} {{amount}} en {{merchant}} para {{category}} con {{account}} {{when}}.",
+    "income": "{{kind}} {{amount}} de {{merchant}} para {{category}} en {{account}} {{when}}."
+  },
+  "sizer": "Recibí $1,450.00 USD de un comercio para una categoría en una cuenta ayer.",
+  "status": {
+    "draft": "Borrador",
+    "fieldDate": "fecha",
+    "listening": "Escuchando…",
+    "reading": "Leyendo el recibo…",
+    "review": "Revisar",
+    "saved": "Guardado",
+    "updated": "Actualizado",
+    "writing": "Anotando…"
+  },
+  "steps": {
+    "account": "Cuenta",
+    "amount": "Monto",
+    "category": "Categoría",
+    "currency": "Selecciona una moneda",
+    "merchant": "Nombre",
+    "when": "Fecha"
+  },
+  "voiceAt": "en"
+}

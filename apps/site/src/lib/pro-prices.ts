@@ -1,7 +1,7 @@
 import { CATALOG_COUNTRIES, offerPrice } from "@outlayr/money/pro-catalog";
 import type { OfferId } from "@outlayr/money/pro-catalog";
 import { LANGUAGES } from "@outlayr/shared/i18n";
-import type { Locale } from "@outlayr/shared/i18n";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 
 const US_DOLLAR = "US$";
 
@@ -55,7 +55,7 @@ function joined(parts: Intl.NumberFormatPart[]): string {
     return parts.map((part) => part.value).join("");
 }
 
-function localeTag(language: Locale, region: string): string {
+function localeTag(language: SiteLocale, region: string): string {
     return new Intl.Locale(language, { region }).toString();
 }
 
@@ -68,7 +68,7 @@ function splitCents(parts: Intl.NumberFormatPart[]) {
     };
 }
 
-export function proPrices(country: string | null, language: Locale) {
+export function proPrices(country: string | null, language: SiteLocale) {
     const local = country !== null && country !== "US" && CATALOG_COUNTRIES.includes(country);
     const region = local ? country : "US";
     const numberLocale = local ? localeTag(language, region) : LANGUAGES[language].lang;
@@ -122,7 +122,7 @@ export function proPrices(country: string | null, language: Locale) {
     };
 }
 
-export function formatPrice(amount: number, currency: string, language: Locale, country: string | null) {
+export function formatPrice(amount: number, currency: string, language: SiteLocale, country: string | null) {
     const local = country !== null && country !== "US" && CATALOG_COUNTRIES.includes(country);
     const numberLocale = local ? localeTag(language, country) : LANGUAGES[language].lang;
     const format = new Intl.NumberFormat(numberLocale, {
@@ -146,7 +146,7 @@ export function localCountry(country: string | null) {
 export function formatLocalPrice(
     amount: number,
     currency: string,
-    language: Locale,
+    language: SiteLocale,
     country: string | null,
     fixed = false
 ) {
@@ -184,7 +184,7 @@ export function formatLocalPrice(
     return text;
 }
 
-export function usPrices(language: Locale) {
+export function usPrices(language: SiteLocale) {
     const { monthly, yearly } = proPrices(null, language);
     return { monthly: `${monthly.whole}${monthly.fraction}`, yearly };
 }

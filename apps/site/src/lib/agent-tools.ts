@@ -1,8 +1,8 @@
 import { isPublished, pageUrl } from "@outlayr/shared/i18n";
-import type { Locale } from "@outlayr/shared/i18n";
-import { getIntlayer } from "intlayer";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 
 import { answerPages, guideCards } from "./answers";
+import { copyFor } from "./copy";
 import { usPrices } from "./pro-prices";
 
 export interface SitePage {
@@ -18,18 +18,18 @@ export interface AgentSite {
     pages: readonly SitePage[];
 }
 
-async function sitePages(locale: Locale): Promise<Omit<SitePage, "url">[]> {
-    const home = getIntlayer("home", locale);
-    const pricing = getIntlayer("pricing", locale);
-    const about = getIntlayer("about", locale);
-    const brand = getIntlayer("brand", locale);
-    const support = getIntlayer("support", locale);
-    const faq = getIntlayer("faq", locale);
-    const open = getIntlayer("open", locale);
-    const { notFound } = getIntlayer("site", locale);
-    const { hubs } = getIntlayer("answers", locale);
-    const { hub: countriesHub } = getIntlayer("countries", locale);
-    const tools = getIntlayer("tools", locale);
+async function sitePages(locale: SiteLocale): Promise<Omit<SitePage, "url">[]> {
+    const home = copyFor("home", locale);
+    const pricing = copyFor("pricing", locale);
+    const about = copyFor("about", locale);
+    const brand = copyFor("brand", locale);
+    const support = copyFor("support", locale);
+    const faq = copyFor("faq", locale);
+    const open = copyFor("open", locale);
+    const { notFound } = copyFor("site", locale);
+    const { hubs } = copyFor("answers", locale);
+    const { hub: countriesHub } = copyFor("countries", locale);
+    const tools = copyFor("tools", locale);
     const [compare, countries, guides] = await Promise.all([
         answerPages("compare", locale),
         answerPages("countries", locale),
@@ -77,15 +77,15 @@ async function sitePages(locale: Locale): Promise<Omit<SitePage, "url">[]> {
     ];
 }
 
-export async function publishedPages(locale: Locale): Promise<SitePage[]> {
+export async function publishedPages(locale: SiteLocale): Promise<SitePage[]> {
     const pages = await sitePages(locale);
     return pages.flatMap((page) =>
         isPublished(page.path, locale) ? [{ ...page, url: pageUrl(page.path, locale) }] : []
     );
 }
 
-export async function agentSite(locale: Locale): Promise<AgentSite> {
-    const { faq } = getIntlayer("home", locale);
-    const { answers } = getIntlayer("support", locale);
+export async function agentSite(locale: SiteLocale): Promise<AgentSite> {
+    const { faq } = copyFor("home", locale);
+    const { answers } = copyFor("support", locale);
     return { answers: [...faq, ...answers], pages: await publishedPages(locale) };
 }

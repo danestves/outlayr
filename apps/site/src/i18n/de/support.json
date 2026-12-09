@@ -1,0 +1,73 @@
+{
+  "answers": [
+    {
+      "answer": "Nein. Outlayr funktioniert ohne Konto. Die Anmeldung mit Apple, Google oder E-Mail und Passwort brauchst du für die Synchronisierung, und für Spracheingabe und Belegscan, außer du kaufst Pro, das auch abgemeldet funktioniert.",
+      "question": "Brauche ich ein Konto?"
+    },
+    {
+      "answer": "Öffne die Einstellungen, tippe auf Outlayr Pro und dann auf Wiederherstellen. Pro folgt dem Konto des App Stores, über das du es gekauft hast. Wenn du es im Web gekauft hast, reicht die Anmeldung.",
+      "question": "Wie bekomme ich Pro auf einem neuen Handy zurück?"
+    },
+    {
+      "answer": "Wenn du Pro im Web gekauft hast, öffne dort Einstellungen › Plan. Sonst kündige über die Abo-Seite deines App Stores. Auf dem iPhone: Öffne die Einstellungen-App, tippe auf deinen Namen, dann auf Abonnements und dann auf Outlayr. Auf Android: Öffne die Google-Play-Store-App, tippe auf dein Profilbild, dann auf Zahlungen & Abos, dann auf Abos und dann auf Outlayr. Pro bleibt aktiv, bis der bezahlte Zeitraum endet.",
+      "question": "Wie kündige ich Pro?"
+    },
+    {
+      "answer": "Bei einem Kauf im Web schreib an support@tryoutlayr.com oder an den Link-Support. Käufe in der App laufen über deinen App Store, also auch Rückerstattungen. Auf dem iPhone beantragst du eine unter reportaproblem.apple.com. Auf Android folgst du den Schritten von Google Play unter support.google.com/googleplay/answer/2479637.",
+      "question": "Kann ich eine Rückerstattung bekommen?"
+    },
+    {
+      "answer": "Öffne die Einstellungen, dann Freunde einladen, und teile deinen Code oder Link. Ein Freund, der ihn einlöst, bekommt einen Monat Pro. Du bekommst einen Monat, sobald er an drei verschiedenen Tagen Einträge erfasst hat. Ab dem 19. November 2026 bekommst du deinen Monat stattdessen, sobald er Pro kauft.",
+      "question": "Wie funktionieren Einladungen?"
+    },
+    {
+      "answer": "Jemand mit einem Konto, das jünger als 7 Tage ist und der nie Pro hatte. Jede Person kann nur einen Code einlösen, einmalig und nicht den eigenen.",
+      "question": "Wer kann eine Einladung einlösen?"
+    },
+    {
+      "answer": "Am dritten Tag, an dem dein Freund einen Eintrag erfasst. Ein Tag zählt, sobald der Eintrag synchronisiert ist. Tage werden nach UTC-Datum und mit mindestens 20 Stunden Abstand gezählt, drei Einträge an einem Abend zählen also als ein Tag. Ab dem 19. November 2026 kommt dein Monat innerhalb eines Tages nach der ersten Zahlung deines Freundes für Pro, monatlich, jährlich oder auf Lebenszeit. Sein Gratismonat aus deiner Einladung zählt nicht.",
+      "question": "Wann bekomme ich meinen Monat?"
+    },
+    {
+      "answer": "Ja: 12 Monate in beliebigen 365 Tagen. Eine Einladung, die danach abgeschlossen wird, bringt keinen Monat, und Besitzer von Pro auf Lebenszeit sammeln keine Monate. Wenn du für Pro zahlst, wartet ein verdienter Monat und beginnt, wenn dein bezahlter Plan endet.",
+      "question": "Gibt es eine Grenze für Einladungsmonate?"
+    },
+    {
+      "answer": "Deine Einladung zeigt deinen Vornamen. Du siehst den Vornamen jedes Freundes, an wie vielen Tagen er erfasst hat (bis zu drei) und das Datum des dritten. Nie seine Einträge oder Beträge. Ab dem 19. November 2026 siehst du stattdessen, ob jeder Freund Pro gekauft hat und wann. Nie, was er bezahlt hat.",
+      "question": "Was zeigen Einladungen über mich?"
+    },
+    {
+      "answer": "Dein Einladungscode, die gesendeten Einladungen und alle Monate, die auf das Ende deines bezahlten Plans warten, werden gelöscht. Wenn du eine Einladung eingelöst hast, die deinem Freund schon einen Monat gebracht hat, bleibt sie ohne deinen Namen in seiner Liste und zählt weiter zu seinen 12 pro Jahr. Jede andere Einladung, die du eingelöst hast, wird ebenfalls gelöscht.",
+      "question": "Was passiert mit Einladungen, wenn ich mein Konto lösche?"
+    },
+    {
+      "answer": "Nein. Ein Monat aus einer Einladung ist ein einmaliges Geschenk von Pro. Wenn er endet, endet Pro, außer du schließt ein Abo ab oder kaufst es selbst, und dir wird nichts berechnet.",
+      "question": "Verlängern sich Einladungsmonate?"
+    },
+    {
+      "answer": "Öffne die Einstellungen, dann Daten exportieren. Wähle CSV exportieren für eine Tabelle oder Vollständiges Archiv exportieren für eine Datei, die jeden Eintrag, jede Kategorie und jedes Budget enthält.",
+      "question": "Wie exportiere ich meine Daten?"
+    },
+    {
+      "answer": "Öffne die Einstellungen, dann Konto, dann Konto löschen. Das entfernt dein Konto und alles, was damit synchronisiert ist. Das Haushaltsbuch auf dem Handy bleibt, außer du entscheidest dich, auch dieses Gerät zu löschen.",
+      "question": "Wie lösche ich mein Konto?"
+    },
+    {
+      "answer": "Englisch, Spanisch, Portugiesisch, Französisch und Deutsch. Wechsle in den Einstellungen unter Sprache zwischen ihnen.",
+      "question": "In welchen Sprachen gibt es Outlayr?"
+    }
+  ],
+  "filter": {
+    "empty": "Keine Antwort passt zu „{{query}}“.",
+    "emptyHint": "Schreib uns und sag uns, wonach du gesucht hast.",
+    "label": "Antworten filtern",
+    "placeholder": "Probier Rückerstattung oder kündigen"
+  },
+  "help": "Hilfe Schritt für Schritt",
+  "intro": "Schreib uns und nenne, worauf du getippt hast und was passiert ist. Screenshots helfen.",
+  "meta": {
+    "description": "Stelle Outlayr Pro wieder her oder kündige es, hol dir eine Rückerstattung, exportiere deine Daten oder lösche dein Konto.",
+    "title": "Outlayr Support: Pro wiederherstellen, Daten exportieren, löschen"
+  },
+  "title": "Outlayr Support"
+}

@@ -1,4 +1,4 @@
-import { copyFor } from "@/lib/intlayer";
+import { copyFor } from "@/lib/copy";
 
 import type { WidgetPalette } from "../../../../native/src/widgets/palette";
 import { WIDGET_PALETTE } from "../../../../native/src/widgets/palette";

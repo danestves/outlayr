@@ -1,0 +1,86 @@
+{
+  "allComparisons": "Alle Vergleiche",
+  "allGuides": "Alle Guides",
+  "contact": {
+    "lead": "Für Support, Presse oder eine Frage zur App.",
+    "title": "Schreib uns"
+  },
+  "data": {
+    "label": "Deine Daten",
+    "text": "Dein Haushaltsbuch liegt auf deinem Handy. Ohne Konto und ohne Pro verlassen deine Einträge, Beträge und Notizen es nie. Mit Pro hält die Synchronisierung eine Kopie auf unseren Servern, bis du dein Konto löschst. Spracheingaben, Belegscans, Händlervorschläge und die Zahlungsbenachrichtigungen, die Outlayr erfasst, werden von Anthropic und ElevenLabs verarbeitet, und Aufnahmen, gescannte Fotos und Benachrichtigungen werden nicht gespeichert. Wenn du eine Bank verknüpfst, verbindet Stripe sie, und unser Server legt ihre Umsätze als Einträge in deinem synchronisierten Haushaltsbuch ab. Deine Daten werden nie verkauft."
+  },
+  "entity": "Outlayr ist ein Open-Source-Ausgaben-Tracker, eine Budget-App und ein Abo-Tracker für iPhone, Android und das Web, gemacht von danestves LLC.",
+  "facts": [
+    {
+      "label": "Erfassen",
+      "text": "Tipp einen Einkauf als einen Satz, sprich ihn ein, scanne den Beleg oder importiere eine CSV. Auf dem iPhone kann eine Kurzbefehle-Automation jeden Apple-Pay-Einkauf erfassen."
+    },
+    {
+      "label": "Währungen",
+      "text": "165 Währungen. Summen werden zum Kurs vom Tag jedes Einkaufs in deine Hauptwährung umgerechnet."
+    },
+    {
+      "label": "Schulden",
+      "text": "Geld, das du verliehen oder geliehen hast, ein Verkauf auf Kredit oder eine Arbeit oder ein Einkauf, den du später bezahlst, jeweils mit der Person und einem optionalen Tilgungsplan. Ein einziger Konten-Bildschirm zeigt, was du hast und was du schuldest. Eine Kreditkarte behält ihr Limit sowie ihren Abrechnungs- und Zahltag, zeigt, was die letzte Abrechnung verlangt, und erinnert dich am Tag vor der Fälligkeit."
+    },
+    {
+      "label": "Raten",
+      "text": "Einkäufe über Buy-now-pay-later-Dienste wie Klarna: die Anzahlung und jede Rate, eine Erinnerung am Tag vor jeder Fälligkeit und Mahngebühren. Eine Bestellung, die schon läuft, lässt sich von einem Screenshot ihres Zahlungsplans einlesen."
+    },
+    {
+      "label": "Plattformen",
+      "text": "iPhone mit iOS 18 oder neuer, Android und das Web mit Pro."
+    },
+    {
+      "label": "Sprachen",
+      "text": "Englisch, Spanisch aus Lateinamerika und aus Spanien, Portugiesisch aus Brasilien und aus Portugal, Französisch und Deutsch. Im Web zusätzlich Italienisch, Niederländisch, Japanisch und Koreanisch."
+    },
+    {
+      "label": "Konto",
+      "text": "Optional. Die Anmeldung mit Apple, Google oder E-Mail und Passwort brauchst du für die Synchronisierung, und für Spracheingabe und Belegscan, außer du kaufst Pro, das auch abgemeldet funktioniert."
+    },
+    {
+      "label": "Preis",
+      "text": "Gratis zum Start. In den USA kostet Pro 4,99 $ im Monat oder 29,99 $ im Jahr. Pro + Banking kostet in den USA 9,99 $ im Monat oder 59,99 $ im Jahr und in Kanada CAD 11,99 im Monat oder CAD 69,99 im Jahr. Dein App Store zeigt den Preis für dein Land. In keinem Plan gibt es Werbung."
+    },
+    {
+      "label": "Gratis-Plan",
+      "text": "Erfassen, Budgets, Ziele, Auswertungen, Abos, Schulden, Raten und Widgets, mit 30 Zahlungsbenachrichtigungen, Spracheingaben und Belegscans im Monat, 4 Konten und Personen, 2 Raten-Apps, 2 Tilgungsplänen, 2 Kategorie-Budgets, 2 Kontowährungen und 1 App-Icon."
+    },
+    {
+      "label": "Outlayr Pro",
+      "text": "Unbegrenzte Erfassungen, unbegrenzt automatisch erfasste Einträge, Konten, Raten-Apps, Personen, Tilgungspläne, Kategorie-Budgets und Kontowährungen, Synchronisierung zwischen Geräten, Sicherung deiner Belegfotos, KI-Zuordnung beim CSV-Import, Import von Kontoauszügen als PDF, eine Notion-Verbindung, weitere Profile neben Privat, jedes mit eigenem Haushaltsbuch und mit bis zu 5 Personen teilbar, Händlersuche im Web und 5 App-Icons. Bankverknüpfung in den USA und Kanada gibt es mit Pro + Banking."
+    },
+    {
+      "label": "Das macht sie nicht",
+      "text": "Outlayr kündigt keine Abos und verhandelt keine Rechnungen für dich."
+    },
+    {
+      "label": "Quellcode",
+      "text": "Open Source auf GitHub unter github.com/danestves/outlayr. Die App steht unter der GPL-3.0 und der Server unter der AGPL-3.0."
+    }
+  ],
+  "factsTitle": "Outlayr auf einen Blick",
+  "maker": {
+    "bio": "Softwareentwickler aus Venezuela, der seit 2016 Software baut. Er entwickelt Outlayr öffentlich, über seine Firma.",
+    "company": "danestves LLC, eine Limited Liability Company aus Delaware. 651 N Broad St, Suite 201, Middletown, DE 19709, USA. Outlayr, die App von danestves LLC, steht in keiner Verbindung zu Outlayr, Inc. (outlayr.com), einem Zahlungsunternehmen.",
+    "label": "Wer dahintersteckt",
+    "name": "Daniel Esteves",
+    "role": "Gründer und Entwickler",
+    "website": "danestves.com"
+  },
+  "meta": {
+    "description": "Outlayr ist eine Open-Source-App für Ausgaben und Budget von danestves LLC: Plattformen, Pläne, Limits und deine Daten.",
+    "title": "Über Outlayr: der Ausgaben-Tracker von danestves LLC"
+  },
+  "story": {
+    "body": [
+      "Geld liegt selten an einem Ort. Da ist die Karte, die du jeden Tag benutzt, das Bargeld in deiner Tasche, die Abos, die sich von selbst verlängern, das Gehalt, die Reise mit Preisen in einer anderen Währung. Jedes davon ist eine Schicht, und zusammen werden sie schnell unübersichtlich.",
+      "Die meisten Tracker wollen, dass du diese Schichten von Hand sortierst, ein Formularfeld nach dem anderen, und beim dritten Kaffee gewinnt das Formular. Outlayr geht von dem Satz aus, den du ohnehin sagen würdest. Tipp einen Einkauf, sprich ihn ein oder scanne den Beleg, und er landet im richtigen Konto, im richtigen Budget und im richtigen Monat.",
+      "Von dort an halten Budgets, Abos, Konten und 165 Währungen von selbst Schritt, sodass jede Schicht im Blick bleibt. Dein Haushaltsbuch liegt auf deinem Handy, ein Konto ist optional, und in keinem Plan gibt es Werbung."
+    ],
+    "title": "Warum wir sie gebaut haben"
+  },
+  "thesis": "Abos, Ausgaben, Einnahmen, jedes Konto. Outlayr nimmt die unübersichtlichen Schichten deines Geldes und gibt dir die Kontrolle zurück.",
+  "title": "Dein Geld kommt in Schichten"
+}

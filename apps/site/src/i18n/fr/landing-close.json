@@ -1,0 +1,32 @@
+{
+  "categories": {
+    "bills": "Factures",
+    "coffee": "Café",
+    "groceries": "Courses",
+    "other": "Autre",
+    "restaurants": "Restaurants",
+    "subscriptions": "Abonnements",
+    "transport": "Transport"
+  },
+  "chips": {
+    "amount": "MONTANT",
+    "category": "CATÉGORIE",
+    "date": "DATE",
+    "merchant": "COMMERÇANT",
+    "repeats": "RÉPÉTITION",
+    "split": "PARTAGÉ"
+  },
+  "demo": "dîner avec Ana 24, partager",
+  "expense": "Dépense",
+  "inTwo": "En deux",
+  "label": "Écrivez une dépense",
+  "line": "Écrivez-le comme vous le diriez et regardez-le arriver dans le journal.",
+  "monthly": "Mensuel",
+  "note": "Un simple aperçu. L'app en comprend bien plus.",
+  "placeholder": "Essayez : café 3,50",
+  "title": "Notez-le en une phrase.",
+  "today": "Aujourd'hui",
+  "withName": "avec {{name}}",
+  "yesterday": "Hier",
+  "yourHalf": "votre moitié"
+}

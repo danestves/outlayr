@@ -2,7 +2,7 @@ import "./pricing.css";
 import { LANGUAGES } from "@outlayr/shared/i18n";
 
 import { LocalizedLink } from "@/components/localized-link";
-import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { useCopy, useLocale } from "@/lib/copy";
 import { LICENSE, SOURCE_URL } from "@/lib/site";
 
 import { tokenize } from "./code-tokens";
@@ -21,8 +21,6 @@ const LINT_DIRECTIVE = /^\s*\/\/ oxlint-disable/;
 const REPO_INDENT = /^(?: {4})+/;
 const REPO_INDENT_WIDTH = 4;
 const SHOWN_INDENT = "  ";
-
-const COUNT = "{{count}}";
 
 const consentLines = consent.trimEnd().split("\n");
 
@@ -43,8 +41,8 @@ const lines = consentLines
     .filter(({ text }) => !LINT_DIRECTIVE.test(text));
 
 export function Source({ merged }: { merged: number | null | undefined }) {
-    const { source } = useIntlayer("horizon");
-    const { source: copy } = useIntlayer("landingPricing");
+    const { source } = useCopy("horizon");
+    const { source: copy } = useCopy("landingPricing");
     const { locale } = useLocale();
     return (
         <section aria-labelledby="source-title" className="ld-sec ld-source-sec" id="code">
@@ -69,10 +67,9 @@ export function Source({ merged }: { merged: number | null | undefined }) {
                             <div>
                                 <dt>{source.merged}</dt>
                                 <dd>
-                                    {source.mergedCount.replace(
-                                        COUNT,
-                                        new Intl.NumberFormat(LANGUAGES[locale].lang).format(merged)
-                                    )}
+                                    {source.mergedCount({
+                                        count: new Intl.NumberFormat(LANGUAGES[locale].lang).format(merged),
+                                    })}
                                 </dd>
                             </div>
                         ) : null}

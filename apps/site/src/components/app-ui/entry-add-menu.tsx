@@ -5,10 +5,10 @@ import Wallet01Icon from "@hugeicons/core-free-icons/Wallet01Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { IconSvgElement } from "@hugeicons/react";
 import { installmentAppsIn, installmentRegion } from "@outlayr/money/institution-map";
-import type { Locale } from "@outlayr/shared/i18n";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 import type { ReactNode } from "react";
 
-import { copyFor } from "@/lib/intlayer";
+import { copyFor } from "@/lib/copy";
 
 import { AppFragment, SCREEN, useCast, useReplica } from "./canvas";
 import type { AppTheme, CanvasProps } from "./canvas";
@@ -89,7 +89,7 @@ const huge = (icon: IconSvgElement) => (
     <HugeiconsIcon color="currentColor" icon={icon} size={ICON.size} strokeWidth={ICON.stroke} />
 );
 
-function menuRows(locale: Locale, country: string): MenuRow[] {
+function menuRows(locale: SiteLocale, country: string): MenuRow[] {
     const t = appTranslator(locale);
     const apps = installmentAppsIn(installmentRegion(country))
         .slice(0, NAMED_APPS)

@@ -1,8 +1,8 @@
 import { DownloadQr } from "@/components/qr-code";
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 
 export function QrButton({ placement }: { placement: string }) {
-    const { getApp } = useIntlayer("site");
+    const { getApp } = useCopy("site");
     return (
         <button
             aria-haspopup="dialog"

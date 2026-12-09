@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { formatAmount, parseAmount, subscriptionCost } from "@/lib/calculators";
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 import { inputNumber } from "@/lib/money";
 
 import {
@@ -34,7 +34,7 @@ const COLUMNS = "grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2rem] md:grid-cols-[minm
 type Every = (typeof CADENCES)[number];
 
 export function SubscriptionTool() {
-    const { labels, pages } = useIntlayer("tools");
+    const { labels, pages } = useCopy("tools");
     const page = pages[SLUG];
     const cadences = useCadences(CADENCES);
     const { home, tag } = useToolLocale();

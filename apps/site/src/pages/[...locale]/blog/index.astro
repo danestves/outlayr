@@ -3,7 +3,7 @@ import { pageUrl } from "@outlayr/shared/i18n";
 
 import { BlogIndex } from "@/components/blog/index";
 import Base from "@/layouts/base.astro";
-import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { useCopy, useLocale } from "@/lib/copy";
 import { postsIn } from "@/lib/posts";
 import { hubTrail, itemList, ldJson, pageMeta } from "@/lib/seo";
 import { localeParams } from "@/lib/static-paths";
@@ -11,7 +11,7 @@ import { localeParams } from "@/lib/static-paths";
 export const getStaticPaths = () => localeParams("/blog").map((params) => ({ params }));
 
 const { locale } = useLocale();
-const blog = useIntlayer("blog");
+const blog = useCopy("blog");
 const entries = await postsIn(locale);
 const posts = entries.map(({ date, lead, minutes, shipped, slug, title }) => ({
     date,

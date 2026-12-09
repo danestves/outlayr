@@ -33,7 +33,8 @@ const projectIgnores = [
     "!packages/backend/convex/http.ts",
 ];
 
-const formatOnlyIgnores = ["**/*.html", "**/*.md"];
+// gt translate rewrites these in its own JSON style; reformatting them would churn every run.
+const formatOnlyIgnores = ["**/*.html", "**/*.md", "apps/site/gt-lock.json", "apps/site/src/i18n/*/*.json"];
 
 const NATIVE_SOURCE = "apps/native/src/**";
 const HERMES_SOURCE = [

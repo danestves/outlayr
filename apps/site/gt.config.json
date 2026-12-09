@@ -1,0 +1,18 @@
+{
+    "$schema": "https://assets.gtx.dev/config-schema.json",
+    "defaultLocale": "en",
+    "locales": ["es", "pt", "fr", "de"],
+    "customMapping": {
+        "es": {
+            "code": "es-419"
+        },
+        "pt": {
+            "code": "pt-BR"
+        }
+    },
+    "files": {
+        "json": {
+            "include": ["src/i18n/[locale]/*.json"]
+        }
+    }
+}

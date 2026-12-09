@@ -1,17 +1,16 @@
 ---
 import "@/index.css";
 import geist from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
-import { LANGUAGES, fallbackLocale, pageUrl, publishedLocales } from "@outlayr/shared/i18n";
+import { LANGUAGES, fallbackLocale, pageUrl, pathWithoutLocale, publishedLocales } from "@outlayr/shared/i18n";
 import { THEME_SCRIPT } from "@outlayr/shared/theme";
 import { SITE_URL } from "@outlayr/shared/urls";
-import { getPathWithoutLocale } from "intlayer";
 import type { HTMLAttributes } from "astro/types";
 
 import { ConsentBanner } from "@/components/consent-banner";
 import { GetAppDialog } from "@/components/get-app-dialog";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { useCopy, useLocale } from "@/lib/copy";
 import { imageMeta, ldJson } from "@/lib/seo";
 import type { MetaTag, ldJson as LdJson } from "@/lib/seo";
 import { siteGraph } from "@/lib/site-graph";
@@ -32,9 +31,9 @@ const HTML_FILE = /\.html$/u;
 
 const { chrome = true, found = true, links = [], meta = [], scripts = [] } = Astro.props;
 const { locale } = useLocale();
-const { hero, meta: home } = useIntlayer("home");
+const { hero, meta: home } = useCopy("home");
 // With build.format "file" a prerendered page sees its own file name.
-const path = getPathWithoutLocale(Astro.url.pathname.replace(HTML_FILE, "")) || "/";
+const path = pathWithoutLocale(Astro.url.pathname.replace(HTML_FILE, "")) || "/";
 const alternates = publishedLocales(path);
 
 const tags = new Map<string, MetaTag>();

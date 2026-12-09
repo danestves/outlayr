@@ -1,9 +1,9 @@
 import { decimalsFor } from "@outlayr/money/currency";
 import { roundMoney } from "@outlayr/money/round";
-import type { Locale } from "@outlayr/shared/i18n";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 import type { ReactNode } from "react";
 
-import { copyFor } from "@/lib/intlayer";
+import { copyFor } from "@/lib/copy";
 
 import done from "../../../../native/assets/toolbar-symbols/done.svg?url";
 import { curtainShade, withAlpha } from "../../../../native/src/theme/shade";
@@ -78,7 +78,7 @@ export function sheetLabel(
     ledger: Ledger,
     state: EntryState,
     now: Date,
-    locale: Locale,
+    locale: SiteLocale,
     label: "entrySheet" | "typeFilm" = "entrySheet"
 ) {
     return interpolate(copyFor("appUi", locale).labels[label], {
@@ -205,7 +205,7 @@ function todaySection(ledger: Ledger, now: Date, extra: readonly DemoRow[]): Day
     return { day: today?.day ?? now, rows, total: roundMoney(total, decimalsFor(ledger.currency)) };
 }
 
-function todayLabel(section: DaySection, code: string, now: Date, locale: Locale) {
+function todayLabel(section: DaySection, code: string, now: Date, locale: SiteLocale) {
     const t = appTranslator(locale);
     const rows = section.rows.map(
         (row) =>

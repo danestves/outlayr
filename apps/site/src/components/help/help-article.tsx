@@ -2,11 +2,11 @@ import type { AnswerItem } from "@/components/answer-hub";
 import { Article, DELAYS, Prose, Questions } from "@/components/answers/article";
 import type { ArticleSection } from "@/components/answers/article";
 import type { AnswerPage } from "@/lib/answers";
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 import { HELP_UPDATED } from "@/lib/site";
 
 export function HelpArticle({ cards, page }: { cards: readonly AnswerItem[]; page: AnswerPage<"help"> }) {
-    const { labels } = useIntlayer("answers");
+    const { labels } = useCopy("answers");
     const sections: ArticleSection[] = page.steps.map((group) => ({
         body: (
             <ol className="mt-8 flex flex-col gap-4">

@@ -1,0 +1,23 @@
+{
+  "pricing": {
+    "annual": "Anual",
+    "bankingLine": "Pro + Banking adiciona {{price}} por mês, para bancos dos EUA e do Canadá.",
+    "cadence": "Cobrança do Pro",
+    "discount": "Desconto anual",
+    "eyebrow": "Outlayr Pro",
+    "freeLine": "O plano grátis inclui {{captures}} notificações de pagamento, notas de voz ou recibos por mês, {{accounts}} contas e {{budgets}} orçamentos por categoria.",
+    "lead": "Grátis para começar.",
+    "localCountry": "Preço para {{country}}. O mesmo que você paga na App Store e no Google Play.",
+    "localNote": "Preços em dólares. Se o seu país tem preço local, você o verá aqui.",
+    "monthly": "Mensal",
+    "perYearUnit": "/ ano",
+    "receiptFallback": "Dólares · o mesmo da App Store e do Google Play",
+    "receiptFooter": "Preço para {{country}} · o mesmo da App Store e do Google Play",
+    "rest": "Pro para tudo.",
+    "save": "−{{n}} %",
+    "total": "Total por mês"
+  },
+  "source": {
+    "lead": "Não confie só na nossa palavra."
+  }
+}

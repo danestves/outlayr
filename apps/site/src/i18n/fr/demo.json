@@ -1,0 +1,99 @@
+{
+  "added": "Opération ajoutée : {{merchant}}, {{money}}",
+  "amountNeeded": "Saisissez d'abord un montant",
+  "blank": {
+    "account": "un compte",
+    "category": "une catégorie",
+    "merchant": "un commerçant"
+  },
+  "cta": {
+    "add": "Ajouter l'opération",
+    "next": "Suivant"
+  },
+  "currencies": {
+    "BRL": "Réal brésilien",
+    "COP": "Peso colombien",
+    "EUR": "Euro",
+    "JPY": "Yen japonais",
+    "KRW": "Won sud-coréen",
+    "MXN": "Peso mexicain",
+    "USD": "Dollar américain"
+  },
+  "currency": "Devise, {{code}}",
+  "day": {
+    "today": "Aujourd'hui",
+    "yesterday": "Hier"
+  },
+  "delete": "Supprimer",
+  "importFootnote": "Seuls les noms de commerçants non reconnus et les noms de vos catégories sont envoyés.",
+  "importStatus": [
+    "Fichier lu · 5 lignes",
+    "Reconnus sur l'appareil · 3 commerçants sur 5",
+    "Modèle consulté · 2 noms envoyés",
+    "Importé · 5 lignes"
+  ],
+  "kind": {
+    "expense": "J'ai dépensé",
+    "income": "J'ai reçu"
+  },
+  "lead": "Cette phrase est tout le formulaire. Touchez un mot souligné pour le modifier.",
+  "log": "Journal",
+  "merchantField": "Nom du commerçant",
+  "merchantPlaceholder": "Netflix, Courses…",
+  "names": {
+    "Bonus": "Primes",
+    "Business": "Entreprise",
+    "Cash": "Espèces",
+    "Coffee": "Café",
+    "Dining Out": "Restaurants",
+    "Entertainment": "Loisirs",
+    "Fashion": "Vêtements",
+    "Freelance": "Freelance",
+    "Groceries": "Courses",
+    "Interest": "Intérêts",
+    "Investments": "Investissements",
+    "Part-Time": "Temps partiel",
+    "Paycheck": "Salaire",
+    "Shopping": "Achats",
+    "Subscriptions": "Abonnements",
+    "Tips": "Pourboires",
+    "Transport": "Transports",
+    "today": "aujourd'hui",
+    "yesterday": "hier"
+  },
+  "said": {
+    "first": "12,50 € chez Columbus Café pour un café avec ma carte Boursorama",
+    "fix": "En fait, c'était hier"
+  },
+  "scan": {
+    "category": "Catégorie",
+    "date": "Date",
+    "dateValue": "21 sept.",
+    "store": "Magasin",
+    "total": "Total"
+  },
+  "sentence": {
+    "expense": "{{kind}} {{amount}} chez {{merchant}} pour {{category}} avec {{account}} {{when}}.",
+    "income": "{{kind}} {{amount}} via {{merchant}} pour {{category}} sur {{account}} {{when}}."
+  },
+  "sizer": "J'ai dépensé 1 450,00 $ USD chez un commerçant pour une catégorie avec un compte aujourd'hui.",
+  "status": {
+    "draft": "Brouillon",
+    "fieldDate": "date",
+    "listening": "À l'écoute…",
+    "reading": "Lecture du ticket…",
+    "review": "À vérifier",
+    "saved": "Enregistré",
+    "updated": "Mis à jour",
+    "writing": "Je note…"
+  },
+  "steps": {
+    "account": "Compte",
+    "amount": "Montant",
+    "category": "Catégorie",
+    "currency": "Choisir une devise",
+    "merchant": "Nom",
+    "when": "Date"
+  },
+  "voiceAt": "chez"
+}

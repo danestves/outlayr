@@ -1,13 +1,13 @@
 import { LANGUAGES } from "@outlayr/shared/i18n";
 
-import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { useCopy, useLocale } from "@/lib/copy";
 import { CONTAINER } from "@/lib/layout";
 import { PRICED_REGIONS, proPrices } from "@/lib/pro-prices";
 
 const LABEL = "text-muted font-mono text-xs";
 
 export function RegionalPrices() {
-    const { regions } = useIntlayer("pricing");
+    const { regions } = useCopy("pricing");
     const { locale } = useLocale();
     const { lang } = LANGUAGES[locale];
     return (

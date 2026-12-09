@@ -1,5 +1,5 @@
 import { CANONICAL_CATEGORY_NAMES } from "@outlayr/money/contract";
-import type { Locale } from "@outlayr/shared/i18n";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 
 import { formatDateHeader } from "./dates";
 import { categoryStyle } from "./ledger";
@@ -35,7 +35,7 @@ export interface WatchEntry {
 
 export interface WatchMoney {
     decimal: string;
-    locale: Locale;
+    locale: SiteLocale;
     minorUnits: number;
     symbol: string;
 }
@@ -120,7 +120,7 @@ export function recentCategories(snapshot: WatchSnapshot): WatchCategory[] {
 export function watchSnapshot(
     ledger: Ledger,
     now: Date,
-    locale: Locale,
+    locale: SiteLocale,
     extra: readonly DemoRow[] = []
 ): WatchSnapshot {
     const t = appTranslator(locale);

@@ -1,0 +1,44 @@
+{
+  "bank": {
+    "announce": {
+      "new": "Novo"
+    },
+    "poweredBy": "Com tecnologia de"
+  },
+  "close": {
+    "lead": "Registre em",
+    "line": "Grátis para começar. No iPhone com iOS 18 ou posterior, e no Android.",
+    "rest": "uma frase."
+  },
+  "faq": {
+    "lead": "Perguntas",
+    "rest": "e respostas"
+  },
+  "hero": {
+    "proofLink": "{{entries}} lançamentos nos últimos 7 dias",
+    "proofRating": "{{rating}} na App Store dos EUA"
+  },
+  "pricing": {
+    "cadence": {
+      "label": "Cobrança do Pro",
+      "month": "Mensal",
+      "year": "Anual"
+    },
+    "free": "Grátis",
+    "freeUnit": "Sem anúncios nem cartão",
+    "yearUnit": "por ano"
+  },
+  "source": {
+    "caption": "A chave Compartilhar análises, como ela é publicada. Desligue e este celular para de enviar análises de uso e relatórios de falhas.",
+    "code": "Ler o código",
+    "lead": "Não precisa acreditar na gente.",
+    "license": "Licença",
+    "merged": "PRs integrados",
+    "mergedCount": "{{count}} este mês",
+    "numbers": "Ver os números",
+    "public": "Público",
+    "publicParts": "App, servidor e site",
+    "rest": "Leia o código.",
+    "text": "O Outlayr é de código aberto. O app, o servidor e os números deste site são públicos, então você pode conferir o que acontece com cada lançamento."
+  }
+}

@@ -1,20 +1,19 @@
 ---
 import { render } from "astro:content";
-import { LANGUAGES } from "@outlayr/shared/i18n";
-import { getPrefix, locales } from "intlayer";
+import { LANGUAGES, SITE_LOCALES, localePrefix } from "@outlayr/shared/i18n";
 
 import { BlogPost } from "@/components/blog/post";
 import MdxLink from "@/components/mdx/link.astro";
 import MdxTable from "@/components/mdx/table.astro";
 import Base from "@/layouts/base.astro";
-import { useLocale } from "@/lib/intlayer";
+import { useLocale } from "@/lib/copy";
 import { postDay, postsIn } from "@/lib/posts";
 import { answerTrail, article, branded, faqPage, ldJson, pageMeta } from "@/lib/seo";
 
 export const getStaticPaths = async () => {
-    const lists = await Promise.all(locales.map(async (locale) => ({ locale, posts: await postsIn(locale) })));
+    const lists = await Promise.all(SITE_LOCALES.map(async (locale) => ({ locale, posts: await postsIn(locale) })));
     return lists.flatMap(({ locale, posts }) =>
-        posts.map((post) => ({ params: { locale: getPrefix(locale).localePrefix || undefined, slug: post.slug } }))
+        posts.map((post) => ({ params: { locale: localePrefix(locale) || undefined, slug: post.slug } }))
     );
 };
 

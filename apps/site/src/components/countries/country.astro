@@ -5,7 +5,7 @@ import { CountryPage, marketFor } from "@/components/countries/country-page";
 import Base from "@/layouts/base.astro";
 import { answerPage, pageLinks } from "@/lib/answers";
 import { loadRates } from "@/lib/get-rates";
-import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { useCopy, useLocale } from "@/lib/copy";
 import { faqPage, ldJson, pageMeta } from "@/lib/seo";
 
 interface Props {
@@ -14,7 +14,7 @@ interface Props {
 
 const { slug } = Astro.props;
 const { locale } = useLocale();
-const { hub } = useIntlayer("countries");
+const { hub } = useCopy("countries");
 const page = await answerPage("countries", slug, locale);
 const market = marketFor(slug);
 if (!market) {

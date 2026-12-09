@@ -1,4 +1,4 @@
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 import { CONTAINER } from "@/lib/layout";
 import type { OpenWeek } from "@/lib/open-weeks";
 
@@ -18,7 +18,7 @@ const SOURCES = {
 
 /** One chart whose bars carry every metric's height; the script only names the metric to show. */
 export function Weeks({ posthog, weeks }: { posthog: boolean; weeks: readonly OpenWeek[] }) {
-    const { delta: deltaLabel, rows, same, weeks: copy } = useIntlayer("open");
+    const { delta: deltaLabel, rows, same, weeks: copy } = useCopy("open");
     const numbers = useNumbers();
     const first: Metric = posthog ? "entries" : "accounts";
     const metrics = (posthog ? METRICS : (["accounts"] as const)).map((metric) => {

@@ -1,9 +1,48 @@
-import { defaultLocale, getLocalizedUrl, getPrefix, isDeclaredLocale, locales, validatePrefix } from "intlayer";
-import type { DeclaredLocales } from "intlayer";
-
 import { SITE_URL } from "./urls";
 
-export type Locale = DeclaredLocales;
+/** The site's languages, in the order hreflang and the sitemap list them. English has no URL prefix. */
+export const SITE_LOCALES = ["en", "es", "pt", "fr", "de", "it", "nl", "ja", "ko"] as const;
+export type SiteLocale = (typeof SITE_LOCALES)[number];
+export const DEFAULT_LOCALE = "en" satisfies SiteLocale;
+
+/** The web app's languages: the site's plus the European Spanish and Portuguese the site serves under es and pt. */
+export type Locale = SiteLocale | "es-ES" | "pt-PT";
+
+export const isSiteLocale = (value: string | null | undefined): value is SiteLocale =>
+    SITE_LOCALES.some((locale) => locale === value);
+
+/** The first path segment for a locale, or undefined for English. */
+export const localePrefix = (locale: SiteLocale): SiteLocale | undefined =>
+    locale === DEFAULT_LOCALE ? undefined : locale;
+
+const LOCAL_ORIGIN = "http://local.invalid";
+const ABSOLUTE = /^[a-z][a-z\d+.-]*:\/\//iu;
+
+/** Drops a leading locale segment and a trailing slash, keeping any origin, query and hash. */
+export function pathWithoutLocale(url: string): string {
+    const parsed = new URL(url.endsWith("/") ? url.slice(0, -1) : url, LOCAL_ORIGIN);
+    const [, first, ...rest] = parsed.pathname.split("/");
+    if (isSiteLocale(first)) {
+        parsed.pathname = `/${rest.join("/")}`;
+    }
+    return ABSOLUTE.test(url) ? parsed.toString() : parsed.toString().slice(LOCAL_ORIGIN.length);
+}
+
+/** A path or URL moved under a locale's prefix, replacing any prefix it had. */
+export function localizedPath(url: string, locale: SiteLocale): string {
+    const parsed = new URL(pathWithoutLocale(url), LOCAL_ORIGIN);
+    const prefix = localePrefix(locale) ?? "";
+    const path = `/${prefix}${parsed.pathname}`.replaceAll(/\/+/gu, "/");
+    const trimmed = path.length > 1 && path.endsWith("/") ? path.slice(0, -1) : path;
+    const origin = ABSOLUTE.test(url) ? new URL(url).origin : "";
+    return `${origin}${trimmed}${parsed.search}${parsed.hash}`;
+}
+
+/** The locale a path's first segment names, or English. */
+export function localeFromPath(path: string): SiteLocale {
+    const [, first] = new URL(path, LOCAL_ORIGIN).pathname.split("/");
+    return isSiteLocale(first) ? first : DEFAULT_LOCALE;
+}
 
 interface LanguageMeta {
     date: string;
@@ -49,24 +88,23 @@ export const LANGUAGES = {
     },
 } as const satisfies Record<BaseLocale | EuropeanLocale, LanguageMeta>;
 
-export function localeFromParam(param: string | undefined): Locale {
-    const { localePrefix } = validatePrefix(param);
-    return isDeclaredLocale(localePrefix) ? localePrefix : defaultLocale;
+export function localeFromParam(param: string | undefined): SiteLocale {
+    return isSiteLocale(param) ? param : DEFAULT_LOCALE;
 }
 
-function baseLocale(locale: Locale): Locale {
-    const [primary = locale] = locale.split("-");
-    return isDeclaredLocale(primary) ? primary : locale;
+function baseLocale(locale: Locale): SiteLocale {
+    const [primary] = locale.split("-");
+    return isSiteLocale(primary) ? primary : DEFAULT_LOCALE;
 }
 
-export function pageUrl(path: string, locale: Locale, origin: string = SITE_URL): string {
-    return `${origin}${getLocalizedUrl(path, locale)}`;
+export function pageUrl(path: string, locale: SiteLocale, origin: string = SITE_URL): string {
+    return `${origin}${localizedPath(path, locale)}`;
 }
 
 export function sitePageUrl(path: string, locale: Locale): string {
     const [pathname = "/", hash] = path.split("#");
     const siteLocale = baseLocale(locale);
-    const prefix = siteLocale === defaultLocale || !isPublished(pathname, siteLocale) ? "" : `/${siteLocale}`;
+    const prefix = siteLocale === DEFAULT_LOCALE || !isPublished(pathname, siteLocale) ? "" : `/${siteLocale}`;
     const localized = prefix && pathname === "/" ? prefix : `${prefix}${pathname}`;
     return `${SITE_URL}${localized}${hash === undefined ? "" : `#${hash}`}`;
 }
@@ -140,7 +178,7 @@ const LOCAL_POSTS = {
         "/blog/controle-de-assinaturas",
         "/blog/planilha-ou-app-de-controle-financeiro",
     ],
-} as const satisfies Partial<Record<Locale, readonly string[]>>;
+} as const satisfies Partial<Record<SiteLocale, readonly string[]>>;
 
 // Guides written for one market, served only in that market's language. apps/site/content/guides holds their text.
 export const LOCAL_GUIDES = {
@@ -153,18 +191,18 @@ export const LOCAL_GUIDES = {
         "/guides/plata-prestada-a-un-amigo",
     ],
     pt: ["/guides/split-expenses"],
-} as const satisfies Partial<Record<Locale, readonly string[]>>;
+} as const satisfies Partial<Record<SiteLocale, readonly string[]>>;
 
 export type LocalGuidePath = (typeof LOCAL_GUIDES)[keyof typeof LOCAL_GUIDES][number];
 
-const LOCAL_PAGE_LOCALE: ReadonlyMap<string, Locale> = new Map([
+const LOCAL_PAGE_LOCALE: ReadonlyMap<string, SiteLocale> = new Map([
     ...(["de", "es", "fr", "pt"] as const).flatMap((locale) =>
         LOCAL_POSTS[locale].map((path) => [path, locale] as const)
     ),
     ...(["en", "es", "pt"] as const).flatMap((locale) => LOCAL_GUIDES[locale].map((path) => [path, locale] as const)),
 ]);
 
-export const TRANSLATED: Partial<Record<Locale, ReadonlySet<string>>> = {
+export const TRANSLATED: Partial<Record<SiteLocale, ReadonlySet<string>>> = {
     de: new Set([...PAGE_PATHS, ...BLOG_PATHS, ...LOCAL_POSTS.de]),
     fr: new Set([
         ...PAGE_PATHS,
@@ -189,7 +227,7 @@ export const TRANSLATED: Partial<Record<Locale, ReadonlySet<string>>> = {
 
 const TRAILING_SLASH = /(?<=.)\/$/u;
 
-export function isPublished(path: string, locale: Locale): boolean {
+export function isPublished(path: string, locale: SiteLocale): boolean {
     const clean = path.replace(TRAILING_SLASH, "");
     const owner = LOCAL_PAGE_LOCALE.get(clean);
     return owner === undefined ? (TRANSLATED[locale]?.has(clean) ?? true) : owner === locale;
@@ -208,20 +246,20 @@ const SPANISH_FIRST: ReadonlySet<string> = new Set([
     "/tools/dolar-hoy-bolivia",
 ]);
 
-export function fallbackLocale(path: string): Locale {
+export function fallbackLocale(path: string): SiteLocale {
     const clean = path.replace(TRAILING_SLASH, "");
-    return LOCAL_PAGE_LOCALE.get(clean) ?? (SPANISH_FIRST.has(clean) ? "es" : defaultLocale);
+    return LOCAL_PAGE_LOCALE.get(clean) ?? (SPANISH_FIRST.has(clean) ? "es" : DEFAULT_LOCALE);
 }
 
 // A page asked for in a language it isn't published in moves to the page hreflang x-default names.
-export function servedPath(path: string, locale: Locale): string {
-    return getLocalizedUrl(path, isPublished(path, locale) ? locale : fallbackLocale(path));
+export function servedPath(path: string, locale: SiteLocale): string {
+    return localizedPath(path, isPublished(path, locale) ? locale : fallbackLocale(path));
 }
 
-export function publishedLocales(path: string): Locale[] {
-    return locales.filter((locale) => isPublished(path, locale));
+export function publishedLocales(path: string): SiteLocale[] {
+    return SITE_LOCALES.filter((locale) => isPublished(path, locale));
 }
 
-export function linkPrefix(path: string, locale: Locale): string | undefined {
-    return getPrefix(isPublished(path, locale) ? locale : defaultLocale).localePrefix;
+export function linkPrefix(path: string, locale: SiteLocale): string | undefined {
+    return localePrefix(isPublished(path, locale) ? locale : DEFAULT_LOCALE);
 }

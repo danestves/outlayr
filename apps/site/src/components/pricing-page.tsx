@@ -1,12 +1,12 @@
 import { RegionalPrices } from "@/components/regional-prices";
-import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { useCopy, useLocale } from "@/lib/copy";
 import { CONTAINER } from "@/lib/layout";
 import { usPrices } from "@/lib/pro-prices";
 
 import { Pricing } from "./pricing";
 
 export function PricingPage() {
-    const { bank, cancel, capture, country, lead, prices, title } = useIntlayer("pricing");
+    const { bank, cancel, capture, country, lead, prices, title } = useCopy("pricing");
     const { locale } = useLocale();
     return (
         <main className="pt-10 lg:pt-14" id="main">

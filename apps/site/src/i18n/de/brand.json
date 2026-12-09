@@ -1,0 +1,131 @@
+{
+  "claims": {
+    "columns": {
+      "claim": "Aussage",
+      "verdict": "Darfst du das sagen?"
+    },
+    "price": {
+      "claim": "Der Einstieg ist kostenlos und ohne Werbung. Pro kostet {{monthly}} im Monat oder {{yearly}} im Jahr",
+      "verdict": "Ja, das sind US-Preise. Weise darauf hin, dass die Preise je nach Land variieren"
+    },
+    "rows": [
+      {
+        "claim": "Einen Einkauf erfasst du, indem du einen Satz tippst, ihn sprichst oder den Beleg scannst",
+        "ok": true,
+        "verdict": "Ja"
+      },
+      {
+        "claim": "Deine Einträge bleiben auf deinem Handy, außer du schaltest die Synchronisierung ein",
+        "ok": true,
+        "verdict": "Ja"
+      },
+      {
+        "claim": "Käufe mit Apple Pay werden von selbst erfasst",
+        "ok": true,
+        "verdict": "Ja, auf dem iPhone mit einer Kurzbefehle-Automation"
+      },
+      {
+        "claim": "Verbindet sich mit deinem Bankkonto",
+        "ok": true,
+        "verdict": "Nur wenn du willst, mit Pro + Banking, für Banken in den USA und Kanada, über Stripe. Outlayr sieht deinen Bank-Login nie"
+      },
+      {
+        "claim": "Gibt Finanzberatung",
+        "ok": false,
+        "verdict": "Nein"
+      }
+    ],
+    "title": "Was du sagen darfst"
+  },
+  "colors": {
+    "lead": "Tinte und Weiß tragen fast alles. Zinnober ist die einzige Akzentfarbe. Grün und Rot stehen nur für Geld, das reinkommt und rausgeht.",
+    "names": {
+      "income": "Einnahmen",
+      "ink": "Tinte",
+      "night": "Nacht",
+      "spend": "Ausgaben",
+      "vermilion": "Zinnober",
+      "white": "Weiß"
+    },
+    "title": "Farben und Schrift",
+    "type": "Geist für Wörter, Geist Mono für jeden Betrag. Beide sind kostenlos bei Google Fonts."
+  },
+  "contact": {
+    "action": "Schreib uns",
+    "label": "Brauchst du noch etwas?"
+  },
+  "download": "Alles herunterladen",
+  "facts": {
+    "copied": "Kopiert",
+    "copy": "Als Text kopieren",
+    "definition": "Outlayr ist der Ausgaben-Tracker, der dein Bankkonto nicht braucht: Erfasse per Satz, Sprache, Beleg oder Apple Pay, in jeder von 165 Währungen.",
+    "labels": {
+      "contact": "Kontakt",
+      "languages": "Sprachen",
+      "launch": "Im App Store",
+      "license": "Open Source",
+      "links": "Links",
+      "maker": "Entwickler",
+      "platforms": "Plattformen",
+      "price": "Preis, USA"
+    },
+    "languages": "Englisch, Spanisch, Portugiesisch, Französisch, Deutsch",
+    "launch": "Seit {{date}}",
+    "license": "GPL-3.0 für die App, AGPL-3.0 für den Server",
+    "platforms": "iPhone (iOS 18 oder neuer), Android und eine Web-App mit Pro",
+    "price": "Gratis-Plan, in keinem Plan Werbung. Outlayr Pro kostet {{monthly}} im Monat oder {{yearly}} im Jahr. Pro + Banking kostet in den USA 9,99 $ im Monat oder 59,99 $ im Jahr und in Kanada CAD 11,99 im Monat oder CAD 69,99 im Jahr. Die Preise variieren je nach Land.",
+    "title": "Steckbrief"
+  },
+  "files": {
+    "appIcon": "App-Symbol",
+    "broll": "B-Roll",
+    "brollLead": "Kurze animierte Clips der App, ohne Ton, bereit für deinen Schnitt. Quadratisch mit 1080 × 1080 bei 60 fps, dazu ein vertikaler Schnitt mit 1080 × 1920 für Shorts und Reels.",
+    "clips": {
+      "capture": "Einen Eintrag erfassen",
+      "chaos": "Geld in Schichten",
+      "month": "Ein Monat auf einen Blick",
+      "promo": "Vertikaler Schnitt",
+      "sorted": "In Kategorien sortiert"
+    },
+    "dark": "Dunkel",
+    "light": "Hell",
+    "logo": "Logo",
+    "logoLead": "Verwende das Zeichen flach und vollständig, in Tinte, Weiß oder Zinnober. Schreib den Namen Outlayr mit großem O und in einem Wort.",
+    "screens": "Screenshots",
+    "screensLead": "Echte Bildschirme aus der App. Färbe die Oberfläche nicht um und bearbeite sie nicht.",
+    "shots": {
+      "accounts": "Konten",
+      "budgets": "Budgets",
+      "insights": "Auswertungen",
+      "log": "Ausgabe erfassen",
+      "subscriptions": "Abos"
+    },
+    "title": "Dateien"
+  },
+  "lead": "Was du sagen darfst, was nicht, und alle Dateien, die du für deinen Schnitt brauchst.",
+  "meta": {
+    "description": "Das Markenkit von Outlayr für Creator und Presse: ein 30-Sekunden-Pitch, erlaubte Aussagen, Logos, Farben und Screenshots.",
+    "title": "Outlayr Markenkit"
+  },
+  "pitch": {
+    "beats": [
+      {
+        "label": "Aufhänger",
+        "say": "Ich erfasse einen Einkauf in einem Satz.",
+        "show": "Tippe „Kaffee 3,50“, sprich es oder fotografiere den Beleg, und zeig, wie sich der Eintrag füllt."
+      },
+      {
+        "label": "Beweis",
+        "say": "Budgets, Ziele und Abos aktualisieren sich, während ich erfasse.",
+        "show": "Jede der 165 Währungen, mit Summen in deiner Währung zum Kurs des Tages."
+      },
+      {
+        "label": "Abschluss",
+        "say": "Kostenlos auf iPhone und Android. Ohne Werbung.",
+        "show": "Pro bringt Synchronisierung und höhere Limits. Verweis auf den Link in deiner Beschreibung."
+      }
+    ],
+    "title": "Der Pitch in 30 Sekunden"
+  },
+  "title": "Machst du etwas über Outlayr?"
+}

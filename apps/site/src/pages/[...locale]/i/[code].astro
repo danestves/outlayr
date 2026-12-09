@@ -5,13 +5,13 @@ import { CopyCode } from "@/components/invite/copy";
 import { InviteInfo } from "@/components/invite/invite";
 import { Page } from "@/components/page";
 import Base from "@/layouts/base.astro";
-import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { useCopy, useLocale } from "@/lib/copy";
 import { pageMeta } from "@/lib/seo";
 
 export const prerender = false;
 
 const { locale } = useLocale();
-const { code: label, copied, copy, lead, meta, title } = useIntlayer("invite");
+const { code: label, copied, copy, lead, meta, title } = useCopy("invite");
 const code = normalizeReferralCode(Astro.params.code ?? "");
 if (code === null) {
     return new Response(null, { status: 404 });

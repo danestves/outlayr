@@ -1,0 +1,26 @@
+{
+  "faqLead": "Il manque quelque chose ?",
+  "faqSupport": "Écrivez au support",
+  "plain": {
+    "what": "Outlayr est une app de suivi des dépenses, de budget et d'abonnements pour iPhone, Android et le web. Vous notez un achat en le tapant en une phrase, comme « café 3,50 », en le disant ou en scannant le ticket. Sur iPhone, une automatisation Raccourcis peut noter chaque achat Apple Pay.",
+    "track": "Les budgets montrent ce qui reste ce mois-ci et vous préviennent tôt quand le rythme ne tient pas. Abonnements, dettes, paiements en plusieurs fois d'apps comme Klarna et 165 devises vivent dans le même registre, chacune convertie au taux du jour de l'achat.",
+    "plans": "Votre registre reste sur votre téléphone et le compte est facultatif. L'offre gratuite est sans publicité et comprend la saisie, les budgets, les abonnements et les analyses. Pro coûte {{monthly}} par mois ou {{yearly}} par an aux États-Unis, avec des captures illimitées et la synchronisation entre appareils.",
+    "maker": "Outlayr est open source sur GitHub et créé par danestves LLC. Ce n'est pas Outlayr, Inc. (outlayr.com), une entreprise de paiements.",
+    "title": "Outlayr, en quelques mots"
+  },
+  "pricing": {
+    "label": "Tarifs",
+    "lead": "L'app est gratuite et sans publicité. Pro lève les limites et ajoute la synchronisation. Résiliez quand vous voulez depuis votre boutique d'applications.",
+    "localNote": "Prix pour {{country}}. Votre boutique d'applications affiche le prix final.",
+    "month": "par mois",
+    "note": "Prix aux États-Unis. Votre boutique d'applications affiche le prix de votre pays.",
+    "other": "Ou {{yearly}} par an.",
+    "bankingFeatures": [
+      "Tout ce que comprend Pro",
+      "Synchronisation bancaire : les comptes liés aux États-Unis et au Canada s'enregistrent tout seuls"
+    ],
+    "bankingOther": "{{yearly}} par an",
+    "noLimits": "Aucune limite",
+    "title": "Gratuit pour commencer. Pro quand il vous en faut plus"
+  }
+}

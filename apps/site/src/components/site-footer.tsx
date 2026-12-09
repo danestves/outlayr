@@ -3,8 +3,8 @@ import Linkedin01Icon from "@hugeicons/core-free-icons/Linkedin01Icon";
 import NewTwitterIcon from "@hugeicons/core-free-icons/NewTwitterIcon";
 import TiktokIcon from "@hugeicons/core-free-icons/TiktokIcon";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { localizedPath } from "@outlayr/shared/i18n";
 import { APP_URL, SUPPORT_EMAIL } from "@outlayr/shared/urls";
-import { getLocalizedUrl } from "intlayer";
 import type { ReactNode } from "react";
 
 import { ConsentSwitch } from "@/components/consent-banner";
@@ -14,7 +14,7 @@ import type { LocalizedTo } from "@/components/localized-link";
 import { LogoMark } from "@/components/logo-mark";
 import { NoboriMark } from "@/components/nobori-mark";
 import { ThemeSwitch } from "@/components/theme-switch";
-import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { useCopy, useLocale } from "@/lib/copy";
 import { COMPANY, COMPANY_URL, INSTAGRAM_URL, LINKEDIN_URL, SOURCE_URL, TIKTOK_URL, X_URL } from "@/lib/site";
 
 import "./home/close.css";
@@ -76,7 +76,7 @@ function Column({ links, step, title }: { links: FootLink[]; step: number; title
 }
 
 export function SiteFooter({ path }: { path: string }) {
-    const { answerLinks, footer, nav } = useIntlayer("site");
+    const { answerLinks, footer, nav } = useCopy("site");
     const { locale } = useLocale();
     const product: FootLink[] = [
         { hash: "how", id: "how", label: nav.how, to: "/" },
@@ -84,7 +84,7 @@ export function SiteFooter({ path }: { path: string }) {
         { id: "pricing", label: nav.pricing, to: "/pricing" },
         { href: APP_URL, id: "web-app", label: footer.webApp },
         { hash: "features", id: "watch", label: footer.watch, to: "/" },
-        { href: getLocalizedUrl("/download", locale), id: "download", label: footer.download },
+        { href: localizedPath("/download", locale), id: "download", label: footer.download },
     ];
     const resources: FootLink[] = [
         { id: "guides", label: footer.guides, to: "/guides" },
@@ -95,15 +95,15 @@ export function SiteFooter({ path }: { path: string }) {
         { id: "faq", label: footer.faq, to: "/faq" },
     ];
     const compare: FootLink[] = [
-        { href: getLocalizedUrl("/compare/ynab", locale), id: "ynab", label: answerLinks.compare.ynab },
-        { href: getLocalizedUrl("/compare/monarch", locale), id: "monarch", label: answerLinks.compare.monarch },
-        { href: getLocalizedUrl("/compare/copilot", locale), id: "copilot", label: answerLinks.compare.copilot },
+        { href: localizedPath("/compare/ynab", locale), id: "ynab", label: answerLinks.compare.ynab },
+        { href: localizedPath("/compare/monarch", locale), id: "monarch", label: answerLinks.compare.monarch },
+        { href: localizedPath("/compare/copilot", locale), id: "copilot", label: answerLinks.compare.copilot },
         {
-            href: getLocalizedUrl("/compare/everydollar", locale),
+            href: localizedPath("/compare/everydollar", locale),
             id: "everydollar",
             label: answerLinks.compare.everydollar,
         },
-        { href: getLocalizedUrl("/compare/spendee", locale), id: "spendee", label: answerLinks.compare.spendee },
+        { href: localizedPath("/compare/spendee", locale), id: "spendee", label: answerLinks.compare.spendee },
         { id: "all", label: footer.all, to: "/compare" },
     ];
     const company: FootLink[] = [

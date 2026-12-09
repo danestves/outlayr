@@ -1,4 +1,4 @@
-import { pageCopy, pageLocale } from "@/lib/intlayer.browser";
+import { pageCopy, pageLocale } from "@/lib/copy.browser";
 import { readingOf } from "@/lib/try-reading";
 import type { Reading } from "@/lib/try-reading";
 

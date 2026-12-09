@@ -1,4 +1,4 @@
-import type { useIntlayer } from "@/lib/intlayer";
+import type { useCopy } from "@/lib/copy";
 
 import type { Arrangement, Column, Grouping, Measure, Span } from "./model";
 
@@ -23,7 +23,7 @@ interface ReadingFormat {
 }
 
 interface WordsInput {
-    copy: ReturnType<typeof useIntlayer<"shared-report">>["report"];
+    copy: ReturnType<typeof useCopy<"shared-report">>["report"];
     fmt: ReadingFormat;
     locale: string;
 }

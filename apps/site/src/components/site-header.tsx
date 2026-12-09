@@ -1,6 +1,6 @@
 import { APP_URL } from "@outlayr/shared/urls";
 
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 import { SOURCE_URL } from "@/lib/site";
 
 import { GetAppButton } from "./get-app";
@@ -12,7 +12,7 @@ import { PoweredBy } from "./stripe-wordmark";
 import { ThemeToggle } from "./theme-switch";
 
 function useNavLinks() {
-    const { footer, nav } = useIntlayer("site");
+    const { footer, nav } = useCopy("site");
     return [
         { hash: "how", label: nav.how, to: "/" },
         { hash: "features", label: nav.features, to: "/" },
@@ -26,8 +26,8 @@ function useNavLinks() {
 export type NavLinks = ReturnType<typeof useNavLinks>;
 
 export function SiteHeader({ path }: { path: string }) {
-    const { getApp, home, nav } = useIntlayer("site");
-    const { bank } = useIntlayer("horizon");
+    const { getApp, home, nav } = useCopy("site");
+    const { bank } = useCopy("horizon");
     const links = useNavLinks();
 
     return (

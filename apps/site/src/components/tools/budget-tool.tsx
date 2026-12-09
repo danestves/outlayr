@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { BUDGET_SPLITS, PER_YEAR, formatAmount, parseAmount, splitBudget } from "@/lib/calculators";
 import type { BudgetSplit } from "@/lib/calculators";
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 import { formatPercent } from "@/lib/money";
 
 import {
@@ -27,7 +27,7 @@ const CELL = "py-4 pl-4 text-right font-mono whitespace-nowrap";
 type Every = (typeof CADENCES)[number];
 
 export function BudgetTool() {
-    const { labels, pages } = useIntlayer("tools");
+    const { labels, pages } = useCopy("tools");
     const page = pages[SLUG];
     const cadences = useCadences(CADENCES);
     const { home, tag } = useToolLocale();

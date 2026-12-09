@@ -1,9 +1,9 @@
 import "./pricing.css";
-import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { useCopy, useLocale } from "@/lib/copy";
 import { usPrices } from "@/lib/pro-prices";
 
 export function Plain() {
-    const { plain } = useIntlayer("story");
+    const { plain } = useCopy("story");
     const { locale } = useLocale();
     return (
         <section aria-labelledby="plain-title" className="ld-sec" id="plain">

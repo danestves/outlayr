@@ -1,4 +1,4 @@
-import type { Locale } from "@outlayr/shared/i18n";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 
 import type { AnswerItem } from "@/components/answer-hub";
 import { Questions } from "@/components/answers/article";
@@ -10,8 +10,8 @@ import { Icon } from "@/components/icon";
 import { LocalizedLink } from "@/components/localized-link";
 import { StoreBadges } from "@/components/store-badges";
 import type { AnswerPage } from "@/lib/answers";
+import { useCopy, useLocale } from "@/lib/copy";
 import { hasKey } from "@/lib/has-key";
-import { useIntlayer, useLocale } from "@/lib/intlayer";
 import { CONTAINER } from "@/lib/layout";
 import { proPrices } from "@/lib/pro-prices";
 import { formatRatePrice, formatRateWhen, rateLocales } from "@/lib/rates";
@@ -50,7 +50,7 @@ const LABEL = "text-muted font-mono text-xs";
 const H2 = "text-2xl font-semibold tracking-tight md:text-3xl";
 const LINK = "fluid hover:text-foreground underline underline-offset-4";
 
-function rateRows(rates: readonly Rate[] | null, locale: Locale, market: MarketRates) {
+function rateRows(rates: readonly Rate[] | null, locale: SiteLocale, market: MarketRates) {
     if (!rates) {
         return [];
     }
@@ -108,11 +108,11 @@ export function CountryPage({
     page: AnswerPage<"countries">;
     rates: readonly Rate[] | null;
 }) {
-    const { calculator, faqHeading, hub, linksHeading, prices: pricesCopy, ratesHeading } = useIntlayer("countries");
-    const { labels } = useIntlayer("tools");
-    const answers = useIntlayer("answers").labels;
-    const { more } = useIntlayer("pricing");
-    const horizon = useIntlayer("horizon").pricing;
+    const { calculator, faqHeading, hub, linksHeading, prices: pricesCopy, ratesHeading } = useCopy("countries");
+    const { labels } = useCopy("tools");
+    const answers = useCopy("answers").labels;
+    const { more } = useCopy("pricing");
+    const horizon = useCopy("horizon").pricing;
     const { locale } = useLocale();
     const market = marketFor(page.slug);
     if (!market) {

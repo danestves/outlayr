@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { WatchScreen } from "@/components/app-ui/watch";
 import type { WatchScreenKind } from "@/components/app-ui/watch";
-import { useLocale } from "@/lib/intlayer";
+import { useLocale } from "@/lib/copy";
 
 import { DeviceFrame } from "./device-frame";
 

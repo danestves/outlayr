@@ -1,0 +1,32 @@
+{
+  "categories": {
+    "bills": "Contas",
+    "coffee": "Café",
+    "groceries": "Mercado",
+    "other": "Outros",
+    "restaurants": "Restaurantes",
+    "subscriptions": "Assinaturas",
+    "transport": "Transporte"
+  },
+  "chips": {
+    "amount": "VALOR",
+    "category": "CATEGORIA",
+    "date": "DATA",
+    "merchant": "LOJA",
+    "repeats": "REPETE",
+    "split": "DIVIDIDO"
+  },
+  "demo": "jantar com Ana 24, dividir",
+  "expense": "Gasto",
+  "inTwo": "Meio a meio",
+  "label": "Digite um gasto",
+  "line": "Digite do jeito que você falaria e veja chegar aos seus lançamentos.",
+  "monthly": "Mensal",
+  "note": "Uma prévia rápida. O app entende muito mais.",
+  "placeholder": "Experimente: café 3,50",
+  "title": "Registre em uma frase.",
+  "today": "Hoje",
+  "withName": "com {{name}}",
+  "yesterday": "Ontem",
+  "yourHalf": "sua metade"
+}

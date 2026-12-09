@@ -1,0 +1,21 @@
+{
+  "bank": "Lier une banque est facultatif, est inclus dans Pro + Banking, pour les banques aux États-Unis et au Canada, et Outlayr ne voit jamais vos identifiants bancaires.",
+  "cancel": "Résiliez quand vous voulez depuis votre boutique d'applications.",
+  "capture": "Les notifications de paiement, les saisies vocales, les scans de tickets et les imports d'échéanciers partagent 30 par mois dans la formule gratuite, et nécessitent un compte ou Pro. Taper une phrase n'en consomme jamais. Pro n'a pas de limite mensuelle.",
+  "country": "Ce sont les prix aux États-Unis. Votre boutique d'applications affiche le prix final de votre pays avant l'achat.",
+  "lead": "Outlayr est l'app de suivi des dépenses qui n'a pas besoin de votre banque : saisissez par phrase, voix, ticket ou Apple Pay, dans l'une des 165 devises.",
+  "meta": {
+    "description": "Outlayr est gratuit et sans publicité. Outlayr Pro coûte {{monthly}} par mois ou {{yearly}} par an aux États-Unis.",
+    "title": "Tarifs d'Outlayr, l'app de dépenses : offre gratuite et Pro"
+  },
+  "more": "Voir tous les tarifs",
+  "prices": "Outlayr est gratuit et sans publicité, quelle que soit l'offre. Outlayr Pro coûte {{monthly}} par mois ou {{yearly}} par an.",
+  "regions": {
+    "country": "Pays",
+    "monthly": "Mensuel",
+    "plan": "Formule",
+    "title": "Prix par pays",
+    "yearly": "Annuel"
+  },
+  "title": "Tarifs d'Outlayr"
+}

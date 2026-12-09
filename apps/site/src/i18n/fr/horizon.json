@@ -1,0 +1,44 @@
+{
+  "bank": {
+    "announce": {
+      "new": "Nouveau"
+    },
+    "poweredBy": "Propulsé par"
+  },
+  "close": {
+    "lead": "Notez-la en",
+    "line": "Gratuit pour commencer. Sur iPhone avec iOS 18 ou version ultérieure, et sur Android.",
+    "rest": "une phrase."
+  },
+  "faq": {
+    "lead": "Questions",
+    "rest": "et réponses"
+  },
+  "hero": {
+    "proofLink": "{{entries}} opérations saisies ces 7 derniers jours",
+    "proofRating": "{{rating}} sur l'App Store américain"
+  },
+  "pricing": {
+    "cadence": {
+      "label": "Facturation de Pro",
+      "month": "Mensuel",
+      "year": "Annuel"
+    },
+    "free": "Gratuit",
+    "freeUnit": "Sans publicité ni carte",
+    "yearUnit": "par an"
+  },
+  "source": {
+    "caption": "L'option Partager les données d'analyse, telle qu'elle est publiée. Désactivez-la et ce téléphone n'envoie plus de statistiques d'utilisation ni de rapports de plantage.",
+    "code": "Lire le code",
+    "lead": "Ne nous croyez pas sur parole.",
+    "license": "Licence",
+    "merged": "PRs fusionnées",
+    "mergedCount": "{{count}} ce mois-ci",
+    "numbers": "Voir les chiffres",
+    "public": "Public",
+    "publicParts": "App, serveur et site",
+    "rest": "Lisez le code.",
+    "text": "Outlayr est open source. L'app, son serveur et les chiffres de ce site sont publics : vous pouvez vérifier ce qu'il advient de chaque opération saisie."
+  }
+}

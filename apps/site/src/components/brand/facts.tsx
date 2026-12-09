@@ -3,7 +3,7 @@ import { useTimers } from "@outlayr/shared/lifecycle";
 import { SUPPORT_EMAIL, SITE_URL, APP_URL, APP_STORE_URL, PLAY_STORE_URL } from "@outlayr/shared/urls";
 import { useRef, useState } from "react";
 
-import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { useCopy, useLocale } from "@/lib/copy";
 import { proPrices } from "@/lib/pro-prices";
 import { SOURCE_URL } from "@/lib/site";
 
@@ -19,7 +19,7 @@ function bareUrl(url: string) {
 }
 
 export function Facts() {
-    const { facts } = useIntlayer("brand");
+    const { facts } = useCopy("brand");
     const { locale } = useLocale();
     const timers = useTimers();
     const [copied, setCopied] = useState(false);

@@ -1,0 +1,44 @@
+{
+  "bank": {
+    "announce": {
+      "new": "Nuevo"
+    },
+    "poweredBy": "Con tecnología de"
+  },
+  "close": {
+    "lead": "Regístralo en",
+    "line": "Gratis para empezar. En iPhone con iOS 18 o posterior, y en Android.",
+    "rest": "una frase."
+  },
+  "faq": {
+    "lead": "Preguntas",
+    "rest": "y respuestas"
+  },
+  "hero": {
+    "proofLink": "{{entries}} registros en los últimos 7 días",
+    "proofRating": "{{rating}} en la App Store de EE. UU."
+  },
+  "pricing": {
+    "cadence": {
+      "label": "Facturación de Pro",
+      "month": "Mensual",
+      "year": "Anual"
+    },
+    "free": "Gratis",
+    "freeUnit": "Sin anuncios ni tarjeta",
+    "yearUnit": "al año"
+  },
+  "source": {
+    "caption": "El interruptor Compartir analíticas, tal como se publica. Apágalo y este teléfono deja de enviar analíticas de uso y reportes de errores.",
+    "code": "Leer el código",
+    "lead": "No tienes que creernos.",
+    "license": "Licencia",
+    "merged": "PRs integrados",
+    "mergedCount": "{{count}} este mes",
+    "numbers": "Ver los números",
+    "public": "Público",
+    "publicParts": "App, servidor y sitio web",
+    "rest": "Lee el código.",
+    "text": "Outlayr es de código abierto. La app, su servidor y los números de este sitio son públicos, así que puedes revisar qué pasa con cada registro que haces."
+  }
+}

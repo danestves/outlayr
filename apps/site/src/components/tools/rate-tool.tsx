@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { FactList } from "@/components/answers/article";
 import { convertAtRate, parseAmount } from "@/lib/calculators";
-import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { useCopy, useLocale } from "@/lib/copy";
 import { RATE_MARKETS, formatRateWhen, rateLocales } from "@/lib/rates";
 import type { Rate, RateSlug } from "@/lib/rates";
 
@@ -14,7 +14,7 @@ const SERVICE_URL = "https://dolarapi.com";
 type From = "foreign" | "local";
 
 export function RateTool({ rates, slug }: { rates: readonly Rate[] | null; slug: RateSlug }) {
-    const { labels, pages } = useIntlayer("tools");
+    const { labels, pages } = useCopy("tools");
     const { locale } = useLocale();
     const [amount, setAmount] = useState("1");
     const [from, setFrom] = useState<From>("foreign");

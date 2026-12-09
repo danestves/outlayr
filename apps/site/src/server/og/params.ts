@@ -1,6 +1,6 @@
+import { SITE_LOCALES } from "@outlayr/shared/i18n";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import { isDeclaredLocale } from "intlayer";
 
 import { OG_ACCENTS, OG_FIGURE_LIMIT, OG_SUBTITLE_LIMIT, OG_TITLE_LIMIT, OG_WHEN_LIMIT, ogCard } from "@/lib/og";
 import type { OgCard } from "@/lib/og";
@@ -37,7 +37,7 @@ const day = Schema.String.check(
 
 const base = {
     accent: Schema.optionalKey(Schema.Literals(OG_ACCENTS)),
-    locale: Schema.String.pipe(Schema.refine(isDeclaredLocale)),
+    locale: Schema.Literals(SITE_LOCALES),
     subtitle: Schema.optionalKey(text(OG_SUBTITLE_LIMIT)),
     title: text(OG_TITLE_LIMIT),
 };

@@ -1,6 +1,6 @@
 import { addDays, addMonths, firstOfMonth, startOfDay, startOfWeek, startOfYear } from "@outlayr/money/calendar";
 import { roundMoney } from "@outlayr/money/round";
-import type { Locale } from "@outlayr/shared/i18n";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 
 import { DEEP_LINKS } from "../../../../native/src/lib/deep-links";
 import { WIDGET_PALETTE } from "../../../../native/src/widgets/palette";
@@ -112,12 +112,12 @@ const hasPresetLabel = (name: DemoRow["category"]): name is keyof typeof PRESET_
 
 const monthAbbrevTitle = (date: Date, t: AppT) => t(MONTHS[date.getMonth()] ?? "dates.month.0");
 
-export const formatUpcomingDate = (date: Date, locale: Locale, t: AppT) =>
+export const formatUpcomingDate = (date: Date, locale: SiteLocale, t: AppT) =>
     `${dayOfMonth(date, locale)} ${monthAbbrevTitle(date, t).toUpperCase()}`;
 
 export const clamp01 = (value: number) => (!Number.isFinite(value) || value < 0 ? 0 : Math.min(1, value));
 
-function wholeAmount(amount: number, code: string, locale: Locale): string {
+function wholeAmount(amount: number, code: string, locale: SiteLocale): string {
     const rounded = roundMoney(Math.abs(amount), 0);
     if (rounded === 0 && amount !== 0) {
         return formatAmount(amount, code, locale);
@@ -216,7 +216,7 @@ function aggregate(
     return { buckets: slots, categories, income, spent };
 }
 
-function windowLabel(period: InsightsPeriod, now: Date, locale: Locale, t: AppT): string {
+function windowLabel(period: InsightsPeriod, now: Date, locale: SiteLocale, t: AppT): string {
     const start = windowStart(period, now);
     if (period === "week") {
         const end = addDays(start, 6);
@@ -233,7 +233,7 @@ export const categoryName = (category: DemoRow["category"], t: AppT) =>
 export function logWidgetProps(
     ledger: Ledger,
     now: Date,
-    locale: Locale,
+    locale: SiteLocale,
     extra: readonly DemoRow[] = []
 ): LogWidgetProps {
     const today = startOfDay(now);
@@ -247,7 +247,7 @@ export function logWidgetProps(
     };
 }
 
-export function overallBudgetView(ledger: Ledger, now: Date, locale: Locale): BudgetViewProps {
+export function overallBudgetView(ledger: Ledger, now: Date, locale: SiteLocale): BudgetViewProps {
     const t = appTranslator(locale);
     const code = ledger.currency;
     const { left, limit, spent } = ledger.budgetPace(now);
@@ -281,7 +281,7 @@ export type EntryColor = "stored" | "unset";
 export function ledgerWidgetProps(
     ledger: Ledger,
     now: Date,
-    locale: Locale,
+    locale: SiteLocale,
     color: EntryColor = "stored",
     extra: readonly DemoRow[] = []
 ): LedgerWidgetProps {
@@ -331,7 +331,7 @@ export function ledgerWidgetProps(
     };
 }
 
-export function insightsView(ledger: Ledger, period: InsightsPeriod, now: Date, locale: Locale): InsightsViewProps {
+export function insightsView(ledger: Ledger, period: InsightsPeriod, now: Date, locale: SiteLocale): InsightsViewProps {
     const t = appTranslator(locale);
     const code = ledger.currency;
     const money = (value: number) => formatAmount(value, code, locale);

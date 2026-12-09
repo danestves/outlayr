@@ -1,4 +1,4 @@
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 
 import { Icon } from "./icon";
 import { LocalizedLink } from "./localized-link";
@@ -12,7 +12,7 @@ const PAGES = [
 ] as const;
 
 export function NotFound() {
-    const { notFound } = useIntlayer("site");
+    const { notFound } = useCopy("site");
     return (
         <Page meta={notFound.meta} title={notFound.title}>
             <ul className="mt-12 flex flex-wrap gap-2 delay-300" data-reveal>

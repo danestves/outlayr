@@ -1,0 +1,32 @@
+{
+  "categories": {
+    "bills": "Rechnungen",
+    "coffee": "Kaffee",
+    "groceries": "Lebensmittel",
+    "other": "Sonstiges",
+    "restaurants": "Restaurants",
+    "subscriptions": "Abos",
+    "transport": "Mobilität"
+  },
+  "chips": {
+    "amount": "BETRAG",
+    "category": "KATEGORIE",
+    "date": "DATUM",
+    "merchant": "HÄNDLER",
+    "repeats": "WIEDERHOLT",
+    "split": "GETEILT"
+  },
+  "demo": "Abendessen mit Ana 24, teilen",
+  "expense": "Ausgabe",
+  "inTwo": "Halbe-halbe",
+  "label": "Tippe eine Ausgabe",
+  "line": "Schreib es, wie du es sagen würdest, und sieh, wie es im Haushaltsbuch landet.",
+  "monthly": "Monatlich",
+  "note": "Nur eine kurze Vorschau. Die App versteht viel mehr.",
+  "placeholder": "Probier: Kaffee 3,50",
+  "title": "Erfass es in einem Satz.",
+  "today": "Heute",
+  "withName": "mit {{name}}",
+  "yesterday": "Gestern",
+  "yourHalf": "deine Hälfte"
+}

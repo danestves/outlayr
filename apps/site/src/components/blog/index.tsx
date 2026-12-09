@@ -1,9 +1,9 @@
 import { LANGUAGES, pageUrl } from "@outlayr/shared/i18n";
-import type { Locale } from "@outlayr/shared/i18n";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 
 import { LocalizedLink } from "@/components/localized-link";
 import { Page } from "@/components/page";
-import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { useCopy, useLocale } from "@/lib/copy";
 import { postDay } from "@/lib/posts";
 import type { Post } from "@/lib/posts";
 import { SOURCE_URL, X_URL } from "@/lib/site";
@@ -12,7 +12,7 @@ type Listed = Pick<Post, "date" | "lead" | "minutes" | "shipped" | "slug" | "tit
 
 const LINK = "fluid hover:text-foreground underline decoration-current/25 underline-offset-4 hover:decoration-tint";
 
-function byMonth(posts: readonly Listed[], locale: Locale) {
+function byMonth(posts: readonly Listed[], locale: SiteLocale) {
     const months = new Map<string, Listed[]>();
     for (const post of posts) {
         const key = post.date.slice(0, 7);
@@ -34,7 +34,7 @@ function byMonth(posts: readonly Listed[], locale: Locale) {
 }
 
 export function BlogIndex({ posts }: { posts: readonly Listed[] }) {
-    const blog = useIntlayer("blog");
+    const blog = useCopy("blog");
     const { locale } = useLocale();
 
     return (

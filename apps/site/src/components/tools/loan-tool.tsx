@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 
 import { formatAmount, loanSchedule, parseAmount, parsePercent } from "@/lib/calculators";
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 
 import {
     AmountInput,
@@ -32,7 +32,7 @@ const COLUMNS = "grid grid-cols-[2rem_repeat(3,minmax(0,1fr))] gap-x-3 text-righ
 type Unit = (typeof UNITS)[number];
 
 export function LoanTool() {
-    const { labels, pages } = useIntlayer("tools");
+    const { labels, pages } = useCopy("tools");
     const page = pages[SLUG];
     const { home, tag } = useToolLocale();
     const [code, setCode] = useState<string>(home);

@@ -1,0 +1,131 @@
+{
+  "claims": {
+    "columns": {
+      "claim": "Afirmación",
+      "verdict": "¿Se puede decir?"
+    },
+    "price": {
+      "claim": "Es gratis para empezar y no tiene anuncios. Pro cuesta {{monthly}} al mes o {{yearly}} al año",
+      "verdict": "Sí, son precios de EE. UU. Aclara que varían según el país"
+    },
+    "rows": [
+      {
+        "claim": "Registras una compra escribiendo una frase, diciéndola o escaneando el recibo",
+        "ok": true,
+        "verdict": "Sí"
+      },
+      {
+        "claim": "Tus registros se quedan en tu celular a menos que actives la sincronización",
+        "ok": true,
+        "verdict": "Sí"
+      },
+      {
+        "claim": "Las compras con Apple Pay se registran solas",
+        "ok": true,
+        "verdict": "Sí, en iPhone con una automatización de Atajos"
+      },
+      {
+        "claim": "Se conecta a tu cuenta bancaria",
+        "ok": true,
+        "verdict": "Solo si quieres, con Pro + Banking, para bancos de Estados Unidos y Canadá, a través de Stripe. Outlayr nunca ve tus datos de acceso al banco"
+      },
+      {
+        "claim": "Da asesoría financiera",
+        "ok": false,
+        "verdict": "No"
+      }
+    ],
+    "title": "Qué se puede decir"
+  },
+  "colors": {
+    "lead": "La tinta y el blanco cargan casi todo. El bermellón es el único acento. El verde y el rojo solo significan dinero que entra y sale.",
+    "names": {
+      "income": "Ingreso",
+      "ink": "Tinta",
+      "night": "Noche",
+      "spend": "Gasto",
+      "vermilion": "Bermellón",
+      "white": "Blanco"
+    },
+    "title": "Colores y tipografía",
+    "type": "Geist para las palabras y Geist Mono para cada monto. Las dos son gratis en Google Fonts."
+  },
+  "contact": {
+    "action": "Escríbenos",
+    "label": "¿Necesitas algo más?"
+  },
+  "download": "Descargar todo",
+  "facts": {
+    "copied": "Copiado",
+    "copy": "Copiar como texto",
+    "definition": "Outlayr es la app de gastos que no necesita tu banco: registra con una frase, tu voz, un recibo o Apple Pay, en cualquiera de 165 monedas.",
+    "labels": {
+      "contact": "Contacto",
+      "languages": "Idiomas",
+      "launch": "En el App Store",
+      "license": "Código abierto",
+      "links": "Enlaces",
+      "maker": "Creador",
+      "platforms": "Plataformas",
+      "price": "Precio, EE. UU."
+    },
+    "languages": "Inglés, español, portugués, francés, alemán",
+    "launch": "Desde el {{date}}",
+    "license": "GPL-3.0 para la app, AGPL-3.0 para el servidor",
+    "platforms": "iPhone (iOS 18 o posterior), Android y una app web con Pro",
+    "price": "Plan gratis, sin anuncios en ningún plan. Outlayr Pro cuesta {{monthly}} al mes o {{yearly}} al año. Pro + Banking cuesta US$9.99 al mes o US$59.99 al año en EE. UU., y CAD 11.99 al mes o CAD 69.99 al año en Canadá. Los precios varían según el país.",
+    "title": "Ficha técnica"
+  },
+  "files": {
+    "appIcon": "Ícono de la app",
+    "broll": "B-roll",
+    "brollLead": "Clips animados cortos de la app, sin audio, listos para tu edición. Cuadrados de 1080 × 1080 a 60 fps, y un corte vertical de 1080 × 1920 para Shorts y Reels.",
+    "clips": {
+      "capture": "Registrar un gasto",
+      "chaos": "El dinero en capas",
+      "month": "El mes de un vistazo",
+      "promo": "Corte vertical",
+      "sorted": "Ordenado en categorías"
+    },
+    "dark": "Oscuro",
+    "light": "Claro",
+    "logo": "Logo",
+    "logoLead": "Usa el símbolo plano y completo, en tinta, blanco o bermellón. Escribe el nombre Outlayr, con O mayúscula y en una sola palabra.",
+    "screens": "Capturas",
+    "screensLead": "Pantallas reales de la app. No cambies los colores ni edites la interfaz.",
+    "shots": {
+      "accounts": "Cuentas",
+      "budgets": "Presupuestos",
+      "insights": "Análisis",
+      "log": "Registrar un gasto",
+      "subscriptions": "Suscripciones"
+    },
+    "title": "Archivos"
+  },
+  "lead": "Qué decir, qué no decir y todos los archivos que necesitas para tu edición.",
+  "meta": {
+    "description": "El kit de marca de Outlayr para creadores y prensa: un pitch de 30 segundos, lo que puedes afirmar, logos, colores, capturas y B-roll.",
+    "title": "Kit de marca de Outlayr"
+  },
+  "pitch": {
+    "beats": [
+      {
+        "label": "Gancho",
+        "say": "Registro una compra en una sola frase.",
+        "show": "Escribe “café 4.50”, dilo o toma foto del recibo, y muestra cómo se llena el registro."
+      },
+      {
+        "label": "Prueba",
+        "say": "Los presupuestos, metas y suscripciones se actualizan mientras registro.",
+        "show": "Cualquiera de 165 monedas, con los totales en la tuya a la tasa de ese día."
+      },
+      {
+        "label": "Cierre",
+        "say": "Gratis en iPhone y Android. Sin anuncios.",
+        "show": "Pro agrega sincronización y límites más altos. Señala el enlace en tu descripción."
+      }
+    ],
+    "title": "El pitch de 30 segundos"
+  },
+  "title": "¿Vas a hacer algo sobre Outlayr?"
+}

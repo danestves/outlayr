@@ -123,6 +123,10 @@ jobs:
               if: needs.changes.outputs.native == 'true'
               run: vp run --filter @outlayr/native i18n:test
 
+            - name: Site translations
+              if: env.TYPECHECK == '-r' || contains(env.TYPECHECK, '@outlayr/site')
+              run: vp run --filter @outlayr/site i18n:check
+
     tests:
         name: Tests
         needs: changes

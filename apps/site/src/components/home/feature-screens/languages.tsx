@@ -1,10 +1,10 @@
 import CheckmarkCircle02Icon from "@hugeicons/core-free-icons/CheckmarkCircle02Icon";
 import Globe02Icon from "@hugeicons/core-free-icons/Globe02Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
-import type { Locale } from "@outlayr/shared/i18n";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 
 import { AppScreen } from "@/components/app-ui/canvas";
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 
 import { Header, Mono, ScreenStage, useScreenMoney } from "./kit";
 import type { ScreenProps } from "./kit";
@@ -15,10 +15,10 @@ const LANGUAGES = [
     { code: "pt", name: "Português", sentence: "Gastei {amount} em café hoje" },
     { code: "fr", name: "Français", sentence: "J'ai dépensé {amount} en café aujourd'hui" },
     { code: "es", name: "Español", sentence: "Gasté {amount} en café hoy" },
-] as const satisfies readonly { code: Locale; name: string; sentence: string }[];
+] as const satisfies readonly { code: SiteLocale; name: string; sentence: string }[];
 
 export function LanguagesScreen({ locale, theme }: ScreenProps) {
-    const copy = useIntlayer("landing-feature-screens");
+    const copy = useCopy("landing-feature-screens");
     const { currency, local } = useScreenMoney();
     const amount = local(4.5);
     const [base = locale] = locale.split("-");

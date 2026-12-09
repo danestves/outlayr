@@ -1,9 +1,9 @@
 import { LANGUAGES } from "@outlayr/shared/i18n";
-import type { Locale } from "@outlayr/shared/i18n";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 import type { ReactNode } from "react";
 
 import { formatMoney } from "@/components/demo/money";
-import { useLocale } from "@/lib/intlayer";
+import { useLocale } from "@/lib/copy";
 import { formatMoney as wholeMoney, formatPercent, moneyParts } from "@/lib/money";
 
 const LABEL = "text-muted font-mono text-xs tracking-widest uppercase";
@@ -128,7 +128,7 @@ const CANADA = {
         side: "nenhum banco conectado",
         today: "Hoje",
     },
-} as const satisfies Record<Locale, CanadaCopy>;
+} as const satisfies Record<SiteLocale, CanadaCopy>;
 
 const CANADA_BUDGETS = [
     { limit: 600, spent: 412 },
@@ -254,7 +254,7 @@ const CASHEA = {
         purchase: "Geladeira",
         rows: ["Entrada 60%", "Parcela 1", "Parcela 2", "Parcela 3"],
     },
-} as const satisfies Record<Locale, CasheaCopy>;
+} as const satisfies Record<SiteLocale, CasheaCopy>;
 
 const CASHEA_SCHEDULE = [
     {
@@ -317,7 +317,7 @@ const CASHEA_SCHEDULE = [
         },
         state: "later",
     },
-] as const satisfies readonly { amount: number; day: Record<Locale, string>; state: string }[];
+] as const satisfies readonly { amount: number; day: Record<SiteLocale, string>; state: string }[];
 
 export function CasheaPlate() {
     const { locale } = useLocale();
@@ -443,7 +443,7 @@ const COUPLES = {
         side: "pela renda",
         title: "Contas em comum",
     },
-} as const satisfies Record<Locale, CouplesCopy>;
+} as const satisfies Record<SiteLocale, CouplesCopy>;
 
 const SHARED_BILLS = 2500;
 const PARTNERS = [

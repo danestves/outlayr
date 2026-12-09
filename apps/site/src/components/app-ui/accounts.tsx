@@ -1,7 +1,7 @@
-import type { Locale } from "@outlayr/shared/i18n";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 import type { CSSProperties, ReactNode } from "react";
 
-import { copyFor } from "@/lib/intlayer";
+import { copyFor } from "@/lib/copy";
 
 import { displayOrder } from "../../../../native/src/domain/account-order";
 import { AppFragment, AppScreen, useLedger, useReplica } from "./canvas";
@@ -75,15 +75,16 @@ const debtRows = (ledger: Ledger) =>
         (account) => -ledger.toLocal(account)
     );
 
-const balanceText = (account: Account, locale: Locale) => formatSignedAmount(account.balance, account.currency, locale);
+const balanceText = (account: Account, locale: SiteLocale) =>
+    formatSignedAmount(account.balance, account.currency, locale);
 
-const debtText = (account: Account, locale: Locale) =>
+const debtText = (account: Account, locale: SiteLocale) =>
     formatAmount(Math.abs(account.balance), account.currency, locale);
 
 const listed = (rows: readonly Account[], text: (account: Account) => string) =>
     rows.map((account) => `${account.name} ${text(account)}`).join(", ");
 
-const labels = (locale: Locale) => copyFor("appUi", locale).labels;
+const labels = (locale: SiteLocale) => copyFor("appUi", locale).labels;
 
 function SwiftLine({
     children,
@@ -374,7 +375,7 @@ function SectionHeaders({ shift }: { shift: number }) {
     );
 }
 
-function accountsLabel(ledger: Ledger, locale: Locale): string {
+function accountsLabel(ledger: Ledger, locale: SiteLocale): string {
     return interpolate(labels(locale).accountsScreen, {
         accounts: listed(assetRows(ledger), (account) => balanceText(account, locale)),
         debts: listed(debtRows(ledger), (account) => debtText(account, locale)),
