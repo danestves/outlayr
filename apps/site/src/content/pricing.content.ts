@@ -49,11 +49,11 @@ const pricing = {
                 })
             ),
             title: t({
-                en: "Outlayr pricing: free plan and Pro prices",
-                de: "Outlayr Preise: Gratis-Plan und Pro-Preise",
-                es: "Precios de Outlayr: plan gratis y precios de Pro",
-                pt: "Preços do Outlayr: plano grátis e preços do Pro",
-                fr: "Tarifs d'Outlayr : offre gratuite et prix de Pro",
+                en: "Outlayr expense tracker pricing: free plan and Pro",
+                de: "Preise der Ausgaben-App Outlayr: Gratis-Plan und Pro",
+                es: "Precios de Outlayr, la app de gastos: plan gratis y Pro",
+                pt: "Preços do Outlayr, o app de gastos: plano grátis e Pro",
+                fr: "Tarifs d'Outlayr, l'app de dépenses : offre gratuite et Pro",
             }),
         },
         more: t({

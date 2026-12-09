@@ -393,6 +393,13 @@ const site = {
                 pt: "Todos os nomes de produtos, logotipos e marcas são propriedade de seus respectivos donos.",
                 fr: "Tous les noms de produits, logos et marques appartiennent à leurs propriétaires respectifs.",
             }),
+            notAffiliated: t({
+                en: "Outlayr is the expense tracker app by danestves LLC. It is not affiliated with Outlayr, Inc. (outlayr.com), a payments company.",
+                de: "Outlayr ist die Ausgaben-App von danestves LLC. Sie steht in keiner Verbindung zu Outlayr, Inc. (outlayr.com), einem Zahlungsunternehmen.",
+                es: "Outlayr es la app de gastos de danestves LLC. No tiene relación con Outlayr, Inc. (outlayr.com), una empresa de pagos.",
+                pt: "O Outlayr é o app de gastos da danestves LLC. Não tem relação com a Outlayr, Inc. (outlayr.com), uma empresa de pagamentos.",
+                fr: "Outlayr est l'app de dépenses de danestves LLC. Elle n'a aucun lien avec Outlayr, Inc. (outlayr.com), une entreprise de paiements.",
+            }),
             privacy: t({
                 en: "Privacy",
                 de: "Datenschutz",

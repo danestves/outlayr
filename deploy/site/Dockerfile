@@ -24,7 +24,8 @@ RUN ./node_modules/.bin/astro build
 
 FROM node:24-bookworm-slim
 
-ENV NODE_ENV=production PORT=3000
+ARG SITE_REVISION=
+ENV NODE_ENV=production PORT=3000 SITE_REVISION=$SITE_REVISION
 WORKDIR /app
 COPY --from=build /outlayr/apps/site/dist ./dist
 USER node

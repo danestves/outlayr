@@ -12,11 +12,11 @@ const faq = {
         }),
         meta: {
             title: t({
-                en: "Outlayr FAQ: answers about the app, plans and privacy",
-                de: "Outlayr FAQ: App, Pläne und Datenschutz",
-                es: "Preguntas frecuentes de Outlayr: app, planes y privacidad",
-                pt: "Perguntas frequentes do Outlayr: app, planos e privacidade",
-                fr: "FAQ d'Outlayr : l'app, les offres et la confidentialité",
+                en: "Outlayr expense tracker FAQ: the app, plans and privacy",
+                de: "FAQ zur Ausgaben-App Outlayr: App, Pläne und Datenschutz",
+                es: "Preguntas frecuentes de Outlayr, la app de gastos",
+                pt: "Perguntas frequentes do Outlayr, o app de gastos",
+                fr: "FAQ d'Outlayr, l'app de dépenses : offres et confidentialité",
             }),
         },
         title: t({

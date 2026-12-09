@@ -61,10 +61,19 @@ jobs:
                       org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
                       org.opencontainers.image.revision=${{ github.sha }}
                   build-args: |
+                      SITE_REVISION=${{ github.sha }}
                       VITE_CONVEX_URL=${{ vars.EXPO_PUBLIC_CONVEX_URL }}
                       VITE_PUBLIC_POSTHOG_PROJECT_TOKEN=${{ vars.EXPO_PUBLIC_POSTHOG_PROJECT_TOKEN }}
                   secrets: |
                       hugeicons=${{ secrets.HUGEICONS_PRO_TOKEN }}
+
+            # Read before the deploy so the IndexNow step can tell which pages changed.
+            # It only warns: a site that is down still needs the deploy that may fix it.
+            - name: Save the live sitemap
+              run: |
+                  curl --fail --silent --show-error --retry 3 --max-time 20 \
+                    "https://tryoutlayr.com/sitemap.xml?before=${{ github.sha }}" > "$RUNNER_TEMP/old.xml" \
+                    || echo "::warning::Could not read the live sitemap, so IndexNow will be skipped"
 
             - name: Deploy on Coolify
               env:
@@ -74,3 +83,35 @@ jobs:
                   curl --fail-with-body --silent --show-error --request POST \
                     --header "Authorization: Bearer $COOLIFY_TOKEN" \
                     "https://hephaestus.sh/api/v1/deploy?uuid=$APP&force=false"
+
+            # The deploy has already gone out, so a failed ping must not mark it red.
+            - name: Ping IndexNow with changed pages
+              continue-on-error: true
+              env:
+                  # apps/site/public serves the key file; OpenSEO submits with the same key.
+                  KEY: 73ac72666b8b47f38a2f578b855f6840
+                  SHA: ${{ github.sha }}
+              run: |
+                  grep --quiet '<loc>' "$RUNNER_TEMP/old.xml" || { echo "::warning::No saved sitemap to compare, so IndexNow was not pinged"; exit 0; }
+                  live() { curl --silent --max-time 10 https://tryoutlayr.com/health | jq --exit-status --arg sha "$SHA" '.revision == $sha' > /dev/null; }
+                  for _ in $(seq 90); do live && break; sleep 10; done
+                  live || { echo "::error::The site never served $SHA, so IndexNow was not pinged"; exit 1; }
+                  curl --fail --silent --show-error "https://tryoutlayr.com/sitemap.xml?after=$SHA" > "$RUNNER_TEMP/new.xml"
+                  grep --quiet '<loc>' "$RUNNER_TEMP/new.xml" || { echo "::error::The new sitemap lists no pages"; exit 1; }
+                  entries() { grep --only-matching '<loc>[^<]*</loc>\(<lastmod>[^<]*</lastmod>\)\?' "$1" | sort; }
+                  comm -13 <(entries "$RUNNER_TEMP/old.xml") <(entries "$RUNNER_TEMP/new.xml") \
+                    | sed 's|<loc>\([^<]*\)</loc>.*|\1|' > "$RUNNER_TEMP/changed.txt"
+                  if [ ! -s "$RUNNER_TEMP/changed.txt" ]; then
+                    echo "No page changed"
+                    exit 0
+                  fi
+                  cat "$RUNNER_TEMP/changed.txt"
+                  jq --raw-input --slurp --arg key "$KEY" '{
+                    host: "tryoutlayr.com",
+                    key: $key,
+                    keyLocation: "https://tryoutlayr.com/\($key).txt",
+                    urlList: split("\n") | map(select(length > 0))
+                  }' "$RUNNER_TEMP/changed.txt" \
+                    | curl --fail-with-body --silent --show-error --request POST \
+                        --header "Content-Type: application/json; charset=utf-8" \
+                        --data-binary @- https://api.indexnow.org/indexnow
