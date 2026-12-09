@@ -14,23 +14,23 @@ allowBuilds:
     sharp: false
     unrs-resolver: false
 catalog:
-    "@better-auth/expo": 1.7.16
+    "@better-auth/expo": 1.7.25
     "@confect/cli": ^10.6.0
     "@confect/core": ^10.6.0
     "@confect/server": ^10.6.0
-    "@convex-dev/better-auth": ^0.13.0
+    "@convex-dev/better-auth": ^0.13.1
     "@effect/atom-react": ~4.1.4
-    better-auth: 1.7.16
-    convex: ^1.50.0
-    dotenv: ^18.0.9
+    better-auth: 1.7.25
+    convex: ^1.51.1
+    dotenv: ^18.0.10
     effect: ~4.1.4
-    intlayer: ^9.7.0
-    react-intlayer: ^9.7.0
-    react-native-intlayer: ^9.7.0
-    vite-intlayer: ^9.7.0
+    intlayer: ^9.11.0
+    react-intlayer: ^9.11.0
+    react-native-intlayer: ^9.11.0
+    vite-intlayer: ^9.11.0
     zod: ^4.6.7
     typescript: ~6.0.3
-    varlock: 1.23.0
+    varlock: 1.25.0
     vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
     vite-plus: 1.8.0
 packageExtensions:
@@ -67,10 +67,10 @@ minimumReleaseAgeExclude:
     - "@tanstack/oracles@0.0.1"
 
 patchedDependencies:
-    convex@1.50.0: patches/convex@1.50.0.patch
-    "@convex-dev/better-auth@0.13.0": patches/@convex-dev__better-auth@0.13.0.patch
+    convex@1.51.1: patches/convex@1.51.1.patch
+    "@convex-dev/better-auth@0.13.1": patches/@convex-dev__better-auth@0.13.1.patch
     "@expo/ui@58.1.0": patches/@expo__ui@58.1.0.patch
-    "@intlayer/engine@9.7.0": patches/@intlayer__engine@9.7.0.patch
+    "@intlayer/engine@9.11.0": patches/@intlayer__engine@9.11.0.patch
     "@tanstack/ai-mcp@1.0.0": patches/@tanstack__ai-mcp@1.0.0.patch
     expo-router@58.0.34: patches/expo-router@58.0.34.patch
     expo-widgets@58.0.31: patches/expo-widgets@58.0.31.patch

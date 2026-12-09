@@ -1,10 +1,11 @@
 diff --git a/dist/cjs/createType/createType.cjs b/dist/cjs/createType/createType.cjs
+index 3e569d2..c725b56 100644
 --- a/dist/cjs/createType/createType.cjs
 +++ b/dist/cjs/createType/createType.cjs
-@@ -5,6 +5,21 @@
- let node_fs_promises = require("node:fs/promises");
+@@ -5,6 +5,21 @@ let _intlayer_config_utils = require("@intlayer/config/utils");
+ const require_writeFileIfChanged = require("../writeFileIfChanged.cjs");
  
- //#region src/createType/createType.ts
+ // src/createType/createType.ts
 +const fillFromDefault = (target, source) => {
 +	if (source === void 0) return target;
 +	if (target === void 0 || target === null) return source;
@@ -23,9 +24,9 @@ diff --git a/dist/cjs/createType/createType.cjs b/dist/cjs/createType/createType
  const generateTypeScriptType = (dictionary) => {
  	return `/* eslint-disable */\nexport default ${JSON.stringify(dictionary, null, 2)} as const;\n`;
  };
-@@ -17,7 +32,7 @@
+@@ -17,7 +32,7 @@ const createTypes = async (dictionaries, configuration) => {
  	await (0, node_fs_promises.mkdir)(typesDir, { recursive: true });
- 	return (await require_utils_parallelize.parallelize(dictionaries, async (dictionary) => {
+ 	return (await (0, _intlayer_config_utils.parallelize)(dictionaries, async (dictionary) => {
  		if (!dictionary.key) return;
 -		const typeDefinition = generateTypeScriptType(dictionary);
 +		const typeDefinition = generateTypeScriptType(withDefaultLocaleFallback(dictionary, configuration.internationalization.defaultLocale));
@@ -33,12 +34,13 @@ diff --git a/dist/cjs/createType/createType.cjs b/dist/cjs/createType/createType
  		await require_writeFileIfChanged.writeFileIfChanged(outputPath, typeDefinition);
  		return outputPath;
 diff --git a/dist/esm/createType/createType.mjs b/dist/esm/createType/createType.mjs
+index 13df789..d87a1dd 100644
 --- a/dist/esm/createType/createType.mjs
 +++ b/dist/esm/createType/createType.mjs
-@@ -4,6 +4,21 @@
- import { mkdir } from "node:fs/promises";
+@@ -4,6 +4,21 @@ import { parallelize } from "@intlayer/config/utils";
+ import { writeFileIfChanged } from "../writeFileIfChanged.mjs";
  
- //#region src/createType/createType.ts
+ // src/createType/createType.ts
 +const fillFromDefault = (target, source) => {
 +	if (source === void 0) return target;
 +	if (target === void 0 || target === null) return source;
@@ -57,7 +59,7 @@ diff --git a/dist/esm/createType/createType.mjs b/dist/esm/createType/createType
  const generateTypeScriptType = (dictionary) => {
  	return `/* eslint-disable */\nexport default ${JSON.stringify(dictionary, null, 2)} as const;\n`;
  };
-@@ -16,7 +31,7 @@
+@@ -16,7 +31,7 @@ const createTypes = async (dictionaries, configuration) => {
  	await mkdir(typesDir, { recursive: true });
  	return (await parallelize(dictionaries, async (dictionary) => {
  		if (!dictionary.key) return;
