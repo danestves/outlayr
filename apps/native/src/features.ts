@@ -164,13 +164,13 @@ export const features = {
         steps: [{ see: "Done speaking" }],
     },
     "voice-consent": {
-        link: "/transactions/voice",
-        proves: "Without AI consent, dictation asks first over a still backdrop, and Not now leaves without recording.",
+        link: "/dev/sheets?sheet=voice-consent",
+        proves: "Dictation asks first over a still backdrop, and Not now leaves without recording.",
         says: ["the voice consent ask", "dictate this expense", "allow AI for voice"],
         steps: [
             { see: "Dictate this expense?" },
             { see: "See what's sent" },
-            { press: 'label="Not now"' },
+            { press: 'label="Not now" role="button"' },
             { see: "Log" },
         ],
     },
@@ -591,6 +591,22 @@ export const features = {
         proves: "The two answers stay side by side above the navigation bar even with the details expanded.",
         says: ["the AI consent sheet", "turn on AI features", "see what's sent"],
         steps: [{ see: "Turn on AI features?" }, { see: "See what's sent" }, { see: "Not now" }],
+    },
+    "receipt-consent": {
+        link: "/dev/sheets?sheet=receipt-consent",
+        proves: "The receipt ask keeps both answers side by side above the navigation bar.",
+        says: ["the receipt consent ask", "read this receipt"],
+        steps: [{ see: "Read this receipt?" }, { see: "See what's sent" }, { see: "Yes, read it" }],
+    },
+    "log-suggest-prompt": {
+        link: "/dev/sheets?sheet=log-suggest",
+        proves: "The inline suggestion ask expands its details and keeps both answers in reach.",
+        says: ["the category suggestion ask", "suggest categories like this"],
+        steps: [
+            { see: "Want me to suggest categories" },
+            { press: 'label="See what\'s sent"' },
+            { see: "Yes, suggest" },
+        ],
     },
 } as const satisfies Record<string, Feature>;
 

@@ -2,9 +2,9 @@ import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { useRef } from "react";
-import { View } from "react-native";
+import { ScrollView, View } from "react-native";
 
-import { AiConsentPromptSheet } from "@/components/ai-consent";
+import { AiConsentGate, AiConsentPromptSheet } from "@/components/ai-consent";
 import { PolicyNoticeSheetView } from "@/components/policy-notice-sheet";
 import { UpdateSheetView } from "@/components/update-sheet";
 import { useDatabase } from "@/contexts/local-data-context";
@@ -13,8 +13,19 @@ import { writeAutologAccess, writeAutologWaiting } from "@/data/autolog-cap-core
 import { useOnMount } from "@/lib/lifecycle";
 import { PRO_STATUS_STATES, ProStatusFixture } from "@/screens/dev/pro-status-fixture";
 import { heldCapturesFixture, TERMS_NOTICE_FIXTURE, UPDATE_FIXTURE } from "@/screens/dev/sheets-fixtures";
+import { LogSuggestPrompt } from "@/screens/log/components/log-suggest-prompt";
 
-const SHEETS = ["terms", "update", "ai-consent", "session-ended", "pro", "held-autolog"] as const;
+const SHEETS = [
+    "terms",
+    "update",
+    "ai-consent",
+    "voice-consent",
+    "receipt-consent",
+    "log-suggest",
+    "session-ended",
+    "pro",
+    "held-autolog",
+] as const;
 const isSheet = Schema.is(Schema.Literals(SHEETS));
 const isProStatusState = Schema.is(Schema.Literals(PRO_STATUS_STATES));
 
@@ -46,6 +57,13 @@ export function DevSheets() {
                 <UpdateSheetView onApply={close} onDismiss={close} open state="idle" update={UPDATE_FIXTURE} />
             ) : null}
             {sheet === "ai-consent" ? <AiConsentPromptSheet onAnswer={close} open /> : null}
+            {sheet === "voice-consent" ? <AiConsentGate ask="voice" /> : null}
+            {sheet === "receipt-consent" ? <AiConsentPromptSheet ask="receipt" onAnswer={close} open /> : null}
+            {sheet === "log-suggest" ? (
+                <ScrollView contentContainerClassName="pt-safe pb-safe-offset-6 px-4">
+                    <LogSuggestPrompt onAnswer={close} />
+                </ScrollView>
+            ) : null}
             {sheet === "session-ended" ? <SessionEndedFixture /> : null}
             {sheet === "pro" ? <ProStatusFixture onLeave={close} state={proState} /> : null}
             {sheet === "held-autolog" ? <HeldAutologFixture /> : null}
