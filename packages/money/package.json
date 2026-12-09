@@ -48,6 +48,7 @@
         "./ledger-cells": "./src/ledger-cells.ts",
         "./ledger-view": "./src/ledger-view.ts",
         "./ledger-zone": "./src/ledger-zone.ts",
+        "./memo": "./src/memo.ts",
         "./limit-projection": "./src/limit-projection.ts",
         "./match-card-account": "./src/match-card-account.ts",
         "./merchant-key": "./src/merchant-key.ts",

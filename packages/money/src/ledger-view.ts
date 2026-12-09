@@ -28,6 +28,7 @@ import {
     zoneOffsets,
 } from "./ledger-zone";
 import type { OffsetAt } from "./ledger-zone";
+import { lastBy } from "./memo";
 import { P2P_RATE_TYPES } from "./rates";
 import { landingDate, RECURRING_TYPE } from "./recurrence";
 import { roundMoney } from "./round";
@@ -219,7 +220,7 @@ export function zoneOf(timeZone: string | null, transactions: readonly Transacti
 
 // The P2P rows price the pegged coins in their quote, alongside the official ledger currency rates; any other type
 // (eur_reference) is a reference, not a rate the ledger values with.
-export function rateTableOf(rows: Rates): RateTable {
+export const rateTableOf = lastBy((rows: Rates): RateTable => {
     const official: { date: string; quote: string; rate: number }[] = [];
     const p2p: { date: string; quote: string; rate: number; rateType: string }[] = [];
     for (const row of rows) {
@@ -231,7 +232,7 @@ export function rateTableOf(rows: Rates): RateTable {
         }
     }
     return buildRateTable(official, p2p);
-}
+});
 
 export function recentTransactions(
     {
@@ -768,19 +769,68 @@ function viewOf(books: LedgerRows, now: number) {
     };
 }
 
+// Keyed by the collections each part reads, so editing a category or a budget does not recount every balance.
+const glanceBalances = lastBy(
+    (
+        transactions: readonly Transaction[],
+        transfers: readonly Transfer[],
+        accounts: readonly Account[],
+        installmentPlans: readonly InstallmentPlan[],
+        outsidePayments: readonly OutsidePayment[],
+        outsideMoves: readonly OutsideMove[],
+        currency: string,
+        rates: RateTable,
+        now: number,
+        offsetAt: OffsetAt,
+        opening: LedgerOpening | null
+    ) => {
+        const balances = accountBalances(
+            { accounts, installmentPlans, outsideMoves, outsidePayments, transactions, transfers },
+            currency,
+            rates,
+            { now, offsetAt },
+            opening
+        );
+        return {
+            ...balances,
+            accounts: balances.accounts.map((account) => ({ ...account, look: accountLook(account) })),
+        };
+    }
+);
+
+const glanceUpcoming = lastBy(
+    (
+        transactions: readonly Transaction[],
+        categories: readonly Category[],
+        currency: string,
+        rates: RateTable,
+        now: number,
+        offsetAt: OffsetAt
+    ) => ledgerUpcoming({ categories, transactions }, currency, rates, { now, offsetAt })
+);
+
 function glanceOf(
     books: LedgerRows,
     { clock, currency, rates }: ReturnType<typeof viewOf>,
     opening: LedgerOpening | null = null
 ) {
-    const balances = accountBalances(books, currency, rates, clock, opening);
+    const { now, offsetAt } = clock;
     return {
-        balances: {
-            ...balances,
-            accounts: balances.accounts.map((account) => ({ ...account, look: accountLook(account) })),
-        },
+        balances: glanceBalances(
+            books.transactions,
+            books.transfers,
+            books.accounts,
+            books.installmentPlans,
+            books.outsidePayments,
+            books.outsideMoves,
+            currency,
+            rates,
+            now,
+            offsetAt,
+            opening
+        ),
         nextChangeAt: nextChangeAt(books, clock),
-        upcoming: ledgerUpcoming(books, currency, rates, clock),
+        upcoming: glanceUpcoming(books.transactions, books.categories, currency, rates, now, offsetAt),
     };
 }
 

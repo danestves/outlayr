@@ -6,17 +6,36 @@ const LATEST_PAYDAY = 28;
 
 export type OffsetAt = (instant: number) => number;
 
-export const fixedOffset =
-    (offsetMs: number): OffsetAt =>
-    () =>
-        offsetMs;
+const fixedOffsets = new Map<number, OffsetAt>();
+
+// The same offset is the same function, so a ledger keyed on its clock stays cached.
+export function fixedOffset(offsetMs: number): OffsetAt {
+    let offsetAt = fixedOffsets.get(offsetMs);
+    if (offsetAt === undefined) {
+        offsetAt = () => offsetMs;
+        fixedOffsets.set(offsetMs, offsetAt);
+    }
+    return offsetAt;
+}
 
 export const deviceOffset: OffsetAt = (instant) => -new Date(instant).getTimezoneOffset() * 60_000;
 
 const OFFSET_BUCKET_MS = DAY_MS;
 const CACHED_RANGE_MS = 8_000_000_000_000_000;
 
+// One per zone for the life of the module: its day cache is what keeps revaluing a ledger cheap.
+const zones = new Map<string, OffsetAt | null>();
+
 export function zoneOffsets(timeZone: string): OffsetAt | null {
+    let zone = zones.get(timeZone);
+    if (zone === undefined) {
+        zone = buildZoneOffsets(timeZone);
+        zones.set(timeZone, zone);
+    }
+    return zone;
+}
+
+function buildZoneOffsets(timeZone: string): OffsetAt | null {
     let format: Intl.DateTimeFormat;
     try {
         format = new Intl.DateTimeFormat("en-US", {
