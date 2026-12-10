@@ -9,7 +9,7 @@ import type { ActionCtx, MutationCtx, QueryCtx } from "../convex/_generated/serv
 import { optionalUserId } from "./lib/auth";
 import { mcpConsentUrl } from "./lib/config";
 import { withAnalytics } from "./lib/mcpAnalytics";
-import { proOnly } from "./lib/mcpProGate";
+import { writesNeedPro } from "./lib/mcpProGate";
 import { runEdge, runEdgeSync } from "./lib/runEdge";
 import { DeleteEntryInput, DeletedEntry, LogEntryInput, LoggedEntry, Tags, UpdateEntryInput } from "./mcpEntries";
 import {
@@ -78,7 +78,7 @@ function hasRunQuery(ctx: { auth: Auth }): ctx is ActionCtx | MutationCtx | Quer
 export const mcp: McpServer = new McpServer(components.mcp, {
     consentUrl: runEdgeSync(mcpConsentUrl),
     instructions:
-        "Read the signed-in user's Outlayr ledger, and, with permission, log, change or delete entries or manage categories, budgets, goals, and merchant rules. Amounts are in each entry's own currency unless a tool says main currency. Everything reflects what the user's devices last synced. Every tool except list_merchant_rules and remove_merchant_rule needs Outlayr Pro, a paid plan; when a tool says the account is on the free plan, tell the user they need Pro and where to upgrade instead of retrying.",
+        "Read the signed-in user's Outlayr ledger, and, with permission, log, change or delete entries or manage categories, budgets, goals, and merchant rules. Amounts are in each entry's own currency unless a tool says main currency. Everything reflects what the user's devices last synced. Reading is free. Every tool that changes the ledger needs Outlayr Pro, a paid plan, except remove_merchant_rule; when a tool says the account is on the free plan, tell the user they need Pro and where to upgrade instead of retrying.",
     name: SERVER.name,
     scopes: {
         [READ]: "Read your accounts, balances, categories, budgets and entries",
@@ -90,7 +90,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
     title: "Outlayr ledger",
     tools: withAnalytics(
         SERVER,
-        proOnly(
+        writesNeedPro(
             {
                 account_balances: tool({
                     annotations: { readOnlyHint: true },
@@ -236,7 +236,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
                 list_merchant_rules: tool({
                     annotations: { readOnlyHint: true },
                     description:
-                        "List all personal merchant rules, including rules that have never matched an entry. Requires ledger:read and ledger:manage. Like remove_merchant_rule, this does not require Pro.",
+                        "List all personal merchant rules, including rules that have never matched an entry. Requires ledger:read and ledger:manage.",
                     handler: (ctx, _args, user) => {
                         requireScopes(user, MANAGE);
                         return ctx.runQuery(internal.mcpManagement.listMerchantRules, { user });
@@ -248,7 +248,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
                     annotations: { destructiveHint: true, idempotentHint: true, openWorldHint: false },
                     args: SchemaToValidator.compileSchema(Schema.Struct(RemoveMerchantRuleInput)).fields,
                     description:
-                        "Remove a personal merchant rule by its ID from list_merchant_rules. Existing entries keep their saved fields. Like list_merchant_rules, this does not require Pro, so users keep control of their own rules after Pro ends.",
+                        "Remove a personal merchant rule by its ID from list_merchant_rules. Existing entries keep their saved fields. Unlike other changes, this does not require Pro, so users keep control of their own rules after Pro ends.",
                     handler: (ctx, args, user) =>
                         ctx.runMutation(internal.mcpManagement.removeMerchantRule, { ...args, user }),
                     returns: SchemaToValidator.compileSchema(RemovedMerchantRule),
@@ -400,7 +400,6 @@ export const mcp: McpServer = new McpServer(components.mcp, {
                     scope: READ,
                 }),
             },
-            "list_merchant_rules",
             "remove_merchant_rule"
         )
     ),
