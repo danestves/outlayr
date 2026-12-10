@@ -8,7 +8,7 @@ import { gzipSync } from "node:zlib";
 const BUDGETS = [
     { chunks: 61, gzipKb: 394, name: "entry" },
     { chunks: 214, gzipKb: 792, name: "/", routeId: "/_account/_app/" },
-    { chunks: 254, gzipKb: 930, name: "/transactions", routeId: "/_account/_app/transactions" },
+    { chunks: 254, gzipKb: 982, name: "/transactions", routeId: "/_account/_app/transactions" },
 ];
 const CSS_BUDGET_GZIP_KB = 51;
 

@@ -1,7 +1,7 @@
 import { decimalsFor } from "@outlayr/money/currency";
 import { Field } from "panelui-web/field";
 import { Input } from "panelui-web/input";
-import { useCallback, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { ClipboardEvent, ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 
 import { merchantOf } from "./entry-form";
 import { entryNotices } from "./use-delete";
+import { useHandler } from "./use-handler";
 
 export type InlineField = "amount" | "tags";
 
@@ -52,7 +53,7 @@ export function useInlineWrites() {
         }
         return refusal === "rateMissing" ? form.rateMissing.value : form.saveFailed.value;
     };
-    const amount = (row: LedgerRow, text: string): string | null => {
+    const amount = useHandler((row: LedgerRow, text: string): string | null => {
         const current = committer.current();
         const draft = amountDraft(current, row, locale);
         if (draft === null) {
@@ -78,7 +79,7 @@ export function useInlineWrites() {
         }
         committer.commitWithUndo(edit.rows, { failed: form.saveFailed.value, text: inline.amountSaved.value });
         return null;
-    };
+    });
     return { amount };
 }
 
@@ -104,11 +105,11 @@ function CellEditor({ addon, align, code, initial, label, numeric, onCancel, onC
     const [error, setError] = useState<string | null>(null);
     const field = useRef<HTMLInputElement>(null);
     // autoFocus only took on the first editor after a load, so the field focuses itself on attach.
-    const attach = useCallback((node: HTMLInputElement | null) => {
+    const attach = (node: HTMLInputElement | null) => {
         field.current = node;
         node?.focus();
         node?.select();
-    }, []);
+    };
     // Enter and Escape unmount the field, and a blur on the way out must not write a second time.
     const settled = useRef(false);
     const commit = () => {

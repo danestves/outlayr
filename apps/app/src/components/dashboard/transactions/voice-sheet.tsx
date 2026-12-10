@@ -4,7 +4,7 @@ import { useEventListener, useOnUnmount, useWhen } from "@outlayr/shared/lifecyc
 import { Link } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
 import { Sheet } from "panelui-web/sheet";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
@@ -206,10 +206,7 @@ function VoiceBody({ onClose }: { onClose: () => void }) {
     const { phase, take } = useVoiceTake(consented);
     const addEntry = useAddEntry("voice");
     const addTransfer = useAddTransfer();
-    const resolved = useMemo(
-        () => (phase.kind === "review" ? resolveVoiceDraft(ledger, phase.sent, phase.draft, phase.at) : null),
-        [ledger, phase]
-    );
+    const resolved = phase.kind === "review" ? resolveVoiceDraft(ledger, phase.sent, phase.draft, phase.at) : null;
     if (!consented) {
         return <Consent onAllow={allowAi} onClose={onClose} />;
     }

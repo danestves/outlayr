@@ -348,6 +348,13 @@ export default defineConfig({
                 },
             },
             {
+                // The compiler memoizes these files, so a manual memo would only add a second cache.
+                files: ["apps/app/src/components/dashboard/transactions/**"],
+                rules: {
+                    "outlayr/no-manual-memo": "error",
+                },
+            },
+            {
                 files: ["apps/native/src/lib/app-icon.android.ts", "apps/native/src/navigation/stack-chrome.ts"],
                 rules: {
                     "outlayr/no-hookless-use-function": "off",

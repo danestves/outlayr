@@ -14,7 +14,7 @@ import { Dialog } from "panelui-web/dialog";
 import { Field } from "panelui-web/field";
 import { Input } from "panelui-web/input";
 import { Tabs } from "panelui-web/tabs";
-import { useId, useMemo, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { ChangeEvent, ReactNode, RefObject } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
@@ -666,18 +666,15 @@ function EntryFields({
     const numberLocale = useNumberLocale();
     const { form } = useIntlayer("dashboard-transactions");
     const { filters } = useIntlayer("dashboard");
+    const categoryOptions = useCategoryOptions(ledger, values.income, (row) => <LookTile look={row} size="sm" />);
+    const repeatNames = useRepeatNames();
     const quiet = layout === "drawer";
     const accounts = openAccounts(ledger.books);
-    const inUse = useMemo(
-        () => [...new Set([ledger.currency, ...overview.balances.accounts.map((row) => row.currency)])],
-        [ledger.currency, overview.balances.accounts]
-    );
-    const categoryOptions = useCategoryOptions(ledger, values.income, (row) => <LookTile look={row} size="sm" />);
+    const inUse = [...new Set([ledger.currency, ...overview.balances.accounts.map((row) => row.currency)])];
     const category = ledger.books.categories.find((row) => row.localId === values.categoryId);
     const account = ledger.books.accounts.find((row) => row.localId === values.accountId);
     const flip = (income: boolean) =>
         onPick({ categoryId: category?.income === income ? values.categoryId : null, income });
-    const repeatNames = useRepeatNames();
     const kinds = (
         <KindTabs
             disabled={planPurchase}
