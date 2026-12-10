@@ -2,7 +2,7 @@
 import type { Authentication, Bundle, ZObject } from "zapier-platform-core";
 
 import { ORIGIN, SCOPES } from "./constants.js";
-import { listTools } from "./mcp.js";
+import { callTool } from "./mcp.js";
 
 interface JsonRecord {
     [key: string]: unknown;
@@ -96,13 +96,11 @@ const refreshAccessToken = async (z: ZObject, bundle: Bundle) => {
     };
 };
 
-// tools/list needs no Pro plan, so free users can connect even though most tools need Pro.
-const test = async (z: ZObject) => {
-    await listTools(z);
-    return { connected: true };
-};
+// whoami needs no Pro plan, so free users can connect even though most tools need Pro.
+const test = async (z: ZObject) => callTool<{ email: string }>(z, "whoami", {});
 
 export default {
+    connectionLabel: "{{bundle.inputData.email}}",
     oauth2Config: {
         authorizeUrl: {
             params: {

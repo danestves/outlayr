@@ -1,7 +1,7 @@
 import { expect, test } from "vite-plus/test";
 import type { Bundle, ZObject } from "zapier-platform-core";
 
-import { unwrapResult } from "./mcp.js";
+import { unwrapResult, withoutBlanks } from "./mcp.js";
 import { perform } from "./triggers/new-entry.js";
 
 class FakeError extends Error {
@@ -65,4 +65,17 @@ test("an entry.filed webhook produces the mapped entry", () => {
             note: "Whole Foods",
         },
     ]);
+});
+
+test("empty Zap fields are dropped but zero amounts are kept", () => {
+    const args = {
+        amount: 0,
+        date: "",
+        note: null,
+        tags: ["", "food"],
+        toAmount: undefined,
+        categoryId: "c1",
+        empty: [""],
+    };
+    expect(withoutBlanks(args)).toEqual({ amount: 0, categoryId: "c1", tags: ["food"] });
 });

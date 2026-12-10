@@ -1913,7 +1913,7 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     label: "Dein Tarif wird mit deinen Analysedaten verknüpft",
                 },
                 {
-                    detail: "Mit Pro können Apps wie Zapier sich wie KI-Assistenten mit deinem Konto verbinden, nachdem du zugestimmt hast. Sie können Einträge lesen und erfassen und eine Webhook-Adresse hinzufügen, die deine neuen Einträge erhält. Wenn du die App trennst, endet das.",
+                    detail: "Mit Pro können Apps wie Zapier sich wie KI-Assistenten mit deinem Konto verbinden, nachdem du zugestimmt hast. Sie können Einträge lesen und erfassen und eine Webhook-Adresse hinzufügen, die deine neuen Einträge erhält. Wenn du die App trennst, endet das. Verbundene Apps und KI-Assistenten können außerdem die E-Mail-Adresse deines Kontos sehen, damit sie anzeigen können, mit welchem Konto sie verbunden sind.",
                     label: "Zapier und ähnliche Apps",
                 },
                 {
@@ -1939,7 +1939,7 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     label: "Your plan is linked to your analytics",
                 },
                 {
-                    detail: "With Pro, apps like Zapier can connect to your account the way AI assistants do, after you approve them. They can read and log entries, and add a webhook address that receives your new entries. Disconnecting the app ends it.",
+                    detail: "With Pro, apps like Zapier can connect to your account the way AI assistants do, after you approve them. They can read and log entries, and add a webhook address that receives your new entries. Disconnecting the app ends it. Connected apps and AI assistants can also see your account's email address, so they can show which account they're connected to.",
                     label: "Zapier and similar apps",
                 },
                 {
@@ -1965,7 +1965,7 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     label: "Tu plan queda vinculado a tus analíticas",
                 },
                 {
-                    detail: "Con Pro, apps como Zapier pueden conectarse a tu cuenta como los asistentes de IA, después de que las apruebes. Pueden leer y registrar entradas, y agregar una dirección de webhook que recibe tus entradas nuevas. Al desconectar la app, eso termina.",
+                    detail: "Con Pro, apps como Zapier pueden conectarse a tu cuenta como los asistentes de IA, después de que las apruebes. Pueden leer y registrar entradas, y agregar una dirección de webhook que recibe tus entradas nuevas. Al desconectar la app, eso termina. Las apps conectadas y los asistentes de IA también pueden ver el correo electrónico de tu cuenta, para mostrar a qué cuenta están conectados.",
                     label: "Zapier y apps parecidas",
                 },
                 {
@@ -1991,7 +1991,7 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     label: "Votre formule est liée à vos données d’analyse",
                 },
                 {
-                    detail: "Avec Pro, des apps comme Zapier peuvent se connecter à votre compte comme les assistants IA, une fois que vous les avez approuvées. Elles peuvent lire et enregistrer des entrées, et ajouter une adresse de webhook qui reçoit vos nouvelles entrées. Déconnecter l’app y met fin.",
+                    detail: "Avec Pro, des apps comme Zapier peuvent se connecter à votre compte comme les assistants IA, une fois que vous les avez approuvées. Elles peuvent lire et enregistrer des entrées, et ajouter une adresse de webhook qui reçoit vos nouvelles entrées. Déconnecter l’app y met fin. Les apps connectées et les assistants IA peuvent aussi voir l’adresse e-mail de votre compte, pour indiquer à quel compte ils sont connectés.",
                     label: "Zapier et les apps similaires",
                 },
                 {
@@ -2017,7 +2017,7 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     label: "Seu plano fica vinculado às suas análises",
                 },
                 {
-                    detail: "Com o Pro, apps como o Zapier podem se conectar à sua conta como os assistentes de IA, depois que você os aprovar. Eles podem ler e registrar lançamentos e adicionar um endereço de webhook que recebe seus novos lançamentos. Desconectar o app encerra isso.",
+                    detail: "Com o Pro, apps como o Zapier podem se conectar à sua conta como os assistentes de IA, depois que você os aprovar. Eles podem ler e registrar lançamentos e adicionar um endereço de webhook que recebe seus novos lançamentos. Desconectar o app encerra isso. Apps conectados e assistentes de IA também podem ver o e-mail da sua conta, para mostrar a qual conta estão conectados.",
                     label: "Zapier e apps parecidos",
                 },
                 {
