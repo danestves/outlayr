@@ -303,9 +303,9 @@
     "nav.tab.settings": "Einstellungen"
   },
   "upcoming": {
-    "label": "Demnächst: 2.036,54 $ im Monat für Amazon Prime, ChatGPT, iCloud, Verizon, Spotify, Miete, Netflix und Planet Fitness.",
+    "label": "Anstehend: 2.036,54 $ im Monat für Amazon Prime, ChatGPT, iCloud, Verizon, Spotify, Miete, Netflix und Planet Fitness.",
     "perMonth": "Pro Monat",
     "rent": "Miete",
-    "title": "Demnächst"
+    "title": "Anstehend"
   }
 }

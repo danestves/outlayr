@@ -3,7 +3,7 @@
     "title": "Digite, fale ou fotografe.",
     "lead": "Não importa como você pagou, registrar leva poucos segundos.",
     "sheet": "Novo",
-    "add": "Adicionar transação",
+    "add": "Adicionar lançamento",
     "listening": "Ouvindo",
     "type": {
       "name": "Digite.",
@@ -63,7 +63,7 @@
       "E ainda quatro widgets no iPhone e seis no Android."
     ],
     "today": "Hoje · 12 set",
-    "left": "Sobra",
+    "left": "Disponível",
     "spent": "73% gasto · este mês",
     "add": "Adicionar",
     "typed": "café",
@@ -134,7 +134,7 @@
       },
       "say": {
         "name": "Fale",
-        "desc": "Fale um registro em vez de digitar."
+        "desc": "Fale um lançamento em vez de digitar."
       },
       "snap": {
         "name": "Fotografe",
@@ -194,7 +194,7 @@
       },
       "offline": {
         "name": "Sincronia e offline",
-        "desc": "Os registros são salvos primeiro no celular. O Pro sincroniza com seus outros aparelhos."
+        "desc": "Os lançamentos são salvos primeiro no celular. O Pro sincroniza com seus outros aparelhos."
       },
       "profiles": {
         "name": "Perfis e compartilhamento",

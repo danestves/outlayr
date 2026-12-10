@@ -3,8 +3,8 @@
   "faqSupport": "Escreva para o suporte",
   "plain": {
     "what": "O Outlayr é um app de controle de gastos, orçamento e assinaturas para iPhone, Android e web. Você registra uma compra digitando uma frase, como “café 3,50”, falando ou escaneando o recibo. No iPhone, uma automação de Atalhos pode registrar cada compra com Apple Pay.",
-    "track": "Os orçamentos mostram o que sobra no mês e avisam cedo quando o ritmo não vai fechar. Assinaturas, dívidas, parcelas de apps como Klarna e 165 moedas ficam no mesmo registro, cada uma convertida pela cotação do dia da compra.",
-    "plans": "Seu registro fica no seu celular e a conta é opcional. O plano grátis não tem anúncios e inclui registros, orçamentos, assinaturas e relatórios. O Pro custa {{monthly}} por mês ou {{yearly}} por ano nos Estados Unidos, com capturas ilimitadas e sincronização entre aparelhos.",
+    "track": "Os orçamentos mostram o que sobra no mês e avisam cedo quando o ritmo não vai fechar. Assinaturas, dívidas, parcelas de apps como Klarna e 165 moedas ficam nos mesmos lançamentos, cada uma convertida pela cotação do dia da compra.",
+    "plans": "Seus lançamentos ficam no seu celular e a conta é opcional. O plano grátis não tem anúncios e inclui lançamentos, orçamentos, assinaturas e estatísticas. O Pro custa {{monthly}} por mês ou {{yearly}} por ano nos Estados Unidos, com capturas ilimitadas e sincronização entre aparelhos.",
     "maker": "O Outlayr é de código aberto no GitHub e feito pela danestves LLC. Não é a Outlayr, Inc. (outlayr.com), uma empresa de pagamentos.",
     "title": "Outlayr, em poucas palavras"
   },

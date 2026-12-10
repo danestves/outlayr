@@ -7,7 +7,7 @@
   },
   "data": {
     "label": "Seus dados",
-    "text": "Seu registro fica guardado no seu celular. Sem uma conta nem o Pro, seus lançamentos, valores e notas nunca saem dele. Com o Pro, a sincronização guarda uma cópia nos nossos servidores até você excluir sua conta. Os lançamentos por voz, os escaneamentos de recibos, as sugestões de estabelecimentos e as notificações de pagamento que o Outlayr registra são processados pela Anthropic e pela ElevenLabs, e as gravações, as fotos escaneadas e as notificações não são armazenadas. Se você vincular um banco, a Stripe faz a conexão, e nosso servidor registra as transações como lançamentos no seu registro sincronizado. Seus dados nunca são vendidos."
+    "text": "Seus lançamentos, valores e notas ficam guardados no seu celular. Sem uma conta nem o Pro, nunca saem dele. Com o Pro, a sincronização guarda uma cópia nos nossos servidores até você apagar sua conta. As notas de voz, os escaneamentos de recibos, as sugestões de estabelecimentos e as notificações de pagamento que o Outlayr registra são processados pela Anthropic e pela ElevenLabs, e as gravações, as fotos escaneadas e as notificações não são armazenadas. Se você vincular um banco, a Stripe faz a conexão, e nosso servidor adiciona as transações aos seus lançamentos sincronizados. Seus dados nunca são vendidos."
   },
   "entity": "O Outlayr é um app de código aberto para controlar gastos, orçamento e assinaturas no iPhone, Android e na web, feito pela danestves LLC.",
   "facts": [

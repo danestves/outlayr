@@ -6,10 +6,10 @@
   "lead": "Outlayr est l'app de suivi des dépenses qui n'a pas besoin de votre banque : saisissez par phrase, voix, ticket ou Apple Pay, dans l'une des 165 devises.",
   "meta": {
     "description": "Outlayr est gratuit et sans publicité. Outlayr Pro coûte {{monthly}} par mois ou {{yearly}} par an aux États-Unis.",
-    "title": "Tarifs d'Outlayr, l'app de dépenses : offre gratuite et Pro"
+    "title": "Tarifs d'Outlayr, l'app de dépenses : formule gratuite et Pro"
   },
   "more": "Voir tous les tarifs",
-  "prices": "Outlayr est gratuit et sans publicité, quelle que soit l'offre. Outlayr Pro coûte {{monthly}} par mois ou {{yearly}} par an.",
+  "prices": "Outlayr est gratuit et sans publicité, quelle que soit la formule. Outlayr Pro coûte {{monthly}} par mois ou {{yearly}} par an.",
   "regions": {
     "country": "Pays",
     "monthly": "Mensuel",

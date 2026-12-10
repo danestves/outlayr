@@ -73,7 +73,7 @@
     "launch": "Depuis le {{date}}",
     "license": "GPL-3.0 pour l'app, AGPL-3.0 pour le serveur",
     "platforms": "iPhone (iOS 18 ou version ultérieure), Android et une app web avec Pro",
-    "price": "Offre gratuite, sans publicité sur aucune offre. Outlayr Pro coûte {{monthly}} par mois ou {{yearly}} par an. Pro + Banking coûte 9,99 $US par mois ou 59,99 $US par an aux États-Unis, et CAD 11,99 par mois ou CAD 69,99 par an au Canada. Les prix varient selon les pays.",
+    "price": "Formule gratuite, sans publicité sur aucune formule. Outlayr Pro coûte {{monthly}} par mois ou {{yearly}} par an. Pro + Banking coûte 9,99 $US par mois ou 59,99 $US par an aux États-Unis, et CAD 11,99 par mois ou CAD 69,99 par an au Canada. Les prix varient selon les pays.",
     "title": "Fiche d'identité"
   },
   "files": {

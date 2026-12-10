@@ -3,7 +3,7 @@
     "title": "Tapez-le, dites-le ou photographiez-le.",
     "lead": "Peu importe comment vous avez payé, l'enregistrer prend quelques secondes.",
     "sheet": "Nouveau",
-    "add": "Ajouter la transaction",
+    "add": "Ajouter l'opération",
     "listening": "J'écoute",
     "type": {
       "name": "Tapez-le.",
@@ -145,7 +145,7 @@
         "desc": "Payez avec Apple Pay et le paiement se note tout seul."
       },
       "bank": {
-        "name": "Synchro bancaire",
+        "name": "Synchronisation bancaire",
         "desc": "Aux États-Unis et au Canada, les dépenses arrivent toutes seules."
       },
       "import": {
@@ -193,7 +193,7 @@
         "desc": "Utilisez-le sur app.tryoutlayr.com, synchronisé avec votre téléphone."
       },
       "offline": {
-        "name": "Synchro et hors ligne",
+        "name": "Synchronisation et hors ligne",
         "desc": "Les entrées sont d'abord enregistrées sur le téléphone. Pro les synchronise avec vos autres appareils."
       },
       "profiles": {

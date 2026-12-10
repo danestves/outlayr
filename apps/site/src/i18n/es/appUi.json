@@ -72,9 +72,9 @@
     "watchCategory": "La app de Outlayr en el Apple Watch pide la categoría de {amount}. Recientes: {recent}.",
     "watchToday": "La app de Outlayr en el Apple Watch, hoy, {date}: {spent} gastados. Este mes, {remaining} {caption}, {percent} del presupuesto gastado.",
     "watchWaiting": "La app de Outlayr en el Apple Watch antes de su primera sincronización: {message}.",
-    "budgetLeft": "Todo este mes: quedan {left}, faltan {days} días.",
+    "budgetLeft": "Todo este mes: {left} disponible, faltan {days} días.",
     "budgetPace": "El presupuesto del mes en una gráfica: desde un límite de {limit}, el saldo baja a {left} al {date}. La línea punteada del ritmo termina el mes {short} por debajo de cero.",
-    "budgetsScreen": "La pantalla de Presupuestos de Outlayr para {month}: quedan {left} este mes de un límite de {limit}, {spent} gastados, {perDay} al día con {days} días por delante. A este ritmo te van a faltar {short} al final del mes. Debajo, cada categoría con límite.",
+    "budgetsScreen": "La pantalla de Presupuestos de Outlayr para {month}: {left} disponible este mes de un límite de {limit}, {spent} gastados, {perDay} al día con {days} días por delante. A este ritmo te van a faltar {short} al final del mes. Debajo, cada categoría con límite.",
     "insightsScreen": "La pantalla Estadísticas de Outlayr para {window}: {spent} gastados hasta hoy. {answer} Una gráfica de línea sube a lo largo de la semana hasta hoy. Debajo: {subscriptions}."
   },
   "log": {

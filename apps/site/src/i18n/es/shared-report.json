@@ -62,8 +62,8 @@
       "totalPlain": "Total"
     },
     "measures": {
-      "average": "Promedio por movimiento",
-      "count": "Cantidad de movimientos",
+      "average": "Promedio por registro",
+      "count": "Cantidad de registros",
       "income": "Ingresos",
       "net": "Neto",
       "spending": "Gastos"

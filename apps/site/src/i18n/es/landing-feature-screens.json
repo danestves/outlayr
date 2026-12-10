@@ -44,7 +44,7 @@
   },
   "import": {
     "app": "App",
-    "choose": "Elige de dónde vienen tus movimientos.",
+    "choose": "Elige de dónde vienen tus transacciones.",
     "csv": "Archivo CSV",
     "description": "Trae tus datos desde otras apps",
     "duplicates": "12 duplicados omitidos · marzo ya está en el registro",
@@ -66,7 +66,7 @@
     "daysLeft": "Quedan 12 días",
     "description": "Presupuesto de septiembre con la proyección de fin de mes",
     "endOfMonth": "Fin de mes · {{amount}}",
-    "left": "Queda este mes",
+    "left": "Disponible este mes",
     "limit": "Límite",
     "month": "Septiembre",
     "perDay": "Al día",
@@ -106,19 +106,19 @@
     "export": "Exportar",
     "goals": "Metas",
     "groups": {
-      "ledger": "Libro",
+      "ledger": "Registro",
       "plan": "Plan",
       "tools": "Herramientas"
     },
     "import": "Importar",
-    "insights": "Análisis",
+    "insights": "Estadísticas",
     "items": {
       "budgets": "Presupuestos",
       "dashboard": "Panel",
       "export": "Exportar",
       "goals": "Metas",
       "import": "Importar",
-      "transactions": "Movimientos",
+      "transactions": "Transacciones",
       "upcoming": "Próximos"
     },
     "seeAll": "Ver todo",
@@ -133,7 +133,7 @@
   },
   "offline": {
     "account": "Cuenta",
-    "description": "Ajustes de sincronización con el estado al día",
+    "description": "Configuración de sincronización con el estado al día",
     "deviceName": "iPhone de Ana",
     "devices": "Dispositivos",
     "footnote": "Los gastos se guardan primero en el celular. La sincronización los lleva a tus otros dispositivos.",
@@ -156,7 +156,7 @@
     "copy": "Copiar",
     "copyLink": "Copiar enlace",
     "description": "Perfil Casa, miembros del perfil y enlace para compartir",
-    "hint": "Cada persona puede agregar y editar movimientos de este perfil.",
+    "hint": "Cada persona puede agregar y editar registros de este perfil.",
     "link": "tryoutlayr.com/join/home-4k2p",
     "member": "Miembro",
     "memberCount": "3 de 5",
@@ -191,8 +191,8 @@
     "csvColumns": "Columnas del CSV",
     "description": "Exportar el registro como CSV o archivo completo",
     "exportCsv": "Exportar CSV",
-    "fileMeta": "8 columnas · {{count}} movimientos",
-    "fileNote": "El archivo incluye todos los movimientos, sin fotos.",
+    "fileMeta": "8 columnas · {{count}} transacciones",
+    "fileNote": "El archivo incluye todas las transacciones, sin fotos.",
     "fileName": "outlayr-2026-09.csv",
     "fullArchive": "Archivo completo",
     "fullArchiveNote": "Respaldo JSON para restaurar",
@@ -202,7 +202,7 @@
     "share": "Compartir",
     "sheetTitle": "Exportar CSV",
     "title": "Exportar",
-    "transactions": "movimientos"
+    "transactions": "transacciones"
   },
   "appearance": {
     "description": "Pantalla de inicio con los cinco íconos de Outlayr",
@@ -219,7 +219,7 @@
     "analyticsNote": "Datos de uso para mejorar la app",
     "biometric": "Bloqueo biométrico",
     "body": "Tus datos nunca se venden. Puedes exportarlos o borrarlos cuando quieras.",
-    "description": "Ajustes de privacidad con las analíticas desactivadas",
+    "description": "Configuración de privacidad con las analíticas desactivadas",
     "howAi": "Cómo funciona la IA",
     "moreInfo": "Más información",
     "noAds": "Sin anuncios en ningún plan.",

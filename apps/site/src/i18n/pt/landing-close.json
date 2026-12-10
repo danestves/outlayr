@@ -12,7 +12,7 @@
     "amount": "VALOR",
     "category": "CATEGORIA",
     "date": "DATA",
-    "merchant": "LOJA",
+    "merchant": "ESTABELECIMENTO",
     "repeats": "REPETE",
     "split": "DIVIDIDO"
   },

@@ -3,7 +3,7 @@
     "title": "Escríbelo, dilo o hazle una foto.",
     "lead": "Pagues como pagues, apuntarlo lleva unos segundos.",
     "sheet": "Nuevo",
-    "add": "Añadir movimiento",
+    "add": "Agregar transacción",
     "listening": "Escuchando",
     "type": {
       "name": "Escríbelo.",
@@ -63,7 +63,7 @@
       "Y además cuatro widgets en iPhone y seis en Android."
     ],
     "today": "Hoy · 12 sep",
-    "left": "Queda",
+    "left": "Disponible",
     "spent": "73 % gastado · este mes",
     "add": "Añadir",
     "typed": "café",

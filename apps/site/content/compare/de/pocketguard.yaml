@@ -9,7 +9,7 @@ bestFor:
 faq:
     - answer: Ja, wenn du kostenlos starten willst, {{severalCurrencies}} oder {{sayOrScan}}. PocketGuard passt besser, wenn deine verknüpften Konten sich von selbst synchronisieren sollen oder du eine Apple-Watch-App brauchst.
       question: Ist Outlayr eine gute Alternative zu PocketGuard?
-    - answer: Ja. Abos werden an ihrem Tag von selbst erfasst, „Demnächst“ zeigt, was sie im Monat kosten, und vor jeder Abbuchung kann eine Erinnerung kommen. Wie PocketGuard überlässt Outlayr das Kündigen dir.
+    - answer: Ja. Abos werden an ihrem Tag von selbst erfasst, „Anstehend“ zeigt, was sie im Monat kosten, und vor jeder Abbuchung kann eine Erinnerung kommen. Wie PocketGuard überlässt Outlayr das Kündigen dir.
       question: Verfolgt Outlayr Abos wie PocketGuard?
     - answer: "{{costFaq.answer}}"
       question: Was kostet Outlayr?
