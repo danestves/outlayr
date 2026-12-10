@@ -273,6 +273,12 @@ export const features = {
         says: ["my weekly recap", "last week's spending", "the weekly notification"],
         steps: [{ see: "Week of" }],
     },
+    "monthly-recap-offer": {
+        link: "/recap-offer",
+        proves: "The monthly recap offer opens on last month, with its days, spending and top category above the yearly price.",
+        says: ["my month in review", "the monthly Pro offer", "what last month's recap offered"],
+        steps: [{ see: "See Pro yearly" }],
+    },
     "budget-plan": {
         link: "/insights/plan",
         proves: "The year plan opens and lays out what is left for each month.",

@@ -223,6 +223,7 @@ export const ROOT_STACK: readonly { group: RootStackGroup; screens: readonly Roo
             { chrome: "modal", name: "transactions/create", titleKey: "nav.newTransaction" },
             { chrome: "modal", name: "transactions/transfers/create", titleKey: "transfers.title" },
             { chrome: "modal", name: "year", titleKey: "pro.year.title" },
+            { chrome: "modal", name: "recap-offer", titleKey: "insights.recap.title" },
             { chrome: "modal", name: "heard-from", titleKey: "onboarding.heardFrom.title" },
             { chrome: "entrySheet", name: "transactions/[id]" },
             { chrome: "entrySheet", name: "transactions/transfers/[id]" },
