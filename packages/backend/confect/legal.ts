@@ -1916,6 +1916,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "Mit Pro können Apps wie Zapier sich wie KI-Assistenten mit deinem Konto verbinden, nachdem du zugestimmt hast. Sie können Einträge lesen und erfassen und eine Webhook-Adresse hinzufügen, die deine neuen Einträge erhält. Wenn du die App trennst, endet das.",
                     label: "Zapier und ähnliche Apps",
                 },
+                {
+                    detail: "RevenueCat teilt Klibon Käufe im App Store mit, damit es bezahlen kann, wer dich geworben hat. Im Web setzt der Link eines Partners nach deiner Cookie-Erlaubnis ein 60 Tage gültiges Cookie, und beim Erstellen eines Kontos wird deine E-Mail-Adresse an Klibon gesendet, das sie als gesalzenen Hash behält.",
+                    label: "Unser Partnerprogramm, bei Klibon",
+                },
             ],
             en: [
                 {
@@ -1948,6 +1952,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "Con Pro, apps como Zapier pueden conectarse a tu cuenta como los asistentes de IA, después de que las apruebes. Pueden leer y registrar entradas, y agregar una dirección de webhook que recibe tus entradas nuevas. Al desconectar la app, eso termina.",
                     label: "Zapier y apps parecidas",
                 },
+                {
+                    detail: "RevenueCat le informa a Klibon de las compras en la tienda de apps, para poder pagarle a quien te refirió. En la web, una vez que permites la cookie, el enlace de un afiliado instala una cookie de 60 días, y crear una cuenta le envía tu correo electrónico a Klibon, que lo guarda como un hash con sal.",
+                    label: "Nuestro programa de afiliados, en Klibon",
+                },
             ],
             fr: [
                 {
@@ -1962,6 +1970,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "Avec Pro, des apps comme Zapier peuvent se connecter à votre compte comme les assistants IA, une fois que vous les avez approuvées. Elles peuvent lire et enregistrer des entrées, et ajouter une adresse de webhook qui reçoit vos nouvelles entrées. Déconnecter l’app y met fin.",
                     label: "Zapier et les apps similaires",
                 },
+                {
+                    detail: "RevenueCat indique à Klibon les achats effectués sur la boutique d’applications, afin de rémunérer la personne qui vous a parrainé. Sur le web, une fois que vous autorisez le cookie, le lien d’un affilié dépose un cookie de 60 jours, et la création d’un compte envoie votre adresse e-mail à Klibon, qui la conserve sous forme de hachage salé.",
+                    label: "Notre programme d’affiliation, sur Klibon",
+                },
             ],
             pt: [
                 {
@@ -1975,6 +1987,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                 {
                     detail: "Com o Pro, apps como o Zapier podem se conectar à sua conta como os assistentes de IA, depois que você os aprovar. Eles podem ler e registrar lançamentos e adicionar um endereço de webhook que recebe seus novos lançamentos. Desconectar o app encerra isso.",
                     label: "Zapier e apps parecidos",
+                },
+                {
+                    detail: "A RevenueCat informa à Klibon as compras na loja de apps, para poder pagar quem indicou você. Na web, depois que você permite o cookie, o link de um afiliado define um cookie de 60 dias, e criar uma conta envia seu e-mail à Klibon, que o guarda como um hash com sal.",
+                    label: "Nosso programa de afiliados, na Klibon",
                 },
             ],
         },

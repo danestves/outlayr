@@ -345,6 +345,8 @@ Se você comprar ou restaurar o Pro sem conta, o app primeiro cria uma conta an�
 
 Nosso servidor consulta a RevenueCat sobre o seu ID de conta para confirmar o Pro, e a RevenueCat avisa nosso servidor quando sua assinatura muda. Guardamos uma cópia dos seus registros de assinatura, como o produto, as datas, o preço e o país da loja, e a apagamos junto com sua conta.
 
+Nosso programa de afiliados funciona com a Klibon, então a RevenueCat também informa à Klibon cada compra, renovação e reembolso na loja de apps: o produto, o preço e a moeda, os impostos, seu ID da RevenueCat e os dados que a RevenueCat tem sobre você, como seu e-mail. A Klibon descarta esses dados, exceto um código de afiliado, e compara seu e-mail como um hash com sal sem guardá-lo, para poder pagar quem indicou você, se alguém indicou.
+
 Enquanto **Ajustes › Compartilhar análises** estiver ativado em todos os celulares com sessão iniciada na sua conta, nosso servidor também informa ao PostHog o seu plano, vinculado ao seu ID de conta: grátis ou Pro, de onde veio o Pro (App Store, Google Play, Stripe, um convite ou outra promoção, ou uma compra de teste), o produto e o período dele, se é um teste grátis e quando ele se renova ou termina. Ele envia isso quando seu plano muda e quando o app abre, nunca o preço ou seus dados de pagamento. Desativar Compartilhar análises em qualquer um desses celulares interrompe isso.
 
 ## Convites
@@ -377,6 +379,7 @@ Estas empresas ajudam a operar o Outlayr. Cada uma recebe apenas o que o trabalh
 - **[Anthropic](https://www.anthropic.com/legal/privacy)** fornece os modelos de IA Claude por trás das sugestões, da leitura de notificações, do lançamento por voz, dos escaneamentos de recibos, das importações de parcelamentos, da importação de CSV, da importação de extratos bancários em PDF e das buscas na web. Ela recebe o conteúdo descrito em [Sugestões, voz e recibos](#sugestões-voz-e-recibos).
 - **[ElevenLabs](https://elevenlabs.io/privacy-policy)** transforma gravações de voz em texto. Ela recebe a gravação, seu idioma e os nomes das suas contas e categorias.
 - **[RevenueCat](https://www.revenuecat.com/privacy)** acompanha o status das assinaturas. Ela recebe um ID anônimo, ou seu ID de conta, nome e e-mail depois que você inicia sessão, e seus registros de compras.
+- **[Klibon](https://klibon.com/legal/privacy)**, operada pela Uneed Platform, gerencia nosso programa de afiliados. Ela recebe os registros de compra descritos em [Outlayr Pro](#outlayr-pro), e o código de afiliado e o e-mail descritos em [Este site](#este-site).
 - **[Apple](https://www.apple.com/legal/privacy/)** fornece o Iniciar sessão com a Apple, os pagamentos da App Store e recursos do iOS como a Siri e o Atalhos, conforme a própria política. O serviço push dela entrega as sugestões do Apple Pay descritas acima, para as quais recebe o endereço push do seu iPhone e uma mensagem criptografada que não consegue ler, e a quantidade de lançamentos do banco para revisar e os alertas de orçamento, que consegue ler.
 - **[Google](https://policies.google.com/privacy)** fornece o Fazer login com o Google e os pagamentos do Google Play, conforme a própria política.
 - **[Stripe](https://stripe.com/br/privacy)** processa as compras na web, e o serviço Link dela as vende. Ela recebe seu nome, e-mail, ID de conta, o plano escolhido e os dados de pagamento e o endereço de cobrança que você informa ao pagar. Se você vincular um banco, a Stripe Financial Connections se conecta a ele: ela recebe seus dados de acesso ao banco e os dados que o seu banco compartilha, e nos envia os dados da conta e as transações descritos em [Vincular um banco](#vincular-um-banco).
@@ -389,7 +392,7 @@ A Open Exchange Rates, a CotizaVE e a Binance publicam as taxas de câmbio que n
 
 ## Sem anúncios nem rastreamento
 
-O Outlayr não contém nenhum software de publicidade. As únicas análises dele são os eventos do PostHog descritos [acima](#o-que-o-app-envia-mesmo-sem-conta), os [registros de solicitações de IA](#registros-de-solicitações-de-ia), as [chamadas de ferramentas de assistentes de IA](#assistentes-de-ia) e as [ofertas do Pro](#outlayr-pro) que o app informa à RevenueCat, que usamos para corrigir falhas, saber quais recursos melhorar, acompanhar pedidos de recursos e relatos de problemas, comparar ofertas e manter os custos de IA sob controle. O Outlayr não usa o identificador de publicidade do seu dispositivo e não rastreia você em apps ou sites de outras empresas.
+O Outlayr não contém nenhum software de publicidade. As únicas análises dele são os eventos do PostHog descritos [acima](#o-que-o-app-envia-mesmo-sem-conta), os [registros de solicitações de IA](#registros-de-solicitações-de-ia), as [chamadas de ferramentas de assistentes de IA](#assistentes-de-ia) e as [ofertas do Pro](#outlayr-pro) que o app informa à RevenueCat, que usamos para corrigir falhas, saber quais recursos melhorar, acompanhar pedidos de recursos e relatos de problemas, comparar ofertas e manter os custos de IA sob controle. O Outlayr não usa o identificador de publicidade do seu dispositivo e não rastreia você em apps ou sites de outras empresas. O único link para outro site é o link de um afiliado que você segue até o nosso, que informa à Klibon quem enviou você, como descrito em [Este site](#este-site).
 
 Publicamos totais desses eventos, dos nossos servidores, da RevenueCat e do GitHub em [tryoutlayr.com/open](https://tryoutlayr.com/open), como quantas instalações abriram o app nesta semana, quantos lançamentos foram salvos e de quantos países. São contagens de todas as pessoas juntas, nunca nada sobre uma pessoa.
 
@@ -409,6 +412,8 @@ Para reconhecer você em visitas posteriores, o PostHog guarda um ID aleatório 
 
 Se você recusar, o site ainda conta sua visita sem cookie. O PostHog transforma seu endereço IP e seu navegador em um código que muda todos os dias, de modo que não consegue reconhecer você em outro dia, e a visita não é gravada. As ferramentas que um agente de IA usa no site continuam sendo enviadas, com esse código.
 
+Quando você permite esse cookie, este site e o app web também carregam a tag da Klibon para o nosso programa de afiliados. Se você chegou pelo link de um afiliado, ela guarda o código do afiliado em um cookie `_klb` por 60 dias. Se depois você criar uma conta na web com seu e-mail, seu navegador envia esse e-mail à Klibon, que o guarda como um hash com sal, para que uma compra feita mais tarde com esse e-mail seja creditada ao afiliado. Se nenhum afiliado enviou você, ela não define cookie nem envia nada. Recusar o cookie impede o carregamento da tag.
+
 As fontes, imagens e vídeos do site são servidos pelo próprio site. A empresa que o hospeda pode manter registros padrão de solicitações, como seu endereço IP, o agente de usuário do navegador, a página solicitada e o horário, para entregar e proteger o site. Links para outros sites, como a App Store, levam a serviços com políticas próprias.
 
 ## Bases legais
@@ -424,6 +429,8 @@ Se você estiver no Espaço Econômico Europeu ou no Reino Unido, usamos estas b
 | Sessões, limites de uso, registros de erros, relatórios de falhas, verificações de atualização, e chamadas de ferramentas de assistentes de IA e registros de solicitações de IA não vinculados a você | Interesses legítimos: manter o Outlayr seguro, funcionando e livre de abusos. Os relatórios de falhas nunca são vinculados a você, e desativar **Ajustes › Relatórios de falhas** é a forma de se opor. |
 | Análises de uso e chamadas de ferramentas de assistentes de IA e registros de solicitações de IA vinculados à sua conta | Seu consentimento. Compartilhar análises começa desativado quando a região do seu dispositivo está no EEE ou no Reino Unido. Ativá-lo dá o consentimento, e desativá-lo o retira. |
 | Análises do site | Seu consentimento para o cookie e as gravações de visitas, pedido na sua primeira visita. Recusar o retira. Uma visita recusada ainda é contada sem cookie, com base no nosso interesse legítimo em saber quantas pessoas visitam o site. |
+| O cookie de afiliados e o e-mail enviado à Klibon quando você cria uma conta na web | Seu consentimento, o mesmo pedido para as análises do site. Recusar o retira. |
+| Informar à Klibon as compras, renovações e reembolsos na loja de apps | Interesses legítimos: pagar quem indica clientes ao Outlayr. |
 | Câmera, microfone, fotos, bloqueio biométrico, notificações e acesso às notificações | Sua permissão, dada quando o seu dispositivo pergunta e retirada nas configurações dele. |
 | Responder a solicitações legais e manter os registros que a lei exige | Obrigação legal. |
 
@@ -450,7 +457,8 @@ A [tabela acima](#dados-em-resumo) lista por quanto tempo cada tipo de dado é g
 - Os eventos de análise vinculados à sua conta são apagados junto com ela. O PostHog os apaga em um lote posterior, então eles podem continuar lá por um tempo depois que o app informar que a exclusão terminou. Os eventos de uma instalação que nunca iniciou sessão levam apenas um ID de instalação aleatório e são guardados conforme a política de retenção do PostHog. Os registros de solicitações de IA enviados enquanto Compartilhar análises estava desativado levam um ID aleatório em vez do seu ID de conta, além do ID da conversa no lançamento por voz, e são guardados da mesma forma, assim como as chamadas de ferramentas de assistentes de IA não vinculadas à sua conta, que levam um ID da conexão no lugar. Os relatórios de falhas nunca são vinculados à sua conta, então não podem ser encontrados para apagar junto com ela, e são guardados conforme a política de retenção do PostHog.
 - Os eventos do site levam um ID aleatório do navegador, ou um código que muda diariamente se você recusou os cookies, e são guardados conforme a política de retenção do PostHog.
 - A cópia de um relatório que você compartilha é apagada quando você desativa o link, até um dia depois de ele expirar, quando você exclui o relatório neste site ou quando exclui sua conta.
-- Nossos provedores, incluindo a Anthropic, a ElevenLabs, a Apple, o Google e a Expo, e o Notion, a Stripe ou a Plaid se você os conectar, guardam os dados que recebem conforme as próprias políticas de retenção.
+- O cookie `_klb` expira 60 dias depois que você segue o link de um afiliado.
+- Nossos provedores, incluindo a Anthropic, a ElevenLabs, a Apple, o Google, a Expo e a Klibon, e o Notion, a Stripe ou a Plaid se você os conectar, guardam os dados que recebem conforme as próprias políticas de retenção.
 
 ## Apagar e exportar
 
