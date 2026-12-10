@@ -137,6 +137,21 @@ export class PushTooLarge extends Schema.TaggedError<PushTooLarge>()("PushTooLar
     }
 }
 
+// A client branches on the literal `limit`, never on the prose, so these values are shared with it.
+export const FREE_LIMIT_KINDS = ["accounts", "installmentApps", "currencies", "budgets", "profiles"] as const;
+
+export const FreeLimitKind = Schema.Literals(FREE_LIMIT_KINDS);
+
+export type FreeLimitKind = typeof FreeLimitKind.Type;
+
+export class FreeLimitReached extends Schema.TaggedError<FreeLimitReached>()("FreeLimitReached", {
+    limit: FreeLimitKind,
+}) {
+    override get message(): string {
+        return `The free plan's ${this.limit} limit is reached`;
+    }
+}
+
 export function versioned(doc: SyncedDoc) {
     return {
         deletedAt: "deletedAt" in doc ? doc.deletedAt : null,

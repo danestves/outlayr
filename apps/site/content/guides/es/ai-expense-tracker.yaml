@@ -38,11 +38,11 @@ more:
       title: Cuatro ejemplos
     - body:
           - Los registros que escribes se guardan primero en tu celular, así que una compra que anotas en un avión aparece en el Registro al momento. Una compra en otra moneda se convierte con la tasa más reciente que ya está guardada en tu celular para ese día o antes, y también puedes escribir la tasa que te dieron.
-          - El registro por voz y el escaneo de recibos necesitan conexión. Sin ella, te avisan que estás sin conexión y no se envía nada. Con Pro, la sincronización envía tus registros a tus otros dispositivos cuando vuelves a tener conexión.
+          - El registro por voz y el escaneo de recibos necesitan conexión. Sin ella, te avisan que estás sin conexión y no se envía nada. Con una cuenta, la sincronización envía tus registros a tus otros dispositivos cuando vuelves a tener conexión.
       id: offline
       title: Qué pasa sin conexión
     - body:
-          - Sin cuenta puedes escribir registros, armar presupuestos y suscripciones, importar un CSV emparejado por nombre de categoría y exportar tus datos. Dictar registros y escanear recibos requiere una cuenta o Pro, la asignación con IA al importar requiere Pro, y la sincronización requiere Pro y una cuenta.
+          - Sin cuenta puedes escribir registros, armar presupuestos y suscripciones, importar un CSV emparejado por nombre de categoría y exportar tus datos. Dictar registros y escanear recibos requiere una cuenta o Pro, la asignación con IA al importar requiere Pro, y la sincronización requiere solo una cuenta.
           - Antes de la primera grabación o del primer recibo, Outlayr te pregunta si puede enviar datos a sus proveedores de IA. Una grabación envía el audio, los nombres de tus cuentas y categorías, tu moneda, tu idioma y la fecha de hoy, y ni saldos ni registros anteriores.
       id: account
       title: Qué requiere una cuenta

@@ -37,7 +37,7 @@ import { useAtomAction } from "@/state/use-atom-action";
 import { withAlpha } from "@/theme/shade";
 import { useColors } from "@/theme/use-colors";
 
-const PRO_ROWS = ["autolog", "currencies", "installments", "sync"] as const;
+const PRO_ROWS = ["autolog", "currencies", "installments"] as const;
 const TILE_WASH = 0.15;
 
 export function InviteClaim() {

@@ -51,7 +51,7 @@
       "question": "O Outlayr precisa do login do meu banco?"
     },
     {
-      "answer": "Sim. Registrar gastos é grátis, assim como orçamentos, metas, estatísticas, assinaturas e widgets. O plano grátis inclui 30 notificações de pagamento, notas de voz e recibos por mês, 4 contas e pessoas e 2 orçamentos por categoria. O Outlayr Pro aumenta esses limites e adiciona a sincronização entre dispositivos e o backup das fotos dos seus recibos.",
+      "answer": "Sim. Registrar gastos é grátis, assim como orçamentos, metas, estatísticas, assinaturas e widgets. O plano grátis inclui 30 notificações de pagamento, notas de voz e recibos por mês, 4 contas e pessoas e 2 orçamentos por categoria. O Outlayr Pro aumenta esses limites. A sincronização entre dispositivos é grátis com uma conta.",
       "question": "O Outlayr é grátis?"
     },
     {
@@ -71,7 +71,7 @@
       "question": "O Outlayr aceita várias moedas?"
     },
     {
-      "answer": "Sim. Os lançamentos são salvos primeiro no seu celular, então dá para digitar um sem sinal. Para lançar por voz e escanear recibos, você precisa de conexão. Com o Pro, a sincronização envia seus lançamentos para seus outros dispositivos quando você volta a ficar online.",
+      "answer": "Sim. Os lançamentos são salvos primeiro no seu celular, então dá para digitar um sem sinal. Para lançar por voz e escanear recibos, você precisa de conexão. Com uma conta, a sincronização envia seus lançamentos para seus outros dispositivos quando você volta a ficar online.",
       "question": "O Outlayr funciona sem internet?"
     },
     {
@@ -123,11 +123,9 @@
   },
   "plansCopy": {
     "footnote": "Notificações de pagamento, notas de voz, recibos e importações de parcelamentos compartilham 30 por mês no plano grátis, e exigem uma conta ou o Pro. O Pro é cobrado por mês ou por ano, pelo preço que sua loja de apps mostra no seu país. Vincular bancos vem com o Pro + Banking, para bancos dos EUA e do Canadá.",
-    "lead": "O app é grátis. O Pro tira os limites e adiciona a sincronização."
+    "lead": "O app é grátis, sincronização incluída. O Pro tira os limites."
   },
   "proOnly": [
-    "Sincronizar dispositivos",
-    "Backup de fotos",
     "IA ao importar",
     "Importar extratos em PDF",
     "Conexão com o Notion",

@@ -5,6 +5,7 @@ import { useRef } from "react";
 import { ScrollView, View } from "react-native";
 
 import { AiConsentGate, AiConsentPromptSheet } from "@/components/ai-consent";
+import { FreeSyncSheetView } from "@/components/free-sync-sheet";
 import { PolicyNoticeSheetView } from "@/components/policy-notice-sheet";
 import { UpdateSheetView } from "@/components/update-sheet";
 import { useDatabase } from "@/contexts/local-data-context";
@@ -29,6 +30,7 @@ const SHEETS = [
     "held-autolog",
     "autolog-nudge",
     "autolog-paused",
+    "free-sync",
 ] as const;
 const isSheet = Schema.is(Schema.Literals(SHEETS));
 const isProStatusState = Schema.is(Schema.Literals(PRO_STATUS_STATES));
@@ -73,6 +75,7 @@ export function DevSheets() {
             {sheet === "held-autolog" ? <HeldAutologFixture /> : null}
             {sheet === "autolog-nudge" ? <FreeAutologFixture state="nudge" /> : null}
             {sheet === "autolog-paused" ? <FreeAutologFixture state="paused" /> : null}
+            {sheet === "free-sync" ? <FreeSyncSheetView onSeen={close} onTurnOn={close} open /> : null}
         </View>
     );
 }

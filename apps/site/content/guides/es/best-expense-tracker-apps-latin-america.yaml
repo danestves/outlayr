@@ -127,7 +127,7 @@ apps:
     - facts:
           - label: Precio
             short: Gratis para empezar, sin publicidad. Pro es opcional, y tu tienda de apps muestra su precio en tu país
-            text: Gratis para empezar, sin publicidad. Pro, que quita los límites del plan gratis y agrega la sincronización, es opcional. Tu tienda de apps muestra su precio en tu país
+            text: Gratis para empezar, sin publicidad. Pro, que quita los límites del plan gratis, es opcional. Tu tienda de apps muestra su precio en tu país
           - label: Cómo registras
             text: "{{fintonicRows.2.outlayr}}"
           - label: Conexión bancaria
@@ -230,7 +230,7 @@ faq:
       question: ¿Cuánto cuesta una app para controlar gastos en México?
     - answer: Estas ocho llevan los gastos de una persona o de un negocio que maneja su dueño. Una startup con tarjetas corporativas, aprobaciones y contabilidad por entidad necesita una plataforma de gastos corporativos. Si pagas con tarjetas personales en pesos y dólares, aquí hay apps que llevan ambos.
       question: ¿Y para una startup o una empresa con varias razones sociales?
-    - answer: "Outlayr es gratis para empezar, sin publicidad. Outlayr Pro es opcional: quita los límites del plan gratis y agrega la sincronización. Tu tienda de apps muestra el precio de tu país, y la página de precios tiene los detalles."
+    - answer: "Outlayr es gratis para empezar, sin publicidad. Outlayr Pro es opcional: quita los límites del plan gratis. Tu tienda de apps muestra el precio de tu país, y la página de precios tiene los detalles."
       question: ¿Cuánto cuesta Outlayr?
     - answer: "{{rateFaq.answer}}"
       question: "{{rateFaq.question}}"

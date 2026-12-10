@@ -467,7 +467,7 @@ export function installmentAppId(name: string): string | null {
     return domain === null ? null : (INSTITUTIONS.find((entry) => entry.domain === domain)?.id ?? null);
 }
 
-export function isInstallmentAppAccount(account: { readonly kind: string; readonly name: string }): boolean {
+export function isInstallmentAppAccount(account: { readonly kind?: string | null; readonly name: string }): boolean {
     return toAccountKind(account.kind) === "liability" && installmentAppDomain(account.name) !== null;
 }
 

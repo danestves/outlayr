@@ -194,7 +194,7 @@
       },
       "offline": {
         "name": "Sincronia e offline",
-        "desc": "Os lançamentos são salvos primeiro no celular. O Pro sincroniza com seus outros aparelhos."
+        "desc": "Os lançamentos são salvos primeiro no celular. A sincronização os envia para seus outros aparelhos."
       },
       "profiles": {
         "name": "Perfis e compartilhamento",

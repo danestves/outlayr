@@ -3,7 +3,6 @@ import { describe, expect, it } from "vite-plus/test";
 import {
     effectiveCapabilityStatus,
     ownsSyncSwitch,
-    syncPaused,
     syncPresentation,
     syncRunnable,
     syncedAgo,
@@ -12,10 +11,19 @@ import {
 
 const AT = new Date(1_700_000_000_000);
 
+const label = (probe: { enabled: boolean; heldByLimit?: boolean; pending?: number; signedOut?: boolean }) =>
+    syncStatusLabel({
+        enabled: probe.enabled,
+        heldByLimit: probe.heldByLimit ?? false,
+        pending: probe.pending ?? 0,
+        signedOut: probe.signedOut ?? false,
+        syncedAt: AT,
+    });
+
 describe("syncStatusLabel", () => {
     it("does not claim up to date on a device that has never synced", () => {
         expect(
-            syncStatusLabel({ enabled: true, paused: false, pending: 0, signedOut: false, syncedAt: null })
+            syncStatusLabel({ enabled: true, heldByLimit: false, pending: 0, signedOut: false, syncedAt: null })
         ).toStrictEqual({
             key: "settings.sync.never",
         });
@@ -23,33 +31,27 @@ describe("syncStatusLabel", () => {
 
     it("reports pending work even before a first successful cycle", () => {
         expect(
-            syncStatusLabel({ enabled: true, paused: false, pending: 3, signedOut: false, syncedAt: null })
+            syncStatusLabel({ enabled: true, heldByLimit: false, pending: 3, signedOut: false, syncedAt: null })
         ).toStrictEqual({
             count: 3,
             key: "settings.sync.pending",
         });
     });
 
-    it("prefers the switch over a paused entitlement, which cannot pause a stopped engine", () => {
-        expect(
-            syncStatusLabel({ enabled: false, paused: true, pending: 0, signedOut: false, syncedAt: AT })
-        ).toStrictEqual({
+    it("prefers the switch over a held batch, which cannot hold a stopped outbox", () => {
+        expect(label({ enabled: false, heldByLimit: true })).toStrictEqual({
             key: "settings.sync.off",
         });
     });
 
-    it("reports a paused engine rather than the work it is not doing", () => {
-        expect(
-            syncStatusLabel({ enabled: true, paused: true, pending: 4, signedOut: false, syncedAt: AT })
-        ).toStrictEqual({
-            key: "settings.sync.paused",
+    it("names the plan limit over the work it cannot send", () => {
+        expect(label({ enabled: true, heldByLimit: true, pending: 4 })).toStrictEqual({
+            key: "settings.sync.overLimit",
         });
     });
 
-    it("names a dead session instead of counting the work it cannot send", () => {
-        expect(
-            syncStatusLabel({ enabled: true, paused: true, pending: 4, signedOut: true, syncedAt: AT })
-        ).toStrictEqual({
+    it("names a dead session instead of the limit or the work it cannot send", () => {
+        expect(label({ enabled: true, heldByLimit: true, pending: 4, signedOut: true })).toStrictEqual({
             key: "settings.sync.signedOut",
         });
     });
@@ -97,35 +99,35 @@ describe("effective capability status", () => {
 });
 
 describe("syncPresentation", () => {
-    it("reads a switch left on without a confirmed entitlement as paused rather than off", () => {
-        expect(syncPresentation("syncOff", true, false, false)).toStrictEqual({
-            detail: "settings.sync.pausedDetail",
-            title: "settings.sync.paused",
+    it("shows a dead session over a held batch and over an account wait", () => {
+        expect(
+            syncPresentation("accountRequired", { enabled: true, limit: "accounts", signedOut: true })
+        ).toStrictEqual({ detail: "settings.sync.sessionEndedDetail", title: "settings.sync.sessionEnded" });
+        expect(syncPresentation("active", { enabled: true, limit: null, signedOut: true }).title).toBe(
+            "settings.sync.sessionEnded"
+        );
+    });
+
+    it("names the capped batch with the count its line prints", () => {
+        expect(syncPresentation("active", { enabled: true, limit: "accounts", signedOut: false })).toStrictEqual({
+            count: 4,
+            detail: "settings.sync.overLimit.accounts",
+            title: "settings.sync.overLimit",
         });
     });
 
-    it("shows a dead session over a paused entitlement and over an account wait", () => {
-        expect(syncPresentation("accountRequired", true, false, true)).toStrictEqual({
-            detail: "settings.sync.sessionEndedDetail",
-            title: "settings.sync.sessionEnded",
+    it("reads a switch left on as syncing, whatever the plan", () => {
+        expect(syncPresentation("active", { enabled: true, limit: null, signedOut: false })).toStrictEqual({
+            detail: "settings.sync.onDetail",
+            title: "settings.sync.on",
         });
-        expect(syncPresentation("active", true, false, true).title).toBe("settings.sync.sessionEnded");
     });
 });
 
 describe("syncRunnable", () => {
-    it("holds replication down while the entitlement is unproven", () => {
-        expect(syncRunnable(true, false)).toBe(false);
-    });
-
-    it("stays off for a confirmed customer who never turned it on", () => {
-        expect(syncRunnable(false, true)).toBe(false);
-    });
-});
-
-describe("syncPaused", () => {
-    it("pauses replication the user asked for and the entitlement withholds", () => {
-        expect(syncPaused(true, false)).toBe(true);
+    it("follows the switch alone", () => {
+        expect(syncRunnable(true)).toBe(true);
+        expect(syncRunnable(false)).toBe(false);
     });
 });
 

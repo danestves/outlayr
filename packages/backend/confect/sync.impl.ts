@@ -1,5 +1,13 @@
 import type { Document } from "@confect/server";
 import { ERASED_DATE } from "@outlayr/money/erase";
+import {
+    FREE_ACCOUNTS,
+    FREE_BUDGETS,
+    FREE_CURRENCIES,
+    FREE_INSTALLMENT_APPS,
+    FREE_PROFILES,
+    freeLimitUsage,
+} from "@outlayr/money/free-limits";
 import { utcDayStart } from "@outlayr/money/ledger-zone";
 import { RECURRING_TYPE } from "@outlayr/money/recurrence";
 import { ConvexError } from "convex/values";
@@ -12,8 +20,11 @@ import type { Docs, TransactionsDoc } from "./_generated/docs";
 import type { Id } from "./_generated/id";
 import { FunctionImpl, GroupImpl } from "./_generated/server";
 import { DatabaseReader, DatabaseWriter, MutationCtx, QueryCtx } from "./_generated/services";
+import accountsTable from "./_generated/tables/accounts";
 import appMetaTable from "./_generated/tables/appMeta";
+import budgetsTable from "./_generated/tables/budgets";
 import convertedPaymentsTable from "./_generated/tables/convertedPayments";
+import profilesTable from "./_generated/tables/profiles";
 import syncStateTable from "./_generated/tables/syncState";
 import transactionsTable from "./_generated/tables/transactions";
 import { optionalUserId, requireUserId } from "./lib/auth";
@@ -32,8 +43,10 @@ import { readUnion, writeUnion } from "./lib/tableUnion";
 import { emitEntriesFiled } from "./lib/webhookEvents";
 import type { FiledEntry } from "./lib/webhookEvents";
 import { noteLoggedDay } from "./referrals";
-import { requirePro } from "./revenuecat";
+import { isPro, requirePro } from "./revenuecat";
 import {
+    FREE_LIMIT_KINDS,
+    FreeLimitReached,
     PULL_PAGE_LIMIT,
     PULL_PAGE_MAX,
     PUSH_BATCH_LIMIT,
@@ -42,7 +55,7 @@ import {
     transactionPolicyTieDecision,
     versioned,
 } from "./sync";
-import type { PushRow, SyncedDoc } from "./sync";
+import type { FreeLimitKind, PushRow, SyncedDoc } from "./sync";
 import spec from "./sync.spec";
 
 const findExisting = Effect.fn("Sync.findExisting")(function* findExisting(userId: string, row: PushRow) {
@@ -267,11 +280,77 @@ interface PushArgs {
     readonly rows: readonly PushRow[];
 }
 
+const FREE_LIMITS = {
+    accounts: FREE_ACCOUNTS,
+    budgets: FREE_BUDGETS,
+    currencies: FREE_CURRENCIES,
+    installmentApps: FREE_INSTALLMENT_APPS,
+    profiles: FREE_PROFILES,
+} satisfies Readonly<Record<FreeLimitKind, number>>;
+
+interface FreeLimitCounts {
+    readonly accounts: number;
+    readonly budgets: number;
+    readonly currencies: number;
+    readonly installmentApps: number;
+    readonly profiles: number;
+}
+
+const liveCount = (rows: readonly { deletedAt: number | null }[]) =>
+    rows.filter((row) => row.deletedAt === null).length;
+
+// Only live rows take a slot, and the account counts come from the same helper the native caps use.
+const freeLimitCounts = Effect.fn("Sync.freeLimitCounts")(function* freeLimitCounts(userId: string) {
+    const reader = yield* DatabaseReader;
+    const [accounts, budgets, profiles] = yield* Effect.all(
+        [
+            reader
+                .table(accountsTable)
+                .index("by_user_and_seq", (q) => q.eq("userId", userId))
+                .collect(),
+            reader
+                .table(budgetsTable)
+                .index("by_user_and_seq", (q) => q.eq("userId", userId))
+                .collect(),
+            reader
+                .table(profilesTable)
+                .index("by_user_and_seq", (q) => q.eq("userId", userId))
+                .collect(),
+        ],
+        { concurrency: "unbounded" }
+    );
+    const live = accounts.filter((row) => row.deletedAt === null);
+    return {
+        ...freeLimitUsage(live),
+        budgets: liveCount(budgets),
+        profiles: liveCount(profiles),
+    };
+});
+
+// A lapsed Pro ledger may already sit over a cap: it may edit and delete, so only a rise past the cap refuses.
+const exceededLimit = (before: FreeLimitCounts, after: FreeLimitCounts): FreeLimitKind | null =>
+    FREE_LIMIT_KINDS.find((kind) => after[kind] > FREE_LIMITS[kind] && after[kind] > before[kind]) ?? null;
+
+const guardFreeLimits = Effect.fn("Sync.guardFreeLimits")(function* guardFreeLimits(
+    userId: string,
+    before: FreeLimitCounts | null
+) {
+    if (before === null) {
+        return;
+    }
+    const limit = exceededLimit(before, yield* freeLimitCounts(userId));
+    if (limit !== null) {
+        return yield* new FreeLimitReached({ limit });
+    }
+});
+
 const pushFor = Effect.fn("Sync.pushFor")(function* pushFor(ctx: ConvexMutationCtx, accountId: string, args: PushArgs) {
     const writer = yield* DatabaseWriter;
     const ledger = yield* resolveLedger(accountId, args.profileId);
-    // A joined profile rides on its owner's Pro, and goes with the owner's account.
-    yield* requirePro(ctx, ledger.ownerId);
+    // Profiles stay Pro, and a joined one rides on its owner's entitlement; the personal ledger syncs on every plan.
+    if (args.profileId !== undefined) {
+        yield* requirePro(ctx, ledger.ownerId);
+    }
     yield* refuseWhileDeleting(accountId);
     if (ledger.joined) {
         yield* refuseWhileDeleting(ledger.ownerId);
@@ -282,6 +361,8 @@ const pushFor = Effect.fn("Sync.pushFor")(function* pushFor(ctx: ConvexMutationC
     }
 
     const userId = ledger.key;
+    const capped = args.profileId === undefined && !(yield* isPro(ctx, ledger.ownerId));
+    const before = capped ? yield* freeLimitCounts(userId) : null;
     const now = yield* Clock.currentTimeMillis;
     const counter = yield* seqCounter(userId);
     let { nextSeq } = counter;
@@ -384,6 +465,8 @@ const pushFor = Effect.fn("Sync.pushFor")(function* pushFor(ctx: ConvexMutationC
         }
     }
 
+    yield* guardFreeLimits(userId, before);
+
     yield* counter.advanceTo(nextSeq);
     yield* scheduleCellRefresh(userId, counter.cells, movedCells);
     if (loggedEntry) {
@@ -397,6 +480,10 @@ const pushFor = Effect.fn("Sync.pushFor")(function* pushFor(ctx: ConvexMutationC
     return { accepted, nextSeq, skipped };
 });
 
+// The device branches on the code and the limit, never on the prose.
+const rejectFreeLimit = ({ limit }: FreeLimitReached) =>
+    Effect.die(new ConvexError({ code: "FREE_LIMIT_REACHED", limit }));
+
 const push = FunctionImpl.make(
     spec,
     "push",
@@ -408,6 +495,7 @@ const push = FunctionImpl.make(
         },
         Effect.catchTags({
             AccountDeleting: dieAsConvexError,
+            FreeLimitReached: rejectFreeLimit,
             NotProfileMember: dieNotProfileMember,
             ProRequired: dieAsConvexError,
             PushTooLarge: dieAsConvexError,
@@ -432,6 +520,7 @@ const pushV2 = FunctionImpl.make(
         },
         Effect.catchTags({
             AccountDeleting: dieAsConvexError,
+            FreeLimitReached: rejectFreeLimit,
             NotProfileMember: dieNotProfileMember,
             ProRequired: dieAsConvexError,
             PushTooLarge: dieAsConvexError,
@@ -476,7 +565,10 @@ const pullSinceFor = Effect.fn("Sync.pullSinceFor")(function* pullSinceFor(
     args: PullSinceArgs
 ) {
     const ledger = yield* resolveLedger(accountId, args.profileId);
-    yield* requirePro(ctx, ledger.ownerId);
+    // Only a profile is Pro; the personal ledger pulls on every plan.
+    if (args.profileId !== undefined) {
+        yield* requirePro(ctx, ledger.ownerId);
+    }
     const userId = ledger.key;
     const limit = Math.min(Math.max(Math.trunc(args.limit ?? PULL_PAGE_LIMIT), 1), PULL_PAGE_MAX);
     const tables: readonly SyncedTable[] = args.tables ?? SYNCED_TABLES;
@@ -564,7 +656,10 @@ const pullRecent = FunctionImpl.make(
             const reader = yield* DatabaseReader;
             const accountId = yield* requireUserId(ctx);
             const ledger = yield* resolveLedger(accountId, args.profileId);
-            yield* requirePro(ctx, ledger.ownerId);
+            // Same rule as a pull: profiles are Pro, the personal ledger is free to read.
+            if (args.profileId !== undefined) {
+                yield* requirePro(ctx, ledger.ownerId);
+            }
             const userId = ledger.key;
             const since = utcDayStart(args.since);
             const opening = yield* openingBefore(userId, since);

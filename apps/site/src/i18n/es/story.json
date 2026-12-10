@@ -4,13 +4,13 @@
   "plain": {
     "what": "Outlayr es una app para controlar gastos, presupuestos y suscripciones en iPhone, Android y la web. Registras una compra escribiéndola en una frase, como «café 3,50», diciéndola o escaneando el recibo. En iPhone, una automatización de Atajos puede registrar cada compra con Apple Pay.",
     "track": "Los presupuestos muestran lo que te queda del mes y te avisan pronto si al ritmo que vas no alcanza. Suscripciones, deudas, cuotas de apps como Cashea y Klarna, y 165 monedas viven en el mismo registro, cada una convertida a la tasa del día de la compra.",
-    "plans": "Tu registro se queda en tu teléfono y la cuenta es opcional. El plan gratis no tiene anuncios e incluye registro, presupuestos, suscripciones y estadísticas. Pro cuesta {{monthly}} al mes o {{yearly}} al año en Estados Unidos, con capturas ilimitadas y sincronización entre dispositivos.",
+    "plans": "Tu registro se queda en tu teléfono y la cuenta es opcional. El plan gratis no tiene anuncios e incluye registro, presupuestos, suscripciones y estadísticas. Pro cuesta {{monthly}} al mes o {{yearly}} al año en Estados Unidos, con capturas ilimitadas, cuentas y presupuestos.",
     "maker": "Outlayr es de código abierto en GitHub y lo hace danestves LLC. No es Outlayr, Inc. (outlayr.com), una empresa de pagos.",
     "title": "Outlayr, en pocas palabras"
   },
   "pricing": {
     "label": "Precios",
-    "lead": "La app es gratis y no tiene anuncios. Pro quita los límites y agrega la sincronización. Cancela cuando quieras desde tu tienda de apps.",
+    "lead": "La app es gratis y no tiene anuncios, sincronización incluida. Pro quita los límites. Cancela cuando quieras desde tu tienda de apps.",
     "localNote": "Precios para {{country}}. Tu tienda de apps muestra el precio final.",
     "month": "al mes",
     "note": "Precios de Estados Unidos. Tu tienda de apps muestra el precio de tu país.",

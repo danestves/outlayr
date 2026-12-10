@@ -1920,6 +1920,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "RevenueCat teilt Klibon Käufe im App Store mit, damit es bezahlen kann, wer dich geworben hat. Im Web setzt der Link eines Partners nach deiner Cookie-Erlaubnis ein 60 Tage gültiges Cookie, und beim Erstellen eines Kontos wird deine E-Mail-Adresse an Klibon gesendet, das sie als gesalzenen Hash behält.",
                     label: "Unser Partnerprogramm, bei Klibon",
                 },
+                {
+                    detail: "Die Synchronisierung braucht kein Pro mehr. Angemeldet in jedem Plan hält Outlayr eine Kopie deines Haushaltsbuchs und deiner Fotos auf unseren Servern und sendet sie an deine anderen Geräte, bis du dein Konto löschst. Sie schaltet sich von selbst ein, außer im Gratis-Plan im EWR und im Vereinigten Königreich, wo sie wartet, bis du sie einschaltest. Fotos bekommen 500 MB im Gratis-Plan und 2 GB mit Pro. Schalte die Synchronisierung für ein Gerät unter Einstellungen › Synchronisierung aus.",
+                    label: "Synchronisierung in jedem Plan",
+                },
             ],
             en: [
                 {
@@ -1937,6 +1941,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                 {
                     detail: "RevenueCat tells Klibon about app store purchases, so it can pay whoever referred you. On the web, once you allow the cookie, an affiliate’s link sets a 60-day cookie, and creating an account sends Klibon your email, kept as a salted hash.",
                     label: "Our affiliate program, on Klibon",
+                },
+                {
+                    detail: "Sync no longer needs Pro. Signed in on any plan, Outlayr keeps a copy of your ledger and its photos on our servers and sends it to your other devices, until you delete your account. It turns on by itself, except on the free plan in the EEA and UK, where it waits until you turn it on. Photos get 500 MB on the free plan and 2 GB with Pro. Turn sync off for a device in Settings › Sync.",
+                    label: "Sync on every plan",
                 },
             ],
             es: [
@@ -1956,6 +1964,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "RevenueCat le informa a Klibon de las compras en la tienda de apps, para poder pagarle a quien te refirió. En la web, una vez que permites la cookie, el enlace de un afiliado instala una cookie de 60 días, y crear una cuenta le envía tu correo electrónico a Klibon, que lo guarda como un hash con sal.",
                     label: "Nuestro programa de afiliados, en Klibon",
                 },
+                {
+                    detail: "La sincronización ya no necesita Pro. Con la sesión iniciada en cualquier plan, Outlayr guarda una copia de tu registro y sus fotos en nuestros servidores y la envía a tus otros dispositivos, hasta que elimines tu cuenta. Se activa sola, salvo en el plan gratis en el EEE y el Reino Unido, donde espera a que la actives. Las fotos tienen 500 MB en el plan gratis y 2 GB con Pro. Desactiva la sincronización de un dispositivo en Configuración › Sincronización.",
+                    label: "Sincronización en todos los planes",
+                },
             ],
             fr: [
                 {
@@ -1974,6 +1986,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "RevenueCat indique à Klibon les achats effectués sur la boutique d’applications, afin de rémunérer la personne qui vous a parrainé. Sur le web, une fois que vous autorisez le cookie, le lien d’un affilié dépose un cookie de 60 jours, et la création d’un compte envoie votre adresse e-mail à Klibon, qui la conserve sous forme de hachage salé.",
                     label: "Notre programme d’affiliation, sur Klibon",
                 },
+                {
+                    detail: "La synchronisation n’a plus besoin de Pro. Une fois connecté, quelle que soit la formule, Outlayr conserve une copie de votre journal et de ses photos sur nos serveurs et l’envoie à vos autres appareils, jusqu’à ce que vous supprimiez votre compte. Elle s’active d’elle-même, sauf avec la formule gratuite dans l’EEE et au Royaume-Uni, où elle attend que vous l’activiez. Les photos disposent de 500 MB avec la formule gratuite et de 2 GB avec Pro. Désactivez la synchronisation d’un appareil dans Réglages › Synchronisation.",
+                    label: "La synchronisation dans toutes les formules",
+                },
             ],
             pt: [
                 {
@@ -1991,6 +2007,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                 {
                     detail: "A RevenueCat informa à Klibon as compras na loja de apps, para poder pagar quem indicou você. Na web, depois que você permite o cookie, o link de um afiliado define um cookie de 60 dias, e criar uma conta envia seu e-mail à Klibon, que o guarda como um hash com sal.",
                     label: "Nosso programa de afiliados, na Klibon",
+                },
+                {
+                    detail: "A sincronização não precisa mais do Pro. Conectado em qualquer plano, o Outlayr mantém uma cópia dos seus lançamentos e das suas fotos nos nossos servidores e a envia para seus outros dispositivos, até você apagar sua conta. Ela se ativa sozinha, exceto no plano grátis no EEE e no Reino Unido, onde espera até você ativá-la. As fotos têm 500 MB no plano grátis e 2 GB com o Pro. Desative a sincronização de um dispositivo em Ajustes › Sincronização.",
+                    label: "Sincronização em todos os planos",
                 },
             ],
         },

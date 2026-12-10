@@ -16,7 +16,7 @@ Outlayr is an open source expense tracker, budget app, and subscription tracker 
 
 ## Your data
 
-Your ledger is stored on your phone. Without an account or Pro, your entries, amounts, and notes never leave it. With Pro, sync keeps a copy on Outlayr's servers until you delete your account. Linking a bank is optional, comes with Pro + Banking, and Outlayr never sees your bank login. Your data is never sold.
+Your ledger is stored on your phone. Without an account or Pro, your entries, amounts, and notes never leave it. Signed in, sync keeps a copy on Outlayr's servers until you delete your account. Linking a bank is optional, comes with Pro + Banking, and Outlayr never sees your bank login. Your data is never sold.
 
 ## Who makes it
 

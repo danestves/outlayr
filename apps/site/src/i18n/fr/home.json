@@ -51,7 +51,7 @@
       "question": "Outlayr a-t-il besoin de mes identifiants bancaires ?"
     },
     {
-      "answer": "Oui. La saisie, les budgets, les objectifs, les statistiques, les abonnements et les widgets sont gratuits. La formule gratuite comprend 30 notifications de paiement, saisies vocales et scans de tickets par mois, 4 comptes et personnes et 2 budgets par catégorie. Outlayr Pro relève ces limites et ajoute la synchronisation entre appareils et la sauvegarde des photos de vos tickets.",
+      "answer": "Oui. La saisie, les budgets, les objectifs, les statistiques, les abonnements et les widgets sont gratuits. La formule gratuite comprend 30 notifications de paiement, saisies vocales et scans de tickets par mois, 4 comptes et personnes et 2 budgets par catégorie. Outlayr Pro relève ces limites. La synchronisation entre appareils est gratuite avec un compte.",
       "question": "Outlayr est-il gratuit ?"
     },
     {
@@ -71,7 +71,7 @@
       "question": "Outlayr prend-il en charge plusieurs devises ?"
     },
     {
-      "answer": "Oui. Les opérations s'enregistrent d'abord sur votre téléphone, vous pouvez donc en saisir une sans réseau. La saisie vocale et le scan de tickets nécessitent une connexion. Avec Pro, la synchronisation envoie vos opérations vers vos autres appareils dès que vous êtes de nouveau en ligne.",
+      "answer": "Oui. Les opérations s'enregistrent d'abord sur votre téléphone, vous pouvez donc en saisir une sans réseau. La saisie vocale et le scan de tickets nécessitent une connexion. Avec un compte, la synchronisation envoie vos opérations vers vos autres appareils dès que vous êtes de nouveau en ligne.",
       "question": "Outlayr fonctionne-t-il hors ligne ?"
     },
     {
@@ -123,11 +123,9 @@
   },
   "plansCopy": {
     "footnote": "Les notifications de paiement, les saisies vocales, les scans de tickets et les imports d’échéanciers partagent 30 par mois dans la formule gratuite, et nécessitent un compte ou Pro. Pro est facturé au mois ou à l'année, au prix affiché par votre boutique d'apps dans votre pays. La liaison bancaire est incluse dans Pro + Banking, pour les banques aux États-Unis et au Canada.",
-    "lead": "L'app est gratuite. Pro lève les limites et ajoute la synchronisation."
+    "lead": "L'app est gratuite, synchronisation incluse. Pro lève les limites."
   },
   "proOnly": [
-    "Synchronisation entre appareils",
-    "Sauvegarde des photos de tickets",
     "Correspondance IA à l'import",
     "Import de relevés bancaires en PDF",
     "Connexion à Notion",

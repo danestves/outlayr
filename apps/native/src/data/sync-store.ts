@@ -5,6 +5,7 @@ import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
 
 import type { Database } from "@/db/client";
+import type { SyncLimit } from "@/domain/sync-limit";
 import { activeProfileId } from "@/lib/active-profile";
 import { syncTransport } from "@/lib/cloud-sync";
 import { inboundWritesTransport } from "@/lib/cloud-webhooks";
@@ -44,7 +45,7 @@ export class SyncStore extends Context.Service<
         readonly enabled: (db: Database) => Effect.Effect<boolean, SyncError>;
         readonly pending: (db: Database) => Effect.Effect<number, SyncError>;
         readonly stamp: (db: Database) => Effect.Effect<void, SyncError>;
-        readonly sync: (db: Database) => Effect.Effect<void, SyncError>;
+        readonly sync: (db: Database) => Effect.Effect<{ readonly heldByLimit: SyncLimit | null }, SyncError>;
     }
 >()("outlayr/data/SyncStore") {}
 
@@ -64,7 +65,7 @@ export const make = Effect.gen(function* make() {
 
     const sync = Effect.fn("SyncStore.sync")(function* sync(db: Database) {
         const inbox = yield* InboxTransport;
-        const { tables } = yield* runSync(db, transport).pipe(
+        const { heldByLimit, tables } = yield* runSync(db, transport).pipe(
             // Before `surfaced` folds a dead session into a pass failure: the flag is the one failure Settings shows.
             Effect.catchTags({
                 SyncSignedOut: (error) =>
@@ -99,6 +100,7 @@ export const make = Effect.gen(function* make() {
         yield* pullInboundWrites(db, inbox).pipe(
             Effect.catchCause((cause) => Effect.logWarning("[outlayr] inbound writes failed", cause))
         );
+        return { heldByLimit };
     });
 
     const pending = Effect.fn("SyncStore.pending")(function* pending(db: Database) {

@@ -51,7 +51,7 @@
       "question": "Braucht Outlayr meinen Bank-Login?"
     },
     {
-      "answer": "Ja. Erfassen, Budgets, Ziele, Auswertungen, Abos und Widgets sind kostenlos. Der Gratis-Plan enthält 30 Zahlungsbenachrichtigungen, Spracheingaben und Belegscans im Monat, 4 Konten und Personen und 2 Kategorie-Budgets. Outlayr Pro hebt diese Grenzen an und bringt die Synchronisierung zwischen Geräten und die Sicherung deiner Belegfotos dazu.",
+      "answer": "Ja. Erfassen, Budgets, Ziele, Auswertungen, Abos und Widgets sind kostenlos. Der Gratis-Plan enthält 30 Zahlungsbenachrichtigungen, Spracheingaben und Belegscans im Monat, 4 Konten und Personen und 2 Kategorie-Budgets. Outlayr Pro hebt diese Grenzen an. Die Synchronisierung zwischen Geräten ist mit einem Konto kostenlos.",
       "question": "Ist Outlayr kostenlos?"
     },
     {
@@ -71,7 +71,7 @@
       "question": "Unterstützt Outlayr mehrere Währungen?"
     },
     {
-      "answer": "Ja. Einträge werden zuerst auf deinem Handy gespeichert, deshalb kannst du auch ohne Netz einen Eintrag tippen. Spracheingabe und Belegscan brauchen eine Verbindung. Mit Pro sendet die Synchronisierung deine Einträge an deine anderen Geräte, sobald du wieder online bist.",
+      "answer": "Ja. Einträge werden zuerst auf deinem Handy gespeichert, deshalb kannst du auch ohne Netz einen Eintrag tippen. Spracheingabe und Belegscan brauchen eine Verbindung. Mit einem Konto sendet die Synchronisierung deine Einträge an deine anderen Geräte, sobald du wieder online bist.",
       "question": "Funktioniert Outlayr offline?"
     },
     {
@@ -123,11 +123,9 @@
   },
   "plansCopy": {
     "footnote": "Zahlungsbenachrichtigungen, Spracheingaben, Belegscans und Importe von Ratenplänen teilen sich 30 im Monat im Gratis-Plan und setzen ein Konto oder Pro voraus. Pro wird monatlich oder jährlich abgerechnet, zum Preis, den dein App Store in deinem Land zeigt. Banken verknüpfen gehört zu Pro + Banking, für Banken in den USA und Kanada.",
-    "lead": "Der Tracker ist kostenlos. Pro hebt die Grenzen an und bringt die Synchronisierung dazu."
+    "lead": "Der Tracker ist kostenlos, Synchronisierung inklusive. Pro hebt die Grenzen an."
   },
   "proOnly": [
-    "Synchronisierung zwischen Geräten",
-    "Sicherung der Belegfotos",
     "KI-Zuordnung beim Import",
     "Kontoauszüge als PDF importieren",
     "Notion-Verbindung",

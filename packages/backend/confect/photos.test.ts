@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { api, internal } from "../convex/_generated/api";
 import schema from "../convex/schema";
 import { photoKeyFor } from "./lib/photoKeys";
-import { PHOTO_QUOTA_BYTES, PHOTO_URL_BATCH_LIMIT } from "./photos";
+import { PHOTO_QUOTA_BYTES, PHOTO_QUOTA_FREE_BYTES, PHOTO_URL_BATCH_LIMIT } from "./photos";
 import { authenticatedAs, seedAuthUser, seedProUser } from "./test.helpers";
 import type { SeededIdentity } from "./test.helpers";
 
@@ -481,13 +481,35 @@ describe("legacy photoObjects rows", () => {
     });
 });
 
-describe("the Pro gate", () => {
-    it("refuses an upload target to an account without Pro", async () => {
+describe("the plan's upload quota", () => {
+    it("mints a url for a free personal ledger under the free ceiling", async () => {
+        const t = harness();
+        const free = await seedAuthUser(t);
+        await storeSize(t, photoKeyFor(free.userId, "big.jpg"), PHOTO_QUOTA_FREE_BYTES - 1);
+
+        const { key } = await authenticatedAs(t, free).mutation(api.photos.requestUpload, { name: "receipt.jpg" });
+        expect(key).toBe(photoKeyFor(free.userId, "receipt.jpg"));
+    });
+
+    it("refuses a free personal ledger at the free ceiling", async () => {
+        const t = harness();
+        const free = await seedAuthUser(t);
+        await storeSize(t, photoKeyFor(free.userId, "big.jpg"), PHOTO_QUOTA_FREE_BYTES);
+
+        await expect(
+            authenticatedAs(t, free).mutation(api.photos.requestUpload, { name: "receipt.jpg" })
+        ).rejects.toMatchObject({ data: { code: "PHOTO_QUOTA_EXCEEDED", limit: PHOTO_QUOTA_FREE_BYTES } });
+    });
+
+    it("still refuses a profile upload without Pro", async () => {
         const t = harness();
         const free = await seedAuthUser(t);
 
         await expect(
-            authenticatedAs(t, free).mutation(api.photos.requestUpload, { name: "receipt.jpg" })
+            authenticatedAs(t, free).mutation(api.photos.requestUpload, {
+                name: "receipt.jpg",
+                profileId: PROFILE_WORK,
+            })
         ).rejects.toThrow("Pro");
     });
 });

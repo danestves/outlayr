@@ -24,7 +24,7 @@ faq:
       question: ¿Puedo usar el dólar blue o el MEP?
     - answer: Sí. Registra la compra en la tarjeta, elige la cantidad de cuotas, y Outlayr acomoda cada pago junto al resto de tus gastos, con un aviso el día antes de cada vencimiento.
       question: ¿Puedo llevar las compras en cuotas con tarjeta?
-    - answer: No. Outlayr no se conecta a bancos argentinos, y funciona sin cuenta. Dictar registros, escanear tickets y las sugerencias de comercios necesitan una cuenta o Pro, y sincronizar entre dispositivos necesita las dos cosas.
+    - answer: No. Outlayr no se conecta a bancos argentinos, y funciona sin cuenta. Dictar registros, escanear tickets y las sugerencias de comercios necesitan una cuenta o Pro, y sincronizar entre dispositivos necesita solo una cuenta.
       question: ¿Tengo que conectar mi banco o crear una cuenta?
     - answer: Sí. Registrar en cualquier moneda, los presupuestos, las metas, las estadísticas y las suscripciones son gratis. El plan gratis permite cuentas en 2 monedas, y Outlayr Pro permite las que quieras.
       question: ¿Es gratis?

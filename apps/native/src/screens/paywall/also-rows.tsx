@@ -12,13 +12,12 @@ export type TopBlock =
     | "first_entry"
     | "generic"
     | "installment_apps"
-    | "onboarding"
-    | "sync";
+    | "onboarding";
 
-export type AlsoRow = "accounts" | "autolog" | "currencies" | "installments" | "sync";
+export type AlsoRow = "accounts" | "autolog" | "currencies" | "installments";
 
 export function alsoHeadingFor(block: TopBlock): "pro.also.all" | "pro.also.gives" {
-    return block === "first_entry" || block === "generic" || block === "sync" ? "pro.also.gives" : "pro.also.all";
+    return block === "first_entry" || block === "generic" ? "pro.also.gives" : "pro.also.all";
 }
 
 const FREE_COUNT = {
@@ -26,7 +25,6 @@ const FREE_COUNT = {
     autolog: FREE_FILLED_PER_MONTH,
     currencies: FREE_CURRENCIES,
     installments: FREE_INSTALLMENT_APPS,
-    sync: 0,
 } as const satisfies Record<AlsoRow, number>;
 
 const UNLIMITED = "\u221E";

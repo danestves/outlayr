@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import type { Database } from "@/db/client";
 import { migratedDatabase } from "@/db/test-database";
+import type { SyncLimit } from "@/domain/sync-limit";
 import { WatchAppState } from "@/lib/app-events";
 import { appRuntime } from "@/lib/runtime";
 
@@ -48,7 +49,7 @@ describe("sync engine", () => {
     const appState = watchable<AppStateStatus>();
     const watermark = watchable<number>();
     const counts = vi.fn();
-    const passes = vi.fn<() => Effect.Effect<void, SyncStore.SyncError>>();
+    const passes = vi.fn<() => Effect.Effect<{ heldByLimit: SyncLimit | null }, SyncStore.SyncError>>();
 
     const start = () => {
         const store = Layer.effect(
@@ -85,9 +86,9 @@ describe("sync engine", () => {
     };
 
     const holdNextPass = () => {
-        const { promise, resolve } = Promise.withResolvers<undefined>();
+        const { promise, resolve } = Promise.withResolvers<{ heldByLimit: SyncLimit | null }>();
         passes.mockReturnValueOnce(Effect.promise(() => promise));
-        return () => resolve(undefined);
+        return () => resolve({ heldByLimit: null });
     };
 
     const queueWrite = async () => {
@@ -107,7 +108,7 @@ describe("sync engine", () => {
         countFails = false;
         counts.mockClear();
         passes.mockReset();
-        passes.mockReturnValue(Effect.void);
+        passes.mockReturnValue(Effect.succeed({ heldByLimit: null }));
         appState.listeners.clear();
         watermark.listeners.clear();
     });

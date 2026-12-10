@@ -19,7 +19,6 @@ export const PaywallTrigger = Schema.Literals([
     "people",
     "profiles",
     "settings",
-    "sync",
     "unknown",
     "usage",
     "webhooks",

@@ -127,7 +127,7 @@ apps:
     - facts:
           - label: Price
             short: Free to start, with no ads. Pro is optional, and your app store shows its price for your country
-            text: Free to start, with no ads. Pro, which lifts the free plan's limits and adds sync, is optional. Your app store shows its price for your country
+            text: Free to start, with no ads. Pro, which lifts the free plan's limits, is optional. Your app store shows its price for your country
           - label: Adding entries
             text: "{{fintonicRows.2.outlayr}}"
           - label: Bank connection
@@ -230,7 +230,7 @@ faq:
       question: How much does an expense tracker cost in Mexico?
     - answer: These eight track spending for a person or an owner-run business. A startup with company cards, approvals, and accounting per entity needs a corporate spend platform. A founder paying from personal cards in pesos and dollars can pick an app here that handles both.
       question: What about a startup or a company with several entities?
-    - answer: "Outlayr is free to start, with no ads. Outlayr Pro is optional: it lifts the free plan's limits and adds sync. Your app store shows the price for your country, and the pricing page has the details."
+    - answer: "Outlayr is free to start, with no ads. Outlayr Pro is optional: it lifts the free plan's limits. Your app store shows the price for your country, and the pricing page has the details."
       question: How much does Outlayr cost?
     - answer: "{{rateFaq.answer}}"
       question: "{{rateFaq.question}}"

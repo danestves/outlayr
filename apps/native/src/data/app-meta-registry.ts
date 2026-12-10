@@ -26,6 +26,7 @@ import {
 import { DEFAULT_CURRENCY } from "@/domain/money";
 import { MoneyGoal } from "@/domain/money-goal";
 import { AccountPick } from "@/domain/onboarding-accounts";
+import { SyncLimit } from "@/domain/sync-limit";
 import { firstLocale } from "@/i18n/device-language";
 import { DEFAULT_ACCENT_VALUE } from "@/lib/accent-options";
 
@@ -130,6 +131,11 @@ const BOOKKEEPING = defineMeta({
     enrichmentOutbox: { elements: Schema.String, scope: "device" },
     favouriteCurrencies: { default: [], schema: FavouriteCurrenciesText, scope: "device" },
     firstLaunch: { default: false, schema: BoolText, scope: "device" },
+    // The device's yes to syncing a free ledger; a free account in the EEA or UK reconciles only once it is set.
+    // Cleared with the per-account sync keys: the next account has not been asked.
+    freeSyncOptIn: { default: false, schema: BoolText, scope: "device" },
+    // One ask per account, or the sheet returns for whoever signs in next after a swipe.
+    freeSyncSheetSeen: { default: false, schema: BoolText, scope: "device" },
     heardFromDue: { default: false, schema: BoolText, scope: "device" },
     lastRatesPullAt: { default: null, schema: NumberText, scope: "device" },
     lastTransactionAccount: { default: null, schema: Schema.String, scope: "device" },
@@ -175,6 +181,8 @@ const BOOKKEEPING = defineMeta({
     syncDeviceId: { default: null, schema: Schema.String, scope: "device" },
     // The outbox triggers read it, so a ledger that never syncs never queues a row.
     syncEnabled: { default: false, schema: BitText, scope: "device" },
+    // Set when the server refused a batch over the free plan; cleared by the next push that lands.
+    syncHeldByLimit: { default: null, schema: SyncLimit, scope: "device" },
     // Set when the server refused a pass for a dead session; cleared by the next clean pass.
     syncSignedOut: { default: false, schema: BitText, scope: "device" },
     // Comma-separated table names; deleted when the re-read completes.

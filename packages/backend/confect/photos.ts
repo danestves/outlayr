@@ -13,6 +13,9 @@ export const PHOTO_URL_BATCH_LIMIT = 100;
 // Only ever raise this: lowering it strands accounts already above the line.
 export const PHOTO_QUOTA_BYTES = 2 * 1024 * 1024 * 1024;
 
+// Free accounts keep receipt photos, so their ceiling is smaller but never zero.
+export const PHOTO_QUOTA_FREE_BYTES = 500 * 1024 * 1024;
+
 // A retry reuses its key, so a device crashing repeatedly on one photo occupies one slot.
 export const UNCONFIRMED_UPLOAD_LIMIT = 50;
 

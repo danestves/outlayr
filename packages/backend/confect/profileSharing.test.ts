@@ -121,7 +121,7 @@ describe("a joined profile", () => {
         await expect(pulled(t, owner)).resolves.toStrictEqual(["owner-entry", "member-entry"]);
         await expect(pulled(t, member)).resolves.toStrictEqual(["owner-entry", "member-entry"]);
         await expect(pulled(t, stranger)).resolves.toStrictEqual(["stranger-entry"]);
-        await expect(pulled(t, member, null)).rejects.toThrow("Pro");
+        await expect(pulled(t, member, null)).resolves.toStrictEqual([]);
     });
 
     it("keeps the member who logged an entry as its author when someone else edits it", async () => {
@@ -364,6 +364,15 @@ describe("a joined profile", () => {
 });
 
 describe("claiming an invite", () => {
+    it("refuses a free owner's invite", async () => {
+        const t = harness();
+        const owner = await seedAuthUser(t);
+
+        await expect(
+            authenticatedAs(t, owner).mutation(api.profileSharing.createInvite, { look: LOOK, profileId: HOME })
+        ).rejects.toThrow("Pro");
+    });
+
     it("stays closed until sharing is switched on", async () => {
         vi.stubEnv("PROFILE_SHARING", "false");
         const t = harness();

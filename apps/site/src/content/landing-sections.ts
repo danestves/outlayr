@@ -177,7 +177,7 @@ export default {
             },
             offline: {
                 name: "Sync & offline",
-                desc: "Entries save on the phone first. Pro syncs them to your other devices.",
+                desc: "Entries save on the phone first. Sync sends them to your other devices.",
             },
             profiles: {
                 name: "Profiles & sharing",

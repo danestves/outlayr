@@ -10,12 +10,21 @@ import { SettingsScreen } from "@/components/settings/settings-screen";
 import { Text } from "@/components/text";
 import { useDisplaySettings } from "@/contexts/display-settings-context";
 import { useDatabase } from "@/contexts/local-data-context";
+import { useMeta } from "@/data/app-meta";
 import { useSyncStatus } from "@/data/use-sync-status";
 import { formatDayHeader, formatTime } from "@/domain/dates";
-import type { AdoptionActions } from "@/domain/ledger-adoption";
-import { effectiveCapabilityStatus, ownsSyncSwitch, syncPresentation, syncRunnable } from "@/domain/sync-status";
+import { freeSyncWaiting } from "@/domain/free-sync";
+import { RESUME_ADOPTION } from "@/domain/ledger-adoption";
+import {
+    effectiveCapabilityStatus,
+    ownsSyncSwitch,
+    syncLimitTrigger,
+    syncPresentation,
+    syncRunnable,
+} from "@/domain/sync-status";
 import { useOpenPaywall } from "@/hooks/use-pro-gate";
-import { useProEntitled } from "@/hooks/use-pro-locked";
+import { useProLocked } from "@/hooks/use-pro-locked";
+import { useRegionCode } from "@/hooks/use-region-code";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import { useAuthSession } from "@/lib/auth-session";
 import { cloudRuntime } from "@/lib/cloud-runtime";
@@ -24,15 +33,8 @@ import { notifyFailure } from "@/lib/notify";
 import { posthog } from "@/lib/posthog";
 import { SILENT } from "@/state/atom-command";
 import { runAdoptionCommand } from "@/state/lifecycle-commands";
-import { setSyncEnabledCommand } from "@/state/sync-commands";
+import { optInFreeSyncCommand, setSyncEnabledCommand } from "@/state/sync-commands";
 import { useAtomAction } from "@/state/use-atom-action";
-
-/** Resumes through adoption: `runAdoption` opens the gate before queueing, the order `enqueueAllForSync` needs. */
-const RESUME: AdoptionActions = {
-    pushLocal: true,
-    wipeAccount: false,
-    wipeLocal: false,
-};
 
 const syncTracked = (on: boolean) => () => posthog?.capture("setting_changed", { enabled: on, setting: "sync" });
 
@@ -41,11 +43,13 @@ export function Sync() {
     const t = useTranslation();
     const router = useRouter();
     const openPaywall = useOpenPaywall();
-    const entitled = useProEntitled();
     const { language } = useLanguage();
     const { accountId } = useAuthSession();
     const { status } = useLedgerAdoption();
-    const { enabled, pending, signedOut, syncedAt } = useSyncStatus(db);
+    const { enabled, heldByLimit, pending, signedOut, syncedAt } = useSyncStatus(db);
+    const confirmedFree = useProLocked();
+    const regionCode = useRegionCode();
+    const freeSyncOptIn = useMeta(db, "freeSyncOptIn");
     const { use24Hour } = useDisplaySettings().state;
     const [busy, setBusy] = useState(false);
     const handlers = {
@@ -57,8 +61,9 @@ export function Sync() {
     };
     const setSyncEnabled = useAtomAction(setSyncEnabledCommand, { ...handlers, onSuccess: syncTracked(false) }, SILENT);
     const runAdoption = useAtomAction(runAdoptionCommand, { ...handlers, onSuccess: syncTracked(true) }, SILENT);
+    const optIn = useAtomAction(optInFreeSyncCommand, { ...handlers, onSuccess: syncTracked(true) }, SILENT);
 
-    const runnable = syncRunnable(enabled, entitled);
+    const runnable = syncRunnable(enabled);
     const capability = effectiveCapabilityStatus({
         accountId,
         cloud: cloudRuntime === null ? "unconfigured" : "configured",
@@ -68,16 +73,22 @@ export function Sync() {
         syncedAt,
     });
     const owned = ownsSyncSwitch(capability.kind, status);
-    const presentation = syncPresentation(capability.kind, enabled, entitled, signedOut);
+    const presentation = syncPresentation(capability.kind, { enabled, limit: heldByLimit, signedOut });
+    // Opting in sets the flag and resumes, which is the one path that turns a settled device's sync back on.
+    const waitingForOptIn = freeSyncWaiting({
+        accountId,
+        confirmedFree,
+        optedIn: freeSyncOptIn,
+        regionCode,
+        syncEnabled: enabled,
+    });
 
     const toggle = (next: boolean) => {
-        if (next && !entitled) {
-            openPaywall("sync");
-            return;
-        }
         setBusy(true);
-        if (next && accountId) {
-            runAdoption({ accountId, actions: RESUME, db });
+        if (next && waitingForOptIn) {
+            optIn({ accountId, db });
+        } else if (next && accountId) {
+            runAdoption({ accountId, actions: RESUME_ADOPTION, db });
         } else {
             setSyncEnabled({ db, enabled: false });
         }
@@ -88,7 +99,9 @@ export function Sync() {
             <View className="gap-1.5 pt-6">
                 <MonoLabel>{t("settings.sync.eyebrow")}</MonoLabel>
                 <Text className="font-sans-semibold text-foreground text-title">{t(presentation.title)}</Text>
-                <Text className="text-muted text-subtitle pt-1 leading-snug">{t(presentation.detail)}</Text>
+                <Text className="text-muted text-subtitle pt-1 leading-snug">
+                    {t(presentation.detail, { count: presentation.count ?? 0 })}
+                </Text>
             </View>
 
             <SettingsSection
@@ -106,6 +119,13 @@ export function Sync() {
                 )}
                 {owned ? (
                     <ToggleRow icon="Cloud" onValueChange={toggle} title={t("settings.sync.toggle")} value={enabled} />
+                ) : null}
+                {heldByLimit !== null && presentation.title === "settings.sync.overLimit" ? (
+                    <LinkRow
+                        icon="Sparkles"
+                        onPress={() => openPaywall(syncLimitTrigger(heldByLimit))}
+                        title={t("settings.sync.overLimit.cta")}
+                    />
                 ) : null}
             </SettingsSection>
 
