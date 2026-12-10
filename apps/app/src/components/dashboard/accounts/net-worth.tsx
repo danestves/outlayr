@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
 import { Plot } from "panelui-web/plot";
 import { Table } from "panelui-web/table";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
@@ -33,24 +33,22 @@ const DAILY_TICKS = 6;
 
 function useNetWorthModel(range: WorthRange) {
     const { ledger, overview } = useDashboard();
-    return useMemo(() => {
-        const days = rangeDays(ledger, range);
-        // A daily range has no months to list, so the table keeps the six-month view.
-        const months = range === "month" || range === "quarter" ? rangeDays(ledger, "sixMonths") : days;
-        const [first = ledger.today] = months;
-        const table = worthSeries(ledger, [addDays(monthStart(first), -1), ...months]);
-        const [before] = worthSeries(ledger, [addDays(monthStart(ledger.today), -1)]);
-        // Calendar month, to match the "in {month}" label and the month-end figures beside it.
-        const period = periodOf(ledger.today.slice(0, 7), 1);
-        return {
-            before,
-            changes: changeSince(ledger, monthStart(ledger.today)),
-            figures: kpis(ledger, period, { accounts: [] }),
-            points: worthSeries(ledger, days),
-            rows: accountRows(ledger, overview),
-            table,
-        };
-    }, [ledger, overview, range]);
+    const days = rangeDays(ledger, range);
+    // A daily range has no months to list, so the table keeps the six-month view.
+    const months = range === "month" || range === "quarter" ? rangeDays(ledger, "sixMonths") : days;
+    const first = months[0] ?? ledger.today;
+    const table = worthSeries(ledger, [addDays(monthStart(first), -1), ...months]);
+    const [before] = worthSeries(ledger, [addDays(monthStart(ledger.today), -1)]);
+    // Calendar month, to match the "in {month}" label and the month-end figures beside it.
+    const period = periodOf(ledger.today.slice(0, 7), 1);
+    return {
+        before,
+        changes: changeSince(ledger, monthStart(ledger.today)),
+        figures: kpis(ledger, period, { accounts: [] }),
+        points: worthSeries(ledger, days),
+        rows: accountRows(ledger, overview),
+        table,
+    };
 }
 
 type NetWorthModel = ReturnType<typeof useNetWorthModel>;
@@ -182,10 +180,12 @@ function HaveOweCard({ model, range }: { model: NetWorthModel; range: WorthRange
     const month = useMonthShort();
     const monthly = range !== "month" && range !== "quarter";
     const ratio = useChartRatio(CHART);
-    const data = useMemo(
-        () => model.points.map((point) => ({ day: point.day, have: point.own, net: point.net, owe: -point.owe })),
-        [model.points]
-    );
+    const data = model.points.map((point) => ({
+        day: point.day,
+        have: point.own,
+        net: point.net,
+        owe: -point.owe,
+    }));
     const { domain, rows } = zeroDomain(data.flatMap((datum) => [datum.have, datum.owe, datum.net]));
     return (
         <Card

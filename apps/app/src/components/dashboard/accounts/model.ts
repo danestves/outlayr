@@ -266,7 +266,19 @@ export interface ArchivedRow {
 }
 
 /** Newest archive first. Its last entry comes from the raw books: archived accounts have no flows. */
+const archivedMemo = new WeakMap<Ledger, ArchivedRow[]>();
+
 export function archivedRows(ledger: Ledger): ArchivedRow[] {
+    const kept = archivedMemo.get(ledger);
+    if (kept) {
+        return kept;
+    }
+    const rows = shelfOf(ledger);
+    archivedMemo.set(ledger, rows);
+    return rows;
+}
+
+function shelfOf(ledger: Ledger): ArchivedRow[] {
     const shelved = ledger.books.accounts.filter((row) => row.deletedAt === null && (row.archivedAt ?? null) !== null);
     if (shelved.length === 0) {
         return [];
@@ -1032,15 +1044,42 @@ function receivedOf(ledger: Ledger) {
     return received;
 }
 
+const lookupsMemo = new WeakMap<Ledger, ReturnType<typeof lookupsOf>>();
+
+function lookupsOf(ledger: Ledger) {
+    return {
+        adjustments: new Set(
+            ledger.books.outsideMoves.flatMap((row) => (row.adjustment === true ? [row.localId] : []))
+        ),
+        images: new Map(ledger.books.transactions.map((row) => [row.localId, row.imageKey])),
+        outside: new Set([...ledger.books.outsideMoves, ...ledger.books.outsidePayments].map((row) => row.localId)),
+        rows: new Map(ledger.rows.map((row) => [row.id, row])),
+        transfers: new Map(ledger.transfers.map((transfer) => [transfer.id, transfer])),
+    };
+}
+
+const entriesMemo = new WeakMap<Ledger, Map<string, AccountEntry[]>>();
+
+// Compiled callers can't give this its own cache slot (it shares a scope with menus and range tabs), so a
+// ledger keeps its answers: reopening a row menu or switching the chart range must not rescan every row.
 /** What moved this account between two days, newest first; transfers name the other side. */
 export function accountEntries(ledger: Ledger, accountId: string, from: string, to: string): AccountEntry[] {
-    const rows = new Map(ledger.rows.map((row) => [row.id, row]));
-    const transfers = new Map(ledger.transfers.map((transfer) => [transfer.id, transfer]));
-    const images = new Map(ledger.books.transactions.map((row) => [row.localId, row.imageKey]));
-    const adjustments = new Set(
-        ledger.books.outsideMoves.flatMap((row) => (row.adjustment === true ? [row.localId] : []))
-    );
-    const outside = new Set([...ledger.books.outsideMoves, ...ledger.books.outsidePayments].map((row) => row.localId));
+    const key = `${accountId}|${from}|${to}`;
+    const known = entriesMemo.get(ledger) ?? new Map<string, AccountEntry[]>();
+    entriesMemo.set(ledger, known);
+    const kept = known.get(key);
+    if (kept) {
+        return kept;
+    }
+    const entries = scanEntries(ledger, accountId, from, to);
+    known.set(key, entries);
+    return entries;
+}
+
+function scanEntries(ledger: Ledger, accountId: string, from: string, to: string): AccountEntry[] {
+    const lookups = lookupsMemo.get(ledger) ?? lookupsOf(ledger);
+    lookupsMemo.set(ledger, lookups);
+    const { adjustments, images, outside, rows, transfers } = lookups;
     return flowsOf(ledger, accountId)
         .filter((flow) => flow.day >= from && flow.day <= to)
         .map((flow): AccountEntry => {

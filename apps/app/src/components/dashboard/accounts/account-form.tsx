@@ -18,7 +18,7 @@ import { Field } from "panelui-web/field";
 import { Input } from "panelui-web/input";
 import { Label } from "panelui-web/label";
 import { Select } from "panelui-web/select";
-import { useId, useMemo, useState } from "react";
+import { useId, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
@@ -225,17 +225,6 @@ export function AccountForm({
     const { flows } = useIntlayer("dashboard-accounts");
     const { locale } = useLocale();
     const id = useId();
-    const codes = useMemo(
-        () => [
-            ...new Set([
-                ledger.currency,
-                ...overview.balances.accounts.map((row) => row.currency),
-                ...PICKABLE_CURRENCY_CODES,
-            ]),
-        ],
-        [ledger.currency, overview.balances.accounts]
-    );
-    const editing = account !== null;
     const startBalance = account ? heldBalance(ledger, account.localId) : 0;
     const start = startValues(account, startType, startBalance, ledger.currency);
     const balanceDraft = useAmountDraft();
@@ -288,6 +277,14 @@ export function AccountForm({
     const name = useStore(form.store, (state) => state.values.name);
     const attempted = useStore(form.store, (state) => state.submissionAttempts > 0);
     const seenPhoto = photoSrc(account?.imageKey);
+    const editing = account !== null;
+    const codes = [
+        ...new Set([
+            ledger.currency,
+            ...overview.balances.accounts.map((row) => row.currency),
+            ...PICKABLE_CURRENCY_CODES,
+        ]),
+    ];
 
     const pickType = (next: AccountType) => {
         form.setFieldValue("type", next);
