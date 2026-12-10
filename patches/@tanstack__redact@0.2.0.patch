@@ -45,3 +45,40 @@ index 81412e46db89e1416c5c5ba77d0e5b29c68b9de9..43036d0c802600402c7b107d6aa890b6
      out += `${kebab}:${value};`;
    }
    return out;
+diff --git a/dist/dom/features/class/full.js b/dist/dom/features/class/full.js
+--- a/dist/dom/features/class/full.js
++++ b/dist/dom/features/class/full.js
+@@ -1,5 +1,5 @@
+ import { invokeCommit } from "../../reconcile.js";
+-import { installRenderer, reconcileRaw, scheduleUpdate, scheduleLifecycle, readContext, attachRef, syncRefIfChanged, isActivityHidden, layoutIsDisconnected, RenderErrorCapture } from "../../reconcile.js";
++import { installRenderer, reconcileRaw, scheduleUpdate, scheduleLifecycle, readContext, attachRef, syncRefIfChanged, isActivityHidden, layoutIsDisconnected, RenderErrorCapture, findErrorBoundary } from "../../reconcile.js";
+ import { checkpointCommit, rewindCommit, queueBeforeMutation, queueMutation } from "../../commit.js";
+ import { failRefreshBoundary } from "../../refresh.js";
+ import { isFunction } from "../../../core/functions.js";
+@@ -130,7 +130,14 @@ function renderClass(fiber) {
+     } else
+       rendered = null;
+     fiber.b = { ...fiber.b ?? {}, r: rendered };
+-    reconcileRaw(fiber, rendered);
++    try {
++      reconcileRaw(fiber, rendered);
++    } catch (fallbackError) {
++      // An error thrown by this boundary's own fallback belongs to the next boundary up, as in React.
++      if (!(fallbackError instanceof RenderErrorCapture) || fallbackError.b !== fiber)
++        throw fallbackError;
++      throw new RenderErrorCapture(findErrorBoundary(fiber) ?? fiber.r.r, fallbackError.e, fiber);
++    }
+   }
+   fiber.m = props;
+   const state = instance.state;
+diff --git a/dist/dom/reconcile.js b/dist/dom/reconcile.js
+--- a/dist/dom/reconcile.js
++++ b/dist/dom/reconcile.js
+@@ -1257,6 +1257,7 @@ export {
+   disposeCleanup,
+   enqueueEffect,
+   fiberDepth,
++  findErrorBoundary,
+   findRoot,
+   findSuspenseBoundary,
+   firstDomNode,
