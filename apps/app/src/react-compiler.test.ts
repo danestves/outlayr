@@ -9,6 +9,7 @@ import { COMPILED } from "../react-compiler";
 
 interface CompilerEvent {
     data?: string;
+    fnLoc?: Loc;
     fnName?: string | null;
     detail?: { options?: { category?: string; loc?: Loc; reason?: string } };
     kind: string;
@@ -19,7 +20,8 @@ interface CompilerEvent {
 type Loc = { start?: { line?: number } } | null;
 
 const SRC = resolve(import.meta.dirname);
-const DECLARED = /^(?:export )?function ((?:use|[A-Z])[A-Za-z0-9]*)\b/gm;
+const DECLARED =
+    /^(?:export )?(?:function ((?:use|[A-Z])[A-Za-z0-9]*)\b|const ((?:use[A-Z]|[A-Z][a-z])[A-Za-z0-9]*) = (?:async )?(?:\(|function\b|[a-z]\w* =>))/gm;
 const BAILOUT_KINDS = new Set(["CompileError", "CompileSkip", "PipelineError"]);
 const compilerPlugin = createRequire(import.meta.url).resolve("babel-plugin-react-compiler");
 
@@ -57,13 +59,20 @@ describe("React Compiler", () => {
         expect(bailouts).toEqual([]);
     });
 
-    // The compiler skips a `use*` function that calls no hook, and logs nothing for it.
+    // The compiler skips a `use*` function that calls no hook, and logs nothing for it. It logs arrow
+    // functions without a name, so a declaration also counts as compiled by the line it starts on.
     it.each(files)("memoizes every component and hook in %s", (file) => {
-        const declared = [...readFileSync(join(SRC, file), "utf-8").matchAll(DECLARED)].map((match) => match[1]);
-        const compiled = new Set(
-            compile(file).flatMap((event) => (event.kind === "CompileSuccess" ? [event.fnName] : []))
-        );
-        expect(declared.filter((name) => !compiled.has(name))).toEqual([]);
+        const source = readFileSync(join(SRC, file), "utf-8");
+        const declared = [...source.matchAll(DECLARED)].map((match) => ({
+            line: source.slice(0, match.index).split("\n").length,
+            name: match[1] ?? match[2],
+        }));
+        const compiled = compile(file).filter((event) => event.kind === "CompileSuccess");
+        const names = new Set(compiled.map((event) => event.fnName));
+        const lines = new Set(compiled.map((event) => event.fnLoc?.start?.line));
+        expect(
+            declared.filter(({ line, name }) => !names.has(name) && !lines.has(line)).map(({ name }) => name)
+        ).toEqual([]);
     });
 
     // A plugin upgrade that stops calling the logger would otherwise pass every file.

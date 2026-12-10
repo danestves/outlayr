@@ -29,7 +29,7 @@ import type { Ledger } from "@/lib/dashboard-series-ledger";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { photoSrc } from "@/lib/photo-src";
 
-import { useCatalog } from "../home/catalog";
+import { catalogOf } from "../home/catalog";
 import { timeOfDay, useCategoryName, useDateFormat } from "../home/format";
 import { figureOf } from "../home/rows";
 import type { FoldedRow } from "../home/rows";
@@ -550,7 +550,7 @@ function ReadEntry({
     onDelete: () => void;
     onEdit?: () => void;
     onLogAgain?: () => void;
-    raw: ReturnType<ReturnType<typeof useCatalog>["transaction"]>;
+    raw: ReturnType<ReturnType<typeof catalogOf>["transaction"]>;
     row: Exclude<FoldedRow, { fromId: string }>;
     total: string;
     when: string;
@@ -755,9 +755,6 @@ function EntryBody({
     const weekday = useWeekday();
     const { clockTime, money } = useDisplayFormat();
     const categoryName = useCategoryName();
-    const catalog = useCatalog(ledger);
-    const raw = "fromId" in row ? undefined : catalog.transaction(row.id);
-    const figure = figureOf(ledger, row);
     const accountTrigger = useRef<HTMLButtonElement>(null);
     const categoryTrigger = useRef<HTMLButtonElement>(null);
     const [editing, setEditing] = useState(start !== undefined);
@@ -765,6 +762,9 @@ function EntryBody({
     useSheetKeys(onCloseFocused, remove, onStep, categoryTrigger, surface, active, confirming);
     const pickers = { account: accountTrigger, category: categoryTrigger };
     useOpenedPicker(start === undefined || start === "edit" ? null : pickers[start]);
+    const catalog = catalogOf(ledger);
+    const raw = "fromId" in row ? undefined : catalog.transaction(row.id);
+    const figure = figureOf(ledger, row);
     const time = clockTime(timeOfDay(row.at, ledger.offsetAt(row.at)));
     const when = `${weekday(row.day)}, ${time}`;
     if ("fromId" in row) {
@@ -859,7 +859,7 @@ function TransferBody({ onDelete, row }: { onDelete: () => void; row: Extract<Fo
     const { ledger } = useDashboard();
     const { detail } = useIntlayer("dashboard-transactions");
     const { money } = useDisplayFormat();
-    const catalog = useCatalog(ledger);
+    const catalog = catalogOf(ledger);
     const doc = ledger.books.transfers.find((each) => each.localId === row.id);
     if (!doc) {
         return null;

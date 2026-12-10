@@ -1,5 +1,3 @@
-import { useMemo } from "react";
-
 import { BudgetFlowsProvider } from "@/components/dashboard/budgets/budget-flows";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 
@@ -15,15 +13,11 @@ import { Upcoming } from "./upcoming";
 
 export function DashboardHome() {
     const { filters, ledger } = useDashboard();
-    const setup = useMemo(() => setupState(ledger), [ledger]);
+    const setup = setupState(ledger);
     // A category filter narrows what's listed, not whether the period has anything in it.
-    const quiet = useMemo(
-        () =>
-            setup === null &&
-            viewRows(ledger, { accounts: filters.accounts, categories: [], period: filters.range }, "newest").length ===
-                0,
-        [filters.accounts, filters.range, ledger, setup]
-    );
+    const quiet =
+        setup === null &&
+        viewRows(ledger, { accounts: filters.accounts, categories: [], period: filters.range }, "newest").length === 0;
     return (
         <BudgetFlowsProvider>
             <main className="@container min-w-0 px-4 pb-5 sm:px-6">

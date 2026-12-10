@@ -6,7 +6,7 @@ import { Link } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
 import { Table } from "panelui-web/table";
 import { Tabs } from "panelui-web/tabs";
-import { useId, useMemo, useState } from "react";
+import { useId, useState } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
 import { useAccountFlows } from "@/components/dashboard/accounts/flows";
@@ -19,7 +19,7 @@ import { viewTransition } from "@/lib/motion";
 import { photoSrc } from "@/lib/photo-src";
 
 import { CardFrame } from "./card-frame";
-import { useCatalog } from "./catalog";
+import { catalogOf } from "./catalog";
 import { Empty } from "./empty";
 import { useCategoryName, useDateFormat } from "./format";
 import type { SetupState } from "./model";
@@ -58,26 +58,22 @@ export function Transactions({ quiet, setup }: { quiet: boolean; setup: SetupSta
     const categoryName = useCategoryName();
     const date = useDateFormat();
     const { money } = useDisplayFormat();
-    const catalog = useCatalog(ledger);
     const [tab, setTab] = useState<Tab>("all");
     // Rows present on the first paint must not animate in; only rows added later do.
     const [rowsEnter, setRowsEnter] = useState(false);
     useOnMount(() => {
         setRowsEnter(true);
     });
-    const every = useMemo(
-        () =>
-            foldFees(
-                viewRows(
-                    ledger,
-                    { accounts: filters.accounts, categories: filters.categories, period: filters.range },
-                    "newest"
-                ).filter((row) => tab === "all" || ("income" in row && row.income === (tab === "incomeTab")))
-            ),
-        [filters.accounts, filters.categories, filters.range, ledger, tab]
-    );
-    const rows = useMemo(() => every.slice(0, ROWS_SHOWN), [every]);
     const tableId = useId();
+    const catalog = catalogOf(ledger);
+    const every = foldFees(
+        viewRows(
+            ledger,
+            { accounts: filters.accounts, categories: filters.categories, period: filters.range },
+            "newest"
+        ).filter((row) => tab === "all" || ("income" in row && row.income === (tab === "incomeTab")))
+    );
+    const rows = every.slice(0, ROWS_SHOWN);
     if (quiet) {
         const current = periodOf(filters.currentKey, ledger.firstDayOfMonth);
         const month = date.month(current.key);

@@ -28,13 +28,18 @@ function Chevron() {
 }
 
 function Row({ widths }: { widths: readonly string[] }) {
-    return widths.map((width) => (
-        <div className="flex h-10 items-center gap-2.5" key={width}>
-            <Block className="rounded-app-sm size-6.5" />
-            <Block className={`h-3 ${width}`} />
-            <Block className="ms-auto h-3 w-20" />
-        </div>
-    ));
+    // The compiler skips a function with no JSX of its own; react-compiler.test.ts catches it.
+    return (
+        <>
+            {widths.map((width) => (
+                <div className="flex h-10 items-center gap-2.5" key={width}>
+                    <Block className="rounded-app-sm size-6.5" />
+                    <Block className={`h-3 ${width}`} />
+                    <Block className="ms-auto h-3 w-20" />
+                </div>
+            ))}
+        </>
+    );
 }
 
 export function HomePending() {

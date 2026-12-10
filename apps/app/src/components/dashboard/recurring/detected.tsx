@@ -20,7 +20,7 @@ import { candidateCharges, perYearOf } from "@/lib/recurring";
 import type { Candidate, HistoryEntry } from "@/lib/recurring";
 
 import { Glyph } from "../accounts/glyph";
-import { useCatalog } from "../home/catalog";
+import { catalogOf } from "../home/catalog";
 import { useWide } from "../insights/use-wide";
 import { PanelAside, PanelBar, useDockedKeys, useDockOpening } from "./dock";
 import type { ScheduleActions } from "./menu";
@@ -225,7 +225,7 @@ function Body({
     const repeat = useRepeatText();
     const accountName = useAccountName();
     const cash = useChargeMoney();
-    const catalog = useCatalog(ledger);
+    const catalog = catalogOf(ledger);
     const entries = candidate.entries.toSorted((a, b) => b.at - a.at);
     const oldest = entries.at(-1);
     const account = catalog.account(candidate.accountId);

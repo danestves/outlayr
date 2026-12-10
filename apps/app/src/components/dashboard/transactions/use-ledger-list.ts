@@ -6,7 +6,7 @@ import { useTagBooks } from "@/lib/ledger-db";
 import type { Tag } from "@/lib/ledger-db";
 import { liveTags } from "@/lib/rule-writes";
 
-import { useCatalog } from "../home/catalog";
+import { catalogOf } from "../home/catalog";
 import { titled } from "../home/format";
 import type { FoldedRow, TableRow } from "../home/rows";
 import { narrowed, querySort, queryRows, rangeOf, sortedRows, taggedIds } from "./model";
@@ -32,8 +32,8 @@ export function useLedgerList() {
     const { uncategorized } = useIntlayer("dashboard-home");
     const { transferName } = useIntlayer("dashboard-ledger");
     const { locale } = useLocale();
-    const catalog = useCatalog(ledger);
     const tagBooks = useTagBooks();
+    const catalog = catalogOf(ledger);
     const tags = liveTags(tagBooks);
     const byTag = new Map(tags.map((tag) => [tag.localId, tag]));
     const linked = new Map<string, Tag[]>();

@@ -18,7 +18,7 @@ import { lastPriceChange, nextCharges, perYearOf } from "@/lib/recurring";
 import type { HistoryEntry, RecurringModel, Schedule } from "@/lib/recurring";
 
 import { Glyph } from "../accounts/glyph";
-import { useCatalog } from "../home/catalog";
+import { catalogOf } from "../home/catalog";
 import { useWide } from "../insights/use-wide";
 import { HeldBadge, nextDayOf } from "./all";
 import { PanelAside, PanelBar, useDockOpening, useDockedKeys } from "./dock";
@@ -111,7 +111,7 @@ function Body({
 }) {
     const copy = useIntlayer("dashboard-recurring");
     const { ledger } = useDashboard();
-    const catalog = useCatalog(ledger);
+    const catalog = catalogOf(ledger);
     const days = useDay();
     const repeat = useRepeatText();
     const cash = useChargeMoney();
