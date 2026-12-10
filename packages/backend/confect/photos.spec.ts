@@ -9,7 +9,11 @@ export default GroupSpec.make()
     .addFunction(
         FunctionSpec.publicMutation({
             name: "requestUpload",
-            args: () => ({ name: Schema.String, profileId: Schema.optional(ProfileId) }),
+            args: () => ({
+                bytes: Schema.optional(Schema.Number),
+                name: Schema.String,
+                profileId: Schema.optional(ProfileId),
+            }),
             returns: () =>
                 Schema.Struct({
                     key: Schema.String,
@@ -37,6 +41,34 @@ export default GroupSpec.make()
         FunctionSpec.internalMutation({
             name: "recordPhotoSize",
             args: () => ({ bytes: Schema.Number, key: Schema.String }),
+            returns: () => Schema.Null,
+        })
+    )
+    .addFunction(
+        FunctionSpec.internalQuery({
+            name: "isUnweighed",
+            args: () => ({ key: Schema.String }),
+            returns: () => Schema.Boolean,
+        })
+    )
+    .addFunction(
+        FunctionSpec.internalMutation({
+            name: "discardPhotoSize",
+            args: () => ({ key: Schema.String }),
+            returns: () => Schema.Null,
+        })
+    )
+    .addFunction(
+        FunctionSpec.internalMutation({
+            name: "discardUnweighedPhotoSize",
+            args: () => ({ key: Schema.String }),
+            returns: () => Schema.Null,
+        })
+    )
+    .addFunction(
+        FunctionSpec.internalAction({
+            name: "weighUpload",
+            args: () => ({ key: Schema.String }),
             returns: () => Schema.Null,
         })
     )

@@ -1,4 +1,5 @@
 import { ConvexError } from "convex/values";
+import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
@@ -13,6 +14,7 @@ import {
     MutationRunner,
     QueryCtx,
     QueryRunner,
+    Scheduler,
     StorageReader,
     StorageWriter,
 } from "./_generated/services";
@@ -26,6 +28,7 @@ import { isPhotoName, merchantLogoUrl, ownsPhotoKey, photoKeyFor, photoOwnerFrom
 import { currentLook, dieNotProfileMember, isReferenced, resolveLedger, sharedLedgers } from "./lib/profileLedger";
 import { componentProvider, storageSetup } from "./lib/storageSetup";
 import {
+    MAX_PHOTO_BYTES,
     NotAPhotoName,
     PHOTO_QUOTA_BYTES,
     PHOTO_QUOTA_FREE_BYTES,
@@ -34,8 +37,10 @@ import {
     PhotoNotOwned,
     PhotoQuotaExceeded,
     PhotoReadTooLarge,
+    PhotoTooLarge,
     PhotoUploadsUnconfirmed,
     UNCONFIRMED_UPLOAD_LIMIT,
+    UPLOAD_WEIGH_DELAY_SECONDS,
     UploadBoundElsewhere,
 } from "./photos";
 import spec from "./photos.spec";
@@ -75,16 +80,20 @@ const legacyUrls = Effect.fn("Photos.legacyUrls")(function* legacyUrls(keys: rea
     };
 });
 
-// Refused before a url is minted: once a client holds a signed upload url the bytes are the store's problem. It
-// bounds what is already stored, because this upload's size is unknown until the bytes exist.
-const checkPhotoQuota = Effect.fn("Photos.checkPhotoQuota")(function* checkPhotoQuota(userId: string, limit: number) {
+// Refused before a url is minted: once a client holds a signed upload url the bytes are the store's problem. A caller
+// that reports its size also counts this upload; an older one only bounds what is already stored.
+const checkPhotoQuota = Effect.fn("Photos.checkPhotoQuota")(function* checkPhotoQuota(
+    userId: string,
+    limit: number,
+    bytes?: number
+) {
     const reader = yield* DatabaseReader;
     const stored = yield* reader
         .table(photoSizesTable)
         .index("by_user", (q) => q.eq("userId", userId))
         .collect();
     const used = stored.reduce((total, row) => total + row.bytes, 0);
-    if (used >= limit) {
+    if (bytes === undefined ? used >= limit : used + bytes > limit) {
         return yield* new PhotoQuotaExceeded({ limit, used });
     }
 });
@@ -133,10 +142,20 @@ const requestUpload = FunctionImpl.make(
             if (setup.kind === "unconfigured") {
                 return yield* Effect.die(new ConvexError({ code: "STORAGE_UNCONFIGURED" }));
             }
+            // A reported size above the cap can never be confirmed, so refusing it here saves the bytes and a
+            // reservation.
+            if (args.bytes !== undefined && args.bytes > MAX_PHOTO_BYTES) {
+                return yield* new PhotoTooLarge({ limit: MAX_PHOTO_BYTES });
+            }
             const quota = (yield* isPro(ctx, ledger.ownerId)) ? PHOTO_QUOTA_BYTES : PHOTO_QUOTA_FREE_BYTES;
-            yield* checkPhotoQuota(userId, quota);
+            yield* checkPhotoQuota(userId, quota, args.bytes);
             const key = photoKeyFor(userId, args.name);
             yield* reserveUploadKey(userId, key);
+            const scheduler = yield* Scheduler;
+            // One look per url, since a retry's url can outlive the first look; after it expires the object is weighed
+            // or dropped.
+            const delay = Duration.seconds(UPLOAD_WEIGH_DELAY_SECONDS);
+            yield* scheduler.runAfter(delay, refs.internal.photos.weighUpload, { key });
             const { method, url } = yield* Effect.promise(() =>
                 ctx.runMutation(components.storage.objects.uploadUrl, { key, provider: setup })
             );
@@ -149,6 +168,7 @@ const requestUpload = FunctionImpl.make(
             Unauthenticated: dieAsConvexError,
             PhotoQuotaExceeded: ({ limit, used }) =>
                 Effect.die(new ConvexError({ code: "PHOTO_QUOTA_EXCEEDED", limit, used })),
+            PhotoTooLarge: ({ limit }) => Effect.die(new ConvexError({ code: "PHOTO_TOO_LARGE", limit })),
             PhotoUploadsUnconfirmed: ({ limit }) =>
                 Effect.die(new ConvexError({ code: "PHOTO_UPLOADS_UNCONFIRMED", limit })),
         }),
@@ -184,7 +204,8 @@ const confirmUpload = FunctionImpl.make(
                 return yield* new PhotoNotOwned();
             }
             const setup = yield* storageSetup;
-            const request = { key: args.key, provider: componentProvider(setup) };
+            const provider = componentProvider(setup);
+            const request = { key: args.key, provider };
             const upload = yield* Effect.promise(() =>
                 ctx.runAction(
                     components.storage.objects.confirmUpload,
@@ -194,6 +215,12 @@ const confirmUpload = FunctionImpl.make(
             if (upload.kind === "boundElsewhere") {
                 return yield* new UploadBoundElsewhere();
             }
+            // A client can lie about `bytes` or send none, so the object itself is the last word on the cap.
+            if (upload.kind === "stored" && upload.bytes > MAX_PHOTO_BYTES) {
+                yield* Effect.promise(() => ctx.runMutation(components.storage.objects.remove, request));
+                yield* runMutation(refs.internal.photos.discardPhotoSize, { key: args.key });
+                return yield* new PhotoTooLarge({ limit: MAX_PHOTO_BYTES });
+            }
             // A missing object records zero: losing a photo is worse than under-counting the quota.
             yield* runMutation(refs.internal.photos.recordPhotoSize, {
                 bytes: upload.kind === "stored" ? upload.bytes : 0,
@@ -201,7 +228,10 @@ const confirmUpload = FunctionImpl.make(
             });
             return null;
         },
-        Effect.catchTags({ PhotoNotOwned: dieAsConvexError }),
+        Effect.catchTags({
+            PhotoNotOwned: dieAsConvexError,
+            PhotoTooLarge: ({ limit }) => Effect.die(new ConvexError({ code: "PHOTO_TOO_LARGE", limit })),
+        }),
         Effect.orDie
     )
 );
@@ -242,6 +272,80 @@ const recordPhotoSize = FunctionImpl.make(
     "recordPhotoSize",
     Effect.fn("Photos.recordPhotoSize")(function* recordPhotoSize(args) {
         yield* writePhotoSize(args.key, args.bytes);
+        return null;
+    }, Effect.orDie)
+);
+
+const isUnweighed = FunctionImpl.make(
+    spec,
+    "isUnweighed",
+    Effect.fn("Photos.isUnweighed")(function* isUnweighed(args) {
+        const reader = yield* DatabaseReader;
+        const row = yield* reader
+            .table(photoSizesTable)
+            .get("by_key", args.key)
+            .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
+        // No row also counts: an earlier look can drop the reservation before a later url's bytes arrive.
+        return row === null || row.bytes === 0;
+    }, Effect.orDie)
+);
+
+const discardPhotoSize = FunctionImpl.make(
+    spec,
+    "discardPhotoSize",
+    Effect.fn("Photos.discardPhotoSize")(function* discardPhotoSize(args) {
+        yield* forgetPhotoSize(args.key);
+        return null;
+    }, Effect.orDie)
+);
+
+// Only a row still at zero is safe to drop: a confirm may have recorded the object's real size since the sweep looked.
+const discardUnweighedPhotoSize = FunctionImpl.make(
+    spec,
+    "discardUnweighedPhotoSize",
+    Effect.fn("Photos.discardUnweighedPhotoSize")(function* discardUnweighedPhotoSize(args) {
+        const reader = yield* DatabaseReader;
+        const writer = yield* DatabaseWriter;
+        const row = yield* reader
+            .table(photoSizesTable)
+            .get("by_key", args.key)
+            .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
+        if (row !== null && row.bytes === 0) {
+            yield* writer.table(photoSizesTable).delete(row._id);
+        }
+        return null;
+    }, Effect.orDie)
+);
+
+// The url a client holds outlives its confirm by minutes. This second look weighs what was never confirmed and drops
+// what the store holds beyond the cap; a confirm that already recorded a size turns it into a no-op.
+const weighUpload = FunctionImpl.make(
+    spec,
+    "weighUpload",
+    Effect.fn("Photos.weighUpload")(function* weighUpload(args) {
+        const ctx = yield* ActionCtx;
+        const { runQuery } = yield* QueryRunner;
+        const { runMutation } = yield* MutationRunner;
+        if (!(yield* runQuery(refs.internal.photos.isUnweighed, { key: args.key }))) {
+            return null;
+        }
+        const setup = yield* storageSetup;
+        const provider = componentProvider(setup);
+        const upload = yield* Effect.promise(() =>
+            ctx.runAction(components.storage.objects.confirmUpload, { key: args.key, provider })
+        );
+        if (upload.kind === "stored" && upload.bytes <= MAX_PHOTO_BYTES) {
+            yield* runMutation(refs.internal.photos.recordPhotoSize, { bytes: upload.bytes, key: args.key });
+            return null;
+        }
+        if (upload.kind === "stored") {
+            yield* Effect.promise(() =>
+                ctx.runMutation(components.storage.objects.remove, { key: args.key, provider })
+            );
+            yield* runMutation(refs.internal.photos.discardPhotoSize, { key: args.key });
+            return null;
+        }
+        yield* runMutation(refs.internal.photos.discardUnweighedPhotoSize, { key: args.key });
         return null;
     }, Effect.orDie)
 );
@@ -388,6 +492,10 @@ export default GroupImpl.make(spec).pipe(
     Layer.provide(callerId),
     Layer.provide(confirmUpload),
     Layer.provide(recordPhotoSize),
+    Layer.provide(isUnweighed),
+    Layer.provide(discardPhotoSize),
+    Layer.provide(discardUnweighedPhotoSize),
+    Layer.provide(weighUpload),
     Layer.provide(readUrls),
     Layer.provide(releaseUnreferenced),
     GroupImpl.finalize

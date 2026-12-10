@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { api, internal } from "../convex/_generated/api";
 import schema from "../convex/schema";
 import { photoKeyFor } from "./lib/photoKeys";
-import { PHOTO_QUOTA_BYTES, PHOTO_QUOTA_FREE_BYTES, PHOTO_URL_BATCH_LIMIT } from "./photos";
+import { MAX_PHOTO_BYTES, PHOTO_QUOTA_BYTES, PHOTO_QUOTA_FREE_BYTES, PHOTO_URL_BATCH_LIMIT } from "./photos";
 import { authenticatedAs, seedAuthUser, seedProUser } from "./test.helpers";
 import type { SeededIdentity } from "./test.helpers";
 
@@ -24,6 +24,8 @@ function harness() {
 
 afterEach(() => {
     vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
 });
 
 const modules = import.meta.glob("../convex/**/*.ts");
@@ -130,6 +132,35 @@ async function totalStored(t: TestClient, userId: string): Promise<number> {
     });
 }
 
+// Points the storage component at a bucket that answers HEAD with one size and accepts DELETE, so no bytes leave
+// the test.
+function useBucket(objectBytes: number | null) {
+    vi.stubEnv("S3_ACCESS_KEY_ID", "test-access-key");
+    vi.stubEnv("S3_BUCKET", "photos");
+    vi.stubEnv("S3_ENDPOINT", "https://bucket.test");
+    vi.stubEnv("S3_REGION", "us-east-1");
+    vi.stubEnv("S3_SECRET_ACCESS_KEY", "test-secret-key");
+    vi.stubEnv("STORAGE_PROVIDER", "s3");
+    const methods: string[] = [];
+    vi.stubGlobal(
+        "fetch",
+        vi.fn(async (request: Request) => {
+            methods.push(request.method);
+            if (request.method === "DELETE") {
+                return new Response(null, { status: 204 });
+            }
+            if (objectBytes === null) {
+                return new Response(null, { status: 404 });
+            }
+            return new Response(null, {
+                headers: { "content-length": String(objectBytes), etag: '"etag"' },
+                status: 200,
+            });
+        })
+    );
+    return methods;
+}
+
 describe("requestUpload", () => {
     it("refuses a caller with no session", async () => {
         const t = harness();
@@ -147,6 +178,32 @@ describe("requestUpload", () => {
                 name: PHOTO,
             })
         ).rejects.toThrow(ConvexError);
+    });
+
+    it("refuses bytes above the photo cap before minting a url", async () => {
+        const t = harness();
+        const owner = await seedProUser(t);
+
+        await expect(
+            authenticatedAs(t, owner).mutation(api.photos.requestUpload, {
+                bytes: MAX_PHOTO_BYTES + 1,
+                name: PHOTO,
+            })
+        ).rejects.toMatchObject({ data: { code: "PHOTO_TOO_LARGE", limit: MAX_PHOTO_BYTES } });
+        await expect(t.run((ctx) => ctx.db.query("photoSizes").collect())).resolves.toHaveLength(0);
+    });
+
+    it("refuses bytes that would cross the account's ceiling", async () => {
+        const t = harness();
+        const owner = await seedProUser(t);
+        await storeSize(t, photoKeyFor(owner.userId, "big.jpg"), PHOTO_QUOTA_BYTES - 10);
+
+        await expect(
+            authenticatedAs(t, owner).mutation(api.photos.requestUpload, {
+                bytes: 11,
+                name: PHOTO,
+            })
+        ).rejects.toMatchObject({ data: { code: "PHOTO_QUOTA_EXCEEDED", limit: PHOTO_QUOTA_BYTES } });
     });
 
     it("mints a url while the account is still under the ceiling", async () => {
@@ -223,6 +280,88 @@ describe("confirmUpload", () => {
         await expect(authenticatedAs(t, owner).action(api.photos.confirmUpload, { key })).resolves.toBeNull();
 
         await expect(totalStored(t, owner.userId)).resolves.toBe(0);
+    });
+
+    it("refuses an object over the cap and drops it with its reservation", async () => {
+        const t = harness();
+        const owner = await seedProUser(t);
+        const key = photoKeyFor(owner.userId, PHOTO);
+        await storeSize(t, key, 0);
+        const methods = useBucket(MAX_PHOTO_BYTES + 1);
+        vi.useFakeTimers();
+
+        await expect(authenticatedAs(t, owner).action(api.photos.confirmUpload, { key })).rejects.toMatchObject({
+            data: { code: "PHOTO_TOO_LARGE", limit: MAX_PHOTO_BYTES },
+        });
+        await t.finishAllScheduledFunctions(vi.runAllTimers);
+        vi.useRealTimers();
+
+        await expect(t.run((ctx) => ctx.db.query("photoSizes").collect())).resolves.toHaveLength(0);
+        expect(methods).toContain("DELETE");
+    });
+});
+
+describe("weighing unconfirmed uploads", () => {
+    it("drops a reservation whose upload never arrived", async () => {
+        const t = harness();
+        const owner = await seedProUser(t);
+        const methods = useBucket(null);
+        vi.useFakeTimers();
+
+        await authenticatedAs(t, owner).mutation(api.photos.requestUpload, { name: PHOTO });
+        await t.finishAllScheduledFunctions(vi.runAllTimers);
+        vi.useRealTimers();
+
+        await expect(t.run((ctx) => ctx.db.query("photoSizes").collect())).resolves.toHaveLength(0);
+        expect(methods).toContain("HEAD");
+    });
+
+    it("weighs bytes sent with a retry's url after the first look dropped the reservation", async () => {
+        const t = harness();
+        const owner = await seedProUser(t);
+        useBucket(null);
+        vi.useFakeTimers();
+        const upload = () => authenticatedAs(t, owner).mutation(api.photos.requestUpload, { name: PHOTO });
+
+        await upload();
+        vi.advanceTimersByTime(800_000);
+        await upload();
+        vi.advanceTimersByTime(200_000);
+        await t.finishInProgressScheduledFunctions();
+        await expect(t.run((ctx) => ctx.db.query("photoSizes").collect())).resolves.toHaveLength(0);
+
+        useBucket(1234);
+        await t.finishAllScheduledFunctions(vi.runAllTimers);
+        vi.useRealTimers();
+
+        await expect(totalStored(t, owner.userId)).resolves.toBe(1234);
+    });
+
+    it("records the size of an object whose confirm never ran", async () => {
+        const t = harness();
+        const owner = await seedProUser(t);
+        useBucket(1234);
+        vi.useFakeTimers();
+
+        await authenticatedAs(t, owner).mutation(api.photos.requestUpload, { name: PHOTO });
+        await t.finishAllScheduledFunctions(vi.runAllTimers);
+        vi.useRealTimers();
+
+        await expect(totalStored(t, owner.userId)).resolves.toBe(1234);
+    });
+
+    it("deletes an object the sweep finds over the cap", async () => {
+        const t = harness();
+        const owner = await seedProUser(t);
+        const methods = useBucket(MAX_PHOTO_BYTES + 1);
+        vi.useFakeTimers();
+
+        await authenticatedAs(t, owner).mutation(api.photos.requestUpload, { name: PHOTO });
+        await t.finishAllScheduledFunctions(vi.runAllTimers);
+        vi.useRealTimers();
+
+        await expect(t.run((ctx) => ctx.db.query("photoSizes").collect())).resolves.toHaveLength(0);
+        expect(methods).toContain("DELETE");
     });
 });
 

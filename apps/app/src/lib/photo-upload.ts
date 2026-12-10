@@ -31,7 +31,12 @@ export function photoTrouble(error: Error): PhotoTrouble {
     if (String(error.data).includes("Pro is required")) {
         return "pro";
     }
-    return Option.exists(decodeRefusal(error.data), ({ code }) => code === "PHOTO_QUOTA_EXCEEDED") ? "full" : "failed";
+    return Option.exists(
+        decodeRefusal(error.data),
+        ({ code }) => code === "PHOTO_QUOTA_EXCEEDED" || code === "PHOTO_TOO_LARGE"
+    )
+        ? "full"
+        : "failed";
 }
 
 /** Puts the bytes in the visitor's photo store and answers the key a ledger row names them by. */
@@ -48,6 +53,7 @@ export function useUploadPhoto() {
         }
         const client = convex.convexClient;
         const { key, method, url } = await client.mutation(api.photos.requestUpload, {
+            bytes: body.size,
             name: `web-${crypto.randomUUID()}.${EXTENSIONS[type]}`,
             ...profileArgs(profileId ?? null),
         });
