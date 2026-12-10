@@ -4,17 +4,7 @@ import { useRender } from "@base-ui/react/use-render";
 import { useEventListener, useLayoutMirror, useLatest, useTimers, useWhen } from "@outlayr/shared/lifecycle";
 import type { Cleanup } from "@outlayr/shared/lifecycle";
 import { Sheet } from "panelui-web/sheet";
-import {
-    createContext,
-    isValidElement,
-    useCallback,
-    useContext,
-    useId,
-    useMemo,
-    useRef,
-    useState,
-    useSyncExternalStore,
-} from "react";
+import { createContext, isValidElement, useContext, useId, useRef, useState, useSyncExternalStore } from "react";
 import type {
     ComponentProps,
     CSSProperties,
@@ -170,21 +160,15 @@ export function useSidebar(): SidebarState {
  * draws the wide layout, and the first client frame corrects it without a hydration mismatch.
  */
 function useIsBelow(breakpoint: string): boolean {
-    const subscribe = useCallback(
-        (onChange: () => void) => {
-            if (typeof window === "undefined") {
-                return () => undefined;
-            }
-            const query = window.matchMedia(`(width < ${breakpoint})`);
-            query.addEventListener("change", onChange);
-            return () => query.removeEventListener("change", onChange);
-        },
-        [breakpoint]
-    );
-    const read = useCallback(
-        () => typeof window !== "undefined" && window.matchMedia(`(width < ${breakpoint})`).matches,
-        [breakpoint]
-    );
+    const subscribe = (onChange: () => void) => {
+        if (typeof window === "undefined") {
+            return () => undefined;
+        }
+        const query = window.matchMedia(`(width < ${breakpoint})`);
+        query.addEventListener("change", onChange);
+        return () => query.removeEventListener("change", onChange);
+    };
+    const read = () => typeof window !== "undefined" && window.matchMedia(`(width < ${breakpoint})`).matches;
     return useSyncExternalStore(subscribe, read, () => false);
 }
 
@@ -222,26 +206,23 @@ function SidebarProvider({
     const collapsed = collapsedProp ?? inner;
     const latest = useLatest({ collapsed, controlled: collapsedProp !== undefined, onCollapsedChange });
 
-    const setCollapsed = useCallback(
-        (next: boolean) => {
-            const { collapsed: current, controlled, onCollapsedChange: notify } = latest.current;
-            if (!controlled) {
-                setInner(next);
-            }
-            if (next !== current) {
-                notify?.(next);
-            }
-        },
-        [latest]
-    );
+    const setCollapsed = (next: boolean) => {
+        const { collapsed: current, controlled, onCollapsedChange: notify } = latest.current;
+        if (!controlled) {
+            setInner(next);
+        }
+        if (next !== current) {
+            notify?.(next);
+        }
+    };
 
-    const toggle = useCallback(() => {
+    const toggle = () => {
         if (mobile) {
             setMobileOpen((open) => !open);
         } else {
             setCollapsed(!latest.current.collapsed);
         }
-    }, [mobile, setCollapsed, latest]);
+    };
 
     // The shortcut belongs to the shell, not to focus: it works from anywhere on the page, but not from
     // inside a field where the letter is being typed.
@@ -279,10 +260,7 @@ function SidebarProvider({
         [shortcut]
     );
 
-    const value = useMemo<SidebarState>(
-        () => ({ collapsed, mobile, mobileOpen, setCollapsed, setMobileOpen, toggle }),
-        [collapsed, mobile, mobileOpen, setCollapsed, toggle]
-    );
+    const value: SidebarState = { collapsed, mobile, mobileOpen, setCollapsed, setMobileOpen, toggle };
 
     return (
         <div
@@ -292,6 +270,7 @@ function SidebarProvider({
             data-mobile={mobile ? "" : undefined}
             data-slot="sidebar-provider"
         >
+            {/* oxlint-disable-next-line react/jsx-no-constructed-context-values -- the compiler caches this value, and no-manual-memo bans useMemo. */}
             <SidebarContext value={value}>{children}</SidebarContext>
         </div>
     );
@@ -321,18 +300,8 @@ function SidebarRoot({
     const timers = useTimers();
     // In a drawer the rail is always drawn open; the fold is the page's, not the drawer's.
     const collapsed = parent.mobile ? false : parent.collapsed;
-    const setRoot = useCallback((node: HTMLElement | null) => setRootElement(node), []);
+    const setRoot = (node: HTMLElement | null) => setRootElement(node);
     const { mobile, mobileOpen, setCollapsed, setMobileOpen, toggle } = parent;
-
-    const value = useMemo<SidebarState>(
-        () => ({ collapsed, mobile, mobileOpen, setCollapsed, setMobileOpen, toggle }),
-        [collapsed, mobile, mobileOpen, setCollapsed, setMobileOpen, toggle]
-    );
-
-    const width: CSSProperties & { "--sidebar-width": string } = {
-        ...style,
-        "--sidebar-width": railWidth(collapsed, expandedWidth, COLLAPSED_WIDTH),
-    };
 
     /*
      * The pill is measured rather than drawn per row: one element, moved onto whichever row is active. Its
@@ -412,6 +381,12 @@ function SidebarRoot({
         };
     });
 
+    const value: SidebarState = { collapsed, mobile, mobileOpen, setCollapsed, setMobileOpen, toggle };
+    const width: CSSProperties & { "--sidebar-width": string } = {
+        ...style,
+        "--sidebar-width": railWidth(collapsed, expandedWidth, COLLAPSED_WIDTH),
+    };
+
     const nav = (
         <nav
             {...props}
@@ -423,6 +398,7 @@ function SidebarRoot({
             ref={setRoot}
             style={width}
         >
+            {/* oxlint-disable-next-line react/jsx-no-constructed-context-values -- the compiler caches this value, and no-manual-memo bans useMemo. */}
             <SidebarContext value={value}>{children}</SidebarContext>
             <span aria-hidden="true" className={INDICATOR} data-slot="sidebar-indicator" ref={indicator} />
         </nav>
@@ -715,6 +691,19 @@ function SidebarItem({
 }: SidebarItemProps & RenderProp<"a">) {
     const { collapsed, mobile, setMobileOpen } = useSidebar();
     const iconsOnly = collapsed;
+    const [tooltipAt, setTooltipAt] = useState<{ top: number; left?: number; right?: number } | null>(null);
+    if (!iconsOnly && tooltipAt !== null) {
+        setTooltipAt(null);
+    }
+    useWhen(tooltipAt !== null, () => {
+        const hide = () => setTooltipAt(null);
+        window.addEventListener("scroll", hide, true);
+        window.addEventListener("resize", hide);
+        return () => {
+            window.removeEventListener("scroll", hide, true);
+            window.removeEventListener("resize", hide);
+        };
+    });
     const { badges, label: labelChildren } = splitItemChildren(children);
     // Folded, a badge is a dot hidden from assistive technology, so its count joins the row's name.
     const badgeText = badges
@@ -723,10 +712,6 @@ function SidebarItem({
         .join(", ");
     const foldedName = name && badgeText ? `${name}, ${badgeText}` : name;
     const { onClick, ...rest } = props;
-    const [tooltipAt, setTooltipAt] = useState<{ top: number; left?: number; right?: number } | null>(null);
-    if (!iconsOnly && tooltipAt !== null) {
-        setTooltipAt(null);
-    }
 
     // A folded label is placed against the viewport: the rail is a scroll container and would clip it.
     const showTooltip = (node: HTMLElement) => {
@@ -738,16 +723,6 @@ function SidebarItem({
         const rtl = getComputedStyle(node).direction === "rtl";
         setTooltipAt(rtl ? { right: window.innerWidth - rect.left + 8, top } : { left: rect.right + 8, top });
     };
-
-    useWhen(tooltipAt !== null, () => {
-        const hide = () => setTooltipAt(null);
-        window.addEventListener("scroll", hide, true);
-        window.addEventListener("resize", hide);
-        return () => {
-            window.removeEventListener("scroll", hide, true);
-            window.removeEventListener("resize", hide);
-        };
-    });
 
     return useRender({
         defaultTagName: href === undefined ? "button" : "a",

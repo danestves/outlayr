@@ -3,16 +3,16 @@ import Calendar03Icon from "@hugeicons/core-free-icons/Calendar03Icon";
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Button } from "panelui-web/button";
-import { useId, useMemo, useState } from "react";
+import { useId, useState } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
 import { useDateFormat } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { Calendar } from "@/components/ui/calendar";
 import type { RangeDraft } from "@/components/ui/calendar";
-import { useFieldWords } from "@/components/ui/field-words";
+import { useDayLexicon, useFieldWords } from "@/components/ui/field-words";
 import { daysBetween } from "@/lib/ledger";
-import { dayLexicon, formatDayInput, parseRange } from "@/lib/typed-day";
+import { formatDayInput, parseRange } from "@/lib/typed-day";
 import type { RangeParse } from "@/lib/typed-day";
 
 const POPUP =
@@ -59,7 +59,7 @@ export function DateRangeField<K extends string>({
     const { ledger } = useDashboard();
     const { locale } = useLocale();
     const words = useFieldWords();
-    const lexicon = useMemo(() => dayLexicon(locale, words), [locale, words]);
+    const lexicon = useDayLexicon(locale);
     const date = useDateFormat();
     const copy = useIntlayer("dashboard").filters.range;
     const [open, setOpen] = useState(false);

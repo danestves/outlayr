@@ -6,15 +6,15 @@ import KeyboardIcon from "@hugeicons/core-free-icons/KeyboardIcon";
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useEventListener, useLatest, useWhen } from "@outlayr/shared/lifecycle";
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { flushSync } from "react-dom";
 import { useLocale } from "react-intlayer";
 
-import { useFieldWords } from "@/components/ui/field-words";
+import { useDayLexicon, useFieldWords } from "@/components/ui/field-words";
 import { clockOf } from "@/lib/ledger";
 import { useDisplayFormat } from "@/lib/ledger-settings";
-import { dayLexicon, readClockDraft } from "@/lib/typed-day";
+import { readClockDraft } from "@/lib/typed-day";
 
 const NOW = "now";
 const STEP = 15;
@@ -51,7 +51,7 @@ export function TimeField({
 }: TimeFieldProps) {
     const { locale } = useLocale();
     const words = useFieldWords();
-    const lexicon = useMemo(() => dayLexicon(locale, words), [locale, words]);
+    const lexicon = useDayLexicon(locale);
     const { clockTime } = useDisplayFormat();
     const actions = useRef<ComboboxRootActions | null>(null);
     const input = useRef<HTMLInputElement>(null);
@@ -71,18 +71,16 @@ export function TimeField({
         setDraft((last) => ({ ...last, invalid: next }));
         onInvalid?.(next);
     };
-    const slots = useMemo(() => {
-        const times = Array.from({ length: SLOTS }, (_, index) => clockOf(index * STEP));
-        if (value !== null && !times.includes(clockOf(value))) {
-            times.push(clockOf(value));
-            times.sort();
-        }
-        return nowMinute === null ? times : [NOW, ...times];
-    }, [nowMinute, value]);
     useWhen(open, () => {
         input.current?.focus();
         selectedRow.current?.scrollIntoView({ block: "nearest" });
     });
+    const times = Array.from({ length: SLOTS }, (_, index) => clockOf(index * STEP));
+    if (value !== null && !times.includes(clockOf(value))) {
+        times.push(clockOf(value));
+        times.sort();
+    }
+    const slots = nowMinute === null ? times : [NOW, ...times];
     const pick = (minute: number) => {
         // The parent's onValue can save at once, so its invalid flag must clear before that runs.
         setDraft({ invalid: false, query: null, typing: false });

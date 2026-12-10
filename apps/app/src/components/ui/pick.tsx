@@ -431,15 +431,15 @@ function SingleSearchPick({
 }: PickBase & { source: Source; onPick: (value: string) => void; value: string | null }) {
     const copy = useIntlayer("dashboard-shell").pick;
     const generated = useId();
+    const [query, setQuery] = useState("");
+    const [open, setOpen] = useState(false);
+    const highlighted = useRef<PickOption | null>(null);
+    const input = useRef<HTMLInputElement>(null);
     const triggerId = id ?? generated;
     const groups = groupsOf(source);
     const inputLabel = searchLabel ?? copy.search.value;
     const options = optionsOf(source);
     const selected = options.find((option) => option.value === value) ?? null;
-    const [query, setQuery] = useState("");
-    const [open, setOpen] = useState(false);
-    const highlighted = useRef<PickOption | null>(null);
-    const input = useRef<HTMLInputElement>(null);
     const needle = query.trim();
     const visible = options.filter((option) => matches(option, query));
     const navigable = options.filter((option) => !option.disabled);

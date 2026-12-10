@@ -1,5 +1,6 @@
-// The compiler rolls out one screen at a time, each measured against main before it ships.
-export const COMPILED_FOLDERS = ["home", "shell", "transactions"];
+// The compiler rolls out one folder of src/components at a time, each measured against main before it ships.
+export const COMPILED_FOLDERS = ["dashboard/home", "dashboard/shell", "dashboard/transactions", "ledger", "ui"];
+const folders = COMPILED_FOLDERS.map((folder) => folder.replaceAll("/", String.raw`[\\/]`)).join("|");
 export const COMPILED = new RegExp(
-    String.raw`[\\/]src[\\/]components[\\/]dashboard[\\/](?:${COMPILED_FOLDERS.join("|")})[\\/](?:[^\\/]+[\\/])*[^\\/]+\.tsx?$`
+    String.raw`[\\/]src[\\/]components[\\/](?:${folders})[\\/](?:[^\\/]+[\\/])*[^\\/]+\.tsx?$`
 );

@@ -5,7 +5,7 @@ import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { wallNoon } from "@outlayr/money/ledger-zone";
 import { useEventListener, useLatest, useWhen } from "@outlayr/shared/lifecycle";
-import { useId, useMemo, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { useLocale } from "react-intlayer";
@@ -13,10 +13,10 @@ import { useLocale } from "react-intlayer";
 import { titled, useDateFormat } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { SingleCalendar } from "@/components/ui/calendar";
-import { useFieldWords } from "@/components/ui/field-words";
+import { useDayLexicon, useFieldWords } from "@/components/ui/field-words";
 import { clockOf, daysBetween } from "@/lib/ledger";
 import { useDisplayFormat } from "@/lib/ledger-settings";
-import { dayLexicon, dayPresets, formatDayInput, parseDay, parseDayTime, readDayDraft } from "@/lib/typed-day";
+import { dayPresets, formatDayInput, parseDay, parseDayTime, readDayDraft } from "@/lib/typed-day";
 import type { DayLexicon, DayPreset, DayTimeParse, Lean } from "@/lib/typed-day";
 
 const POPUP =
@@ -202,7 +202,7 @@ export function DateField(props: DateFieldProps) {
     const { ledger } = useDashboard();
     const { locale } = useLocale();
     const words = useFieldWords();
-    const lexicon = useMemo(() => dayLexicon(locale, words), [locale, words]);
+    const lexicon = useDayLexicon(locale);
     const date = useDateFormat();
     const { clockTime } = useDisplayFormat();
     const typedId = useId();
@@ -225,22 +225,12 @@ export function DateField(props: DateFieldProps) {
     const labelText = label ?? props.ariaLabel;
     const nameId = labelledBy ?? (labelText === undefined ? undefined : labelId);
     const [month, setMonth] = useState(() => monthOf(value, min, ledger.today));
-    const presets = dayPresets({
-        firstDayOfMonth: ledger.firstDayOfMonth,
-        lean,
-        max,
-        min,
-        optional: props.optional === true,
-        today: ledger.today,
-    });
     const parse = (text: string): ReturnType<typeof parseDay> | DayTimeParse => {
         if (onDateTime !== undefined) {
             return parseDayTime(text, { lean, lexicon, max, min, today: ledger.today });
         }
         return parseDay(text, { lean, lexicon, max, min, today: ledger.today });
     };
-    const parsed = typed === "" ? null : parse(typed);
-    const preview = previewOf(parsed, focusReason, date, clockTime, lexicon);
     const draftOf = (text: string) =>
         readDayDraft(text, {
             allowsTime: onDateTime !== undefined,
@@ -400,6 +390,16 @@ export function DateField(props: DateFieldProps) {
         typedOpen.current = false;
         box?.setSelectionRange(box.value.length, box.value.length);
     });
+    const presets = dayPresets({
+        firstDayOfMonth: ledger.firstDayOfMonth,
+        lean,
+        max,
+        min,
+        optional: props.optional === true,
+        today: ledger.today,
+    });
+    const parsed = typed === "" ? null : parse(typed);
+    const preview = previewOf(parsed, focusReason, date, clockTime, lexicon);
     const onTyped = (text: string) => {
         skipBlur.current = false;
         dirty.current = true;
