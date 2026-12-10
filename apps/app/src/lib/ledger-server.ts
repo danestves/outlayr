@@ -274,20 +274,25 @@ export const serverLedger = createIsomorphicFn()
                 }
             };
             const ratesForViewer = () => (viewerRates ??= timed("rates", loadRates));
-            const pull = async (scope: string | null) =>
-                (light !== null && !profileRates
-                    ? await timed(
-                          "recent",
-                          () => pullLight(client, ratesForViewer(), scope, light),
-                          (pulled) =>
-                              pulled ? `${pulled.rows.length} rows, ${pulled.opening.cells.length} cells` : "none"
-                      )
-                    : null) ??
-                (await timed(
-                    "pull",
-                    () => pullLedger(client, scope),
-                    (pulled) => `${pulled.rows.length} rows`
-                ));
+            const pull = async (scope: string | null) => {
+                // Shared profiles price from their own rows, but the visitor's rates need nothing from the pull.
+                const rates = profileRates ? null : ratesForViewer();
+                return (
+                    (rates !== null && light !== null
+                        ? await timed(
+                              "recent",
+                              () => pullLight(client, rates, scope, light),
+                              (pulled) =>
+                                  pulled ? `${pulled.rows.length} rows, ${pulled.opening.cells.length} cells` : "none"
+                          )
+                        : null) ??
+                    (await timed(
+                        "pull",
+                        () => pullLedger(client, scope),
+                        (pulled) => `${pulled.rows.length} rows`
+                    ))
+                );
+            };
             const read = async (scope: string | null) => {
                 const members =
                     scope === null
@@ -328,9 +333,6 @@ export const serverLedger = createIsomorphicFn()
             } else {
                 loaded = await readPersonal();
             }
-            if (!profileRates && rateFailure !== null && !proRequired(rateFailure)) {
-                throw rateFailure;
-            }
             let rateRows: readonly ExchangeRate[];
             if (paywalled) {
                 rateRows = [];
@@ -338,6 +340,9 @@ export const serverLedger = createIsomorphicFn()
                 rateRows = await timed("rates-shared", () => sharedRates(client, loaded.rows));
             } else {
                 rateRows = await ratesForViewer();
+                if (rateFailure !== null && !proRequired(rateFailure)) {
+                    throw rateFailure;
+                }
             }
             return {
                 collections: ledgerSeed(loaded.rows, loaded.cursor, rateRows),
