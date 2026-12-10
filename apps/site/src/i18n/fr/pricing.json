@@ -9,7 +9,7 @@
     "title": "Tarifs d'Outlayr, l'app de dépenses : formule gratuite et Pro"
   },
   "more": "Voir tous les tarifs",
-  "prices": "Outlayr est gratuit et sans publicité, quelle que soit l'offre. Outlayr Pro coûte {{monthly}} par mois ou {{yearly}} par an.",
+  "prices": "Outlayr est gratuit et sans publicité, quelle que soit la formule. Outlayr Pro coûte {{monthly}} par mois ou {{yearly}} par an.",
   "regions": {
     "country": "Pays",
     "monthly": "Mensuel",
