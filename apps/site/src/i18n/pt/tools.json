@@ -41,8 +41,8 @@
         "oficial": "Oficial",
         "tarjeta": "Cartão"
       },
-      "rate": "Taxa",
-      "result": "{{from}} são {{to}} na taxa {{rate}}",
+      "rate": "Cotação",
+      "result": "{{from}} são {{to}} na cotação {{rate}}",
       "sell": "venda",
       "source": "Cotações do {{service}}, que pega cada uma da fonte indicada na sua linha. Cada linha mostra quando essa fonte a atualizou pela última vez.",
       "unavailable": "A cotação não está disponível agora. Tente de novo em alguns minutos."

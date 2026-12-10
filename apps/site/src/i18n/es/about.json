@@ -7,7 +7,7 @@
   },
   "data": {
     "label": "Tus datos",
-    "text": "Tu registro se guarda en tu celular. Sin una cuenta ni Pro, tus registros, montos y notas nunca salen de él. Con Pro, la sincronización guarda una copia en nuestros servidores hasta que elimines tu cuenta. Las entradas por voz, los escaneos de recibos, las sugerencias de comercios y las notificaciones de pago que Outlayr registra los procesan Anthropic y ElevenLabs, y no guardamos las grabaciones, las fotos escaneadas ni las notificaciones. Si vinculas un banco, Stripe lo conecta, y nuestro servidor registra sus movimientos como entradas en tu registro sincronizado. Tus datos nunca se venden."
+    "text": "Tu registro se guarda en tu celular. Sin una cuenta ni Pro, tus registros, montos y notas nunca salen de él. Con Pro, la sincronización guarda una copia en nuestros servidores hasta que elimines tu cuenta. Las notas de voz, los escaneos de recibos, las sugerencias de comercios y las notificaciones de pago que Outlayr registra los procesan Anthropic y ElevenLabs, y no guardamos las grabaciones, las fotos escaneadas ni las notificaciones. Si vinculas un banco, Stripe lo conecta, y nuestro servidor guarda sus transacciones en tu registro sincronizado. Tus datos nunca se venden."
   },
   "entity": "Outlayr es una app de código abierto para controlar tus gastos, tu presupuesto y tus suscripciones en iPhone, Android y la web, hecha por danestves LLC.",
   "facts": [
@@ -49,7 +49,7 @@
     },
     {
       "label": "Outlayr Pro",
-      "text": "Capturas sin límite, registros automáticos, cuentas, apps de cuotas, personas, planes de pago, presupuestos por categoría y monedas sin límite, sincronización entre dispositivos, respaldo de las fotos de tus recibos, asignación con IA al importar un CSV, importación de estados de cuenta en PDF, conexión con Notion, perfiles además de Personal, cada uno con sus propios movimientos y para compartir con hasta 5 personas, búsqueda web de comercios y 5 íconos de la app. La vinculación de bancos de EE. UU. y Canadá viene con Pro + Banking."
+      "text": "Capturas sin límite, registros automáticos, cuentas, apps de cuotas, personas, planes de pago, presupuestos por categoría y monedas sin límite, sincronización entre dispositivos, respaldo de las fotos de tus recibos, asignación con IA al importar un CSV, importación de estados de cuenta en PDF, conexión con Notion, perfiles además de Personal, cada uno con su propio registro y para compartir con hasta 5 personas, búsqueda web de comercios y 5 íconos de la app. La vinculación de bancos de EE. UU. y Canadá viene con Pro + Banking."
     },
     {
       "label": "No hace",

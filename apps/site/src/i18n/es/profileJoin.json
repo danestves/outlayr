@@ -1,6 +1,6 @@
 {
   "how": "Descarga Outlayr e inicia sesión. Luego toca Abrir en Outlayr.",
-  "lead": "Alguien te invitó a compartir un perfil en Outlayr: los mismos movimientos, cuentas y presupuestos en cada dispositivo, y cada movimiento muestra quién lo registró.",
+  "lead": "Alguien te invitó a compartir un perfil en Outlayr: los mismos registros, cuentas y presupuestos en cada dispositivo, y cada registro muestra quién lo agregó.",
   "meta": {
     "description": "Abre un perfil compartido de Outlayr desde un enlace de invitación.",
     "title": "Únete a un perfil compartido"

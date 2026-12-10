@@ -111,7 +111,7 @@
       "tools": "Outils"
     },
     "import": "Importer",
-    "insights": "Analyses",
+    "insights": "Statistiques",
     "items": {
       "budgets": "Budgets",
       "dashboard": "Tableau",
@@ -133,21 +133,21 @@
   },
   "offline": {
     "account": "Compte",
-    "description": "Réglages de synchro avec tout à jour",
+    "description": "Réglages de synchronisation avec tout à jour",
     "deviceName": "iPhone d'Ana",
     "devices": "Appareils",
-    "footnote": "Les dépenses sont d'abord enregistrées sur le téléphone. La synchro les emporte sur vos autres appareils.",
-    "lastSync": "Dernière synchro",
+    "footnote": "Les dépenses sont d'abord enregistrées sur le téléphone. La synchronisation les emporte sur vos autres appareils.",
+    "lastSync": "Dernière synchronisation",
     "minutesAgo": "il y a 4 min",
     "name": "Nom",
     "oneHourAgo": "il y a 1 h",
     "status": "État",
-    "sync": "Synchro",
+    "sync": "Synchronisation",
     "syncThisDevice": "Synchroniser cet appareil",
     "syncing": "Synchronisation…",
     "thisDevice": "Cet appareil",
     "thisValue": "Celui-ci",
-    "title": "Synchro",
+    "title": "Synchronisation",
     "toSync": "3 à synchroniser",
     "twoMinAgo": "il y a 2 min",
     "upToDate": "À jour"
@@ -225,7 +225,7 @@
     "noAds": "Aucune publicité, quel que soit le forfait.",
     "openSource": "Open source",
     "policy": "Politique de confidentialité",
-    "shareAnalytics": "Partager les analyses",
+    "shareAnalytics": "Partager les données d'analyse",
     "title": "Confidentialité"
   },
   "languages": {

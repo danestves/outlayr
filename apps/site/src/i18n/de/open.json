@@ -19,7 +19,7 @@
     "title": "Outlayr in Zahlen"
   },
   "months": {
-    "accounts": "Neue Sync-Konten",
+    "accounts": "Neue synchronisierte Konten",
     "entries": "Einträge",
     "month": "Monat",
     "people": "Personen",
@@ -31,7 +31,7 @@
   "rows": {
     "accounts": {
       "description": "Konten, die ihr Haushaltsbuch sichern und synchronisieren. Outlayr funktioniert auch ohne Konto vollständig",
-      "label": "Sync-Konten"
+      "label": "Synchronisierte Konten"
     },
     "countries": {
       "description": "Wo die Personen dieser Woche die App geöffnet haben, nach dem Land, das PostHog ableitet",

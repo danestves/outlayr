@@ -202,7 +202,7 @@
           "question": "Warum ist der Jahreszins bei einer kleinen Gebühr so hoch?"
         },
         {
-          "answer": "Ja. Outlayr erfasst Ratenkäufe von Buy-now-pay-later-Apps wie Klarna und Afterpay sowie von Karten: die Anzahlung, jede Rate und alle Mahngebühren, mit einer Erinnerung am Tag vor jeder Fälligkeit. Bei einer Bestellung, die schon läuft, mache einen Screenshot ihres Zahlungsplans, und Outlayr trägt jede Zahlung und das schon Bezahlte ein. Der Gratis-Plan umfasst 2 Raten-Apps, und jeder Screenshot zählt zu den 30 im Monat.",
+          "answer": "Ja. Outlayr erfasst Ratenkäufe von Buy-now-pay-later-Apps wie Klarna und Afterpay sowie von Karten: die Anzahlung, jede Rate und alle Verzugsgebühren, mit einer Erinnerung am Tag vor jeder Fälligkeit. Bei einer Bestellung, die schon läuft, mache einen Screenshot ihres Zahlungsplans, und Outlayr trägt jede Zahlung und das schon Bezahlte ein. Der Gratis-Plan umfasst 2 Raten-Apps, und jeder Screenshot zählt zu den 30 im Monat.",
           "question": "Kann Outlayr meine Raten verfolgen?"
         },
         {
@@ -213,7 +213,7 @@
       "fields": {
         "count": "Zahlungen",
         "discount": "Barzahlungsrabatt",
-        "down": "Heute gezahlt",
+        "down": "Heute bezahlt",
         "inflation": "Inflation pro Monat",
         "payment": "Jede Zahlung",
         "price": "Listenpreis"
@@ -224,11 +224,11 @@
         "title": "Ratenrechner: Raten oder bar? Mit Inflation"
       },
       "method": [
-        "Der Rechner addiert, was du heute zahlst, zu jeder Rate und vergleicht die Summe mit dem Barpreis: Summe = heute gezahlt + Zahlungen × jede Zahlung, und Aufpreis = Summe − Barpreis.",
+        "Der Rechner addiert, was du heute zahlst, zu jeder Rate und vergleicht die Summe mit dem Barpreis: Summe = heute bezahlt + Zahlungen × jede Zahlung, und Aufpreis = Summe − Barpreis.",
         "Der Jahreszins ist der Zinssatz, bei dem diese Zahlungen genau so viel wert sind wie das, was du finanziert hast, also der Barpreis minus die heutige Zahlung. Er wird über ein Jahr aufgezinst, wie ein effektiver Jahreszins, damit eine kleine Gebühr bei kurzer Laufzeit ihre wahre Größe zeigt.",
-        "Als Formel: Finde den Satz r pro Zahlungsperiode, bei dem jede Zahlung × (1 − (1 + r)^−n) ÷ r = Barpreis − heute gezahlt gilt, mit n Zahlungen. Der Jahreszins ist (1 + r)^k − 1, wobei k bei wöchentlichen Zahlungen 52 ist, bei Zahlungen alle 2 Wochen 26 und bei monatlichen 12. Beim Startbeispiel, 300 $ finanziert in 3 Zahlungen à 105 $ alle 2 Wochen, ist r etwa 2,48 %, und (1,0248)^26 − 1 ergibt etwa 89 %.",
+        "Als Formel: Finde den Satz r pro Zahlungsperiode, bei dem jede Zahlung × (1 − (1 + r)^−n) ÷ r = Barpreis − heute bezahlt gilt, mit n Zahlungen. Der Jahreszins ist (1 + r)^k − 1, wobei k bei wöchentlichen Zahlungen 52 ist, bei Zahlungen alle 2 Wochen 26 und bei monatlichen 12. Beim Startbeispiel, 300 $ finanziert in 3 Zahlungen à 105 $ alle 2 Wochen, ist r etwa 2,48 %, und (1,0248)^26 − 1 ergibt etwa 89 %.",
         "Viele Läden nennen einen Preis und geben bei Barzahlung einen Prozentsatz Rabatt. Gib den Listenpreis und diesen Rabatt ein: Der Barpreis ist der Listenpreis minus der Rabatt, und Aufpreis, Jahreszins und Urteil vergleichen sich alle damit.",
-        "Um Raten und Barzahlung bei steigenden Preisen zu unterscheiden, wird jede Zahlung in heutigem Geld bewertet: Wert heute = heute gezahlt + die Summe jeder Zahlung ÷ (1 + i)^t, wobei i die monatliche Inflation ist und t die Monate bis zu dieser Zahlung. Eine Woche zählt als 12 ÷ 52 eines Monats, bei wöchentlichen Zahlungen hat also die vierte t = 0,92, bei monatlichen die vierte t = 4. Raten sind günstiger, wenn die Summe unter dem Barpreis liegt, bar ist günstiger, wenn sie darüber liegt, und eine Differenz unter 1 % zählt als etwa gleich.",
+        "Um Raten und Barzahlung bei steigenden Preisen zu unterscheiden, wird jede Zahlung in heutigem Geld bewertet: Wert heute = heute bezahlt + die Summe jeder Zahlung ÷ (1 + i)^t, wobei i die monatliche Inflation ist und t die Monate bis zu dieser Zahlung. Eine Woche zählt als 12 ÷ 52 eines Monats, bei wöchentlichen Zahlungen hat also die vierte t = 0,92, bei monatlichen die vierte t = 4. Raten sind günstiger, wenn die Summe unter dem Barpreis liegt, bar ist günstiger, wenn sie darüber liegt, und eine Differenz unter 1 % zählt als etwa gleich.",
         "Verzugsgebühren sind nicht enthalten. Die meisten Pläne berechnen eine, wenn eine Zahlung zu spät kommt, was die echten Kosten erhöht."
       ],
       "preview": {
@@ -276,15 +276,15 @@
       ],
       "fields": {
         "name": "Name",
-        "paid": "Gezahlt"
+        "paid": "Bezahlt"
       },
-      "lead": "Gib ein, was jede Person für eine Reise, ein Abendessen oder ein gemeinsames Haus gezahlt hat, und sieh, wer wem etwas zahlt, damit es aufgeht.",
+      "lead": "Gib ein, was jede Person für eine Reise, ein Abendessen oder ein gemeinsames Haus bezahlt hat, und sieh, wer wem etwas zahlt, damit es aufgeht.",
       "meta": {
-        "description": "Gib ein, was jede Person für eine Reise, ein Abendessen oder ein gemeinsames Haus gezahlt hat, und sieh, wer wem etwas zahlt.",
+        "description": "Gib ein, was jede Person für eine Reise, ein Abendessen oder ein gemeinsames Haus bezahlt hat, und sieh, wer wem etwas zahlt.",
         "title": "Rechner für geteilte Rechnungen: sehen, wer wem was schuldet"
       },
       "method": [
-        "Der Rechner addiert, was jeder gezahlt hat, und teilt es gleichmäßig. Wer mehr als seinen Anteil gezahlt hat, bekommt Geld zurück, und wer weniger gezahlt hat, zahlt.",
+        "Der Rechner addiert, was jeder bezahlt hat, und teilt es gleichmäßig. Wer mehr als seinen Anteil bezahlt hat, bekommt Geld zurück, und wer weniger bezahlt hat, zahlt.",
         "Er gleicht zuerst die größte Schuld mit dem größten Guthaben aus, es braucht also nie mehr Zahlungen als die Zahl der Personen minus eins.",
         "Wenn sich die Summe nicht gleichmäßig teilen lässt, fallen die übrigen Cent an die ersten Personen auf der Liste."
       ],
@@ -293,7 +293,7 @@
         "/tools/50-30-20-budget-calculator",
         "/guides/expense-tracker-template"
       ],
-      "settled": "Alle haben ihren Anteil gezahlt. Niemand schuldet etwas.",
+      "settled": "Alle haben ihren Anteil bezahlt. Niemand schuldet etwas.",
       "title": "Rechner für geteilte Rechnungen: wer wem schuldet"
     },
     "loan-calculator": {

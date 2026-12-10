@@ -44,7 +44,7 @@
   },
   "import": {
     "app": "App",
-    "choose": "Wähle, woher deine Buchungen kommen.",
+    "choose": "Wähle, woher deine Einträge kommen.",
     "csv": "CSV-Datei",
     "description": "Deine Daten aus anderen Apps holen",
     "duplicates": "12 Doppelte übersprungen · März ist schon im Verlauf",
@@ -52,8 +52,8 @@
     "marker": "CSV",
     "month": "März",
     "pdf": "Kontoauszug als PDF",
-    "primary": "214 Buchungen importieren",
-    "ready": "214 Buchungen zum Import bereit",
+    "primary": "214 Einträge importieren",
+    "ready": "214 Einträge zum Import bereit",
     "sheetSource": "Money Manager · maerz.csv",
     "sourceTitle": "Deine Daten holen"
   },
@@ -106,48 +106,48 @@
     "export": "Export",
     "goals": "Ziele",
     "groups": {
-      "ledger": "Verlauf",
+      "ledger": "Haushaltsbuch",
       "plan": "Planen",
       "tools": "Werkzeuge"
     },
     "import": "Import",
-    "insights": "Analysen",
+    "insights": "Auswertungen",
     "items": {
       "budgets": "Budgets",
       "dashboard": "Übersicht",
       "export": "Export",
       "goals": "Ziele",
       "import": "Import",
-      "transactions": "Buchungen",
-      "upcoming": "Demnächst"
+      "transactions": "Einträge",
+      "upcoming": "Anstehend"
     },
     "seeAll": "Alle ansehen",
     "sevenDays": "7 Tage",
     "spent": "Ausgegeben",
     "thisMonth": "diesen Monat · von {{amount}}",
     "title": "Outlayr-Web-Übersicht",
-    "transactions": "Buchungen",
+    "transactions": "Einträge",
     "synced": "Synchronisiert",
     "phone": "Telefon",
-    "upcoming": "Demnächst"
+    "upcoming": "Anstehend"
   },
   "offline": {
     "account": "Konto",
-    "description": "Sync-Einstellungen, alles auf dem neuesten Stand",
+    "description": "Synchronisierungseinstellungen, alles auf dem neuesten Stand",
     "deviceName": "Anas iPhone",
     "devices": "Geräte",
-    "footnote": "Ausgaben werden zuerst auf dem Handy gespeichert. Die Sync bringt sie auf deine anderen Geräte.",
-    "lastSync": "Letzte Sync",
+    "footnote": "Ausgaben werden zuerst auf dem Handy gespeichert. Die Synchronisierung bringt sie auf deine anderen Geräte.",
+    "lastSync": "Letzte Synchronisierung",
     "minutesAgo": "vor 4 Min.",
     "name": "Name",
     "oneHourAgo": "vor 1 Std.",
     "status": "Status",
-    "sync": "Sync",
+    "sync": "Synchronisierung",
     "syncThisDevice": "Dieses Gerät synchronisieren",
     "syncing": "Synchronisiere…",
     "thisDevice": "Dieses Gerät",
     "thisValue": "Dieses",
-    "title": "Sync",
+    "title": "Synchronisierung",
     "toSync": "3 zu synchronisieren",
     "twoMinAgo": "vor 2 Min.",
     "upToDate": "Auf dem neuesten Stand"
@@ -191,8 +191,8 @@
     "csvColumns": "CSV-Spalten",
     "description": "Den Verlauf als CSV oder vollständiges Archiv exportieren",
     "exportCsv": "CSV exportieren",
-    "fileMeta": "8 Spalten · {{count}} Buchungen",
-    "fileNote": "Die Datei enthält alle Buchungen, keine Fotos.",
+    "fileMeta": "8 Spalten · {{count}} Einträge",
+    "fileNote": "Die Datei enthält alle Einträge, keine Fotos.",
     "fileName": "outlayr-2026-09.csv",
     "fullArchive": "Vollständiges Archiv",
     "fullArchiveNote": "JSON-Sicherung zum Wiederherstellen",
@@ -202,7 +202,7 @@
     "share": "Teilen",
     "sheetTitle": "CSV exportieren",
     "title": "Export",
-    "transactions": "Buchungen"
+    "transactions": "Einträge"
   },
   "appearance": {
     "description": "Startbildschirm mit den fünf Outlayr-App-Symbolen",
@@ -225,7 +225,7 @@
     "noAds": "Keine Werbung in keinem Tarif.",
     "openSource": "Open Source",
     "policy": "Datenschutzerklärung",
-    "shareAnalytics": "Analysen teilen",
+    "shareAnalytics": "Analysedaten teilen",
     "title": "Datenschutz"
   },
   "languages": {
