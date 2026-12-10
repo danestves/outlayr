@@ -8,7 +8,7 @@ import { Chip } from "panelui-web/chip";
 import { Menu } from "panelui-web/menu";
 import { Sheet } from "panelui-web/sheet";
 import { Tabs } from "panelui-web/tabs";
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { RefObject } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -16,7 +16,7 @@ import { useAccountFlows } from "@/components/dashboard/accounts/flows";
 import { useDateFormat, usePageTitle, usePeriodTitle } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { LazyPeriodPicker, warmPeriodPicker } from "@/components/dashboard/shell/lazy-period-picker";
-import { usePeriodKeys } from "@/components/dashboard/shell/period-keys";
+import { periodKeysOf } from "@/components/dashboard/shell/period-keys";
 import { MenuContent } from "@/components/ui/menu-content";
 import { SheetContent } from "@/components/ui/sheet-content";
 import { rowsBetween, total } from "@/lib/dashboard-series-ledger";
@@ -86,39 +86,39 @@ function PeriodRows({ onPick }: { onPick: (key: string) => void }) {
     const { filters, ledger } = dashboard;
     const { money } = useDisplayFormat();
     const title = usePeriodTitle(ledger.firstDayOfMonth, "");
-    const keys = usePeriodKeys(dashboard);
-    const periods = useMemo(
-        () =>
-            keys.map((key) => {
-                const period = periodOf(key, ledger.firstDayOfMonth);
-                const spent = total(ledger, rowsBetween(ledger, filters, period.from, period.to, false));
-                return { period, spent };
-            }),
-        [filters, keys, ledger]
-    );
-    return periods.map(({ period, spent }) => {
-        const on = period.key === filters.period.key && !isCustomKey(filters.range.key);
-        return (
-            <button
-                aria-pressed={on}
-                className={`${SHEET_ROW} text-left`}
-                key={period.key}
-                onClick={() => onPick(period.key)}
-                type="button"
-            >
-                <span className={on ? "font-medium" : ""}>{title(period)}</span>
-                <span className="dash-figure text-muted-foreground text-app-label ml-auto">
-                    {money(spent, ledger.currency)}
-                </span>
-                <HugeiconsIcon
-                    className={on ? "text-app-tint" : "invisible"}
-                    icon={Tick02Icon}
-                    size={18}
-                    strokeWidth={2}
-                />
-            </button>
-        );
+    const keys = periodKeysOf(ledger, filters.currentKey);
+    const periods = keys.map((key) => {
+        const period = periodOf(key, ledger.firstDayOfMonth);
+        const spent = total(ledger, rowsBetween(ledger, filters, period.from, period.to, false));
+        return { period, spent };
     });
+    return (
+        <>
+            {periods.map(({ period, spent }) => {
+                const on = period.key === filters.period.key && !isCustomKey(filters.range.key);
+                return (
+                    <button
+                        aria-pressed={on}
+                        className={`${SHEET_ROW} text-left`}
+                        key={period.key}
+                        onClick={() => onPick(period.key)}
+                        type="button"
+                    >
+                        <span className={on ? "font-medium" : ""}>{title(period)}</span>
+                        <span className="dash-figure text-muted-foreground text-app-label ml-auto">
+                            {money(spent, ledger.currency)}
+                        </span>
+                        <HugeiconsIcon
+                            className={on ? "text-app-tint" : "invisible"}
+                            icon={Tick02Icon}
+                            size={18}
+                            strokeWidth={2}
+                        />
+                    </button>
+                );
+            })}
+        </>
+    );
 }
 
 function PeriodSheet() {

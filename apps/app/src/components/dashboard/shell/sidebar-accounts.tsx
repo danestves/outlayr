@@ -1,7 +1,7 @@
 import PlusSignIcon from "@hugeicons/core-free-icons/PlusSignIcon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Link } from "@tanstack/react-router";
-import { useContext, useMemo } from "react";
+import { useContext } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { useOpenFlow } from "@/components/dashboard/accounts/flows";
@@ -9,6 +9,7 @@ import { catalogOf } from "@/components/dashboard/home/catalog";
 import { accountBalances } from "@/components/dashboard/home/model";
 import { AccountTile } from "@/components/ledger/tiles";
 import { useSidebar } from "@/components/ui/sidebar";
+import type { Ledger } from "@/lib/dashboard-series-ledger";
 import { periodOf } from "@/lib/dashboard-series-period";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { viewTransition } from "@/lib/motion";
@@ -18,6 +19,38 @@ import { DashboardContext } from "./dashboard";
 const ROWS = 3;
 const ROW =
     "hover:bg-foreground/[0.05] rounded-app-sm flex h-8 items-center gap-2.5 px-1.5 transition-colors duration-150";
+
+const sidebarRowsOf = new WeakMap<Ledger, ReturnType<typeof buildSidebarRows>>();
+
+// The dashboard value changes with every filter, and the compiler can't give these rows their own slot (the
+// catalog lookups count as mutation), so they're kept per ledger: the sidebar shows balances now, not the period.
+function sidebarRows(ledger: Ledger) {
+    const known = sidebarRowsOf.get(ledger);
+    if (known) {
+        return known;
+    }
+    const built = buildSidebarRows(ledger);
+    sidebarRowsOf.set(ledger, built);
+    return built;
+}
+
+function buildSidebarRows(ledger: Ledger) {
+    const catalog = catalogOf(ledger);
+    const { accounts, net } = accountBalances(
+        ledger,
+        periodOf(ledger.today.slice(0, 7), ledger.firstDayOfMonth),
+        true,
+        []
+    );
+    const shown = accounts
+        .flatMap(({ balance, id }) => {
+            const look = catalog.account(id);
+            const name = ledger.accounts.get(id)?.name;
+            return look && name !== undefined ? [{ balance, id, look, name }] : [];
+        })
+        .slice(0, ROWS);
+    return { net, shown };
+}
 
 export function SidebarAccounts() {
     const dashboard = useContext(DashboardContext);
@@ -29,25 +62,10 @@ export function SidebarAccounts() {
     // Plain links skip Sidebar.Item, which is what closes the mobile drawer on navigation.
     const close = () => setMobileOpen(false);
     const ledger = dashboard?.ledger;
-    const balances = useMemo(() => {
-        if (!ledger) {
-            return null;
-        }
-        // Quiet reads the balance now, so the sidebar never follows the period the page shows.
-        const now = periodOf(ledger.today.slice(0, 7), ledger.firstDayOfMonth);
-        return accountBalances(ledger, now, true, []);
-    }, [ledger]);
-    const catalog = useMemo(() => (ledger ? catalogOf(ledger) : null), [ledger]);
-    if (!dashboard || !ledger || !balances || !catalog) {
+    if (!ledger) {
         return null;
     }
-    const shown = balances.accounts
-        .flatMap(({ balance, id }) => {
-            const look = catalog.account(id);
-            const name = ledger.accounts.get(id)?.name;
-            return look && name !== undefined ? [{ balance, id, look, name }] : [];
-        })
-        .slice(0, ROWS);
+    const { net, shown } = sidebarRows(ledger);
     return (
         // A short rail keeps the nav whole, since a scrolling nav hides Rules.
         // Each height fits the nav plus three accounts; the drawer has no user row.
@@ -100,7 +118,7 @@ export function SidebarAccounts() {
             <div className="border-app-rule mt-1.5 flex h-10 items-center border-t px-1.5">
                 <span className="text-muted-foreground">{copy.netWorth}</span>
                 <span className="dash-figure text-app-title ms-auto font-medium whitespace-nowrap">
-                    {money(balances.net, ledger.currency)}
+                    {money(net, ledger.currency)}
                 </span>
             </div>
         </div>

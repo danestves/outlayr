@@ -11,7 +11,7 @@ import { titled } from "@/components/dashboard/home/format";
 import { accountBalances } from "@/components/dashboard/home/model";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { toggledAccounts } from "@/components/dashboard/shell/filters";
-import { usePeriodKeys } from "@/components/dashboard/shell/period-keys";
+import { periodKeysOf } from "@/components/dashboard/shell/period-keys";
 import { AccountTile } from "@/components/ledger/tiles";
 import { Checkbox } from "@/components/ui/checkbox";
 import { SheetContent } from "@/components/ui/sheet-content";
@@ -32,13 +32,12 @@ function Chevron() {
 }
 
 export function PeriodChip() {
-    const dashboard = useDashboard();
-    const { filters, ledger, setFilters } = dashboard;
+    const { filters, ledger, setFilters } = useDashboard();
     const { filters: copy } = useIntlayer("dashboard");
     const { locale } = useLocale();
     const fmt = useInsightsFormat(ledger);
-    const keys = usePeriodKeys(dashboard);
     const [open, setOpen] = useState(false);
+    const keys = useMemo(() => periodKeysOf(ledger, filters.currentKey), [filters.currentKey, ledger]);
     return (
         <Sheet onOpenChange={setOpen} open={open}>
             {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label -- the trigger fills this button with its children. */}

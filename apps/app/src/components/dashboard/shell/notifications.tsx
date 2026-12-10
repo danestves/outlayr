@@ -3,7 +3,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
 import { useToast } from "panelui-web/toast";
-import { createContext, useCallback, useContext, useMemo } from "react";
+import { createContext, useContext } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -12,7 +12,7 @@ import { OrderTile } from "@/components/dashboard/installments/parts";
 import { useSeedName } from "@/components/dashboard/recurring/data";
 import { ScheduleTile, useAccountName, useChargeMoney, useDay } from "@/components/dashboard/recurring/parts";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
-import { useDisplayFormat, useMeta, writeSettings } from "@/lib/ledger-settings";
+import { useDisplayFormat, useMetaValue, writeSettings } from "@/lib/ledger-settings";
 import { RECURRING_KEY, recurringBookOf, recurringModel } from "@/lib/recurring";
 
 import { SEEN_KEY, feedOf, isUnread, noticesOf } from "./notices";
@@ -30,30 +30,26 @@ export const useNotices = () => useContext(NoticesContext);
 
 export function NoticesProvider({ children }: { children: ReactNode }) {
     const { ledger } = useDashboard();
-    const meta = useMeta();
+    const rawBook = useMetaValue(RECURRING_KEY);
+    const rawSeen = useMetaValue(SEEN_KEY);
     const nameOf = useSeedName();
     const db = useLedgerDb();
     const toast = useToast();
     const failed = useIntlayer("dashboard-shell").notifications.seenFailed.value;
-    const rawBook = meta.get(RECURRING_KEY);
-    const rawSeen = meta.get(SEEN_KEY);
-    const book = useMemo(() => recurringBookOf(rawBook), [rawBook]);
-    const feed = useMemo((): Feed | null => {
-        if (ledger.opening !== null) {
-            return null;
-        }
-        return feedOf(noticesOf(ledger, recurringModel(ledger, book, nameOf)), rawSeen);
-    }, [book, ledger, nameOf, rawSeen]);
+    const book = recurringBookOf(rawBook);
+    const feed: Feed | null =
+        ledger.opening === null ? feedOf(noticesOf(ledger, recurringModel(ledger, book, nameOf)), rawSeen) : null;
     const unread = feed?.unread ?? 0;
-    const markSeen = useCallback(() => {
+    const markSeen = () => {
         if (unread === 0) {
             return;
         }
         writeSettings(db, { [SEEN_KEY]: String(Date.now()) }).catch(() =>
             toast.add({ title: failed, type: "destructive" })
         );
-    }, [db, failed, toast, unread]);
-    const value = useMemo(() => ({ feed, markSeen }), [feed, markSeen]);
+    };
+    const value = { feed, markSeen };
+    // oxlint-disable-next-line react/jsx-no-constructed-context-values -- the compiler memoizes this value, and useMemo is banned here.
     return <NoticesContext value={value}>{children}</NoticesContext>;
 }
 

@@ -12,11 +12,12 @@ import { accountLook } from "@outlayr/money/ledger-log";
 import { useNavigate } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
 import { Command } from "panelui-web/command";
-import { useDeferredValue, useMemo, useState } from "react";
+import { useDeferredValue, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
 import { useAccountFlows } from "@/components/dashboard/accounts/flows";
+import { catalogOf } from "@/components/dashboard/home/catalog";
 import { categoryTone, titled, useDateFormat } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { AccountTile, MerchantTile } from "@/components/ledger/tiles";
@@ -116,6 +117,27 @@ const action = (icon: IconSvgElement, label: string, run: () => void) => (
     </Command.Item>
 );
 
+const lastSearch = new WeakMap<Ledger, { found: Found; key: string }>();
+
+// The compiler keys this component on `search`, so the urgent render of every keystroke reaches here with the
+// old deferred needle; remembering the last search per ledger keeps that render from scanning every row.
+function paletteSearch(ledger: Ledger, needle: string, locale: string) {
+    const key = `${locale}\u0000${needle}`;
+    const last = lastSearch.get(ledger);
+    if (last?.key === key) {
+        return last.found;
+    }
+    const found = paletteResults(ledger, needle, {
+        category: (id) => {
+            const name = ledger.categories.get(id)?.name;
+            return name ? titled(name, locale) : "";
+        },
+        details: (id) => catalogOf(ledger).transaction(id)?.details ?? "",
+    });
+    lastSearch.set(ledger, { found, key });
+    return found;
+}
+
 export function CommandPalette() {
     const open = usePaletteOpen();
     usePaletteListening();
@@ -131,22 +153,7 @@ export function CommandPalette() {
     const { add, account, nav } = useIntlayer("dashboard");
     const { palette: copy } = useIntlayer("dashboard-shell");
     const needle = query.trim().toLocaleLowerCase();
-    const transactions = useMemo(
-        () => new Map(ledger.books.transactions.map((row) => [row.localId, row])),
-        [ledger.books.transactions]
-    );
-    const found = useMemo(() => {
-        if (needle === "") {
-            return null;
-        }
-        return paletteResults(ledger, needle, {
-            category: (id) => {
-                const name = ledger.categories.get(id)?.name;
-                return name ? titled(name, locale) : "";
-            },
-            details: (id) => transactions.get(id)?.details ?? "",
-        });
-    }, [ledger, locale, needle, transactions]);
+    const found = needle === "" ? null : paletteSearch(ledger, needle, locale);
     if (open && found !== null && firstRows === null) {
         setFirstRows(
             [
@@ -235,7 +242,7 @@ export function CommandPalette() {
                                             {...rise(`entry-${row.id}`)}
                                             icon={
                                                 <MerchantTile
-                                                    imageUrl={photoSrc(transactions.get(row.id)?.imageKey)}
+                                                    imageUrl={photoSrc(catalogOf(ledger).transaction(row.id)?.imageKey)}
                                                     name={name}
                                                     size="md"
                                                 />

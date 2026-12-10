@@ -24,7 +24,7 @@ import { BrandPage, Centered, SessionEmail } from "@/components/brand-page";
 import { AccountFlowsProvider } from "@/components/dashboard/accounts/flows";
 import { usePageTitle } from "@/components/dashboard/home/format";
 import { DashboardPending } from "@/components/dashboard/pending";
-import { DashboardContext, useFilters } from "@/components/dashboard/shell/dashboard";
+import { DashboardContext, filtersOf } from "@/components/dashboard/shell/dashboard";
 import { dashboardSearch, searchPatch } from "@/components/dashboard/shell/filters";
 import type { FilterPatch } from "@/components/dashboard/shell/filters";
 import { NoticesProvider } from "@/components/dashboard/shell/notifications";
@@ -417,7 +417,12 @@ function LiveDashboard({ bare, books, children }: { bare: boolean; books: Ledger
         setRetrying(true);
         void retryLanding().finally(() => setRetrying(false));
     };
-    const filters = useFilters(search, ledger);
+    // Only the params the filters read, so a param such as `checkout` keeps every filter object.
+    const { accounts, category, period, range } = search;
+    const filters = useMemo(
+        () => filtersOf({ accounts, category, period, range }, ledger),
+        [accounts, category, ledger, period, range]
+    );
     const pathname = useLocation({ select: (location) => location.pathname });
     const pageSearch = useLocation({ select: (location) => location.search });
     const [stranded, setStranded] = useState(false);
