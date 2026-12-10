@@ -8,7 +8,7 @@ import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
 import { Menu } from "panelui-web/menu";
 import { Sheet } from "panelui-web/sheet";
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -363,7 +363,7 @@ function OverallBody({
     const names = useWindowNames();
     const since = useSince();
     const summary = usePaceSummary();
-    const history = useMemo(() => overallHistory(ledger, line.budget, period), [ledger, line.budget, period]);
+    const history = overallHistory(ledger, line.budget, period);
     const cadence = cadenceOf(line.budget.type);
     const limit = line.standing.effectiveLimit;
     const { spent } = line.standing;
@@ -595,18 +595,13 @@ function PanelMenu({ line, name }: { line: BudgetLine; name: string }) {
 
 function usePanelDetail(row: BudgetRow | null, period: Period) {
     const { ledger } = useDashboard();
-    return useMemo(() => {
-        if (row === null) {
-            return null;
-        }
-        if (row.kind === "all") {
-            return null;
-        }
-        if (row.kind === "open") {
-            return budgetDetail(ledger, row.line.categoryId, period);
-        }
-        return row.line.categoryId === null ? null : budgetDetail(ledger, row.line.categoryId, period);
-    }, [ledger, period, row]);
+    if (row === null) {
+        return null;
+    }
+    if (row.kind === "all") {
+        return null;
+    }
+    return row.line.categoryId === null ? null : budgetDetail(ledger, row.line.categoryId, period);
 }
 
 export function BudgetPanel({

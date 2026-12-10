@@ -85,9 +85,11 @@ const barInk = (short: boolean) => (short ? "var(--color-app-spend)" : "var(--co
 export function usePlanYear() {
     const { ledger, setFilters } = useDashboard();
     const raw = useSearch({ from: "/_account/_app", select: (search) => search.period });
-    const current = Number(ledger.today.slice(0, 4));
-    const earliest = ledger.rows.reduce((first, row) => (row.day < first ? row.day : first), ledger.today);
-    const first = Math.min(current, Number(earliest.slice(0, 4)));
+    const { today } = ledger;
+    const current = Number(today.slice(0, 4));
+    const earliest = ledger.rows.reduce((first, row) => (row.day < first ? row.day : first), today);
+    const earliestYear = Number(earliest.slice(0, 4));
+    const first = Math.min(current, earliestYear);
     const last = current + 1;
     const kind = raw === undefined ? null : periodKindOf(raw);
     const asked = raw !== undefined && kind !== null ? Number(raw.slice(0, 4)) : current;
