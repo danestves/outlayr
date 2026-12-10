@@ -126,7 +126,7 @@ describe("the plan in PostHog", () => {
         });
         await t.finishAllScheduledFunctions(vi.runAllTimers);
         expect(response.status).toBe(200);
-        return { captures, userId: identity.userId };
+        return { captures, t, userId: identity.userId };
     };
 
     it("carries a Stripe purchase to the person once a device shares analytics", async () => {
@@ -137,6 +137,33 @@ describe("the plan in PostHog", () => {
             distinct_id: userId,
             event: "$set",
             properties: { $set: { plan: "pro", pro_source: "stripe" } },
+        });
+    });
+
+    it("unsets the old plan once the subscription expires", async () => {
+        const { captures, t, userId } = await stripePurchaseFromSharingUser(PLAN_ANALYTICS_AT_MS);
+        const purchase = initialPurchase(userId, { environment: "PRODUCTION", store: "STRIPE" });
+        const now = Date.now();
+
+        await t.fetch(WEBHOOK_PATH, {
+            body: JSON.stringify({
+                ...purchase,
+                event: {
+                    ...purchase.event,
+                    event_timestamp_ms: now,
+                    expiration_at_ms: now - 1000,
+                    expiration_reason: "UNSUBSCRIBE",
+                    id: `evt-expired-${userId}`,
+                    type: "EXPIRATION",
+                },
+            }),
+            headers: { Authorization: `Bearer ${process.env.REVENUECAT_WEBHOOK_AUTH}` },
+            method: "POST",
+        });
+        await t.finishAllScheduledFunctions(vi.runAllTimers);
+
+        expect(captures.at(-1)?.body).toMatchObject({
+            properties: { $set: { plan: "free" }, $unset: expect.arrayContaining(["pro_source", "pro_expires_at"]) },
         });
     });
 

@@ -103,7 +103,11 @@ const planReport = FunctionImpl.make(
             return planProperties(null, null, yield* grantedPro(ctx, appUserId));
         }
         const subscriptions = yield* Effect.promise(() => revenuecat.getActiveSubscriptions(ctx, { appUserId }));
-        const subscription = subscriptions.find(({ productId }) => productId === entitlement.productId) ?? null;
+        // RevenueCat keys a Play subscription without its base plan, so productIds can differ from the entitlement's.
+        const subscription =
+            subscriptions.find(({ entitlementIds }) => entitlementIds?.includes(PRO_ENTITLEMENT_ID)) ??
+            subscriptions.find(({ productId }) => productId === entitlement.productId) ??
+            null;
         return planProperties(entitlement, subscription, false);
     }, Effect.orDie)
 );
@@ -237,29 +241,30 @@ const syncFromStore = FunctionImpl.make(
             return false;
         }
         const mirrored = runQuery(refs.internal.revenuecat.mirroredEntitlement, { appUserId: userId });
-        const result = yield* Effect.gen(function* syncStore() {
-            if (Option.isNone(yield* revenueCatSecretKey)) {
-                return yield* mirrored;
-            }
-            const allowed = yield* Effect.promise(() =>
-                syncLimiter.limit(ctx, "revenuecatSync", { key: identity.tokenIdentifier })
-            );
-            if (!allowed.ok) {
-                return yield* mirrored;
-            }
-            const subscriber = yield* storeSubscriber(userId).pipe(Effect.provide(outboundHttp));
-            if (subscriber === null) {
-                return yield* mirrored;
-            }
-            return yield* runMutation(refs.internal.revenuecat.mirrorSubscriber, {
-                appUserId: userId,
-                subscriber: encodeSubscriber(subscriber),
-            });
-        });
-        yield* (yield* Scheduler).runAfter(Duration.zero, refs.internal.revenuecat.reportPlan, {
+        const schedulePlanReport = (yield* Scheduler).runAfter(Duration.zero, refs.internal.revenuecat.reportPlan, {
             appUserId: userId,
         });
-        return result;
+        if (Option.isNone(yield* revenueCatSecretKey)) {
+            yield* schedulePlanReport;
+            return yield* mirrored;
+        }
+        const allowed = yield* Effect.promise(() =>
+            syncLimiter.limit(ctx, "revenuecatSync", { key: identity.tokenIdentifier })
+        );
+        // The limiter bounds the PostHog capture too, since a client can call this action in a loop.
+        if (!allowed.ok) {
+            return yield* mirrored;
+        }
+        const subscriber = yield* storeSubscriber(userId).pipe(Effect.provide(outboundHttp));
+        const pro =
+            subscriber === null
+                ? yield* mirrored
+                : yield* runMutation(refs.internal.revenuecat.mirrorSubscriber, {
+                      appUserId: userId,
+                      subscriber: encodeSubscriber(subscriber),
+                  });
+        yield* schedulePlanReport;
+        return pro;
     }, Effect.orDie)
 );
 
