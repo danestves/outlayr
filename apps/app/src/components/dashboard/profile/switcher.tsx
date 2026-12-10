@@ -8,7 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useMatch, useNavigate } from "@tanstack/react-router";
 import { Menu } from "panelui-web/menu";
 import { useToast } from "panelui-web/toast";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { LogoMark } from "@/components/logo-mark";
@@ -42,7 +42,7 @@ export function ProfileSwitcher() {
     const loaded = useMatch({ from: "/_account/_app", select: (match) => match.loaderData, shouldThrow: false });
     const profileId = loaded?.profileId ?? null;
     const registry = useQuery(profilesQuery);
-    const profiles = useMemo(() => profilesOf(registry.data), [registry.data]);
+    const profiles = profilesOf(registry.data);
     const active = activeProfileOf(profiles, profileId);
     const free = useFreePlan();
     const navigate = useNavigate();

@@ -23,6 +23,7 @@ import {
 } from "@/lib/profile-look";
 import type { LedgerProfile } from "@/lib/profile-registry";
 import { createProfile, saveProfile } from "@/lib/profile-writes";
+import { settleJob } from "@/lib/settle";
 import { cn } from "@/lib/utils";
 
 import { ProfileTile } from "./tile";
@@ -117,7 +118,7 @@ export function ProfileEditor({
         setEmoji(null);
     };
 
-    const submit = async (event: FormEvent) => {
+    const submit = (event: FormEvent) => {
         event.preventDefault();
         const trimmed = name.trim();
         if (trimmed === "" || busy) {
@@ -126,20 +127,19 @@ export function ProfileEditor({
         setBusy(true);
         setFailed(false);
         const identity = { color, emoji, icon };
-        try {
-            if (target === null) {
-                const id = await createProfile(profiles, { categoryLabel, currency, identity, name: trimmed });
-                onClose();
-                onCreated?.(id);
-            } else {
+        return settleJob(
+            async () => {
+                if (target === null) {
+                    const id = await createProfile(profiles, { categoryLabel, currency, identity, name: trimmed });
+                    onClose();
+                    onCreated?.(id);
+                    return;
+                }
                 await saveProfile(target, { identity, name: trimmed });
                 onClose();
-            }
-        } catch {
-            setFailed(true);
-        } finally {
-            setBusy(false);
-        }
+            },
+            { done: () => setBusy(false), failed: () => setFailed(true) }
+        );
     };
 
     let submitLabel: ReactNode;

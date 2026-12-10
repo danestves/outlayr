@@ -16,7 +16,7 @@ import UserIcon from "@hugeicons/core-free-icons/UserIcon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useCallback, useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 import { Skeleton } from "skullet/react";
@@ -57,20 +57,17 @@ const VALUE = "text-app-caption font-app-mono shrink-0 tabular-nums";
 /** A badge reads an answer another screen cached; a disabled convexQuery still opens a live subscription. */
 function useCachedWebhooks() {
     const client = useQueryClient();
-    const read = useCallback(() => client.getQueryData<WebhookStatusView>(webhooksQuery.queryKey), [client]);
-    const subscribe = useCallback(
-        (onChange: () => void) => {
-            let seen = read();
-            return client.getQueryCache().subscribe(() => {
-                const next = read();
-                if (next !== seen) {
-                    seen = next;
-                    onChange();
-                }
-            });
-        },
-        [client, read]
-    );
+    const read = () => client.getQueryData<WebhookStatusView>(webhooksQuery.queryKey);
+    const subscribe = (onChange: () => void) => {
+        let seen = read();
+        return client.getQueryCache().subscribe(() => {
+            const next = read();
+            if (next !== seen) {
+                seen = next;
+                onChange();
+            }
+        });
+    };
     return useSyncExternalStore(subscribe, read, read);
 }
 

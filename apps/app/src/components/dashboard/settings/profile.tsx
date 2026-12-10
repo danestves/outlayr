@@ -8,7 +8,7 @@ import { useMatch } from "@tanstack/react-router";
 import { Avatar } from "panelui-web/avatar";
 import { Button } from "panelui-web/button";
 import { useToast } from "panelui-web/toast";
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
@@ -38,6 +38,7 @@ import {
 import type { JoinedProfile, ProfileMember, ProfileMembersView } from "@/lib/profile-sharing";
 import { removeProfileAndSwitch } from "@/lib/profile-switch";
 import { deleteProfile } from "@/lib/profile-writes";
+import { settleJob } from "@/lib/settle";
 
 import { Row, SectionHead, SettingsCard, Tray } from "./parts";
 
@@ -140,40 +141,38 @@ function MonthSplit({ members, viewerId }: { members: ProfileMembersView; viewer
     const { locale } = useLocale();
     const monthKey = ledger.today.slice(0, 7);
     const ownerId = ownerOf(members)?.id ?? null;
-    const splits = useMemo(() => {
-        const raw = new Map(ledger.books.transactions.map((row) => [row.localId, row]));
-        const known = new Set(members.members.map((member) => member.id));
-        const totals = new Map<string, { count: number; total: number }>();
-        for (const row of foldFees(ledger.rows.filter((each) => each.day.startsWith(monthKey)))) {
-            if ("fromId" in row) {
-                continue;
-            }
-            const source = raw.get(row.id);
-            const id = authorBucket(
-                authorId(source?.createdBy, source ? unsentOf(source) : false, ownerId, viewerId),
-                known
-            );
-            if (id === null) {
-                continue;
-            }
-            const figure = figureOf(ledger, row);
-            const current = totals.get(id) ?? { count: 0, total: 0 };
-            totals.set(id, {
-                count: current.count + 1,
-                total: current.total + (row.income ? figure.amount : -figure.amount),
-            });
+    const raw = new Map(ledger.books.transactions.map((row) => [row.localId, row]));
+    const known = new Set(members.members.map((member) => member.id));
+    const totals = new Map<string, { count: number; total: number }>();
+    for (const row of foldFees(ledger.rows.filter((each) => each.day.startsWith(monthKey)))) {
+        if ("fromId" in row) {
+            continue;
         }
-        const former = totals.get(FORMER_AUTHORS);
-        return [
-            ...members.members.map((member) => ({
-                ...member,
-                ...(totals.get(member.id) ?? { count: 0, total: 0 }),
-            })),
-            ...(former
-                ? [{ count: former.count, id: FORMER_AUTHORS, name: copy.formerMembers.value, total: former.total }]
-                : []),
-        ];
-    }, [copy.formerMembers.value, ledger, members.members, monthKey, ownerId, viewerId]);
+        const source = raw.get(row.id);
+        const id = authorBucket(
+            authorId(source?.createdBy, source ? unsentOf(source) : false, ownerId, viewerId),
+            known
+        );
+        if (id === null) {
+            continue;
+        }
+        const figure = figureOf(ledger, row);
+        const current = totals.get(id) ?? { count: 0, total: 0 };
+        totals.set(id, {
+            count: current.count + 1,
+            total: current.total + (row.income ? figure.amount : -figure.amount),
+        });
+    }
+    const former = totals.get(FORMER_AUTHORS);
+    const splits = [
+        ...members.members.map((member) => ({
+            ...member,
+            ...(totals.get(member.id) ?? { count: 0, total: 0 }),
+        })),
+        ...(former
+            ? [{ count: former.count, id: FORMER_AUTHORS, name: copy.formerMembers.value, total: former.total }]
+            : []),
+    ];
     return (
         <SettingsCard title={copy.month.title({ month: formatMonth(locale, ledger.today) })}>
             {splits.map((split) => {
@@ -218,16 +217,14 @@ function DetailsCard({
     const { locale } = useLocale();
     const owner = joined?.ownerName ?? null;
     const monthKey = ledger.today.slice(0, 7);
-    const ownEntries = useMemo(() => {
-        if (joined === null || viewerId === null) {
-            return 0;
-        }
+    let ownEntries = 0;
+    if (joined !== null && viewerId !== null) {
         const raw = new Map(ledger.books.transactions.map((row) => [row.localId, row]));
-        return foldFees(ledger.rows.filter((row) => row.day.startsWith(monthKey))).filter((row) => {
+        ownEntries = foldFees(ledger.rows.filter((row) => row.day.startsWith(monthKey))).filter((row) => {
             const source = raw.get(row.id);
             return authorId(source?.createdBy, source ? unsentOf(source) : false, ownerId, viewerId) === viewerId;
         }).length;
-    }, [joined, ledger, monthKey, ownerId, viewerId]);
+    }
     if (active === null && joined === null) {
         return (
             <SettingsCard title={copy.details}>
@@ -296,30 +293,29 @@ function SharingSection({
     const inviteLink = invite === null ? "" : profileInviteLink(invite.code);
     const canInvite = enabled && active !== null && !full;
 
-    const issue = async () => {
+    const issue = () => {
         if (active === null || issuing.current) {
             return;
         }
         issuing.current = true;
-        try {
-            const next = await convexClient().mutation(api.profileSharing.createInvite, {
-                look: {
-                    customColor: active.customColor,
-                    emoji: active.emoji,
-                    icon: active.icon,
-                    imageColor: active.imageColor,
-                    imageKey: active.imageKey,
-                    name: active.name,
-                },
-                profileId: active.id,
-            });
-            setIssued(next);
-            setInviteFailed(false);
-        } catch {
-            setInviteFailed(true);
-        } finally {
-            issuing.current = false;
-        }
+        return settleJob(
+            async () => {
+                const next = await convexClient().mutation(api.profileSharing.createInvite, {
+                    look: {
+                        customColor: active.customColor,
+                        emoji: active.emoji,
+                        icon: active.icon,
+                        imageColor: active.imageColor,
+                        imageKey: active.imageKey,
+                        name: active.name,
+                    },
+                    profileId: active.id,
+                });
+                setIssued(next);
+                setInviteFailed(false);
+            },
+            { done: () => (issuing.current = false), failed: () => setInviteFailed(true) }
+        );
     };
 
     useMirror([canInvite, seats, liveCode, active], () => {
@@ -340,22 +336,24 @@ function SharingSection({
         }
     };
 
-    const remove = async () => {
+    const remove = () => {
         if (removing === null || profileId === null || busy) {
             return;
         }
         setBusy(true);
-        try {
-            await convexClient().mutation(api.profileSharing.removeMember, {
-                memberId: removing.id,
-                profileId,
-            });
-            setRemoving(null);
-        } catch {
-            toast.add({ title: sharing.members.removeFailed.value, type: "destructive" });
-        } finally {
-            setBusy(false);
-        }
+        return settleJob(
+            async () => {
+                await convexClient().mutation(api.profileSharing.removeMember, {
+                    memberId: removing.id,
+                    profileId,
+                });
+                setRemoving(null);
+            },
+            {
+                done: () => setBusy(false),
+                failed: () => toast.add({ title: sharing.members.removeFailed.value, type: "destructive" }),
+            }
+        );
     };
 
     const role = members?.role ?? "member";
@@ -410,7 +408,7 @@ function SharingSection({
                 action={sharing.members.remove}
                 body={sharing.members.removeBody}
                 cancel={copy.cancel}
-                onAction={() => remove().catch(() => undefined)}
+                onAction={remove}
                 onOpenChange={(next) => (busy ? undefined : setRemoving(next ? removing : null))}
                 open={removing !== null}
                 title={sharing.members.removeTitle({ name: removing?.name ?? sharing.memberUnknown.value })}

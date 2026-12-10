@@ -3,7 +3,7 @@ import { addDays } from "@outlayr/money/calendar";
 import { isoWeek, monthGrid, weekDays, weekdayOrder } from "@outlayr/money/time-grid";
 import { LANGUAGES } from "@outlayr/shared/i18n";
 import { Select } from "panelui-web/select";
-import { useContext, useId, useMemo, useSyncExternalStore } from "react";
+import { useContext, useId, useSyncExternalStore } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 import { SkeletonBox } from "skullet/react";
 
@@ -23,14 +23,12 @@ function useRange(type: number) {
     const { today } = useDashboard().ledger;
     const { locale } = useLocale();
     const { date } = LANGUAGES[locale];
-    return useMemo(() => {
-        const start = startOfPeriod(new Date(`${today}T12:00:00`), type, { firstDayOfMonth, firstWeekday });
-        const last = addDays(periodEnd(start, type), -1);
-        return new Intl.DateTimeFormat(date === "en-GB" ? "en-US" : date, {
-            day: "numeric",
-            month: "short",
-        }).formatRange(start, last);
-    }, [date, firstDayOfMonth, firstWeekday, today, type]);
+    const start = startOfPeriod(new Date(`${today}T12:00:00`), type, { firstDayOfMonth, firstWeekday });
+    const last = addDays(periodEnd(start, type), -1);
+    return new Intl.DateTimeFormat(date === "en-GB" ? "en-US" : date, {
+        day: "numeric",
+        month: "short",
+    }).formatRange(start, last);
 }
 
 export function Time() {

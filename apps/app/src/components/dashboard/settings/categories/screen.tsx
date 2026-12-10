@@ -14,7 +14,7 @@ import { Frame } from "panelui-web/frame";
 import { Menu } from "panelui-web/menu";
 import { Table } from "panelui-web/table";
 import { Tabs } from "panelui-web/tabs";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -160,16 +160,12 @@ export function Categories() {
 
     const { period } = filters;
     const rows = ledger.books.categories;
-    const tree = useMemo(() => categoryTree(rows, income), [rows, income]);
-    const counts = useMemo(
-        () =>
-            [false, true].map((side) =>
-                categoryTree(rows, side).reduce((sum, node) => sum + 1 + node.children.length, 0)
-            ),
-        [rows]
+    const tree = categoryTree(rows, income);
+    const counts = [false, true].map((side) =>
+        categoryTree(rows, side).reduce((sum, node) => sum + 1 + node.children.length, 0)
     );
-    const lines = useMemo(() => categoryLines(ledger, income, period), [ledger, income, period]);
-    const budgets = useMemo(() => categoryBudgets(ledger, period), [ledger, period]);
+    const lines = categoryLines(ledger, income, period);
+    const budgets = categoryBudgets(ledger, period);
     const showSuggestions = metaFlag(meta, "categorySuggestions", true);
     const atExpenseCap = !income && liveCategories(rows).filter((row) => !row.income).length >= MAX_EXPENSE_CATEGORIES;
     const suggestions = suggestionsNotAdded(
