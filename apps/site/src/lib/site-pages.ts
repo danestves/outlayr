@@ -16,7 +16,7 @@ import {
     compareUpdated,
     guideUpdated,
     lastRevised,
-    legalInForce,
+    legalRevised,
 } from "./site";
 
 type SitePage = [path: string, updated: Date | null];
@@ -62,9 +62,9 @@ export async function sitePages(rateDays: ReadonlyMap<RateSlug, Date | null>): P
         ["/brand", PAGES_UPDATED["/brand"]],
         ["/open", PAGES_UPDATED["/open"]],
         ["/faq", PAGES_UPDATED["/faq"]],
-        ["/terms", legalInForce("terms")],
-        ["/privacy", legalInForce("privacy")],
-        ["/delete-account", legalInForce("delete-account")],
+        ["/terms", legalRevised("terms")],
+        ["/privacy", legalRevised("privacy")],
+        ["/delete-account", legalRevised("delete-account")],
         ["/help", HELP_UPDATED],
         ["/countries", COUNTRIES_UPDATED],
         ["/guides", new Date(Math.max(...answers.map(([, updated]) => updated.getTime())))],
