@@ -7,7 +7,7 @@
   },
   "data": {
     "label": "Vos données",
-    "text": "Votre journal est stocké sur votre téléphone. Sans compte ni Pro, vos opérations, montants et notes ne le quittent jamais. Avec un compte, la synchronisation conserve une copie sur nos serveurs jusqu'à ce que vous supprimiez votre compte. Les saisies vocales, les scans de tickets, les suggestions de commerçants et les notifications de paiement qu'Outlayr enregistre sont traités par Anthropic et ElevenLabs, et les enregistrements, les photos scannées et les notifications ne sont pas conservés. Si vous liez une banque, Stripe la connecte, et notre serveur enregistre ses transactions comme opérations dans votre journal synchronisé. Vos données ne sont jamais vendues."
+    "text": "Votre journal est stocké sur votre téléphone. Sans compte ni Pro, vos opérations, montants et notes ne le quittent jamais. Lorsque vous êtes connecté, la synchronisation conserve une copie sur nos serveurs jusqu'à ce que vous supprimiez votre compte. Les saisies vocales, les scans de tickets, les suggestions de commerçants et les notifications de paiement qu'Outlayr enregistre sont traités par Anthropic et ElevenLabs, et les enregistrements, les photos scannées et les notifications ne sont pas conservés. Si vous liez une banque, Stripe la connecte, et notre serveur enregistre ses transactions comme opérations dans votre journal synchronisé. Vos données ne sont jamais vendues."
   },
   "entity": "Outlayr est une app open source pour suivre vos dépenses, votre budget et vos abonnements sur iPhone, Android et le Web, créée par danestves LLC.",
   "facts": [
@@ -49,7 +49,7 @@
     },
     {
       "label": "Outlayr Pro",
-      "text": "Captures illimitées, opérations automatiques, comptes, apps de paiement en plusieurs fois, personnes, plans de remboursement, budgets par catégorie et devises de compte sans limite, 2 GB de sauvegarde des photos de vos tickets, association par IA à l'import d'un CSV, import de relevés bancaires en PDF, connexion Notion, profils en plus de Personnel, chacun avec ses propres opérations et partageable avec jusqu'à 5 personnes, recherche web de commerçants et 5 icônes d'app. La liaison bancaire aux États-Unis et au Canada est incluse dans Pro + Banking."
+      "text": "Captures illimitées, opérations automatiques, comptes, apps de paiement en plusieurs fois, personnes, plans de remboursement, budgets par catégorie et devises de compte sans limite, 2 Go de sauvegarde des photos de vos tickets, association par IA à l'import d'un CSV, import de relevés bancaires en PDF, connexion Notion, profils en plus de Personnel, chacun avec son propre journal et partageable avec jusqu'à 5 personnes, recherche web de commerçants et 5 icônes d'app. La liaison bancaire aux États-Unis et au Canada est incluse dans Pro + Banking."
     },
     {
       "label": "Ce qu'elle ne fait pas",

@@ -51,7 +51,7 @@
       "question": "Braucht Outlayr meinen Bank-Login?"
     },
     {
-      "answer": "Ja. Erfassen, Budgets, Ziele, Auswertungen, Abos und Widgets sind kostenlos. Der Gratis-Plan enthält 30 Zahlungsbenachrichtigungen, Spracheingaben und Belegscans im Monat, 4 Konten und Personen und 2 Kategorie-Budgets. Outlayr Pro hebt diese Grenzen an. Die Synchronisierung zwischen Geräten ist mit einem Konto kostenlos.",
+      "answer": "Ja. Erfassen, Budgets, Ziele, Auswertungen, Abos und Widgets sind kostenlos. Der Gratis-Plan enthält 30 Zahlungsbenachrichtigungen, Spracheingaben und Belegscans im Monat, 4 Konten und Personen und 2 Kategorie-Budgets. Outlayr Pro hebt diese Grenzen an. Die Synchronisierung zwischen Geräten ist mit einem Benutzerkonto kostenlos.",
       "question": "Ist Outlayr kostenlos?"
     },
     {
@@ -71,7 +71,7 @@
       "question": "Unterstützt Outlayr mehrere Währungen?"
     },
     {
-      "answer": "Ja. Einträge werden zuerst auf deinem Handy gespeichert, deshalb kannst du auch ohne Netz einen Eintrag tippen. Spracheingabe und Belegscan brauchen eine Verbindung. Mit einem Konto sendet die Synchronisierung deine Einträge an deine anderen Geräte, sobald du wieder online bist.",
+      "answer": "Ja. Einträge werden zuerst auf deinem Handy gespeichert, deshalb kannst du auch ohne Netz einen Eintrag tippen. Spracheingabe und Belegscan brauchen eine Verbindung. Mit einem Benutzerkonto sendet die Synchronisierung deine Einträge an deine anderen Geräte, sobald du wieder online bist.",
       "question": "Funktioniert Outlayr offline?"
     },
     {
@@ -127,10 +127,10 @@
   },
   "proOnly": [
     "KI-Zuordnung beim Import",
-    "Kontoauszüge als PDF importieren",
+    "Import von Kontoauszügen als PDF",
     "Notion-Verbindung",
     "Weitere Profile neben Privat",
-    "Ein weiteres Profil mit bis zu 5 Personen teilen",
+    "Ein zusätzliches Profil mit bis zu 5 Personen teilen",
     "Händlersuche im Web"
   ]
 }

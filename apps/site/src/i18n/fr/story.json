@@ -4,7 +4,7 @@
   "plain": {
     "what": "Outlayr est une app de suivi des dépenses, de budget et d'abonnements pour iPhone, Android et le web. Vous notez un achat en le tapant en une phrase, comme « café 3,50 », en le disant ou en scannant le ticket. Sur iPhone, une automatisation Raccourcis peut noter chaque achat Apple Pay.",
     "track": "Les budgets montrent ce qui reste ce mois-ci et vous préviennent tôt quand le rythme ne tient pas. Abonnements, dettes, paiements en plusieurs fois d'apps comme Klarna et 165 devises vivent dans le même journal, chacune convertie au taux du jour de l'achat.",
-    "plans": "Votre journal reste sur votre téléphone et le compte est facultatif. La formule gratuite est sans publicité et comprend la saisie, les budgets, les abonnements et les statistiques. Pro coûte {{monthly}} par mois ou {{yearly}} par an aux États-Unis, avec des captures illimitées, des comptes et des budgets.",
+    "plans": "Votre journal reste sur votre téléphone et le compte est facultatif. La formule gratuite est sans publicité et comprend la saisie, les budgets, les abonnements et les statistiques. Pro coûte {{monthly}} par mois ou {{yearly}} par an aux États-Unis, avec un nombre illimité de captures, de comptes financiers et de budgets.",
     "maker": "Outlayr est open source sur GitHub et créé par danestves LLC. Ce n'est pas Outlayr, Inc. (outlayr.com), une entreprise de paiements.",
     "title": "Outlayr, en quelques mots"
   },

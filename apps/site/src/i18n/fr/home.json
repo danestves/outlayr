@@ -51,7 +51,7 @@
       "question": "Outlayr a-t-il besoin de mes identifiants bancaires ?"
     },
     {
-      "answer": "Oui. La saisie, les budgets, les objectifs, les statistiques, les abonnements et les widgets sont gratuits. La formule gratuite comprend 30 notifications de paiement, saisies vocales et scans de tickets par mois, 4 comptes et personnes et 2 budgets par catégorie. Outlayr Pro relève ces limites. La synchronisation entre appareils est gratuite avec un compte.",
+      "answer": "Oui. La saisie, les budgets, les objectifs, les statistiques, les abonnements et les widgets sont gratuits. La formule gratuite comprend 30 notifications de paiement, saisies vocales et scans de tickets par mois, 4 comptes et personnes et 2 budgets par catégorie. Outlayr Pro relève ces limites. La synchronisation entre appareils est gratuite avec un compte utilisateur.",
       "question": "Outlayr est-il gratuit ?"
     },
     {
@@ -71,7 +71,7 @@
       "question": "Outlayr prend-il en charge plusieurs devises ?"
     },
     {
-      "answer": "Oui. Les opérations s'enregistrent d'abord sur votre téléphone, vous pouvez donc en saisir une sans réseau. La saisie vocale et le scan de tickets nécessitent une connexion. Avec un compte, la synchronisation envoie vos opérations vers vos autres appareils dès que vous êtes de nouveau en ligne.",
+      "answer": "Oui. Les opérations s'enregistrent d'abord sur votre téléphone, vous pouvez donc en saisir une sans réseau. La saisie vocale et le scan de tickets nécessitent une connexion. Avec un compte utilisateur, la synchronisation envoie vos opérations vers vos autres appareils dès que vous êtes de nouveau en ligne.",
       "question": "Outlayr fonctionne-t-il hors ligne ?"
     },
     {
@@ -126,11 +126,11 @@
     "lead": "L'app est gratuite, synchronisation incluse. Pro lève les limites."
   },
   "proOnly": [
-    "Correspondance IA à l'import",
-    "Import de relevés bancaires en PDF",
+    "Correspondance par IA à l'import",
+    "Import de relevés bancaires au format PDF",
     "Connexion à Notion",
     "Profils en plus de Personnel",
     "Partager un profil supplémentaire avec jusqu'à 5 personnes",
-    "Recherche web des commerçants"
+    "Recherche de commerçants sur le Web"
   ]
 }

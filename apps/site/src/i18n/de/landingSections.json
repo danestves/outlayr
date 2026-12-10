@@ -194,7 +194,7 @@
       },
       "offline": {
         "name": "Synchronisierung & offline",
-        "desc": "Einträge werden zuerst auf dem Handy gespeichert. Die Synchronisierung sendet sie an deine anderen Geräte."
+        "desc": "Einträge werden zuerst auf dem Handy gespeichert. Die Synchronisierung überträgt sie auf deine anderen Geräte."
       },
       "profiles": {
         "name": "Profile & Teilen",
