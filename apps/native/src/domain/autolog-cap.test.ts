@@ -25,11 +25,12 @@ describe("holdsAutolog", () => {
         expect(holdsAutolog(atCap, "free", "notification", OCT_31_LATE)).toBe(true);
     });
 
-    it("never holds a Pro customer, or one whose entitlement has not resolved", () => {
-        const full = usedIn(OCT_31_LATE, 99);
+    it("never holds a Pro customer", () => {
+        expect(holdsAutolog(usedIn(OCT_31_LATE, 99), "open", "wallet", OCT_31_LATE)).toBe(false);
+    });
 
-        expect(holdsAutolog(full, "open", "wallet", OCT_31_LATE)).toBe(false);
-        expect(holdsAutolog(full, "pending", "wallet", OCT_31_LATE)).toBe(false);
+    it("holds a fresh install whose plan the store has not confirmed yet", () => {
+        expect(holdsAutolog(usedIn(OCT_31_LATE, FREE_FILLED_PER_MONTH), "pending", "wallet", OCT_31_LATE)).toBe(true);
     });
 
     it("never holds an entry the user made on purpose", () => {

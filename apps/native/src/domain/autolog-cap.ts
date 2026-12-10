@@ -28,9 +28,10 @@ export function autologExpenseCount(source: AutologSource, income: boolean): num
     return countsAsAutolog(source) && !income ? 1 : 0;
 }
 
-// Captures draw from the same counter, so a month filled by voice or receipts holds the next autolog entry too.
+// Captures draw from the same counter, so a month filled by voice or receipts holds the next autolog entry too. An
+// unconfirmed plan caps like free: a held entry can still be added once Pro is confirmed, a filed one can't be undone.
 export function filledPoolFull(usage: AutologUsage, access: AutologAccess, at: number): boolean {
-    return access === "free" && monthUsage(usage, at).used >= FREE_FILLED_PER_MONTH;
+    return access !== "open" && monthUsage(usage, at).used >= FREE_FILLED_PER_MONTH;
 }
 
 export function holdsAutolog(usage: AutologUsage, access: AutologAccess, source: AutologSource, at: number): boolean {
