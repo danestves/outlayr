@@ -1,5 +1,6 @@
 import { SectionList } from "@legendapp/list/section-list";
 import { addDays, addMonths, startOfDay } from "@outlayr/money/calendar";
+import { countBucket } from "@outlayr/money/count-bucket";
 import { isUsdValued } from "@outlayr/money/currency";
 import { RECURRING_TYPE } from "@outlayr/money/recurrence";
 import type { RateTable } from "@outlayr/money/valuation";
@@ -70,6 +71,7 @@ import { useAiGate } from "@/hooks/use-ai-gate";
 import { useReviewAsk } from "@/hooks/use-review-ask";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import { isPad } from "@/lib/is-pad";
+import { posthog } from "@/lib/posthog";
 import { useDayCardShare } from "@/lib/use-day-card-share";
 import { useTransactionRowActions } from "@/lib/use-transaction-row-actions";
 import { useScreenSize, useWideScreen } from "@/navigation/screen-frame";
@@ -84,6 +86,7 @@ import { AccountsBlock } from "./components/accounts-block";
 import { AmountsEyeButton } from "./components/amounts-eye-button";
 import { EntryDetail } from "./components/entry-detail";
 import { LogAutologBacklog } from "./components/log-autolog-backlog";
+import { LogAutologNudge } from "./components/log-autolog-nudge";
 import { LogAutologPaused } from "./components/log-autolog-paused";
 import { LogBankRelink } from "./components/log-bank-relink";
 import { LogEmptyState } from "./components/log-empty-state";
@@ -149,7 +152,15 @@ function RowHairline() {
 function AutologBanner({ access, waiting }: { access: AutologAccess; waiting: number }) {
     const router = useRouter();
     if (access !== "open") {
-        return <LogAutologPaused onPress={() => router.push(paywallHref("autolog"))} waiting={waiting} />;
+        return (
+            <LogAutologPaused
+                onPress={() => {
+                    posthog?.capture("autolog_held_tapped", { waiting: countBucket(waiting) });
+                    router.push(paywallHref("autolog"));
+                }}
+                waiting={waiting}
+            />
+        );
     }
     return <LogAutologBacklog onPress={() => router.push("/autolog-backlog")} waiting={waiting} />;
 }
@@ -583,8 +594,10 @@ export function Log() {
         />
     );
 
-    const autologBanner =
-        listFilter === "all" && waiting > 0 ? <AutologBanner access={access} waiting={waiting} /> : null;
+    let autologBanner: ReactNode = null;
+    if (listFilter === "all") {
+        autologBanner = waiting > 0 ? <AutologBanner access={access} waiting={waiting} /> : <LogAutologNudge db={db} />;
+    }
 
     const summaryHeader = (
         <>

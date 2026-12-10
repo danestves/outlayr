@@ -235,6 +235,26 @@ export const features = {
             { see: "Add 2" },
         ],
     },
+    "autolog-nudge": {
+        link: "/dev/sheets?sheet=autolog-nudge",
+        proves: "A free month five short of the cap shows how many auto-log entries are left, and the nudge opens Pro.",
+        says: ["auto-log entries left this month", "the free auto-log heads-up", "almost out of automatic entries"],
+        steps: [
+            { see: "5 of 30 automatic entries left this month" },
+            { press: 'label="5 of 30 automatic entries left this month. See Pro"' },
+            { see: "Pick your Pro." },
+        ],
+    },
+    "autolog-paused-paywall": {
+        link: "/dev/sheets?sheet=autolog-paused",
+        proves: "When the free pool holds captures, the paused banner opens a paywall that names how many are waiting.",
+        says: ["auto-log paused", "payments waiting for Pro", "held auto-log paywall"],
+        steps: [
+            { see: "Auto-log paused · 4 waiting" },
+            { press: 'label="Auto-log paused · 4 waiting"' },
+            { see: "4 payments waiting" },
+        ],
+    },
     "search-ledger": {
         link: "/search",
         proves: "Search opens from the ledger and waits for a note, category, or amount.",

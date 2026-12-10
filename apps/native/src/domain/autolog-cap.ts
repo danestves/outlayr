@@ -1,7 +1,7 @@
 import type { AutologSource } from "@/lib/queue-file";
 import type { Entitlement } from "@/lib/revenuecat-service";
 
-import type { AutologAccess, AutologUsage } from "./meta-values";
+import type { AutologAccess, AutologNudge, AutologUsage } from "./meta-values";
 import { FREE_FILLED_PER_MONTH } from "./pro-limits";
 
 export function autologAccessOf(entitlement: Entitlement, sellable: boolean): AutologAccess {
@@ -44,4 +44,22 @@ export function withAutologEntry(usage: AutologUsage, at: number, outcome: "appl
         ...usage,
         [key]: outcome === "applied" ? { ...month, used: month.used + 1 } : { ...month, held: true },
     };
+}
+
+// Entries left at which each nudge stage starts: one heads-up near the cap, one more just before it.
+const NUDGE_AT_LEFT = [5, 2] as const;
+
+/** The heads-up before the free pool fills, or null once dismissed for this stage or when the paused banner shows. */
+export function dueAutologNudge(usage: AutologUsage, access: AutologAccess, nudge: AutologNudge | null, at: number) {
+    const left = FREE_FILLED_PER_MONTH - monthUsage(usage, at).used;
+    if (access !== "free" || left <= 0) {
+        return null;
+    }
+    const stage = NUDGE_AT_LEFT.filter((from) => left <= from).length;
+    const month = autologMonthKey(at);
+    const dismissed = nudge?.month === month ? nudge.dismissed : 0;
+    if (stage <= dismissed) {
+        return null;
+    }
+    return { dismissed, left, month, shown: nudge?.month === month ? nudge.shown : 0, stage };
 }
