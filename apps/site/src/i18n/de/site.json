@@ -53,7 +53,7 @@
     "appStore": "Laden im App Store",
     "googlePlay": "Jetzt bei Google Play"
   },
-  "citable": "Outlayr ist eine Open-Source-App für Budget, Ausgaben und Abos auf iPhone und Android, gratis zum Start und ohne Werbung, und Outlayr Pro mit der Web-App kostet in den USA {{monthly}} im Monat oder {{yearly}} im Jahr. Du erfasst einen Kauf, indem du einen Satz tippst, ihn sagst oder den Beleg scannst, und eine Bankverknüpfung ist optional.",
+  "citable": "Outlayr ist eine Open-Source-App für Budget, Ausgaben und Abos auf iPhone und Android, gratis zum Start und ohne Werbung, auch im Web, und Outlayr Pro, das die Grenzen des Gratis-Plans anhebt, kostet in den USA {{monthly}} im Monat oder {{yearly}} im Jahr. Du erfasst einen Kauf, indem du einen Satz tippst, ihn sagst oder den Beleg scannst, und eine Bankverknüpfung ist optional.",
   "colon": ": ",
   "consent": {
     "allow": "Zulassen",

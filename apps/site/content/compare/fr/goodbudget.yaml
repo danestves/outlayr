@@ -7,7 +7,7 @@ bestFor:
     outlayr: Plusieurs devises, avec tout votre historique dans l'offre gratuite
     rival: Le budget par enveloppes sur le Web et les deux téléphones
 faq:
-    - answer: Oui, si vous {{severalCurrencies}}, si vous voulez tout votre historique dans l'offre gratuite ou si vous {{sayOrScan}}. Goodbudget convient mieux si vous budgétez avec des enveloppes, si vous avez besoin d'une application Web dans l'offre gratuite ou si vous voulez que les comptes bancaires américains se synchronisent dans Premium.
+    - answer: Oui, si vous {{severalCurrencies}}, si vous voulez tout votre historique dans l'offre gratuite ou si vous {{sayOrScan}}. Goodbudget convient mieux si vous budgétez avec des enveloppes ou si vous voulez que les comptes bancaires américains se synchronisent dans Premium.
       question: Outlayr est-il une bonne alternative à Goodbudget ?
     - answer: Pas sous ce nom. Vous fixez une limite par catégorie, ou une pour le mois, pour un jour, une semaine, un mois ou une année. Activez le report et ce que vous ne dépensez pas s'ajoute à la période suivante, un peu comme l'argent resté dans une enveloppe, et ce que vous dépensez en trop est retiré de la suivante.
       question: Outlayr a-t-il des enveloppes ?
@@ -22,7 +22,6 @@ fit:
         - "{{sayOrScan}}"
     rival:
         - budgétez avec des enveloppes
-        - "{{needWeb}}"
         - voulez que les comptes bancaires américains se synchronisent tout seuls
 moving:
     - label: Export
@@ -64,4 +63,4 @@ rows:
 site: goodbudget.com
 source: https://goodbudget.com/help/billing/subscribe-to-goodbudget/
 summary: "{{goodbudget.summary}}"
-verdict: Goodbudget si vous budgétez avec des enveloppes ou {{needWeb}} ; Outlayr si vous {{severalCurrencies}}, voulez tout votre historique gratuitement ou préférez dicter ou scanner un achat.
+verdict: Goodbudget si vous budgétez avec des enveloppes ; Outlayr si vous {{severalCurrencies}}, voulez tout votre historique gratuitement ou préférez dicter ou scanner un achat.

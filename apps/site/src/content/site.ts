@@ -54,7 +54,7 @@ export default {
         googlePlay: "Get it on Google Play",
     },
     citable:
-        "Outlayr is an open source budget, expense and subscription tracker for iPhone and Android, free to start with no ads, and Outlayr Pro, which adds the web app, costs {{monthly}} a month or {{yearly}} a year in the US. You log a purchase by typing a sentence, saying it or scanning the receipt, and linking a bank is optional.",
+        "Outlayr is an open source budget, expense and subscription tracker for iPhone and Android, free to start with no ads, on the web too, and Outlayr Pro, which raises the free plan's limits, costs {{monthly}} a month or {{yearly}} a year in the US. You log a purchase by typing a sentence, saying it or scanning the receipt, and linking a bank is optional.",
     colon: ": ",
     consent: {
         allow: "Allow",

@@ -103,7 +103,7 @@ apps:
           - label: Plan gratis
             text: "{{outlayrFacts.6.text}}"
           - label: Ten en cuenta
-            text: La app web requiere Pro. Un CSV de Mint entra sin cuentas, etiquetas ni divisiones
+            text: Un CSV de Mint entra sin cuentas, etiquetas ni divisiones
       name: Outlayr
       slug: outlayr
       summary: "{{outlayrLead}}"

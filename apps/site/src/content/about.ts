@@ -29,7 +29,7 @@ export default {
         },
         {
             label: "Platforms",
-            text: "iPhone with iOS 18 or later, Android, and the web with Pro.",
+            text: "iPhone with iOS 18 or later, Android, and the web.",
         },
         {
             label: "Languages",

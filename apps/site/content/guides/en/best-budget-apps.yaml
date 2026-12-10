@@ -109,7 +109,7 @@ apps:
           - label: Free plan
             text: "{{outlayrFacts.6.text}}"
           - label: Watch out for
-            text: The web app needs Pro. The free plan holds 2 category budgets plus one for the month
+            text: The free plan holds 2 category budgets plus one for the month
       name: Outlayr
       slug: outlayr
       summary: "{{outlayrLead}}"

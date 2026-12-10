@@ -72,7 +72,7 @@
     "languages": "Inglês, espanhol, português, francês, alemão",
     "launch": "Desde {{date}}",
     "license": "GPL-3.0 para o app, AGPL-3.0 para o servidor",
-    "platforms": "iPhone (iOS 18 ou posterior), Android e um app web com o Pro",
+    "platforms": "iPhone (iOS 18 ou posterior), Android e um app web",
     "price": "Plano grátis, sem anúncios em nenhum plano. O Outlayr Pro custa {{monthly}} por mês ou {{yearly}} por ano. O Pro + Banking custa US$ 9,99 por mês ou US$ 59,99 por ano nos EUA, e CAD 11,99 por mês ou CAD 69,99 por ano no Canadá. Os preços variam por país.",
     "title": "Ficha técnica"
   },

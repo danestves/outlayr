@@ -1928,6 +1928,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "Ein verbundener KI-Assistent braucht Outlayr Pro nicht mehr, um zu lesen, was deine Geräte synchronisiert haben. Zum Hinzufügen, Ändern oder Löschen braucht er weiterhin Pro, außer zum Entfernen einer Händlerregel.",
                     label: "KI-Assistenten lesen in jedem Plan",
                 },
+                {
+                    detail: "Die Web-App braucht kein Pro mehr. Wenn du dein Haushaltsbuch unter app.tryoutlayr.com in einem beliebigen Plan öffnest, liest unser Server es, um jede Seite zu bauen, und ein Eintrag, den du speicherst, wartet in deinem Browser, bis unser Server ihn bestätigt. Die Grenzen des Gratis-Plans gelten auch dort.",
+                    label: "Die Web-App in jedem Plan",
+                },
             ],
             en: [
                 {
@@ -1953,6 +1957,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                 {
                     detail: "A connected AI assistant no longer needs Outlayr Pro to read what your devices synced. Adding, changing, or deleting anything still needs Pro, except removing a merchant rule.",
                     label: "AI assistants read on every plan",
+                },
+                {
+                    detail: "The web app no longer needs Pro. When you open your ledger at app.tryoutlayr.com on any plan, our server reads it to build each page, and an entry you save waits in your browser until our server confirms it. The free plan’s limits apply there too.",
+                    label: "The web app on every plan",
                 },
             ],
             es: [
@@ -1980,6 +1988,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "Un asistente de IA conectado ya no necesita Outlayr Pro para leer lo que tus dispositivos sincronizaron. Para agregar, cambiar o eliminar algo todavía necesita Pro, salvo para eliminar una regla de comercio.",
                     label: "Los asistentes de IA leen en todos los planes",
                 },
+                {
+                    detail: "La app web ya no necesita Pro. Cuando abres tu registro en app.tryoutlayr.com en cualquier plan, nuestro servidor lo lee para armar cada página, y una entrada que guardas espera en tu navegador hasta que nuestro servidor la confirma. Los límites del plan gratis también se aplican ahí.",
+                    label: "La app web en todos los planes",
+                },
             ],
             fr: [
                 {
@@ -2006,6 +2018,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "Un assistant IA connecté n’a plus besoin d’Outlayr Pro pour lire ce que vos appareils ont synchronisé. Ajouter, modifier ou supprimer quoi que ce soit nécessite toujours Pro, sauf supprimer une règle de commerçant.",
                     label: "Les assistants IA lisent avec toutes les formules",
                 },
+                {
+                    detail: "L’app web n’a plus besoin de Pro. Quand vous ouvrez votre journal sur app.tryoutlayr.com, quelle que soit la formule, notre serveur le lit pour construire chaque page, et une opération que vous enregistrez attend dans votre navigateur jusqu’à ce que notre serveur la confirme. Les limites de la formule gratuite s’y appliquent aussi.",
+                    label: "L’app web dans toutes les formules",
+                },
             ],
             pt: [
                 {
@@ -2031,6 +2047,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                 {
                     detail: "Um assistente de IA conectado não precisa mais do Outlayr Pro para ler o que seus dispositivos sincronizaram. Para adicionar, alterar ou excluir qualquer coisa ainda precisa do Pro, exceto para remover uma regra de estabelecimento.",
                     label: "Assistentes de IA leem em todos os planos",
+                },
+                {
+                    detail: "O app web não precisa mais do Pro. Quando você abre seus lançamentos em app.tryoutlayr.com em qualquer plano, nosso servidor os lê para montar cada página, e um lançamento que você salva espera no seu navegador até nosso servidor confirmá-lo. Os limites do plano grátis também valem lá.",
+                    label: "O app web em todos os planos",
                 },
             ],
         },

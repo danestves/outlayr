@@ -7,7 +7,7 @@ bestFor:
     outlayr: Mehr als eine Währung, mit dem ganzen Verlauf im Gratis-Plan
     rival: Umschlag-Budgets im Web und auf beiden Handys
 faq:
-    - answer: Ja, wenn du {{severalCurrencies}}, deinen ganzen Verlauf im Gratis-Plan willst oder {{sayOrScan}}. Goodbudget passt besser, wenn du mit Umschlägen budgetierst, eine Web-App im Gratis-Plan brauchst oder US-Bankkonten in Premium synchronisieren willst.
+    - answer: Ja, wenn du {{severalCurrencies}}, deinen ganzen Verlauf im Gratis-Plan willst oder {{sayOrScan}}. Goodbudget passt besser, wenn du mit Umschlägen budgetierst oder US-Bankkonten in Premium synchronisieren willst.
       question: Ist Outlayr eine gute Alternative zu Goodbudget?
     - answer: Nicht unter diesem Namen. Du setzt ein Limit pro Kategorie oder eines für den Monat, für einen Tag, eine Woche, einen Monat oder ein Jahr. Schalte „Rest übertragen“ ein, dann wird das, was du nicht ausgibst, zur nächsten Periode addiert, ähnlich wie Bargeld im Umschlag, und was du zu viel ausgibst, wird von der nächsten abgezogen.
       question: Hat Outlayr Umschläge?
@@ -22,7 +22,6 @@ fit:
         - "{{sayOrScan}}"
     rival:
         - mit Umschlägen budgetierst
-        - "{{needWeb}}"
         - willst, dass sich US-Bankkonten von selbst synchronisieren
 moving:
     - label: Export
@@ -64,4 +63,4 @@ rows:
 site: goodbudget.com
 source: https://goodbudget.com/help/billing/subscribe-to-goodbudget/
 summary: Goodbudget ist eine Umschlag-Budget-App für das Web, Android und iPhone, mit Gratis-Plan und Banksynchronisierung für US-Banken in Premium.
-verdict: Goodbudget, wenn du mit Umschlägen budgetierst oder {{needWeb}}; Outlayr, wenn du {{severalCurrencies}}, deinen ganzen Verlauf kostenlos willst oder einen Einkauf lieber sagst oder scannst.
+verdict: Goodbudget, wenn du mit Umschlägen budgetierst; Outlayr, wenn du {{severalCurrencies}}, deinen ganzen Verlauf kostenlos willst oder einen Einkauf lieber sagst oder scannst.

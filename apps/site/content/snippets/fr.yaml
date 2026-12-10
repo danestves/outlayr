@@ -4,13 +4,12 @@ dayRate: voulez que chaque achat soit converti au taux de son jour
 fintonicRows.1.outlayr: Gratuit. Pro coûte 4,99 $ US par mois, 29,99 $ US par an aux États-Unis. Pro + Banking coûte 9,99 $ US par mois ou 59,99 $ US par an aux États-Unis, et CAD 11,99 par mois ou CAD 69,99 par an au Canada. Les prix varient selon le pays
 fintonicRows.2.outlayr: Une phrase, la voix, le scan de reçus, l'import CSV
 fintonicRows.3.outlayr: Dépenses du quotidien, budgets et objectifs d'épargne
-fintonicRows.5.outlayr: iPhone et Android, plus le Web avec Pro
+fintonicRows.5.outlayr: iPhone, Android et le Web
 goodbudget.facts.2.text: 10 enveloppes plus 10 enveloppes annuelles ou d'objectif, 1 compte, 2 appareils et 1 an d'historique
 goodbudget.facts.4.text: À la main, ou fichiers QFX, OFX et CSV. Synchronisation avec les banques américaines dans Premium
 goodbudget.summary: Goodbudget est une application de budget par enveloppes pour le Web, Android et iPhone, avec une offre gratuite et la synchronisation des banques américaines dans Premium.
 listPickedOurs: Outlayr est la nôtre. Elle a les mêmes informations que les autres, y compris sa propre ligne Points d'attention.
 monarch.summary: Monarch est un tableau de bord financier payant qui synchronise les comptes liés aux États-Unis et au Canada.
-needWeb: voulez une application Web dans l'offre gratuite
 outlayr.budgets: Une limite par catégorie ou par mois, et où votre rythme vous mène
 outlayr.currencies: 165, converties au taux du jour
 outlayrFacts.6.text: 4 comptes et personnes, 2 budgets par catégorie plus un pour le mois, 30 notifications de paiement, saisies vocales et scans de tickets par mois et des comptes dans 2 devises

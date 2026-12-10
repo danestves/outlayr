@@ -23,7 +23,7 @@ everydollarFacts.5.text: Computadora, celular o tableta
 fintonicRows.1.outlayr: Gratis. Pro cuesta US$4.99 al mes, US$29.99 al año en Estados Unidos. Pro + Banking cuesta US$9.99 al mes o US$59.99 al año en EE. UU., y CAD 11.99 al mes o CAD 69.99 al año en Canadá. Los precios cambian según el país
 fintonicRows.2.outlayr: Una frase, voz, escaneo de recibos, importación de CSV
 fintonicRows.3.outlayr: Gastos diarios, presupuestos y metas de ahorro
-fintonicRows.5.outlayr: iPhone y Android, más la web con Pro
+fintonicRows.5.outlayr: iPhone, Android y la web
 goodbudget.facts.1.text: Plan gratis. Premium cuesta US$10 al mes o US$80 al año
 goodbudget.facts.2.text: 10 sobres más 10 sobres anuales o de metas, 1 cuenta, 2 dispositivos y 1 año de historial
 goodbudget.facts.4.text: A mano, o archivos QFX, OFX y CSV. Sincronización con bancos de EE. UU. en Premium
@@ -39,13 +39,12 @@ monarch.facts.3.text: Todo se muestra en dólares, sin conversión
 monarch.facts.4.text: Web, iPhone, iPad, Android, en EE. UU. y Canadá
 monarch.facts.5.text: "Las cuentas en monedas distintas se suman como si fueran una: 10,000 CAD y 10,000 USD aparecen como $20,000"
 monarch.summary: Monarch es un panel de finanzas de pago que sincroniza cuentas vinculadas en Estados Unidos y Canadá.
-needWeb: Quieres una app web en el plan gratis
 outlayr.budgets: Un límite por categoría o por mes, y a dónde te lleva el ritmo
 outlayr.currencies: 165, convertidas con la tasa del día
 outlayrFacts.6.text: 4 cuentas y personas, 2 presupuestos por categoría más uno para el mes, 30 notificaciones de pago, notas de voz y recibos al mes y cuentas en 2 monedas
 outlayrLead: Outlayr es una app de código abierto para controlar tus gastos que llenas con una frase, con tu voz o con un recibo, gratis para empezar.
 outlayrSubscriptions: Se registran solas en su día, con un costo mensual y un aviso antes de cada cobro
-outlayrWatch: Dictar y escanear recibos requiere una cuenta o Pro, y conexión. Las notificaciones de pago, las notas de voz y los recibos comparten 30 al mes en el plan gratis. La app web requiere Pro
+outlayrWatch: Dictar y escanear recibos requiere una cuenta o Pro, y conexión. Las notificaciones de pago, las notas de voz y los recibos comparten 30 al mes en el plan gratis.
 outsideUs: Vives fuera de Estados Unidos
 pocketguard.facts.1.text: US$12.99 al mes, US$74.99 al año o US$149.99 en un solo pago, después de una prueba de 7 días
 pocketguard.facts.2.text: Base cero, sobres o por categoría

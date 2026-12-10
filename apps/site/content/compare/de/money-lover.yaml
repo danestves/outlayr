@@ -5,9 +5,9 @@ meta:
     title: "Money-Lover-Alternative: Outlayr vs. Money Lover"
 bestFor:
     outlayr: Ein Gratis-Plan ohne Werbung, mit wiederkehrenden Einträgen
-    rival: Eine Web-App im Gratis-Plan, mit Bankverknüpfung als Zusatzabo
+    rival: Bankverknüpfung als Zusatzabo
 faq:
-    - answer: Ja, wenn du einen Gratis-Plan ohne Werbung willst, wiederkehrende Einträge und Erinnerungen ohne zu zahlen oder Erfassungen per Sprache und Beleg, die sich alle 30 Tage auffüllen. Money Lover passt besser, wenn du eine Web-App im Gratis-Plan brauchst oder verknüpfte Bankkonten sich von selbst synchronisieren sollen.
+    - answer: Ja, wenn du einen Gratis-Plan ohne Werbung willst, wiederkehrende Einträge und Erinnerungen ohne zu zahlen oder Erfassungen per Sprache und Beleg, die sich alle 30 Tage auffüllen. Money Lover passt besser, wenn verknüpfte Bankkonten sich von selbst synchronisieren sollen.
       question: Ist Outlayr eine gute Alternative zu Money Lover?
     - answer: Ja. Abos, Rechnungen und Gehälter werden im Gratis-Plan an ihrem Tag von selbst erfasst, mit einer Erinnerung vor jeder Abbuchung. Im Gratis-Plan von Money Lover ist eine wiederkehrende Buchung und eine Rechnung möglich, und laut Hilfecenter synchronisieren wiederkehrende Buchungen noch nicht zwischen Geräten.
       question: Sind wiederkehrende Einträge in Outlayr kostenlos?
@@ -21,7 +21,6 @@ fit:
         - wiederkehrende Einträge und Erinnerungen im Gratis-Plan möchtest
         - Erfassungen per Sprache und Beleg willst, die sich alle 30 Tage auffüllen
     rival:
-        - "{{needWeb}}"
         - "{{syncAccounts}}"
 moving:
     - label: Export
@@ -64,4 +63,4 @@ rows:
 site: moneylover.zendesk.com
 source: https://moneylover.zendesk.com/hc/en-us
 summary: Money Lover ist ein Ausgaben-Tracker für iPhone, Android und das Web, kostenlos mit Werbung, mit einem kostenpflichtigen Premium und Bankverknüpfung als separates Monatsabo.
-verdict: Money Lover, wenn du eine Web-App im Gratis-Plan oder verknüpfte Bankkonten willst, die sich von selbst synchronisieren; Outlayr, wenn du einen Gratis-Plan ohne Werbung, wiederkehrende Einträge und Erinnerungen ohne zu zahlen oder Erfassungen per Sprache und Beleg willst, die sich alle 30 Tage auffüllen.
+verdict: Money Lover, wenn du verknüpfte Bankkonten willst, die sich von selbst synchronisieren; Outlayr, wenn du einen Gratis-Plan ohne Werbung, wiederkehrende Einträge und Erinnerungen ohne zu zahlen oder Erfassungen per Sprache und Beleg willst, die sich alle 30 Tage auffüllen.

@@ -4,8 +4,7 @@ dayRate: jeden Einkauf zum Kurs seines Tages umrechnen lassen willst
 fintonicRows.1.outlayr: Gratis. Pro kostet in den USA 4,99 $ im Monat, 29,99 $ im Jahr. Pro + Banking kostet in den USA 9,99 $ im Monat oder 59,99 $ im Jahr und in Kanada CAD 11,99 im Monat oder CAD 69,99 im Jahr. Die Preise unterscheiden sich je nach Land
 fintonicRows.2.outlayr: Ein Satz, Sprache, Belegscan, CSV-Import
 fintonicRows.3.outlayr: Tägliche Ausgaben, Budgets und Sparziele
-fintonicRows.5.outlayr: iPhone und Android, dazu das Web mit Pro
-needWeb: eine Web-App im Gratis-Plan willst
+fintonicRows.5.outlayr: iPhone, Android und das Web
 outlayr.budgets: Ein Limit pro Kategorie oder pro Monat, mit dem Stand, wohin dein Tempo führt
 outlayr.currencies: 165, umgerechnet zum Kurs des Tages
 outlayrLead: Outlayr ist ein Open-Source-Ausgaben-Tracker, den du per Satz, Sprache oder Beleg füllst, zum Start kostenlos.

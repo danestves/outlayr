@@ -7,7 +7,7 @@ bestFor:
     outlayr: Mais de uma moeda, com todo o histórico no Plano grátis
     rival: Orçamento por envelopes na web e nos dois celulares
 faq:
-    - answer: Sim, se você gasta em mais de uma moeda, quer todo o histórico no Plano grátis ou prefere falar ou escanear uma compra a preencher um formulário. O Goodbudget combina mais se você orça com envelopes, precisa de um app web no Plano grátis ou quer a sincronização de contas bancárias dos EUA no Premium.
+    - answer: Sim, se você gasta em mais de uma moeda, quer todo o histórico no Plano grátis ou prefere falar ou escanear uma compra a preencher um formulário. O Goodbudget combina mais se você orça com envelopes ou quer a sincronização de contas bancárias dos EUA no Premium.
       question: O Outlayr é uma boa alternativa ao Goodbudget?
     - answer: Com esse nome, não. Você define um limite por categoria, ou um para o mês, para um dia, uma semana, um mês ou um ano. Ative a opção de levar o saldo adiante e o que você não gastar é somado ao período seguinte, parecido com o dinheiro que sobra em um envelope, e o que você gastar a mais sai do próximo.
       question: O Outlayr tem envelopes?
@@ -22,7 +22,6 @@ fit:
         - "{{sayOrScan}}"
     rival:
         - Orça com envelopes
-        - "{{needWeb}}"
         - Quer contas bancárias dos EUA sincronizando sozinhas
 moving:
     - label: Exportação
@@ -64,4 +63,4 @@ rows:
 site: goodbudget.com
 source: https://goodbudget.com/help/billing/subscribe-to-goodbudget/
 summary: O Goodbudget é um app de orçamento por envelopes para web, Android e iPhone, com Plano grátis e sincronização de bancos dos EUA no Premium.
-verdict: Goodbudget se você orça com envelopes ou quer um app web no Plano grátis; Outlayr se gasta em mais de uma moeda, quer todo o histórico grátis ou prefere falar ou escanear uma compra.
+verdict: Goodbudget se você orça com envelopes; Outlayr se gasta em mais de uma moeda, quer todo o histórico grátis ou prefere falar ou escanear uma compra.

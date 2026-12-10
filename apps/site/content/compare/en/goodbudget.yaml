@@ -7,7 +7,7 @@ bestFor:
     outlayr: More than one currency, with all your history on the free plan
     rival: Envelope budgeting on the web and both phones
 faq:
-    - answer: It is if you spend in more than one currency, want all your history on the free plan, or would rather say or scan a purchase than fill in a form. Goodbudget fits better if you budget with envelopes, need a web app on the free plan, or want US bank accounts to sync in Premium.
+    - answer: It is if you spend in more than one currency, want all your history on the free plan, or would rather say or scan a purchase than fill in a form. Goodbudget fits better if you budget with envelopes, or want US bank accounts to sync in Premium.
       question: Is Outlayr a good Goodbudget alternative?
     - answer: Not by that name. You set a limit per category, or one for the month, for a day, a week, a month, or a year. Turn on carry-over and what you do not spend is added to the next period, much like cash left in an envelope, and what you overspend comes off the next one.
       question: Does Outlayr have envelopes?
@@ -22,7 +22,6 @@ fit:
         - "{{sayOrScan}}"
     rival:
         - Budget with envelopes
-        - "{{needWeb}}"
         - Want US bank accounts to sync on their own
 moving:
     - label: Export
@@ -64,4 +63,4 @@ rows:
 site: goodbudget.com
 source: https://goodbudget.com/help/billing/subscribe-to-goodbudget/
 summary: "{{goodbudget.summary}}"
-verdict: Goodbudget if you budget with envelopes or want a web app on the free plan; Outlayr if you spend in more than one currency, want all your history free, or would rather say or scan a purchase.
+verdict: Goodbudget if you budget with envelopes; Outlayr if you spend in more than one currency, want all your history free, or would rather say or scan a purchase.

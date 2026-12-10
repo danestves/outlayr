@@ -5,9 +5,9 @@ meta:
     title: "Money Lover Alternative: Outlayr vs Money Lover"
 bestFor:
     outlayr: A free plan with no ads, recurring entries included
-    rival: A web app on the free plan, with bank linking as an add-on
+    rival: Bank linking as an add-on
 faq:
-    - answer: It is if you want a free plan with no ads, recurring entries and reminders without paying, or voice and receipt captures that refill every 30 days. Money Lover fits better if you need a web app on the free plan or want linked bank accounts to sync on their own.
+    - answer: It is if you want a free plan with no ads, recurring entries and reminders without paying, or voice and receipt captures that refill every 30 days. Money Lover fits better if you want linked bank accounts to sync on their own.
       question: Is Outlayr a good Money Lover alternative?
     - answer: Yes. Subscriptions, bills, and paychecks log themselves on their day, with a reminder before each charge, on the free plan. Money Lover's free plan allows one recurring transaction and one bill, and its help center says recurring transactions don't sync across devices yet.
       question: Are recurring entries free in Outlayr?
@@ -21,7 +21,6 @@ fit:
         - Want recurring entries and reminders on the free plan
         - Want voice and receipt captures that refill every 30 days
     rival:
-        - "{{needWeb}}"
         - "{{syncAccounts}}"
 moving:
     - label: Export
@@ -64,4 +63,4 @@ rows:
 site: moneylover.zendesk.com
 source: https://moneylover.zendesk.com/hc/en-us
 summary: Money Lover is an expense tracker for iPhone, Android, and the web, free with ads, with a paid Premium and bank linking as a separate monthly subscription.
-verdict: Money Lover if you want a web app on the free plan or linked bank accounts that sync on their own; Outlayr if you want a free plan with no ads, recurring entries and reminders without paying, or voice and receipt captures that refill every 30 days.
+verdict: Money Lover if you want linked bank accounts that sync on their own; Outlayr if you want a free plan with no ads, recurring entries and reminders without paying, or voice and receipt captures that refill every 30 days.

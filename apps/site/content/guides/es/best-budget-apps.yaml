@@ -109,7 +109,7 @@ apps:
           - label: Plan gratis
             text: "{{outlayrFacts.6.text}}"
           - label: Ten en cuenta
-            text: La app web requiere Pro. El plan gratis permite 2 presupuestos por categoría más uno para el mes
+            text: El plan gratis permite 2 presupuestos por categoría más uno para el mes
       name: Outlayr
       slug: outlayr
       summary: "{{outlayrLead}}"
