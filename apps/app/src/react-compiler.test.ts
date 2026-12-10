@@ -34,7 +34,8 @@ const compile = (file: string) => {
         babelrc: false,
         code: false,
         configFile: false,
-        parserOpts: { plugins: ["typescript", "jsx"] },
+        // The build parses .ts without JSX, where `<number>value` is a cast.
+        parserOpts: { plugins: file.endsWith(".tsx") ? ["typescript", "jsx"] : ["typescript"] },
         plugins: [[compilerPlugin, { logger: { logEvent: (_: string, event: CompilerEvent) => events.push(event) } }]],
     });
     return events;
