@@ -28,16 +28,14 @@ import transfersTable from "./_generated/tables/transfers";
 import spec from "./ledger.spec";
 import { requireUserId } from "./lib/auth";
 import { dieAsConvexError } from "./lib/convexError";
-import { requirePro } from "./revenuecat";
 
+// These read only the caller's personal ledger, which is free on every plan like sync.
 const syncedUser = Effect.fn("Ledger.syncedUser")(
     function* syncedUser() {
         const ctx = yield* QueryCtx;
-        const userId = yield* requireUserId(ctx);
-        yield* requirePro(ctx, userId);
-        return userId;
+        return yield* requireUserId(ctx);
     },
-    Effect.catchTags({ ProRequired: dieAsConvexError, Unauthenticated: dieAsConvexError })
+    Effect.catchTags({ Unauthenticated: dieAsConvexError })
 );
 
 const accountsQuery = FunctionImpl.make(spec, "accounts", () =>
