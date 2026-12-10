@@ -152,13 +152,7 @@ export const choicesOf = (rows: readonly { name: string | null }[]) => [
 const choiceHint = (choices: readonly string[]) => `Use one of: ${choices.join(", ") || "none"}.`;
 
 export class EntryNeedsPro extends Schema.TaggedError<EntryNeedsPro>()("EntryNeedsPro", {
-    message: Schema.String.pipe(
-        Schema.withConstructorDefault(
-            Effect.succeed(
-                "Adding entries needs Outlayr Pro: only Pro syncs, so the user's devices would never receive it."
-            )
-        )
-    ),
+    message: Schema.String.pipe(Schema.withConstructorDefault(Effect.succeed("Adding entries needs Outlayr Pro."))),
 }) {}
 
 export class UnknownCurrency extends Schema.TaggedError<UnknownCurrency>()("UnknownCurrency", {
