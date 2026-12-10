@@ -8,7 +8,7 @@ import oriWave from "@/assets/images/ori/wave.webp";
 import { Text } from "@/components/text";
 import { ScreenPane, useScreenSize } from "@/navigation/screen-frame";
 
-import { BoltMark, StickerCard, StickerSync } from "./paywall-icons";
+import { BoltMark, StickerCard } from "./paywall-icons";
 import { PAYWALL } from "./paywall-palette";
 import type { BandCopy } from "./paywall-parts";
 import { BandGlow } from "./paywall-parts";
@@ -22,7 +22,6 @@ const ORI_INSET = 10;
 const ORI_BOTTOM = 24;
 const STICKER_INSET = ORI_INSET + 18;
 const STICKER_TOP_IN_ORI = 148;
-const SYNC_SIZE = 58;
 const CARD_HEIGHT = 64;
 const TILES_BOTTOM = 37;
 const PANE_LEFT = 48;
@@ -47,7 +46,7 @@ export function PaywallWide({
     copy: BandCopy;
     dock: ReactNode;
     pro: boolean;
-    sticker: "card" | "sync" | null;
+    sticker: "card" | null;
     tiles: readonly ReactNode[];
 }) {
     const insets = useSafeAreaInsets();
@@ -108,11 +107,6 @@ export function PaywallWide({
                             width: ORI_SIZE,
                         }}
                     />
-                    {sticker === "sync" ? (
-                        <View style={{ bottom: stickerBottom(SYNC_SIZE), position: "absolute", right: STICKER_INSET }}>
-                            <StickerSync size={SYNC_SIZE} />
-                        </View>
-                    ) : null}
                     {sticker === "card" ? (
                         <View
                             style={{ bottom: stickerBottom(CARD_HEIGHT), position: "absolute", right: STICKER_INSET }}
