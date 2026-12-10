@@ -182,6 +182,7 @@ const STORED_TODAY = {
     secondEntryNudgeSavedAt: ["0", "1762650000000"],
     sentenceCoachSeen: BOOL,
     shareAnalytics: BOOL,
+    shareCrashReports: BOOL,
     showCents: BOOL,
     showNotifications: BOOL,
     showUpcoming: BOOL,

@@ -3,17 +3,17 @@ import { describe, expect, it } from "vite-plus/test";
 import { nextAfterSpend } from "./onboarding-steps";
 
 describe("nextAfterSpend", () => {
-    it("sends a European to analytics with the amount typed", () => {
-        expect(nextAfterSpend({ amount: 1800, europe: true })).toStrictEqual({
+    it("sends everyone to the consent step with the amount typed", () => {
+        expect(nextAfterSpend({ amount: 1800 })).toStrictEqual({
             params: { amount: "1800" },
             pathname: "/onboarding/analytics",
         });
     });
 
-    it("sends everyone outside Europe to the plan, without an amount when none was typed", () => {
-        expect(nextAfterSpend({ amount: 0, europe: false })).toStrictEqual({
+    it("carries on without an amount when none was typed", () => {
+        expect(nextAfterSpend({ amount: 0 })).toStrictEqual({
             params: {},
-            pathname: "/onboarding/plan",
+            pathname: "/onboarding/analytics",
         });
     });
 });

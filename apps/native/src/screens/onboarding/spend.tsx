@@ -17,7 +17,6 @@ import { Ori } from "@/components/ori";
 import { Text } from "@/components/text";
 import { useDatabase } from "@/contexts/local-data-context";
 import { useGlobalCurrency } from "@/data/app-meta";
-import { META } from "@/data/app-meta-registry";
 import { currencySymbol, formatAmount, minorUnitsFor, symbolPrefix } from "@/domain/money";
 import { numberToNumpad, numpadToNumber } from "@/domain/numpad";
 import { nextAfterSpend } from "@/domain/onboarding-steps";
@@ -68,12 +67,7 @@ export function OnboardingSpend() {
             });
             return;
         }
-        router.push(
-            nextAfterSpend({
-                amount: typed,
-                europe: META.shareAnalytics.default === false,
-            })
-        );
+        router.push(nextAfterSpend({ amount: typed }));
     };
 
     return (

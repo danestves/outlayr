@@ -97,6 +97,7 @@ const SETTINGS = defineMeta({
         schema: BoolText,
         scope: "device",
     },
+    shareCrashReports: { default: true, schema: BoolText, scope: "device" },
     showCents: { default: true, schema: BoolText, scope: "synced" },
     showNotifications: { default: false, schema: BoolText, scope: "device" },
     showUpcoming: { default: true, schema: BoolText, scope: "synced" },

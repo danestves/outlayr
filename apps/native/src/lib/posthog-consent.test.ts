@@ -9,30 +9,39 @@ const report = vi.hoisted(() => ({
     fire: vi.fn(),
 }));
 
-const mockState: { account: boolean; db: object | null; share: boolean } = {
+const mockState: { account: boolean; crash: boolean; db: object | null; share: boolean } = {
     account: true,
+    crash: true,
     db: null,
     share: true,
 };
 const mockOptIn = vi.fn(async () => undefined);
 const mockOptOut = vi.fn(async () => undefined);
+const mockCrashOptIn = vi.fn(async () => undefined);
+const mockCrashOptOut = vi.fn(async () => undefined);
 
 vi.mock("@/contexts/local-data-context", () => ({ useLocalData: () => ({ db: mockState.db }) }));
-vi.mock("@/data/app-meta", () => ({ useMeta: () => mockState.share }));
+vi.mock("@/data/app-meta", () => ({
+    useMeta: (_db: unknown, name: string) => (name === "shareAnalytics" ? mockState.share : mockState.crash),
+}));
 vi.mock("@/lib/active-profile", () => ({ activeProfileId: () => undefined, ledgerKey: () => "personal" }));
 vi.mock("@/lib/convex", () => ({ useCloudAccount: () => mockState.account }));
 vi.mock("@/lib/analytics-choice", () => ({ reportAnalyticsChoiceCommand: report.command }));
 vi.mock("@/state/atom-registry", () => ({ appAtomRegistry: {} }));
 vi.mock("@/state/use-atom-action", () => ({ fireAtomCommand: report.fire }));
 vi.mock("@/lib/posthog", () => ({
+    crashReporter: { optIn: () => mockCrashOptIn(), optOut: () => mockCrashOptOut() },
     posthog: { optIn: () => mockOptIn(), optOut: () => mockOptOut() },
 }));
 
 beforeEach(() => {
     mockOptIn.mockClear();
     mockOptOut.mockClear();
+    mockCrashOptIn.mockClear();
+    mockCrashOptOut.mockClear();
     report.fire.mockClear();
     mockState.account = true;
+    mockState.crash = true;
     mockState.db = null;
     mockState.share = true;
 });
@@ -61,6 +70,16 @@ describe("useAnalyticsConsent", () => {
         mockState.share = true;
         await rerender(undefined);
         expect(mockOptIn).toHaveBeenCalledOnce();
+    });
+
+    it("opts crash reports out without touching analytics", async () => {
+        const { rerender } = await renderHook(useAnalyticsConsent);
+        mockState.db = {};
+        mockState.crash = false;
+        await rerender(undefined);
+        expect(mockCrashOptOut).toHaveBeenCalledOnce();
+        expect(mockCrashOptIn).not.toHaveBeenCalled();
+        expect(mockOptOut).not.toHaveBeenCalled();
     });
 
     it("reports the switch turning off", async () => {
