@@ -116,7 +116,8 @@ const SETTINGS = defineMeta({
 const BOOKKEEPING = defineMeta({
     accountDeferred: { default: false, schema: BoolText, scope: "device" },
     accountOfferHeld: { default: false, schema: BoolText, scope: "device" },
-    autologAccess: { default: "open", schema: AutologAccess, scope: "device" },
+    // A fresh install holds the free cap until the store answers; a stored answer outlives going offline.
+    autologAccess: { default: "pending", schema: AutologAccess, scope: "device" },
     autologNudge: { default: null, schema: Schema.fromJsonString(AutologNudge), scope: "device" },
     autologUsage: { default: {}, schema: Schema.fromJsonString(AutologUsage), scope: "device" },
     autologWaiting: { elements: PendingWrite, scope: "device" },

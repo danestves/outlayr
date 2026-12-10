@@ -47,10 +47,13 @@ export const countAutologEntry = Effect.fn("Autolog.count")(function* countAutol
     return next;
 });
 
-/** A capture the server charged to the free pool; Pro and unresolved access write nothing. */
+/**
+ * A capture the server charged to the free pool. Pro writes nothing; unconfirmed access counts, since the server
+ * charged it unless the account is Pro, and a Pro answer opens the cap anyway.
+ */
 export const countCaptureFill = Effect.fn("Autolog.countCapture")(function* countCaptureFill(db: Database, at: number) {
     const access = yield* readAutologAccess(db);
-    if (access !== "free") {
+    if (access === "open") {
         return null;
     }
     const usage = yield* readAutologUsage(db);

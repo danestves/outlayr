@@ -971,6 +971,21 @@ describe("the free auto-log cap", () => {
         await expect(Effect.runPromise(readAutologWaiting(db))).resolves.toStrictEqual([held]);
     });
 
+    it("holds over the cap on a fresh install until the store answers, then files as Pro", async () => {
+        await Effect.runPromise(Meta.remove(db, ["autologAccess"]));
+        const held = fare("w1", "Blue Bottle", 0);
+
+        await Effect.runPromise(applyPendingWrites(db, [held], NOW));
+
+        await expect(liveRows(db)).resolves.toStrictEqual([]);
+        await expect(Effect.runPromise(readAutologWaiting(db))).resolves.toStrictEqual([held]);
+
+        await Effect.runPromise(writeAutologAccess(db, "open"));
+        await Effect.runPromise(applyPendingWrites(db, [fare("w2", "Philz", 1)], NOW));
+
+        expect((await liveRows(db)).map((row) => row.note)).toStrictEqual(["Philz"]);
+    });
+
     it("holds a replayed entry once", async () => {
         const held = fare("w1", "Blue Bottle", 0);
 
