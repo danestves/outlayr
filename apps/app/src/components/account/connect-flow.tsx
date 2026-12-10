@@ -46,6 +46,30 @@ function failure(cause: unknown, fallback: string): string {
     return Option.getOrElse(message, () => fallback);
 }
 
+const findRequest = Effect.fn("Connect.findRequest")(function* findRequest(
+    find: () => Promise<string | null>,
+    onNoMatch: () => void
+) {
+    const request = yield* connectRequest(find);
+    if (request === null) {
+        onNoMatch();
+        return;
+    }
+    window.location.assign(`/connect?request=${encodeURIComponent(request)}`);
+});
+
+const answerRequest = Effect.fn("Connect.answerRequest")(function* answerRequest(
+    decide: () => Promise<{ redirectUrl: string | null }>,
+    onAnswered: () => void
+) {
+    const { redirectUrl } = yield* connectRequest(decide);
+    if (redirectUrl === null) {
+        onAnswered();
+        return;
+    }
+    window.location.assign(redirectUrl);
+});
+
 export function ConnectFlow({ requestId }: { requestId: string | undefined }) {
     return requestId === undefined ? <FindRequest /> : <Consent requestId={requestId} />;
 }
@@ -83,14 +107,10 @@ function FindRequest() {
         setError(null);
         setBusy(true);
         Effect.runFork(
-            Effect.gen(function* submitProgram() {
-                const request = yield* connectRequest(() => find({ userCode: code }));
-                if (request === null) {
-                    setError(copy.noMatch.value);
-                    return;
-                }
-                window.location.assign(`/connect?request=${encodeURIComponent(request)}`);
-            }).pipe(
+            findRequest(
+                () => find({ userCode: code }),
+                () => setError(copy.noMatch.value)
+            ).pipe(
                 Effect.catchTags({
                     ConnectFailure: (failed) =>
                         Effect.sync(() => setError(failure(failed.cause, copy.genericError.value))),
@@ -227,20 +247,15 @@ function Decision({
         setError(null);
         setBusy(approve ? "approve" : "deny");
         Effect.runFork(
-            Effect.gen(function* answerProgram() {
-                const { redirectUrl } = yield* connectRequest(() =>
+            answerRequest(
+                () =>
                     decide({
                         approve,
                         requestId,
                         userCode: device && approve ? request.userCode : undefined,
-                    })
-                );
-                if (redirectUrl === null) {
-                    onAnswered(approve ? "approved" : "denied");
-                    return;
-                }
-                window.location.assign(redirectUrl);
-            }).pipe(
+                    }),
+                () => onAnswered(approve ? "approved" : "denied")
+            ).pipe(
                 Effect.catchTags({
                     ConnectFailure: (failed) =>
                         Effect.sync(() => {

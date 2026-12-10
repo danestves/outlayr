@@ -30,6 +30,94 @@ type Action = "create" | "other" | "reset" | "sign-in" | "verify";
 
 const FIELD_FAILURES: ReadonlySet<FailureKey> = new Set(["code", "credentials", "email"]);
 
+const signInWithEmail = Effect.fn("SignIn.signIn")(function* signInWithEmail(
+    email: string,
+    password: string,
+    onDone: (method: SignInMethod) => void
+) {
+    yield* authRequest(() => authClient.signIn.email({ email, password }));
+    onDone("email");
+});
+
+const createAccount = Effect.fn("SignIn.create")(function* createAccount(
+    email: string,
+    password: string,
+    onVerified: () => void
+) {
+    yield* authRequest(() => authClient.signUp.email({ email, name: "", password }));
+    onVerified();
+});
+
+const verifyEmail = Effect.fn("SignIn.verify")(function* verifyEmail(
+    email: string,
+    otp: string,
+    onDone: (method: SignInMethod) => void
+) {
+    yield* authRequest(() => authClient.emailOtp.verifyEmail({ email, otp }));
+    onDone("email");
+    reportAffiliateSignup(email);
+});
+
+const resendVerificationCode = Effect.fn("SignIn.resendVerification")(function* resendVerificationCode(
+    email: string,
+    onSent: () => void
+) {
+    yield* authRequest(() => authClient.emailOtp.sendVerificationOtp({ email, type: "email-verification" }));
+    onSent();
+});
+
+const requestPasswordReset = Effect.fn("SignIn.requestReset")(function* requestPasswordReset(
+    email: string,
+    setSendingCode: (sending: boolean) => void,
+    onSent: () => void
+) {
+    if (!email) {
+        return yield* new AuthFailure({ code: "INVALID_EMAIL" });
+    }
+    let shownAt: number | null = null;
+    const label = yield* Effect.forkChild(
+        Effect.gen(function* showLabelProgram() {
+            shownAt = yield* Clock.currentTimeMillis;
+            setSendingCode(true);
+        }).pipe(Effect.delay(SHOW_AFTER_MS))
+    );
+    const hide = Fiber.interrupt(label).pipe(
+        Effect.andThen(
+            Effect.suspend(() => {
+                if (shownAt === null) {
+                    return Effect.void;
+                }
+                const hideAt = shownAt + SHOW_AT_LEAST_MS;
+                return Clock.currentTimeMillis.pipe(
+                    Effect.flatMap((now) =>
+                        Effect.forkDetach(
+                            Effect.sync(() => setSendingCode(false)).pipe(Effect.delay(Math.max(0, hideAt - now)))
+                        )
+                    )
+                );
+            })
+        )
+    );
+    yield* authRequest(() => authClient.emailOtp.requestPasswordReset({ email })).pipe(Effect.ensuring(hide));
+    onSent();
+});
+
+const resendResetCode = Effect.fn("SignIn.resendReset")(function* resendResetCode(email: string, onSent: () => void) {
+    yield* authRequest(() => authClient.emailOtp.requestPasswordReset({ email }));
+    onSent();
+});
+
+const resetPassword = Effect.fn("SignIn.reset")(function* resetPassword(
+    email: string,
+    otp: string,
+    password: string,
+    onDone: (method: SignInMethod) => void
+) {
+    yield* authRequest(() => authClient.emailOtp.resetPassword({ email, otp, password }));
+    yield* authRequest(() => authClient.signIn.email({ email, password }));
+    onDone("email");
+});
+
 export function SignInFlow({ onDone, target }: { onDone: (method: SignInMethod) => void; target: string }) {
     const copy = useIntlayer("sign-in");
     const [step, setStep] = useState<Step>("sign-in");
@@ -69,10 +157,7 @@ export function SignInFlow({ onDone, target }: { onDone: (method: SignInMethod) 
     const signIn = (event: FormEvent) => {
         event.preventDefault();
         run(
-            Effect.gen(function* signInProgram() {
-                yield* authRequest(() => authClient.signIn.email({ email, password }));
-                onDone("email");
-            }).pipe(
+            signInWithEmail(email, password, onDone).pipe(
                 Effect.catchIf(
                     (failure) => failure.code === "EMAIL_NOT_VERIFIED",
                     () => Effect.sync(() => go("verify"))
@@ -89,78 +174,26 @@ export function SignInFlow({ onDone, target }: { onDone: (method: SignInMethod) 
             return;
         }
         run(
-            Effect.gen(function* createProgram() {
-                yield* authRequest(() => authClient.signUp.email({ email, name: "", password }));
-                go("verify");
-            }),
+            createAccount(email, password, () => go("verify")),
             "create"
         );
     };
 
-    const verify = (otp: string) =>
-        run(
-            Effect.gen(function* verifyProgram() {
-                yield* authRequest(() => authClient.emailOtp.verifyEmail({ email, otp }));
-                onDone("email");
-                reportAffiliateSignup(email);
-            }),
-            "verify"
-        );
+    const verify = (otp: string) => run(verifyEmail(email, otp, onDone), "verify");
 
     const resendVerification = () =>
         run(
-            Effect.gen(function* resendVerificationProgram() {
-                yield* authRequest(() =>
-                    authClient.emailOtp.sendVerificationOtp({ email, type: "email-verification" })
-                );
+            resendVerificationCode(email, () => {
                 setCode("");
                 setResent(true);
             })
         );
 
-    const requestReset = () =>
-        run(
-            Effect.gen(function* requestResetProgram() {
-                if (!email) {
-                    return yield* new AuthFailure({ code: "INVALID_EMAIL" });
-                }
-                let shownAt: number | null = null;
-                const label = yield* Effect.forkChild(
-                    Effect.gen(function* showLabelProgram() {
-                        shownAt = yield* Clock.currentTimeMillis;
-                        setSendingCode(true);
-                    }).pipe(Effect.delay(SHOW_AFTER_MS))
-                );
-                const hide = Fiber.interrupt(label).pipe(
-                    Effect.andThen(
-                        Effect.suspend(() => {
-                            if (shownAt === null) {
-                                return Effect.void;
-                            }
-                            const hideAt = shownAt + SHOW_AT_LEAST_MS;
-                            return Clock.currentTimeMillis.pipe(
-                                Effect.flatMap((now) =>
-                                    Effect.forkDetach(
-                                        Effect.sync(() => setSendingCode(false)).pipe(
-                                            Effect.delay(Math.max(0, hideAt - now))
-                                        )
-                                    )
-                                )
-                            );
-                        })
-                    )
-                );
-                yield* authRequest(() => authClient.emailOtp.requestPasswordReset({ email })).pipe(
-                    Effect.ensuring(hide)
-                );
-                go("reset");
-            })
-        );
+    const requestReset = () => run(requestPasswordReset(email, setSendingCode, () => go("reset")));
 
     const resendReset = () =>
         run(
-            Effect.gen(function* resendResetProgram() {
-                yield* authRequest(() => authClient.emailOtp.requestPasswordReset({ email }));
+            resendResetCode(email, () => {
                 setCode("");
                 setResent(true);
             })
@@ -168,14 +201,7 @@ export function SignInFlow({ onDone, target }: { onDone: (method: SignInMethod) 
 
     const reset = (event: FormEvent) => {
         event.preventDefault();
-        run(
-            Effect.gen(function* resetProgram() {
-                yield* authRequest(() => authClient.emailOtp.resetPassword({ email, otp: code, password }));
-                yield* authRequest(() => authClient.signIn.email({ email, password }));
-                onDone("email");
-            }),
-            "reset"
-        );
+        run(resetPassword(email, code, password, onDone), "reset");
     };
 
     const newPasswordReady = password.length >= MIN_PASSWORD_LENGTH;

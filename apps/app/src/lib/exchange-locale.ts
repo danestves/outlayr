@@ -1,5 +1,4 @@
 import { useMatch } from "@tanstack/react-router";
-import { useMemo } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
 const ENGLISH = "en-US";
@@ -76,10 +75,10 @@ export function useNumberLocale(): string {
     const { country, languages } =
         useMatch({ from: "__root__", select: (match) => match.loaderData, shouldThrow: false }) ?? NO_HINTS;
     // The hints come from the request, so the server and client render the same marks.
-    return useMemo(() => numberLocale(language, { country, languages }), [country, language, languages]);
+    return numberLocale(language, { country, languages });
 }
 
-export function useExchangeLocale(): { amountIn: (name: string) => string } {
+export function useExchangeLocale() {
     const text = useIntlayer("exchange");
-    return useMemo(() => ({ amountIn: (name: string) => text.amountIn({ name }).value }), [text]);
+    return { amountIn: (name: string) => text.amountIn({ name }).value };
 }
