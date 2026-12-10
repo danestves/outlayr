@@ -3,7 +3,7 @@ import { CURRENCY_META, PICKABLE_CURRENCY_CODES } from "@outlayr/money/catalog";
 import { SEEDED_CATEGORY_NAMES } from "@outlayr/money/category-rules";
 import { currencyDisplayFor } from "@outlayr/money/currency";
 import { merchantKey } from "@outlayr/money/merchant-key";
-import type { Locale } from "@outlayr/shared/i18n";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 
 import { pickerOrder } from "../../../../native/src/domain/account-order";
 import { dayMonth } from "./dates";
@@ -198,7 +198,7 @@ export const accountOf = (ledger: Ledger, id: EntryAccount | null): DemoAccount 
 
 export const pickerAccounts = (ledger: Ledger) => pickerOrder(ledger.accounts, false);
 
-export function whenLabel(state: EntryState, now: Date, locale: Locale, t: AppT): string {
+export function whenLabel(state: EntryState, now: Date, locale: SiteLocale, t: AppT): string {
     const date = new Date(state.date);
     const target = startOfDay(date).getTime();
     if (target === startOfDay(now).getTime()) {

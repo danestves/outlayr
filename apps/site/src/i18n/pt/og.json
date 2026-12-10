@@ -1,0 +1,19 @@
+{
+  "effective": "Em vigor desde {date}",
+  "kinds": {
+    "blog": "Diário de bordo",
+    "compare": "Comparação",
+    "country": "Por país",
+    "guide": "Guia",
+    "help": "Ajuda",
+    "home": "App de gastos",
+    "legal": "Jurídico",
+    "page": "",
+    "pricing": "Preços",
+    "tool": "Ferramenta grátis"
+  },
+  "minutes": "{minutes} min de leitura",
+  "noAds": "sem anúncios",
+  "perMonth": "/mês",
+  "yearly": "ou {price} por ano"
+}

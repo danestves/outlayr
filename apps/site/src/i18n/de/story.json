@@ -1,0 +1,26 @@
+{
+  "faqLead": "Fehlt etwas?",
+  "faqSupport": "Schreib dem Support",
+  "plain": {
+    "what": "Outlayr ist ein Ausgaben-Tracker, eine Budget-App und ein Abo-Tracker für iPhone, Android und das Web. Du erfasst einen Kauf, indem du ihn als einen Satz tippst, etwa „Kaffee 3,50“, ihn sagst oder den Beleg scannst. Auf dem iPhone kann eine Kurzbefehle-Automation jeden Apple-Pay-Kauf erfassen.",
+    "track": "Budgets zeigen, was diesen Monat übrig ist, und warnen früh, wenn das Tempo nicht reicht. Abos, Schulden, Raten aus Apps wie Klarna und 165 Währungen stehen im selben Haushaltsbuch, jede zum Kurs vom Tag des Kaufs umgerechnet.",
+    "plans": "Dein Haushaltsbuch bleibt auf deinem Handy, ein Konto ist optional. Der Gratis-Plan hat keine Werbung und umfasst Erfassen, Budgets, Abos und Auswertungen. Pro kostet in den USA {{monthly}} im Monat oder {{yearly}} im Jahr, mit unbegrenzten Erfassungen und Synchronisierung zwischen Geräten.",
+    "maker": "Outlayr ist Open Source auf GitHub und wird von danestves LLC entwickelt. Es ist nicht Outlayr, Inc. (outlayr.com), ein Zahlungsunternehmen.",
+    "title": "Outlayr, kurz erklärt"
+  },
+  "pricing": {
+    "label": "Preise",
+    "lead": "Der Tracker ist kostenlos und hat keine Werbung. Pro hebt die Grenzen an und bringt die Synchronisierung dazu. Kündige jederzeit über deinen App Store.",
+    "localNote": "Preise für {{country}}. Dein App Store zeigt den endgültigen Preis.",
+    "month": "im Monat",
+    "note": "US-Preise. Dein App Store zeigt den Preis für dein Land.",
+    "other": "Oder {{yearly}} im Jahr.",
+    "bankingFeatures": [
+      "Alles aus Pro",
+      "Bank-Sync: verknüpfte Konten in den USA und Kanada erfassen sich selbst"
+    ],
+    "bankingOther": "{{yearly}} im Jahr",
+    "noLimits": "Keine Grenzen",
+    "title": "Zum Start kostenlos. Pro, wenn du mehr willst"
+  }
+}

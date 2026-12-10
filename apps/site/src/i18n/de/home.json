@@ -1,0 +1,138 @@
+{
+  "extras": [
+    {
+      "label": "Ziele",
+      "text": "Spare auf ein Datum hin und sieh, was du jeden Monat dafür brauchst."
+    },
+    {
+      "label": "Aufteilen",
+      "text": "Teile einen Einkauf auf mehrere Kategorien auf."
+    },
+    {
+      "label": "Währungen",
+      "text": "Erfasse in einer von 165 Währungen und sieh die Summen in deiner, zum Kurs des Tages, an dem es passiert ist."
+    },
+    {
+      "label": "Widgets",
+      "text": "Vier für den Home-Bildschirm und den Sperrbildschirm des iPhone und sechs für den Android-Startbildschirm, darunter ein 1×1-+, das eine neue Ausgabe öffnet."
+    },
+    {
+      "label": "Apple Pay",
+      "text": "Bezahle auf dem iPhone mit Apple Pay, und eine Kurzbefehle-Automation erfasst den Einkauf."
+    },
+    {
+      "label": "Suche",
+      "text": "Finde jeden Eintrag über Notiz, Kategorie oder Betrag. Auf dem iPhone erscheinen Einträge auch in Spotlight."
+    },
+    {
+      "label": "Offline",
+      "text": "Einträge werden zuerst auf dem Handy gespeichert, also klappt Tippen auch ohne Empfang."
+    },
+    {
+      "label": "Export",
+      "text": "Eine CSV-Datei oder ein vollständiges Archiv, aus dem du wiederherstellen kannst."
+    },
+    {
+      "label": "App-Sperre",
+      "text": "Face ID oder Touch ID zum Öffnen auf dem iPhone, oder Fingerabdruck oder Gesicht auf Android. Der App-Umschalter des iPhone zeigt dein Haushaltsbuch nie."
+    },
+    {
+      "label": "Darstellung",
+      "text": "Hell und dunkel, fünf Akzentfarben, fünf App-Symbole."
+    }
+  ],
+  "faq": [
+    {
+      "answer": "Outlayr ist der Ausgaben-Tracker, der dein Bankkonto nicht braucht: Erfasse per Satz, Sprache, Beleg oder Apple Pay, in jeder von 165 Währungen. Outlayr ist eine Open-Source-Budget-App und ein Abo-Tracker für iPhone und Android, gemacht von danestves LLC. Budgets, Sparziele, Abos und Auswertungen aktualisieren sich beim Erfassen, auf Englisch, Spanisch, Portugiesisch, Französisch oder Deutsch.",
+      "question": "Was ist Outlayr?"
+    },
+    {
+      "answer": "Nein. Eine Bank zu verknüpfen ist optional, und Outlayr sieht deinen Bank-Login nie. Du erfasst per Satz, Sprache, Beleg oder Apple Pay oder importierst eine CSV-Datei.",
+      "question": "Braucht Outlayr meinen Bank-Login?"
+    },
+    {
+      "answer": "Ja. Erfassen, Budgets, Ziele, Auswertungen, Abos und Widgets sind kostenlos. Der Gratis-Plan enthält 30 Zahlungsbenachrichtigungen, Spracheingaben und Belegscans im Monat, 4 Konten und Personen und 2 Kategorie-Budgets. Outlayr Pro hebt diese Grenzen an und bringt die Synchronisierung zwischen Geräten und die Sicherung deiner Belegfotos dazu.",
+      "question": "Ist Outlayr kostenlos?"
+    },
+    {
+      "answer": "Ja. Abos, Rechnungen und Gehälter werden an ihrem Tag von selbst erfasst. „Demnächst“ listet die nächsten Abbuchungen und was deine Abos und Rechnungen im Monat kosten, und vor jeder Abbuchung kann eine Erinnerung kommen.",
+      "question": "Verfolgt Outlayr Abos und Rechnungen?"
+    },
+    {
+      "answer": "Ja. Outlayr gibt es im App Store für das iPhone mit iOS 18 oder neuer und bei Google Play für Android. Du kannst es auch im Web unter app.tryoutlayr.com mit Pro nutzen, mit demselben Konto und synchronisierten Einträgen.",
+      "question": "Gibt es Outlayr für iPhone, Android und das Web?"
+    },
+    {
+      "answer": "Outlayr liest Geschäft, Datum, Summe und jede Zeile aus einem Foto des Belegs und füllt den Eintrag aus, damit du ihn speicherst. Mach das Foto oder wähle eines aus deiner Fotomediathek. Fürs Scannen brauchst du ein Konto oder Pro, und jeder Scan zählt zu den 30 im Monat im Gratis-Plan.",
+      "question": "Wie funktioniert das Scannen von Belegen?"
+    },
+    {
+      "answer": "Ja, 165 Währungen. Summen werden zum Kurs vom Tag jedes Einkaufs in deine Hauptwährung umgerechnet.",
+      "question": "Unterstützt Outlayr mehrere Währungen?"
+    },
+    {
+      "answer": "Ja. Einträge werden zuerst auf deinem Handy gespeichert, deshalb kannst du auch ohne Netz einen Eintrag tippen. Spracheingabe und Belegscan brauchen eine Verbindung. Mit Pro sendet die Synchronisierung deine Einträge an deine anderen Geräte, sobald du wieder online bist.",
+      "question": "Funktioniert Outlayr offline?"
+    },
+    {
+      "answer": "Ja. Exportiere eine CSV-Datei aus deiner Bank oder einer anderen App und importiere sie. Duplikate werden übersprungen, und Kategorienamen, die deinen entsprechen, oder Händler, die Outlayr schon kennt, werden auf deinem Handy deinen Kategorien zugeordnet. Eine Zeile ohne Treffer wird als übersprungen aufgeführt. Mit Pro erledigt die KI-Zuordnung den Rest, und ein Kategoriename ohne Treffer wird zu einer neuen Kategorie, die du vor dem Speichern siehst.",
+      "question": "Kann ich eine CSV-Datei meiner Bank importieren?"
+    },
+    {
+      "answer": "Dein Haushaltsbuch liegt auf deinem Handy. Es erreicht unsere Server nur, wenn du dich anmeldest und die Synchronisierung einschaltest oder eine Funktion nutzt, die sie braucht, etwa den Belegscan. Outlayr hat keine Werbung, und deine Daten werden nie verkauft.",
+      "question": "Wer kann meine Finanzdaten sehen?"
+    },
+    {
+      "answer": "Ja. Der Code der App und ihres Servers ist öffentlich auf GitHub unter github.com/danestves/outlayr. Die App steht unter der Lizenz GPL-3.0, der Server unter AGPL-3.0.",
+      "question": "Ist Outlayr Open Source?"
+    }
+  ],
+  "hero": {
+    "title": "Erfasse jede Ausgabe in einem Satz"
+  },
+  "limits": [
+    {
+      "free": "30",
+      "label": "Zahlungsbenachrichtigungen, Spracheingaben und Belegscans im Monat",
+      "pro": "unbegrenzt"
+    },
+    {
+      "free": "4",
+      "label": "Konten und Personen",
+      "pro": "unbegrenzt"
+    },
+    {
+      "free": "2",
+      "label": "Kategorie-Budgets",
+      "pro": "unbegrenzt"
+    },
+    {
+      "free": "2",
+      "label": "Kontowährungen",
+      "pro": "unbegrenzt"
+    },
+    {
+      "free": "1",
+      "label": "App-Symbole",
+      "pro": "5"
+    }
+  ],
+  "meta": {
+    "description": "Outlayr ist ein Ausgaben-Tracker und eine Budget-App. Erfasse Einkäufe per Satz, Stimme oder Beleg. Kostenlos zum Start.",
+    "title": "Outlayr: Ausgaben-Tracker, Budget-App und Abo-Tracker"
+  },
+  "plansCopy": {
+    "footnote": "Zahlungsbenachrichtigungen, Spracheingaben, Belegscans und Importe von Ratenplänen teilen sich 30 im Monat im Gratis-Plan und setzen ein Konto oder Pro voraus. Pro wird monatlich oder jährlich abgerechnet, zum Preis, den dein App Store in deinem Land zeigt. Banken verknüpfen gehört zu Pro + Banking, für Banken in den USA und Kanada.",
+    "lead": "Der Tracker ist kostenlos. Pro hebt die Grenzen an und bringt die Synchronisierung dazu."
+  },
+  "proOnly": [
+    "Synchronisierung zwischen Geräten",
+    "Sicherung der Belegfotos",
+    "KI-Zuordnung beim Import",
+    "Kontoauszüge als PDF importieren",
+    "Notion-Verbindung",
+    "Weitere Profile neben Privat",
+    "Ein weiteres Profil mit bis zu 5 Personen teilen",
+    "Händlersuche im Web"
+  ]
+}

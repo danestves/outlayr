@@ -1,0 +1,32 @@
+{
+  "categories": {
+    "bills": "Facturas",
+    "coffee": "Café",
+    "groceries": "Supermercado",
+    "other": "Otros",
+    "restaurants": "Restaurantes",
+    "subscriptions": "Suscripciones",
+    "transport": "Transporte"
+  },
+  "chips": {
+    "amount": "IMPORTE",
+    "category": "CATEGORÍA",
+    "date": "FECHA",
+    "merchant": "COMERCIO",
+    "repeats": "SE REPITE",
+    "split": "DIVIDIDO"
+  },
+  "demo": "cena con Ana 24, dividido",
+  "expense": "Gasto",
+  "inTwo": "A medias",
+  "label": "Escribe un gasto",
+  "line": "Escríbelo como lo dirías y míralo llegar al registro.",
+  "monthly": "Mensual",
+  "note": "Una vista previa rápida. La app entiende mucho más.",
+  "placeholder": "Prueba: café 3,50",
+  "title": "Regístralo en una frase.",
+  "today": "Hoy",
+  "withName": "con {{name}}",
+  "yesterday": "Ayer",
+  "yourHalf": "tu mitad"
+}

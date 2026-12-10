@@ -1,7 +1,8 @@
+import { DEFAULT_LOCALE } from "@outlayr/shared/i18n";
 import { getCollection } from "astro:content";
-import { getIntlayer } from "intlayer";
 
 import { answerSlugs, guideDocs } from "./answers";
+import { copyFor } from "./copy";
 import { hasKey } from "./has-key";
 import { postDay } from "./posts";
 import { RATE_MARKETS } from "./rates";
@@ -21,7 +22,7 @@ import {
 type SitePage = [path: string, updated: Date | null];
 
 export async function sitePages(rateDays: ReadonlyMap<RateSlug, Date | null>): Promise<SitePage[]> {
-    const { pages: tools } = getIntlayer("tools");
+    const { pages: tools } = copyFor("tools", DEFAULT_LOCALE);
     const [compare, countries, guides, articles, docs, entries] = await Promise.all([
         answerSlugs("compare"),
         answerSlugs("countries"),

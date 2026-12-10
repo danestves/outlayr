@@ -1,0 +1,225 @@
+{
+  "ways": {
+    "title": "Escríbelo, dilo o hazle una foto.",
+    "lead": "Pagues como pagues, apuntarlo lleva unos segundos.",
+    "sheet": "Nuevo",
+    "add": "Añadir movimiento",
+    "listening": "Escuchando",
+    "type": {
+      "name": "Escríbelo.",
+      "line": "Escríbelo como un mensaje.",
+      "sentence": "{k:Café}",
+      "chips": [
+        "Café",
+        "dividir",
+        "repetir"
+      ]
+    },
+    "say": {
+      "name": "Dilo.",
+      "line": "Dilo en voz alta. Outlayr lo apunta por ti.",
+      "sentence": "{k:Taxi}{m: al }{k:aeropuerto}, {a:38}",
+      "chips": [
+        "Transporte",
+        "nota"
+      ]
+    },
+    "snap": {
+      "name": "Hazle una foto.",
+      "line": "Hazle una foto al tique. Outlayr lee la tienda, la fecha, el total y cada línea.",
+      "sentence": "Gasté {{amount}} en {{merchant}}",
+      "chips": [
+        "Supermercado",
+        "6 líneas",
+        "adjuntar"
+      ]
+    }
+  },
+  "insights": {
+    "eyebrow": "Resumen",
+    "title": "Mira a dónde se fue la semana.",
+    "lead": "Cada semana, Outlayr te cuenta con palabras sencillas cuánto gastaste y qué cambió desde la semana pasada.",
+    "verdicts": [
+      "Estás gastando menos de lo habitual.",
+      "Supermercado se agotó el 10 sep., 20 días antes."
+    ],
+    "subscriptionVerdict": "8 suscripciones te cuestan {{amount}} al mes."
+  },
+  "budgets": {
+    "eyebrow": "Presupuestos",
+    "title": "Entérate antes de pasarte.",
+    "lead": "El gráfico muestra dónde acaba el mes a tu ritmo, no solo lo que queda. Cada categoría te avisa por su cuenta.",
+    "quoteBefore": "Aún vas bien, pero a este ritmo el periodo acaba con ",
+    "quoteTint": "{{amount}} de menos",
+    "quoteAfter": ". El alquiler se llevó el 65 %."
+  },
+  "watch": {
+    "eyebrow": "Apple Watch",
+    "title": "En tu muñeca.",
+    "lead": "Mira de un vistazo cuánto llevas hoy y cuánto te queda este mes. Toca + para apuntar un gasto sin sacar el celular.",
+    "points": [
+      "Lo gastado hoy y lo que queda, siempre en tu muñeca.",
+      "Apunta un gasto con + y aparece al momento en tu celular.",
+      "Y además cuatro widgets en iPhone y seis en Android."
+    ],
+    "today": "Hoy · 12 sep",
+    "left": "Queda",
+    "spent": "73 % gastado · este mes",
+    "add": "Añadir",
+    "typed": "café",
+    "coffee": "Café",
+    "logged": "Apuntado"
+  },
+  "chores": {
+    "title": "Y lo aburrido, resuelto.",
+    "appleWatch": {
+      "title": "Y en tu Apple Watch.",
+      "line": "Apunta y mira lo que te queda desde la muñeca."
+    },
+    "push": {
+      "line": "{{name}} cobra {{amount}}",
+      "when": [
+        "Mañana",
+        "En 3 días",
+        "El lunes"
+      ]
+    },
+    "bills": {
+      "title": "Recibos que se apuntan solos.",
+      "line": "El alquiler, los recibos y las suscripciones se apuntan el día que tocan, con un aviso antes de cada cargo.",
+      "perMonth": "Al mes",
+      "rent": "Alquiler",
+      "monthly": "Mensual"
+    },
+    "accounts": {
+      "title": "Todas tus cuentas en una página.",
+      "line": "Efectivo, tarjetas, ahorros y deudas juntos, en cualquiera de 165 monedas.",
+      "label": "Cuentas",
+      "cash": "Efectivo"
+    },
+    "bank": {
+      "title": "O deja que lo haga tu banco.",
+      "line": "En EE. UU. y Canadá, conecta tu banco y los cargos llegan solos. Los pendientes se actualizan al confirmarse. Outlayr nunca ve tu acceso.",
+      "tag": "Pro + Banca · Stripe Financial Connections",
+      "linked": "Conectado",
+      "pending": "Pendiente",
+      "posted": "Confirmado",
+      "groceries": "Supermercado",
+      "whenPosts": "{{merchant}}, al confirmarse"
+    },
+    "widgets": {
+      "title": "Míralo sin abrir la app.",
+      "line": "Cuatro widgets en iPhone, seis en Android y una app para Apple Watch.",
+      "week": "Esta semana",
+      "net": "Neto",
+      "today": "Hoy",
+      "time": "10:30"
+    }
+  },
+  "features": {
+    "title": "Todo lo que hace Outlayr.",
+    "lead": "23 funciones en una sola app. Toca una para verla.",
+    "groupsLabel": "Grupos de funciones",
+    "groups": {
+      "log": "Apuntar",
+      "plan": "Planificar",
+      "money": "Dinero",
+      "everywhere": "En todas partes",
+      "yours": "Tuyo"
+    },
+    "items": {
+      "type": {
+        "name": "Escríbelo",
+        "desc": "Una frase, con tus propias palabras."
+      },
+      "say": {
+        "name": "Dilo",
+        "desc": "Dicta un gasto en vez de escribirlo."
+      },
+      "snap": {
+        "name": "Hazle una foto",
+        "desc": "Outlayr lee la tienda, la fecha, el total y cada línea."
+      },
+      "applePay": {
+        "name": "Apple Pay",
+        "desc": "Paga con Apple Pay y el pago se apunta solo."
+      },
+      "bank": {
+        "name": "Sincronizar banco",
+        "desc": "En EE. UU. y Canadá, los cargos llegan solos."
+      },
+      "import": {
+        "name": "Importar",
+        "desc": "Trae un CSV o un extracto del banco en PDF. Los duplicados se saltan."
+      },
+      "budgets": {
+        "name": "Presupuestos",
+        "desc": "Mira dónde acaba el mes a este ritmo, no solo lo que queda."
+      },
+      "goals": {
+        "name": "Metas de ahorro",
+        "desc": "Ponte una meta y mira cómo se llena mientras apuntas."
+      },
+      "subscriptions": {
+        "name": "Suscripciones y recibos",
+        "desc": "Se apuntan solos el día que tocan, con un aviso antes de cada cargo."
+      },
+      "insights": {
+        "name": "Resumen",
+        "desc": "Cada semana, lo que gastaste y lo que cambió, con palabras sencillas."
+      },
+      "accounts": {
+        "name": "Cuentas y deudas",
+        "desc": "Efectivo, tarjetas, ahorros y deudas juntos."
+      },
+      "currencies": {
+        "name": "165 monedas",
+        "desc": "Los totales se convierten al cambio del día de cada compra."
+      },
+      "split": {
+        "name": "Dividir",
+        "desc": "Reparte una compra entre varias categorías."
+      },
+      "widgets": {
+        "name": "Widgets",
+        "desc": "Cuatro en iPhone, seis en Android."
+      },
+      "watch": {
+        "name": "Apple Watch",
+        "desc": "Lo gastado hoy de un vistazo, y + para apuntar."
+      },
+      "web": {
+        "name": "En la web",
+        "desc": "Úsalo en app.tryoutlayr.com, sincronizado con tu celular."
+      },
+      "offline": {
+        "name": "Sincronía y sin conexión",
+        "desc": "Los gastos se guardan primero en el celular. Pro los sincroniza con tus otros dispositivos."
+      },
+      "profiles": {
+        "name": "Perfiles y compartir",
+        "desc": "Perfiles además del Personal. Comparte uno con hasta 5 personas."
+      },
+      "notion": {
+        "name": "Notion",
+        "desc": "Conecta Outlayr con Notion."
+      },
+      "export": {
+        "name": "Exportar",
+        "desc": "Un CSV, o un archivo completo para restaurar."
+      },
+      "appearance": {
+        "name": "Apariencia",
+        "desc": "Claro y oscuro, cinco colores de acento, cinco iconos."
+      },
+      "privacy": {
+        "name": "Privado y de código abierto",
+        "desc": "Sin anuncios en ningún plan. Tus datos nunca se venden. El código es público."
+      },
+      "languages": {
+        "name": "5 idiomas",
+        "desc": "Inglés, español, portugués, francés y alemán."
+      }
+    }
+  }
+}

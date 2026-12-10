@@ -1,4 +1,4 @@
-import type { Locale } from "@outlayr/shared/i18n";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 import { getCollection } from "astro:content";
 
 const WHITESPACE = /\s+/u;
@@ -7,7 +7,7 @@ const WORDS_PER_MINUTE = 220;
 export type Post = Awaited<ReturnType<typeof postsIn>>[number];
 
 /** The posts written in a language, newest first. */
-export async function postsIn(locale: Locale) {
+export async function postsIn(locale: SiteLocale) {
     const entries = await getCollection("posts", ({ id }) => id.startsWith(`${locale}/`));
     return entries
         .map((entry) => ({

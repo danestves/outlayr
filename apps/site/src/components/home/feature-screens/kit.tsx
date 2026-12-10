@@ -1,7 +1,7 @@
 import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
 import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
-import type { Locale } from "@outlayr/shared/i18n";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 import type { CSSProperties, ReactNode } from "react";
 
 import { useCast } from "@/components/app-ui/canvas";
@@ -12,12 +12,12 @@ import { ledgerFor } from "@/components/app-ui/ledger";
 import { formatAmount } from "@/components/app-ui/money";
 import { CategoryIconTile } from "@/components/app-ui/tile";
 import { fontAscent } from "@/components/app-ui/type";
-import { useLocale } from "@/lib/intlayer";
+import { useLocale } from "@/lib/copy";
 
 export type ScreenTheme = "light" | "dark";
 
 export interface ScreenProps {
-    locale: Locale;
+    locale: SiteLocale;
     theme: ScreenTheme;
 }
 

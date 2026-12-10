@@ -1,0 +1,32 @@
+{
+  "categories": {
+    "bills": "Bills",
+    "coffee": "Coffee",
+    "groceries": "Groceries",
+    "other": "Other",
+    "restaurants": "Restaurants",
+    "subscriptions": "Subscriptions",
+    "transport": "Transport"
+  },
+  "chips": {
+    "amount": "AMOUNT",
+    "category": "CATEGORY",
+    "date": "DATE",
+    "merchant": "MERCHANT",
+    "repeats": "REPEATS",
+    "split": "SPLIT"
+  },
+  "demo": "dinner with Ana 24, split",
+  "expense": "Expense",
+  "inTwo": "In two",
+  "label": "Type an expense",
+  "line": "Write it the way you'd say it and watch it reach the ledger.",
+  "monthly": "Monthly",
+  "note": "A quick preview. The app understands a lot more.",
+  "placeholder": "Try: coffee 3.50",
+  "title": "Log it in a sentence.",
+  "today": "Today",
+  "withName": "with {{name}}",
+  "yesterday": "Yesterday",
+  "yourHalf": "your half"
+}

@@ -4,13 +4,13 @@ import { normalizeReferralCode } from "@outlayr/money/contract";
 import { JoinInfo } from "@/components/invite/join";
 import { Page } from "@/components/page";
 import Base from "@/layouts/base.astro";
-import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { useCopy, useLocale } from "@/lib/copy";
 import { pageMeta } from "@/lib/seo";
 
 export const prerender = false;
 
 const { locale } = useLocale();
-const { lead, meta, title } = useIntlayer("profileJoin");
+const { lead, meta, title } = useCopy("profileJoin");
 const code = normalizeReferralCode(Astro.params.code ?? "");
 if (code === null) {
     return new Response(null, { status: 404 });

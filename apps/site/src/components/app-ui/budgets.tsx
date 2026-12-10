@@ -4,10 +4,10 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import type { IconSvgElement } from "@hugeicons/react";
 import { BUDGET_TYPE, periodsBackTo } from "@outlayr/money/budget-window";
 import { addDays } from "@outlayr/money/calendar";
-import type { Locale } from "@outlayr/shared/i18n";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 import type { CSSProperties, ReactNode } from "react";
 
-import { copyFor } from "@/lib/intlayer";
+import { copyFor } from "@/lib/copy";
 
 import { amountHeroFontSize } from "../../../../native/src/domain/amount-hero-size";
 import { FlowFigure } from "./amount";
@@ -62,7 +62,7 @@ const SERIF: CustomStyle = {
 };
 const FRAGMENT_PAD = 20;
 const VERDICT_LINES = { de: 3, en: 2, es: 2, fr: 3, it: 3, ja: 2, ko: 2, nl: 3, pt: 2 } as const satisfies Record<
-    Locale,
+    SiteLocale,
     number
 >;
 const VERDICT_LINE = 27.5;
@@ -247,7 +247,7 @@ function MeasureStrip({ cells }: { cells: readonly MeasureCell[] }) {
     );
 }
 
-function heroMeasures(main: MainBudget, now: Date, code: string, locale: Locale, t: AppT): MeasureCell[] {
+function heroMeasures(main: MainBudget, now: Date, code: string, locale: SiteLocale, t: AppT): MeasureCell[] {
     const cells: MeasureCell[] = [
         { figure: formatWhole(main.amount, code, locale), key: "limit", label: t("budgets.measure.limit") },
         { figure: formatWhole(main.spent, code, locale), key: "spent", label: t("budgets.measure.spent") },
@@ -387,7 +387,7 @@ function BudgetsContent({ now }: { now: Date }) {
     );
 }
 
-function labelFigures(ledger: Ledger, locale: Locale, now: Date) {
+function labelFigures(ledger: Ledger, locale: SiteLocale, now: Date) {
     const main = mainBudget(ledger, now);
     const code = ledger.currency;
     const t = appTranslator(locale);
@@ -406,7 +406,7 @@ function labelFigures(ledger: Ledger, locale: Locale, now: Date) {
     };
 }
 
-export function budgetsLabel(ledger: Ledger, locale: Locale, now: Date = DEMO_NOW): string {
+export function budgetsLabel(ledger: Ledger, locale: SiteLocale, now: Date = DEMO_NOW): string {
     const { days, labels, left, limit, main, perDay, short, spent, t } = labelFigures(ledger, locale, now);
     return interpolate(labels.budgetsScreen, {
         days,
@@ -419,17 +419,17 @@ export function budgetsLabel(ledger: Ledger, locale: Locale, now: Date = DEMO_NO
     });
 }
 
-export function paceChartLabel(ledger: Ledger, locale: Locale, now: Date = DEMO_NOW): string {
+export function paceChartLabel(ledger: Ledger, locale: SiteLocale, now: Date = DEMO_NOW): string {
     const { labels, left, limit, short, today } = labelFigures(ledger, locale, now);
     return interpolate(labels.budgetPace, { date: today, left, limit, short });
 }
 
-export function budgetLeftLabel(ledger: Ledger, locale: Locale, now: Date = DEMO_NOW): string {
+export function budgetLeftLabel(ledger: Ledger, locale: SiteLocale, now: Date = DEMO_NOW): string {
     const { days, labels, left } = labelFigures(ledger, locale, now);
     return interpolate(labels.budgetLeft, { days, left });
 }
 
-export function paceVerdictLabel(ledger: Ledger, locale: Locale, now: Date = DEMO_NOW): string {
+export function paceVerdictLabel(ledger: Ledger, locale: SiteLocale, now: Date = DEMO_NOW): string {
     return heroVerdict(mainBudget(ledger, now), ledger.currency, locale, appTranslator(locale)) ?? "";
 }
 

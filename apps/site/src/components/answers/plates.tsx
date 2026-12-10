@@ -8,8 +8,8 @@ import { DemoCastContext } from "@/components/app-ui/canvas";
 import type { DemoCast } from "@/components/app-ui/cast";
 import { LogScreen } from "@/components/app-ui/log";
 import { SayPanel, ScanPanel } from "@/components/demo/capture-panels";
+import { useLocale } from "@/lib/copy";
 import { hasKey } from "@/lib/has-key";
-import { useLocale } from "@/lib/intlayer";
 import type { Screens, ScreenImage } from "@/lib/screens";
 
 import { CanadaPlate, CasheaPlate, CouplesPlate } from "./guide-plates";

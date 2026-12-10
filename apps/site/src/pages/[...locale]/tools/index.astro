@@ -3,14 +3,14 @@ import { isPublished, pageUrl } from "@outlayr/shared/i18n";
 
 import { AnswerHub } from "@/components/answer-hub";
 import Base from "@/layouts/base.astro";
-import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { useCopy, useLocale } from "@/lib/copy";
 import { hubTrail, itemList, ldJson, pageMeta } from "@/lib/seo";
 import { localeParams } from "@/lib/static-paths";
 
 export const getStaticPaths = () => localeParams("/tools").map((params) => ({ params }));
 
 const { locale } = useLocale();
-const { hub, pages } = useIntlayer("tools");
+const { hub, pages } = useCopy("tools");
 const items = Object.entries(pages).map(([slug, page], index) => ({
     kicker: String(index + 1).padStart(2, "0"),
     name: page.title,

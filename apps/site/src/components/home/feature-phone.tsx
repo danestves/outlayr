@@ -9,7 +9,7 @@ import { NewEntryScreen } from "@/components/app-ui/entry";
 import { InsightsScreen } from "@/components/app-ui/insights";
 import { UpcomingScreen } from "@/components/app-ui/upcoming";
 import { MediumWidget, SmallWidget } from "@/components/app-ui/widgets";
-import { useLocale } from "@/lib/intlayer";
+import { useLocale } from "@/lib/copy";
 import { StatusBar } from "@/stageshow/phone";
 
 import { DeviceFrame } from "./device-frame";

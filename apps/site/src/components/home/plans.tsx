@@ -4,7 +4,7 @@ import { LANGUAGES } from "@outlayr/shared/i18n";
 
 import { GetAppButton } from "@/components/get-app";
 import { LocalizedLink } from "@/components/localized-link";
-import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { useCopy, useLocale } from "@/lib/copy";
 import { formatLocalPrice, localCountry, pricedRegion } from "@/lib/pro-prices";
 
 const CADENCES = ["year", "month"] as const;
@@ -20,10 +20,10 @@ function flagFor(country: string) {
 }
 
 export function Plans({ now, visitor }: { now: Date; visitor: string | null }) {
-    const { limits, plansCopy } = useIntlayer("home");
-    const { pricing: copy } = useIntlayer("landingPricing");
-    const { more } = useIntlayer("pricing");
-    const { getApp } = useIntlayer("site");
+    const { limits, plansCopy } = useCopy("home");
+    const { pricing: copy } = useCopy("landingPricing");
+    const { more } = useCopy("pricing");
+    const { getApp } = useCopy("site");
     const { locale } = useLocale();
     const region = pricedRegion(visitor);
     const country = localCountry(visitor);

@@ -9,7 +9,6 @@ import { SITE_URL } from "@outlayr/shared/urls";
 import tailwindcss from "@tailwindcss/vite";
 import { varlockVitePlugin } from "@varlock/vite-integration";
 import type { AstroIntegration } from "astro";
-import { intlayer } from "astro-intlayer";
 import { defineConfig } from "astro/config";
 import type { Plugin } from "vite";
 
@@ -61,8 +60,8 @@ function browserCopy(): Plugin {
         enforce: "pre",
         name: "outlayr:browser-copy",
         resolveId: {
-            filter: { id: /^@\/lib\/intlayer$/u },
-            handler: () => new URL("src/lib/intlayer.browser.ts", import.meta.url).pathname,
+            filter: { id: /^@\/lib\/copy$/u },
+            handler: () => new URL("src/lib/copy.browser.ts", import.meta.url).pathname,
         },
     };
 }
@@ -101,7 +100,7 @@ function replicaViewer(): AstroIntegration {
 export default defineConfig({
     adapter: siteServer(),
     build: { assets: "assets", format: "file", inlineStylesheets: "never" },
-    integrations: [preact({ compat: true }), mdx(), intlayer(), buildOutput(), noCspInDev(), replicaViewer()],
+    integrations: [preact({ compat: true }), mdx(), buildOutput(), noCspInDev(), replicaViewer()],
     markdown: { processor: satteri({ features: { smartPunctuation: false } }), syntaxHighlight: false },
     prefetch: { defaultStrategy: "hover", prefetchAll: true },
     security: {

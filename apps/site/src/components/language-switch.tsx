@@ -1,12 +1,11 @@
-import { LANGUAGES, isPublished, publishedLocales } from "@outlayr/shared/i18n";
-import { getLocalizedUrl } from "intlayer";
+import { LANGUAGES, isPublished, localizedPath, publishedLocales } from "@outlayr/shared/i18n";
 
-import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { useCopy, useLocale } from "@/lib/copy";
 
 import { SELECT } from "./select";
 
 export function LanguageSwitch({ path }: { path: string }) {
-    const { footer } = useIntlayer("site");
+    const { footer } = useCopy("site");
     const { locale } = useLocale();
     return (
         <label className="relative">
@@ -17,7 +16,7 @@ export function LanguageSwitch({ path }: { path: string }) {
                         key={option}
                         lang={LANGUAGES[option].lang}
                         selected={option === locale}
-                        value={getLocalizedUrl(isPublished(path, option) ? path : "/", option)}
+                        value={localizedPath(isPublished(path, option) ? path : "/", option)}
                     >
                         {LANGUAGES[option].name}
                     </option>

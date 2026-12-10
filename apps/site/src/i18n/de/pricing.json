@@ -1,0 +1,21 @@
+{
+  "bank": "Eine Bank zu verknüpfen ist optional, gehört zu Pro + Banking, für Banken in den USA und Kanada, und Outlayr sieht deinen Bank-Login nie.",
+  "cancel": "Kündige jederzeit über deinen App Store.",
+  "capture": "Zahlungsbenachrichtigungen, Spracheingaben, Belegscans und Importe von Ratenplänen teilen sich 30 im Monat im Gratis-Plan und setzen ein Konto oder Pro voraus. Einen Satz zu tippen verbraucht nie eine. Pro hat kein Monatslimit.",
+  "country": "Das sind US-Preise. Dein App Store zeigt dir vor dem Kauf den endgültigen Preis für dein Land.",
+  "lead": "Outlayr ist der Ausgaben-Tracker, der dein Bankkonto nicht braucht: Erfasse per Satz, Sprache, Beleg oder Apple Pay, in jeder von 165 Währungen.",
+  "meta": {
+    "description": "Outlayr ist kostenlos und werbefrei. Outlayr Pro kostet in den USA {{monthly}} im Monat oder {{yearly}} im Jahr.",
+    "title": "Preise der Ausgaben-App Outlayr: Gratis-Plan und Pro"
+  },
+  "more": "Alle Preise ansehen",
+  "prices": "Outlayr ist kostenlos und hat in keinem Plan Werbung. Outlayr Pro kostet {{monthly}} im Monat oder {{yearly}} im Jahr.",
+  "regions": {
+    "country": "Land",
+    "monthly": "Monatlich",
+    "plan": "Plan",
+    "title": "Preise nach Land",
+    "yearly": "Jährlich"
+  },
+  "title": "Outlayr Preise"
+}

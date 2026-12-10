@@ -1,5 +1,5 @@
 import { LANGUAGES } from "@outlayr/shared/i18n";
-import type { Locale } from "@outlayr/shared/i18n";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 
 import type { OpenStats } from "./open-stats";
 
@@ -17,7 +17,7 @@ type PosthogWeek = NonNullable<OpenStats["posthog"]>["weeks"][number];
 interface WeekSource {
     readonly accounts: readonly number[];
     readonly computedAt: number;
-    readonly locale: Locale;
+    readonly locale: SiteLocale;
     readonly posthog: readonly PosthogWeek[] | null;
 }
 

@@ -1,5 +1,5 @@
 import { addDays, startOfDay } from "@outlayr/money/calendar";
-import type { Locale } from "@outlayr/shared/i18n";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 
 import type { AppKey, AppT } from "./strings";
 
@@ -13,7 +13,7 @@ const TWELVE_HOUR = {
     ko: true,
     nl: false,
     pt: false,
-} as const satisfies Record<Locale, boolean>;
+} as const satisfies Record<SiteLocale, boolean>;
 
 const UNIT_DATE = {
     ja: { day: "日", dayGap: "", weekdayGap: "", yearGap: "年" },
@@ -22,7 +22,7 @@ const UNIT_DATE = {
 
 type UnitDateLocale = keyof typeof UNIT_DATE;
 
-const isUnitDate = (locale: Locale): locale is UnitDateLocale => locale === "ja" || locale === "ko";
+const isUnitDate = (locale: SiteLocale): locale is UnitDateLocale => locale === "ja" || locale === "ko";
 
 export const SUNDAY = 1;
 
@@ -95,17 +95,17 @@ const unitTitle = (day: Date, now: Date, locale: UnitDateLocale, t: AppT) => {
     return day.getFullYear() < now.getFullYear() ? `${day.getFullYear()}${style.yearGap}${base}` : base;
 };
 
-export const dayOfMonth = (date: Date, locale: Locale) =>
+export const dayOfMonth = (date: Date, locale: SiteLocale) =>
     locale === "de" ? `${date.getDate()}.` : String(date.getDate());
 
-export const dayMonth = (date: Date, locale: Locale, t: AppT) =>
+export const dayMonth = (date: Date, locale: SiteLocale, t: AppT) =>
     isUnitDate(locale)
         ? unitMonthDay(date, t, UNIT_DATE[locale])
         : `${dayOfMonth(date, locale)} ${t(MONTHS[date.getMonth()] ?? "dates.month.0")}`;
 
 export const monthLongTitle = (date: Date, t: AppT) => t(MONTHS_LONG[date.getMonth()] ?? "dates.monthLong.0");
 
-export function formatDayTitle(day: Date, now: Date, locale: Locale, t: AppT): string {
+export function formatDayTitle(day: Date, now: Date, locale: SiteLocale, t: AppT): string {
     const target = startOfDay(day).getTime();
     if (target === startOfDay(now).getTime()) {
         return t("common.today");
@@ -120,7 +120,7 @@ export function formatDayTitle(day: Date, now: Date, locale: Locale, t: AppT): s
     return day.getFullYear() < now.getFullYear() ? `${base} '${String(day.getFullYear()).slice(-2)}` : base;
 }
 
-export function formatTime(date: Date, locale: Locale, t: AppT): string {
+export function formatTime(date: Date, locale: SiteLocale, t: AppT): string {
     const hours = date.getHours();
     const mm = String(date.getMinutes()).padStart(2, "0");
     if (!TWELVE_HOUR[locale]) {
@@ -131,7 +131,7 @@ export function formatTime(date: Date, locale: Locale, t: AppT): string {
     return locale === "ko" ? `${meridiem} ${hour12}:${mm}` : `${hour12}:${mm} ${meridiem}`;
 }
 
-export function formatDateHeader(day: Date, now: Date, locale: Locale, t: AppT): string {
+export function formatDateHeader(day: Date, now: Date, locale: SiteLocale, t: AppT): string {
     if (isUnitDate(locale)) {
         return unitTitle(day, now, locale, t);
     }
@@ -139,7 +139,7 @@ export function formatDateHeader(day: Date, now: Date, locale: Locale, t: AppT):
     return day.getFullYear() < now.getFullYear() ? `${base} '${String(day.getFullYear()).slice(-2)}` : base;
 }
 
-export function formatClock(date: Date, locale: Locale): string {
+export function formatClock(date: Date, locale: SiteLocale): string {
     const hours = date.getHours();
     const mm = String(date.getMinutes()).padStart(2, "0");
     return TWELVE_HOUR[locale]

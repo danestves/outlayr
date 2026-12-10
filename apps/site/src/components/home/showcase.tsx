@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { BudgetsScreen } from "@/components/app-ui/budgets";
 import { InsightsScreen } from "@/components/app-ui/insights";
-import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { useCopy, useLocale } from "@/lib/copy";
 
 import { BrandLogo } from "./brand-logo";
 import { DeviceFrame } from "./device-frame";
@@ -16,7 +16,7 @@ const COFFEE = 3.5;
 const LEFT = 1267.52;
 
 export function Insights() {
-    const { insights } = useIntlayer("landingSections");
+    const { insights } = useCopy("landingSections");
     const { format, local } = useScreenMoney();
     const { locale } = useLocale();
     const [first, last] = insights.verdicts;
@@ -53,7 +53,7 @@ export function Insights() {
 }
 
 export function Budgets() {
-    const { budgets } = useIntlayer("landingSections");
+    const { budgets } = useCopy("landingSections");
     const { format, local } = useScreenMoney();
     const { locale } = useLocale();
     return (
@@ -104,7 +104,7 @@ function Step({
 }
 
 function Glance({ last, total }: { last: ReactNode; total: number }) {
-    const { watch } = useIntlayer("landingSections");
+    const { watch } = useCopy("landingSections");
     const { format, local } = useScreenMoney();
     return (
         <>
@@ -131,7 +131,7 @@ function Glance({ last, total }: { last: ReactNode; total: number }) {
 }
 
 function Typing() {
-    const { watch, ways } = useIntlayer("landingSections");
+    const { watch, ways } = useCopy("landingSections");
     const { local, locale } = useScreenMoney();
     const price = local(COFFEE);
     const figure = new Intl.NumberFormat(locale, {
@@ -160,7 +160,7 @@ function Typing() {
 }
 
 function Logged() {
-    const { watch } = useIntlayer("landingSections");
+    const { watch } = useCopy("landingSections");
     const { signed } = useScreenMoney();
     return (
         <>
@@ -189,7 +189,7 @@ function Logged() {
 
 /** Opens on the last step, the one that stays up when motion is off. */
 function WatchDemo() {
-    const { watch } = useIntlayer("landingSections");
+    const { watch } = useCopy("landingSections");
     const { cast, signed } = useScreenMoney();
     const { grocery } = cast.merchants;
     return (
@@ -230,7 +230,7 @@ function WatchDemo() {
 }
 
 export function Watch() {
-    const { watch } = useIntlayer("landingSections");
+    const { watch } = useCopy("landingSections");
     return (
         <section aria-labelledby="watch-title" className="ld-s2 ld-watch-sec">
             <div className="ld-wrap ld-watch-row">

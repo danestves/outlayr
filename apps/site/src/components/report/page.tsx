@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 
 import { LocalizedLink } from "@/components/localized-link";
 import { LogoMark } from "@/components/logo-mark";
-import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { useCopy, useLocale } from "@/lib/copy";
 import { formatMoney, formatPercent } from "@/lib/money";
 import type { Arrangement, Measure, Report, SharedReport } from "@/lib/report/model";
 import { monthsOf, reportWords } from "@/lib/report/reading";
@@ -28,7 +28,7 @@ const datedLocale = (locale: string) => {
 };
 
 export function useSharedReading({ currency, unit }: Pick<SharedReport, "currency" | "unit">): Reading {
-    const { report: copy } = useIntlayer("shared-report");
+    const { report: copy } = useCopy("shared-report");
     const { locale } = useLocale();
     const dated = datedLocale(locale);
     const monthDay = new Intl.DateTimeFormat(dated, { day: "numeric", month: "short", timeZone: "UTC" });
@@ -52,7 +52,7 @@ export function useSharedReading({ currency, unit }: Pick<SharedReport, "currenc
 }
 
 function TopBar() {
-    const page = useIntlayer("shared-report");
+    const page = useCopy("shared-report");
     return (
         <header className="border-border h-14 border-b sm:h-16">
             <div className={`${COLUMN} flex h-full items-center justify-between`}>
@@ -83,7 +83,7 @@ interface SharedReportPageProps {
 
 /** `children` is the chart, the page's one island. */
 export function SharedReportPage({ children, definition, report, shared, updatedAt, words }: SharedReportPageProps) {
-    const page = useIntlayer("shared-report");
+    const page = useCopy("shared-report");
     const { locale } = useLocale();
     const { copy } = words;
     const percent = shared.unit === "percent";
@@ -139,7 +139,7 @@ export function SharedReportPage({ children, definition, report, shared, updated
 }
 
 export function SharedReportOff() {
-    const { off } = useIntlayer("shared-report");
+    const { off } = useCopy("shared-report");
     return (
         <div className="app-shell flex min-h-dvh flex-col">
             <TopBar />

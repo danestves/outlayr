@@ -1,6 +1,6 @@
 import { APP_URL } from "@outlayr/shared/urls";
 
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 import { SOURCE_URL } from "@/lib/site";
 
 import { GetAppButton } from "./get-app";
@@ -12,7 +12,7 @@ import type { NavLinks } from "./site-header";
 const MENU_LINK = "fluid hover:bg-foreground/5 block rounded-2xl px-3 py-3 text-3xl font-semibold tracking-tight";
 
 export function SiteMenu({ links }: { links: NavLinks }) {
-    const { getApp, nav } = useIntlayer("site");
+    const { getApp, nav } = useCopy("site");
     return (
         <dialog aria-labelledby="site-menu-title" className="modal modal-sheet site-menu" data-dialog="site-menu">
             <div className="flex items-center justify-between pl-3">

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { AppScreen } from "@/components/app-ui/canvas";
 import { TabBar } from "@/components/app-ui/chrome";
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 
 import { DeviceFrame } from "../device-frame";
 import { FlDayHeader, FlLogRow, Header, ScreenStage, useScreenMoney, vars } from "./kit";
@@ -17,7 +17,7 @@ function Logo({ logo }: { logo: string }) {
 }
 
 function WebWindow({ children }: { children: ReactNode }) {
-    const copy = useIntlayer("landing-feature-screens");
+    const copy = useCopy("landing-feature-screens");
     return (
         <div className="ld-fs-win">
             <div className="ld-fs-win-bar">
@@ -44,7 +44,7 @@ function WebWindow({ children }: { children: ReactNode }) {
 }
 
 function useWebRows() {
-    const copy = useIntlayer("landing-feature-screens");
+    const copy = useCopy("landing-feature-screens");
     const { cast, locale, signed } = useScreenMoney();
     const { merchants } = cast;
     return [
@@ -82,7 +82,7 @@ function WebRow({ amount, logo, name, when }: { amount: string; logo: string; na
 }
 
 export function WebScreen({ locale, theme }: ScreenProps) {
-    const copy = useIntlayer("landing-feature-screens");
+    const copy = useCopy("landing-feature-screens");
     const { cast, signed } = useScreenMoney();
     const rows = useWebRows();
     const [first] = rows;

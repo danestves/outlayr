@@ -1,8 +1,8 @@
 import { useCast } from "@/components/app-ui/canvas";
 import { LogScreen } from "@/components/app-ui/log";
 import { StoreBadges } from "@/components/store-badges";
+import { useCopy, useLocale } from "@/lib/copy";
 import { GET_APP_ID } from "@/lib/download";
-import { useIntlayer, useLocale } from "@/lib/intlayer";
 import { readingOf } from "@/lib/try-reading";
 import type { Reading } from "@/lib/try-reading";
 
@@ -24,7 +24,7 @@ function Icon({ className, reading, size }: { className: string; reading: Readin
 }
 
 export function Close() {
-    const copy = useIntlayer("landing-close");
+    const copy = useCopy("landing-close");
     const { locale } = useLocale();
     const { currency } = useCast();
     const reading = readingOf(copy.demo, copy, currency, locale);

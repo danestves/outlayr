@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { Icon } from "@/components/icon";
 import { LogoMark } from "@/components/logo-mark";
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 import { proPrices } from "@/lib/pro-prices";
 import type { ScreenImage } from "@/lib/screens";
 
@@ -41,7 +41,7 @@ const FILMS = [
 ] as const;
 
 export function Pitch() {
-    const { pitch } = useIntlayer("brand");
+    const { pitch } = useCopy("brand");
     return (
         <section className={SECTION}>
             <h2 className={HEADING} data-reveal>
@@ -65,7 +65,7 @@ export function Pitch() {
 }
 
 export function Claims() {
-    const { claims } = useIntlayer("brand");
+    const { claims } = useCopy("brand");
     const prices = proPrices(null, "en");
     const monthly = `${prices.monthly.whole}${prices.monthly.fraction}`;
     return (
@@ -107,7 +107,7 @@ function ClaimRow({ children, ok, verdict }: { children: ReactNode; ok: boolean;
 }
 
 export function Logos() {
-    const { files } = useIntlayer("brand");
+    const { files } = useCopy("brand");
     return (
         <section className={SECTION}>
             <SectionHead lead={files.logoLead} title={files.logo} />
@@ -140,7 +140,7 @@ export function Logos() {
 }
 
 export function Colors() {
-    const { colors } = useIntlayer("brand");
+    const { colors } = useCopy("brand");
     return (
         <section className={SECTION}>
             <SectionHead lead={colors.lead} title={colors.title} />
@@ -173,7 +173,7 @@ export interface Shot {
 }
 
 export function Screens({ shots }: { shots: readonly Shot[] }) {
-    const { files } = useIntlayer("brand");
+    const { files } = useCopy("brand");
     return (
         <section className={SECTION}>
             <SectionHead lead={files.screensLead} title={files.screens} />
@@ -204,7 +204,7 @@ export function Screens({ shots }: { shots: readonly Shot[] }) {
 }
 
 export function Broll() {
-    const { files } = useIntlayer("brand");
+    const { files } = useCopy("brand");
     return (
         <section className={SECTION}>
             <SectionHead lead={files.brollLead} title={files.broll} />
@@ -237,7 +237,7 @@ export function Broll() {
 }
 
 export function Contact() {
-    const { contact } = useIntlayer("brand");
+    const { contact } = useCopy("brand");
     return (
         <section className={SECTION}>
             <div

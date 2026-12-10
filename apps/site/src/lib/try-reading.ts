@@ -1,8 +1,8 @@
-import type { Locale } from "@outlayr/shared/i18n";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 
 import { formatAmount } from "@/components/app-ui/money";
 
-import type { Copy } from "./intlayer";
+import type { Copy } from "./copy";
 import { readSentence } from "./try-sentence";
 
 export type TryCopy = Pick<
@@ -13,7 +13,7 @@ export type TryCopy = Pick<
 export type Reading = ReturnType<typeof readingOf>;
 
 /** What the app would log from a sentence, in the words the closing section shows. */
-export function readingOf(sentence: string, copy: TryCopy, currency: string, locale: Locale) {
+export function readingOf(sentence: string, copy: TryCopy, currency: string, locale: SiteLocale) {
     const entry = readSentence(sentence);
     const money = (amount: number) => formatAmount(amount, entry.currency ?? currency, locale);
     const category = copy.categories[entry.category ?? "other"];

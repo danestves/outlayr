@@ -1,0 +1,49 @@
+{
+  "hubs": {
+    "compare": {
+      "lead": "Outlayr est une application open source de suivi des dépenses que vous remplissez par une phrase, à la voix ou avec un reçu, gratuite pour commencer. Chaque page met côte à côte le prix, la saisie des opérations et les plateformes, vérifiés sur le site de l'autre application.",
+      "meta": {
+        "description": "Outlayr face à YNAB, Monarch, Copilot, Spendee et huit autres apps : prix, saisie et plateformes, vérifiés sur chaque site.",
+        "title": "Outlayr vs YNAB, Monarch, Copilot et plus : comparatif"
+      },
+      "title": "Outlayr à côté des applications que vous connaissez"
+    },
+    "guides": {
+      "lead": "Comment fonctionne chaque partie d'Outlayr, étape par étape, avec ce que comprend la formule gratuite.",
+      "meta": {
+        "title": "Guides pour suivre vos dépenses · Outlayr"
+      },
+      "title": "Guides pour suivre vos dépenses, étape par étape"
+    }
+  },
+  "labels": {
+    "bestFor": "Idéal pour",
+    "feature": "Fonctionnalité",
+    "fit": "Lequel vous convient",
+    "fitHeading": "{{name}}, si vous",
+    "questions": "Questions",
+    "checked": ", vérifiées le {{date}}.",
+    "source": "Informations sur {{name}} tirées de",
+    "steps": "Comment ça marche",
+    "takeaways": "Points clés",
+    "summary": {
+      "app": "App",
+      "bestIf": "Pour qui",
+      "platforms": "Fonctionne sur",
+      "price": "Prix"
+    },
+    "byline": "Par Daniel Esteves",
+    "updatedOn": "Mis à jour le {{date}}",
+    "checkedOn": "Vérifié le {{date}}",
+    "contents": "Sur cette page",
+    "picked": "Comment nous avons choisi",
+    "cta": {
+      "lead": "Gratuit pour commencer. Aucune publicité, quelle que soit la formule.",
+      "title": "Notez chaque dépense en une phrase"
+    },
+    "exportsChecked": "Chaque détail d'export renvoie à la page où il a été relevé, vérifié le {{date}}.",
+    "movingFrom": "Quitter {{name}} pour Outlayr",
+    "related": "À lire aussi",
+    "sideBySide": "Outlayr et {{name}} côte à côte"
+  }
+}

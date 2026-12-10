@@ -1,7 +1,7 @@
-import type { Locale } from "@outlayr/shared/i18n";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 import { APP_STORE_URL, PLAY_STORE_URL } from "@outlayr/shared/urls";
 
-import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { useCopy, useLocale } from "@/lib/copy";
 
 const APP_STORE_BADGE = {
     en: "/badges/app-store.svg",
@@ -13,7 +13,7 @@ const APP_STORE_BADGE = {
     ko: "/badges/app-store-ko.svg",
     nl: "/badges/app-store-nl.svg",
     pt: "/badges/app-store-pt.svg",
-} as const satisfies Record<Locale, string>;
+} as const satisfies Record<SiteLocale, string>;
 
 const GOOGLE_PLAY_BADGE = {
     en: "/badges/google-play",
@@ -25,7 +25,7 @@ const GOOGLE_PLAY_BADGE = {
     ko: "/badges/google-play-ko",
     nl: "/badges/google-play-nl",
     pt: "/badges/google-play-pt",
-} as const satisfies Record<Locale, string>;
+} as const satisfies Record<SiteLocale, string>;
 
 type Placement = "answer" | "closing" | "dialog" | "hero" | "intro" | "invite" | "story";
 
@@ -38,7 +38,7 @@ interface StoreBadgesProps {
 }
 
 export function StoreBadges({ lead = "google-play", placement, size = "md" }: StoreBadgesProps) {
-    const { badges } = useIntlayer("site");
+    const { badges } = useCopy("site");
     const { locale } = useLocale();
     const googlePlay = GOOGLE_PLAY_BADGE[locale];
     const loading = placement === "hero" || placement === "intro" || placement === "invite" ? "eager" : "lazy";

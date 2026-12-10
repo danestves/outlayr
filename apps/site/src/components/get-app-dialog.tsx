@@ -1,11 +1,11 @@
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 
 import { Icon } from "./icon";
 import { DownloadQr } from "./qr-code";
 import { StoreBadges } from "./store-badges";
 
 export function GetAppDialog() {
-    const { getApp } = useIntlayer("site");
+    const { getApp } = useCopy("site");
     return (
         <dialog
             aria-describedby="get-app-line"

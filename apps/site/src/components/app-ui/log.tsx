@@ -2,9 +2,9 @@ import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon";
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
 import ViewIcon from "@hugeicons/core-free-icons/ViewIcon";
 import { HugeiconsIcon } from "@hugeicons/react";
-import type { Locale } from "@outlayr/shared/i18n";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 
-import { copyFor } from "@/lib/intlayer";
+import { copyFor } from "@/lib/copy";
 
 import type { LogMeasure } from "../../../../native/src/domain/log-measure";
 import { FlowFigure } from "./amount";
@@ -285,7 +285,7 @@ function LogShelf({ now }: { now: Date }) {
     );
 }
 
-export function logLabel(ledger: Ledger, locale: Locale, now: Date = DEMO_NOW): string {
+export function logLabel(ledger: Ledger, locale: SiteLocale, now: Date = DEMO_NOW): string {
     const { current } = ledger.weekFigures(now);
     const code = ledger.currency;
     return interpolate(copyFor("appUi", locale).log.label, {

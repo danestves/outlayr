@@ -1,8 +1,8 @@
-import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { useCopy, useLocale } from "@/lib/copy";
 import { usPrices } from "@/lib/pro-prices";
 
 export function Citable({ className }: { className: string }) {
-    const { citable } = useIntlayer("site");
+    const { citable } = useCopy("site");
     const { locale } = useLocale();
     return (
         <p className={className} data-reveal>

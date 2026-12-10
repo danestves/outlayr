@@ -1,0 +1,138 @@
+{
+  "extras": [
+    {
+      "label": "Metas",
+      "text": "Economize para uma data e veja quanto precisa guardar por mês."
+    },
+    {
+      "label": "Dividir",
+      "text": "Divida uma compra entre várias categorias."
+    },
+    {
+      "label": "Moedas",
+      "text": "Registre em qualquer uma de 165 moedas e veja os totais na sua, com a cotação do dia em que aconteceu."
+    },
+    {
+      "label": "Widgets",
+      "text": "Quatro para a Tela de Início e a Tela Bloqueada do iPhone, e seis para a tela inicial do Android, incluindo um + de 1×1 que abre uma nova despesa."
+    },
+    {
+      "label": "Apple Pay",
+      "text": "No iPhone, pague com Apple Pay e uma automação do app Atalhos registra a compra."
+    },
+    {
+      "label": "Buscar",
+      "text": "Encontre qualquer lançamento por nota, categoria ou valor. No iPhone, os lançamentos também aparecem no Spotlight."
+    },
+    {
+      "label": "Sem conexão",
+      "text": "Os lançamentos ficam primeiro no celular, então digitar funciona sem sinal."
+    },
+    {
+      "label": "Exportar",
+      "text": "Um CSV ou um arquivo completo que você pode restaurar depois."
+    },
+    {
+      "label": "Bloqueio",
+      "text": "Face ID ou Touch ID para abrir no iPhone, ou sua digital ou seu rosto no Android. O seletor de apps do iPhone nunca mostra seus lançamentos."
+    },
+    {
+      "label": "Aparência",
+      "text": "Claro e escuro, cinco cores de destaque e cinco ícones do app."
+    }
+  ],
+  "faq": [
+    {
+      "answer": "O Outlayr é o app de controle de gastos que não precisa do seu banco: registre por frase, voz, recibo ou Apple Pay, em qualquer uma de 165 moedas. É um app de código aberto para seu orçamento e suas assinaturas, para iPhone e Android, feito pela danestves LLC. Orçamentos, metas de economia, assinaturas e estatísticas se atualizam conforme você registra, em inglês, espanhol, português, francês ou alemão.",
+      "question": "O que é o Outlayr?"
+    },
+    {
+      "answer": "Não. Vincular um banco é opcional, e o Outlayr nunca vê o login do seu banco. Você registra por frase, voz, recibo ou Apple Pay, ou importa um CSV.",
+      "question": "O Outlayr precisa do login do meu banco?"
+    },
+    {
+      "answer": "Sim. Registrar gastos é grátis, assim como orçamentos, metas, estatísticas, assinaturas e widgets. O plano grátis inclui 30 notificações de pagamento, notas de voz e recibos por mês, 4 contas e pessoas e 2 orçamentos por categoria. O Outlayr Pro aumenta esses limites e adiciona a sincronização entre dispositivos e o backup das fotos dos seus recibos.",
+      "question": "O Outlayr é grátis?"
+    },
+    {
+      "answer": "Sim. Assinaturas, contas fixas e salário são lançados sozinhos no dia certo. Próximos mostra as próximas cobranças e quanto suas assinaturas e contas fixas custam por mês, e você pode receber um lembrete antes de cada cobrança.",
+      "question": "O Outlayr acompanha assinaturas e contas fixas?"
+    },
+    {
+      "answer": "Sim. O Outlayr está na App Store para iPhone com iOS 18 ou posterior, e no Google Play para Android. Você também pode usá-lo na web em app.tryoutlayr.com com o Pro, na mesma conta e com os lançamentos sincronizados.",
+      "question": "O Outlayr está disponível para iPhone, Android e na web?"
+    },
+    {
+      "answer": "O Outlayr lê o estabelecimento, a data, o total e cada item de uma foto do recibo, e preenche o lançamento para você salvar. Tire a foto ou escolha uma da sua galeria. Para escanear, você precisa de uma conta ou do Pro, e cada escaneamento conta para as 30 por mês do plano grátis.",
+      "question": "Como funciona o escaneamento de recibos?"
+    },
+    {
+      "answer": "Sim, 165 moedas. Os totais são convertidos para sua moeda principal com a cotação do dia de cada compra.",
+      "question": "O Outlayr aceita várias moedas?"
+    },
+    {
+      "answer": "Sim. Os lançamentos são salvos primeiro no seu celular, então dá para digitar um sem sinal. Para lançar por voz e escanear recibos, você precisa de conexão. Com o Pro, a sincronização envia seus lançamentos para seus outros dispositivos quando você volta a ficar online.",
+      "question": "O Outlayr funciona sem internet?"
+    },
+    {
+      "answer": "Sim. Exporte um CSV do seu banco ou de outro app e importe. Os duplicados são ignorados, e os nomes de categoria iguais aos seus, ou os estabelecimentos que o Outlayr já conhece, são associados às suas categorias no seu celular. Uma linha sem correspondência aparece como ignorada. Com o Pro, a correspondência com IA completa o resto, e um nome de categoria que continue sem correspondência vira uma categoria nova, que você vê antes de salvar.",
+      "question": "Posso importar um CSV do meu banco?"
+    },
+    {
+      "answer": "Seus lançamentos ficam guardados no seu celular. Eles só chegam aos nossos servidores se você entrar na sua conta e ativar a sincronização, ou se usar um recurso que precise deles, como o escaneamento de recibos. O Outlayr não tem anúncios, e seus dados nunca são vendidos.",
+      "question": "Quem pode ver meus dados financeiros?"
+    },
+    {
+      "answer": "Sim. O código do app e do servidor é público no GitHub, em github.com/danestves/outlayr. O app usa a licença GPL-3.0 e o servidor, AGPL-3.0.",
+      "question": "O Outlayr é de código aberto?"
+    }
+  ],
+  "hero": {
+    "title": "Registre cada gasto em uma frase"
+  },
+  "limits": [
+    {
+      "free": "30",
+      "label": "Notificações de pagamento, notas de voz e recibos por mês",
+      "pro": "sem limite"
+    },
+    {
+      "free": "4",
+      "label": "Contas e pessoas",
+      "pro": "sem limite"
+    },
+    {
+      "free": "2",
+      "label": "Orçamentos por categoria",
+      "pro": "sem limite"
+    },
+    {
+      "free": "2",
+      "label": "Moedas das contas",
+      "pro": "sem limite"
+    },
+    {
+      "free": "1",
+      "label": "Ícones do app",
+      "pro": "5"
+    }
+  ],
+  "meta": {
+    "description": "App de controle de gastos e orçamento: registre uma compra em uma frase, por voz ou com um recibo, e veja suas assinaturas.",
+    "title": "App de controle financeiro e de gastos · Outlayr"
+  },
+  "plansCopy": {
+    "footnote": "Notificações de pagamento, notas de voz, recibos e importações de parcelamentos compartilham 30 por mês no plano grátis, e exigem uma conta ou o Pro. O Pro é cobrado por mês ou por ano, pelo preço que sua loja de apps mostra no seu país. Vincular bancos vem com o Pro + Banking, para bancos dos EUA e do Canadá.",
+    "lead": "O app é grátis. O Pro tira os limites e adiciona a sincronização."
+  },
+  "proOnly": [
+    "Sincronizar dispositivos",
+    "Backup de fotos",
+    "IA ao importar",
+    "Importar extratos em PDF",
+    "Conexão com o Notion",
+    "Perfis além do Pessoal",
+    "Compartilhar um perfil adicional com até 5 pessoas",
+    "Busca de estabelecimentos na web"
+  ]
+}

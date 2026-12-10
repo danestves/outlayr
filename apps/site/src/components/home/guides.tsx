@@ -2,7 +2,7 @@ import "./pricing.css";
 import { isPublished } from "@outlayr/shared/i18n";
 
 import { LocalizedLink } from "@/components/localized-link";
-import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { useCopy, useLocale } from "@/lib/copy";
 
 const PICKS = [
     "best-expense-tracker-apps",
@@ -16,8 +16,8 @@ const PICKS = [
 const STAGGER_CAP = 5;
 
 export function Guides() {
-    const { answerLinks, footer } = useIntlayer("site");
-    const { allGuides } = useIntlayer("about");
+    const { answerLinks, footer } = useCopy("site");
+    const { allGuides } = useCopy("about");
     const { locale } = useLocale();
     const picks = PICKS.filter((slug) => isPublished(`/guides/${slug}`, locale));
     if (picks.length === 0) {

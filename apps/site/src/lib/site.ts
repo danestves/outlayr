@@ -1,4 +1,4 @@
-import type { Locale } from "@outlayr/shared/i18n";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 
 import { hasKey } from "./has-key";
 
@@ -44,7 +44,7 @@ export function rivalChecked(slug: string): Date {
 }
 
 // A refresh that rewrote only some languages of a page; its other languages keep the shared date.
-const REVISED = new Map<string, Partial<Record<Locale, Date>>>([
+const REVISED = new Map<string, Partial<Record<SiteLocale, Date>>>([
     ["/compare/fintonic", { es: new Date(Date.UTC(2026, 11, 3)) }],
     ["/guides/best-expense-tracker-apps", { en: new Date(Date.UTC(2026, 11, 7)), es: new Date(Date.UTC(2026, 11, 7)) }],
     [
@@ -66,7 +66,7 @@ const REVISED = new Map<string, Partial<Record<Locale, Date>>>([
     ["/guides/subscription-tracker", { es: new Date(Date.UTC(2026, 11, 9)) }],
 ]);
 
-export function revised(path: string, locale: Locale, shared: Date): Date {
+export function revised(path: string, locale: SiteLocale, shared: Date): Date {
     return REVISED.get(path)?.[locale] ?? shared;
 }
 

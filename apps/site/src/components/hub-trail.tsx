@@ -1,4 +1,4 @@
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 
 import { Icon } from "./icon";
 import { LocalizedLink } from "./localized-link";
@@ -12,7 +12,7 @@ const HUBS = {
 } as const;
 
 export function HubTrail({ hub }: { hub: keyof typeof HUBS }) {
-    const { footer } = useIntlayer("site");
+    const { footer } = useCopy("site");
     return (
         <LocalizedLink
             className="fluid text-muted hover:text-foreground group inline-flex items-center gap-2 font-mono text-xs"

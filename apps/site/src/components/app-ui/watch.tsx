@@ -1,7 +1,7 @@
 import { addDays, startOfDay } from "@outlayr/money/calendar";
 import type { ReactNode } from "react";
 
-import { copyFor } from "@/lib/intlayer";
+import { copyFor } from "@/lib/copy";
 
 import type { CanvasProps } from "./canvas";
 import { useLedger, useReplica } from "./canvas";

@@ -1,5 +1,5 @@
 import { currencyDisplayFor, decimalsFor } from "@outlayr/money/currency";
-import type { Locale } from "@outlayr/shared/i18n";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 
 export const HOME_CURRENCY = {
     de: "EUR",
@@ -11,7 +11,7 @@ export const HOME_CURRENCY = {
     ko: "KRW",
     nl: "EUR",
     pt: "BRL",
-} as const satisfies Record<Locale, string>;
+} as const satisfies Record<SiteLocale, string>;
 
 const formats = new Map<string, Intl.NumberFormat>();
 

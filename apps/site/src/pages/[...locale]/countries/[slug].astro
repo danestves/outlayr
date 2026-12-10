@@ -4,7 +4,7 @@ import { isPublished } from "@outlayr/shared/i18n";
 import Country from "@/components/countries/country.astro";
 import { LIVE_COUNTRIES } from "@/components/countries/country-page";
 import { answerPages, answerParams } from "@/lib/answers";
-import { useLocale } from "@/lib/intlayer";
+import { useLocale } from "@/lib/copy";
 
 export const getStaticPaths = async () => {
     const paths = await answerParams("countries");

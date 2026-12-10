@@ -6,13 +6,13 @@ import { HugeiconsIcon } from "@hugeicons/react";
 
 import { AppScreen } from "@/components/app-ui/canvas";
 import { LinkRow } from "@/components/app-ui/parts";
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 
 import { Header, ScreenStage, SettingRow, Toggle } from "./kit";
 import type { ScreenProps } from "./kit";
 
 export function PrivacyScreen({ locale, theme }: ScreenProps) {
-    const copy = useIntlayer("landing-feature-screens");
+    const copy = useCopy("landing-feature-screens");
 
     return (
         <AppScreen fit label={copy.privacy.description} locale={locale} theme={theme}>

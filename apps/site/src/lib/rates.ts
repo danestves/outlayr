@@ -1,5 +1,5 @@
 import { LANGUAGES } from "@outlayr/shared/i18n";
-import type { Locale } from "@outlayr/shared/i18n";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 import * as Schema from "effect/Schema";
 import * as SchemaGetter from "effect/SchemaGetter";
 
@@ -104,7 +104,7 @@ export interface Rate {
     updatedAt: string;
 }
 
-export function rateLocales(locale: Locale, slug: RateSlug) {
+export function rateLocales(locale: SiteLocale, slug: RateSlug) {
     const market = RATE_MARKETS[slug];
     return locale === "es"
         ? { dateLang: market.numberLocale, lang: market.numberLocale }
@@ -133,7 +133,7 @@ export function formatRateWhen(slug: RateSlug, rate: Rate, dateLang: string): st
     }).format(new Date(rate.updatedAt));
 }
 
-export function headlineValues(slug: RateSlug, locale: Locale, rates: readonly Rate[] | null) {
+export function headlineValues(slug: RateSlug, locale: SiteLocale, rates: readonly Rate[] | null) {
     const headline = rates?.find((rate) => rate.kind === RATE_MARKETS[slug].kinds[0].kind);
     if (!headline) {
         return null;

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { copyFor } from "@/lib/intlayer";
+import { copyFor } from "@/lib/copy";
 
 import { AppScreen, useLedger, useReplica } from "./canvas";
 import type { AppTheme, CanvasProps } from "./canvas";

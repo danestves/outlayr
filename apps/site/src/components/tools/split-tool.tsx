@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { formatAmount, parseAmount, settleUp } from "@/lib/calculators";
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 
 import {
     AmountInput,
@@ -30,7 +30,7 @@ function toneOf(balance: number) {
 }
 
 export function SplitTool() {
-    const { labels, pages } = useIntlayer("tools");
+    const { labels, pages } = useCopy("tools");
     const page = pages[SLUG];
     const { home, tag } = useToolLocale();
     const [code, setCode] = useState<string>(home);

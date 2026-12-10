@@ -1,0 +1,44 @@
+{
+  "bank": {
+    "announce": {
+      "new": "Neu"
+    },
+    "poweredBy": "Bereitgestellt von"
+  },
+  "close": {
+    "lead": "Erfasse es in",
+    "line": "Zum Start kostenlos. Auf dem iPhone ab iOS 18 und auf Android.",
+    "rest": "einem Satz."
+  },
+  "faq": {
+    "lead": "Fragen",
+    "rest": "und Antworten"
+  },
+  "hero": {
+    "proofLink": "{{entries}} Einträge in den letzten 7 Tagen",
+    "proofRating": "{{rating}} im US-App-Store"
+  },
+  "pricing": {
+    "cadence": {
+      "label": "Abrechnung für Pro",
+      "month": "Monatlich",
+      "year": "Jährlich"
+    },
+    "free": "Kostenlos",
+    "freeUnit": "Ohne Werbung, ohne Karte",
+    "yearUnit": "im Jahr"
+  },
+  "source": {
+    "caption": "Der Schalter Analysedaten teilen, so wie er ausgeliefert wird. Schalte ihn aus, und dieses Telefon sendet keine Nutzungsdaten und Absturzberichte mehr.",
+    "code": "Code lesen",
+    "lead": "Glaub uns nicht einfach.",
+    "license": "Lizenz",
+    "merged": "PRs gemergt",
+    "mergedCount": "{{count}} diesen Monat",
+    "numbers": "Zu den Zahlen",
+    "public": "Öffentlich",
+    "publicParts": "App, Server und Website",
+    "rest": "Lies den Code.",
+    "text": "Outlayr ist Open Source. Die App, ihr Server und die Zahlen auf dieser Website sind öffentlich, damit du prüfen kannst, was mit jedem Eintrag passiert."
+  }
+}

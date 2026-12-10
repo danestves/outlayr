@@ -8,14 +8,14 @@ import { LocalizedLink } from "@/components/localized-link";
 import { Page } from "@/components/page";
 import { SupportAnswers } from "@/components/support/answers";
 import Base from "@/layouts/base.astro";
-import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { useCopy, useLocale } from "@/lib/copy";
 import { faqPage, ldJson, pageMeta } from "@/lib/seo";
 import { localeParams } from "@/lib/static-paths";
 
 export const getStaticPaths = () => localeParams("/support").map((params) => ({ params }));
 
 const { locale } = useLocale();
-const { answers, filter, help, intro, meta, title } = useIntlayer("support");
+const { answers, filter, help, intro, meta, title } = useCopy("support");
 const items = answers.map(({ answer, question }) => ({ answer, question }));
 ---
 

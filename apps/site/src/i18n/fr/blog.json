@@ -1,0 +1,11 @@
+{
+  "lead": "Ce qui est sorti dans Outlayr, pourquoi et ce que ça a coûté. Écrit par Daniel Esteves.",
+  "meta": {
+    "title": "Journal de bord d'Outlayr : comment se fait une app open source"
+  },
+  "minutes": "{{minutes}} min de lecture",
+  "next": "Lire la suite",
+  "questions": "Questions",
+  "shipped": "Shipped in",
+  "title": "Journal de bord"
+}

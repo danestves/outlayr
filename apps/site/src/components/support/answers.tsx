@@ -2,8 +2,8 @@ import { SUPPORT_EMAIL } from "@outlayr/shared/urls";
 import { useState } from "react";
 
 import { Icon } from "@/components/icon";
+import { useCopy } from "@/lib/copy";
 import { fold } from "@/lib/fold";
-import { useIntlayer } from "@/lib/intlayer";
 
 function EmailButton() {
     return (
@@ -19,7 +19,7 @@ function EmailButton() {
 }
 
 export function SupportAnswers() {
-    const { answers, filter } = useIntlayer("support");
+    const { answers, filter } = useCopy("support");
     const [query, setQuery] = useState("");
     const words = fold(query).split(" ").filter(Boolean);
     const shown = answers.map((item) => {

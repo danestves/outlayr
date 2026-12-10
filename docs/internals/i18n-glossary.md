@@ -2,6 +2,8 @@
 
 Product terms for Italian, Dutch, Japanese and Korean. One rendering per term, everywhere: app, web app, site, emails and store listings. German, Spanish, French and Portuguese keep the words already in their dictionaries.
 
+The marketing site translates with General Translation, not Intlayer. English lives in `apps/site/src/content`; `vp run i18n:translate` sends what changed to GT, whose "Outlayr" context group holds this glossary, and writes `apps/site/src/i18n`. `vp run i18n:check` fails when English changed without a translate run, and on the punctuation rules below. Fix a translation by editing its JSON, then `gt save-local` so the next run keeps it.
+
 ## Voice per language
 
 | Language | Address | Notes |

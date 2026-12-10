@@ -3,7 +3,7 @@ import { AppScreen } from "@/components/app-ui/canvas";
 import { BurndownChart } from "@/components/app-ui/chart-burndown";
 import { GlassCircle, TabBar } from "@/components/app-ui/chrome";
 import { CategoryIconTile } from "@/components/app-ui/tile";
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 
 import { BUDGET_LEFT_USD, BUDGET_LIMIT_USD } from "./budget-figures";
 import { FlEyebrow, FlTitle, ScreenStage, useScreenMoney } from "./kit";
@@ -31,7 +31,7 @@ function Plus() {
 }
 
 export function FeatureBudgetsScreen({ locale, theme }: ScreenProps) {
-    const copy = useIntlayer("landing-feature-screens");
+    const copy = useCopy("landing-feature-screens");
     const { format, local, money, signed } = useScreenMoney();
     const month = monthName(8, locale);
     const limit = local(BUDGET_LIMIT_USD);

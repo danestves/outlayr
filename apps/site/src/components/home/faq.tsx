@@ -1,13 +1,13 @@
 import "./pricing.css";
 import { LocalizedLink } from "@/components/localized-link";
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 
 const STAGGER_CAP = 5;
 
 export function Faq() {
-    const { faq } = useIntlayer("home");
-    const { faq: copy } = useIntlayer("horizon");
-    const { faqLead, faqSupport } = useIntlayer("story");
+    const { faq } = useCopy("home");
+    const { faq: copy } = useCopy("horizon");
+    const { faqLead, faqSupport } = useCopy("story");
     return (
         <section aria-labelledby="faq-title" className="ld-sec" id="faq">
             <div className="ld-wrap ld-twocol">

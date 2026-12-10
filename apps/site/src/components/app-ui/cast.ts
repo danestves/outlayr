@@ -1,5 +1,5 @@
 import { offerPrice } from "@outlayr/money/pro-catalog";
-import type { Locale } from "@outlayr/shared/i18n";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 
 import { COUNTRY_CASTS, USD_RATES, US_HISPANIC } from "./country-casts";
 import { GLOBAL } from "./global-brands";
@@ -15,7 +15,7 @@ export const LOCALE_MARKET = {
     ko: "KR",
     nl: "NL",
     pt: "BR",
-} as const satisfies Record<Locale, keyof typeof COUNTRY_CASTS>;
+} as const satisfies Record<SiteLocale, keyof typeof COUNTRY_CASTS>;
 
 const HISPANIC_ID = "US_ES";
 
@@ -93,7 +93,7 @@ const brandsOf = (row: CastRow) => [
     ...Object.values(row.accounts).filter((brand) => brand !== undefined),
 ];
 
-export function demoCast(visitor: string | null, locale: Locale): DemoCast {
+export function demoCast(visitor: string | null, locale: SiteLocale): DemoCast {
     const found = visitor === null ? undefined : BY_COUNTRY.get(visitor);
     if (visitor !== null && found) {
         return visitor === "US" && locale === "es"
@@ -103,11 +103,11 @@ export function demoCast(visitor: string | null, locale: Locale): DemoCast {
     return marketCast(locale);
 }
 
-export function plateCast(locale: Locale): DemoCast {
+export function plateCast(locale: SiteLocale): DemoCast {
     return locale === "es" ? castFor("US", US_HISPANIC, HISPANIC_ID) : marketCast(locale);
 }
 
-function marketCast(locale: Locale): DemoCast {
+function marketCast(locale: SiteLocale): DemoCast {
     const market = LOCALE_MARKET[locale];
     return castFor(market, COUNTRY_CASTS[market]);
 }

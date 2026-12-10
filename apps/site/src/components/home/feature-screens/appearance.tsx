@@ -2,7 +2,7 @@ import CheckmarkCircle02Icon from "@hugeicons/core-free-icons/CheckmarkCircle02I
 import { HugeiconsIcon } from "@hugeicons/react";
 
 import { AppScreen } from "@/components/app-ui/canvas";
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 
 import defaultPreview from "../../../../../native/assets/app-icon-previews/default.svg?url";
 import embossPreview from "../../../../../native/assets/app-icon-previews/emboss.svg?url";
@@ -13,7 +13,7 @@ import { Mono, ScreenStage } from "./kit";
 import type { ScreenProps } from "./kit";
 
 export function AppearanceScreen({ locale, theme }: ScreenProps) {
-    const copy = useIntlayer("landing-feature-screens");
+    const copy = useCopy("landing-feature-screens");
     const icons = [
         { label: copy.appearance.default, src: defaultPreview },
         { label: copy.appearance.ink, src: inkPreview },

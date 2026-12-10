@@ -1,6 +1,6 @@
 import { AppScreen } from "@/components/app-ui/canvas";
 import { CategoryIconTile } from "@/components/app-ui/tile";
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 
 import { FlBack, FlCheck, FlEyebrow, FlLogRow, FlTitle, ScreenStage, useScreenMoney } from "./kit";
 import type { ScreenProps } from "./kit";
@@ -21,7 +21,7 @@ function Chevron() {
 }
 
 export function ImportScreen({ locale, theme }: ScreenProps) {
-    const copy = useIntlayer("landing-feature-screens");
+    const copy = useCopy("landing-feature-screens");
     const { cast, signed } = useScreenMoney();
     const { grocery } = cast.merchants;
     const march = new Date(Date.UTC(2026, 2, 1));

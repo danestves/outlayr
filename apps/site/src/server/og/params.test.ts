@@ -1,18 +1,15 @@
-import type { Locale } from "@outlayr/shared/i18n";
-import { describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it } from "vite-plus/test";
 
-import og from "@/content/og.content";
 import { OG_TITLE_LIMIT } from "@/lib/og";
 
 import { parseOgSearch } from "./params";
 
-// CI runs tests without the intlayer build, so the og dictionary is read from its source.
-vi.mock("intlayer", async (importOriginal) => {
-    const actual = await importOriginal<typeof import("intlayer")>();
-    return { ...actual, getIntlayer: (_key: "og", locale: Locale) => actual.getDictionary(og, locale) };
-});
-
 describe("og.png URL", () => {
+    it("reads a card from the query and defaults the accent and subtitle", () => {
+        const card = parseOgSearch(new URLSearchParams({ kind: "home", locale: "es", title: "Hola" }));
+        expect(card).toMatchObject({ accent: "vermilion", kind: "home", locale: "es", subtitle: "", title: "Hola" });
+    });
+
     it("refuses text, days and options the template does not draw", () => {
         const valid = { day: "2026-12-04", kind: "blog", locale: "es", minutes: "8", title: "Hola" };
         const refused: Record<string, string>[] = [

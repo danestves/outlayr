@@ -1,6 +1,12 @@
-import { isPublished, servedPath } from "@outlayr/shared/i18n";
+import {
+    DEFAULT_LOCALE,
+    SITE_LOCALES,
+    isPublished,
+    isSiteLocale,
+    pathWithoutLocale,
+    servedPath,
+} from "@outlayr/shared/i18n";
 import { APP_URL } from "@outlayr/shared/urls";
-import { defaultLocale, getPathWithoutLocale, isDeclaredLocale, locales } from "intlayer";
 
 import { downloadResponse } from "./download";
 
@@ -12,8 +18,8 @@ const TRAILING_SLASH = /(.)\/+$/u;
 const PAGE_FILE = /(?:\/index)?\.html$|\/index$/u;
 const APP_PAGE = /^\/(?:app(?:\/|$)|login$|connect$)/u;
 const APP_PREFIX = /^\/app/u;
-const DEFAULT_PREFIX = new RegExp(`^/${defaultLocale}(?=/|$)`, "u");
-const DOWNLOAD = new RegExp(`^(?:/(?<locale>${locales.join("|")}))?/download$`, "u");
+const DEFAULT_PREFIX = new RegExp(`^/${DEFAULT_LOCALE}(?=/|$)`, "u");
+const DOWNLOAD = new RegExp(`^(?:/(?<locale>${SITE_LOCALES.join("|")}))?/download$`, "u");
 const UNLISTED = /^\/(?:blog\/rss\.xml$|fragments\/)/u;
 const SAFE_METHODS: ReadonlySet<string> = new Set(["GET", "HEAD"]);
 const MOVED_PATHS = new Map([
@@ -29,10 +35,10 @@ function redirect(location: string, status: 301 | 308): Response {
 // A page asked for under a language it isn't published in moves to the page that language's readers get.
 function publishedPath(path: string): string {
     const [, prefix] = path.split("/");
-    if (!isDeclaredLocale(prefix) || prefix === defaultLocale) {
+    if (!isSiteLocale(prefix) || prefix === DEFAULT_LOCALE) {
         return path;
     }
-    const bare = getPathWithoutLocale(path);
+    const bare = pathWithoutLocale(path);
     return isPublished(bare, prefix) || UNLISTED.test(bare) ? path : servedPath(bare, prefix);
 }
 
@@ -42,7 +48,7 @@ function canonicalPath(pathname: string): string {
         "/";
     // English has no prefix, so /en/... moves to where the English page lives, endpoints included.
     const unprefixed = DEFAULT_PREFIX.test(lower)
-        ? servedPath(lower.replace(DEFAULT_PREFIX, "") || "/", defaultLocale)
+        ? servedPath(lower.replace(DEFAULT_PREFIX, "") || "/", DEFAULT_LOCALE)
         : lower;
     const moved = MOVED_PATHS.get(unprefixed) ?? unprefixed;
     return DOWNLOAD.test(moved) ? moved : publishedPath(moved);

@@ -1,0 +1,151 @@
+{
+  "answerLinks": {
+    "compare": {
+      "copilot": "Copilot",
+      "everydollar": "EveryDollar",
+      "fintonic": "Fintonic",
+      "goodbudget": "Goodbudget",
+      "monarch": "Monarch",
+      "monefy": "Monefy",
+      "money-lover": "Money Lover",
+      "pocketguard": "PocketGuard",
+      "rocket-money": "Rocket Money",
+      "spendee": "Spendee",
+      "wallet": "Wallet by BudgetBakers",
+      "ynab": "YNAB"
+    },
+    "guides": {
+      "ai-expense-tracker": "Dépenses avec l'IA",
+      "apple-pay-expense-tracker": "Apple Pay",
+      "best-budget-apps": "Meilleures apps de budget",
+      "best-budget-apps-canada": "Applis budget au Canada",
+      "best-budget-apps-france": "Applis de budget en France",
+      "best-expense-tracker-apps": "Meilleures apps de dépenses",
+      "best-expense-tracker-apps-brazil": "Apps de dépenses au Brésil",
+      "best-expense-tracker-apps-latin-america": "Apps de dépenses en Amérique latine",
+      "best-open-source-expense-tracker-apps": "Apps open source",
+      "best-subscription-tracker-apps": "Meilleures apps d'abonnements",
+      "best-multi-currency-budget-apps": "Meilleures apps de budget multidevise",
+      "how-much-do-budget-apps-cost": "Ce que coûtent les apps de budget",
+      "budget-app-without-bank-account": "Budget sans lien bancaire",
+      "budget-app-for-couples": "Budget à deux",
+      "budget-planner": "Budgets",
+      "budget-categories": "Catégories de budget",
+      "50-30-20-rule": "La règle 50/30/20",
+      "what-is-rocket-money": "Qu'est-ce que Rocket Money ?",
+      "expense-tracker-template": "Modèle de tableur",
+      "how-to-pay-cashea": "Comment payer Cashea",
+      "how-to-track-expenses": "Comment suivre ses dépenses",
+      "mint-alternative": "Alternatives à Mint",
+      "multi-currency-expense-tracker": "Plusieurs devises",
+      "receipt-scanner": "Scan de tickets",
+      "subscription-tracker": "Abonnements",
+      "how-to-cancel-a-subscription": "Résilier un abonnement",
+      "cancel-google-play-subscription": "Résilier sur Google Play",
+      "cancel-app-store-subscription": "Résilier sur l'App Store",
+      "cancel-chatgpt-subscription": "Résilier ChatGPT",
+      "track-money-sent-home": "Argent envoyé à vos proches",
+      "voice-expense-tracker": "Saisie vocale",
+      "ynab-alternatives": "Alternatives à YNAB"
+    }
+  },
+  "badges": {
+    "appStore": "Télécharger dans l'App Store",
+    "googlePlay": "Disponible sur Google Play"
+  },
+  "citable": "Outlayr, application open source de suivi du budget, des dépenses et des abonnements sur iPhone et Android, est gratuite au départ, sans publicité, et Outlayr Pro, qui ajoute l'app web, coûte {{monthly}} par mois ou {{yearly}} par an aux États-Unis. On saisit un achat par une phrase tapée ou dictée, ou en scannant le ticket, et lier une banque reste facultatif.",
+  "colon": " : ",
+  "consent": {
+    "allow": "Autoriser",
+    "anchor": "this-website",
+    "body": "Un cookie nous permet de compter les visites récurrentes et de voir quelles pages sont utiles.",
+    "decline": "Refuser",
+    "label": "Cookies",
+    "privacy": "Confidentialité"
+  },
+  "footer": {
+    "about": "À propos",
+    "all": "Tous",
+    "brand": "Kit de marque",
+    "blog": "Blog",
+    "company": "Entreprise",
+    "product": "Produit",
+    "resources": "Ressources",
+    "tagline": "L'app de dépenses qu'on remplit en une seule phrase.",
+    "compare": "Comparer",
+    "countries": "Pays",
+    "deleteAccount": "Supprimer le compte",
+    "designBy": "Design par",
+    "download": "Télécharger",
+    "email": "E-mail",
+    "guides": "Guides",
+    "help": "Aide",
+    "faq": "FAQ",
+    "legal": "Mentions légales",
+    "language": "Langue",
+    "listings": {
+      "alternativeTo": "Sur AlternativeTo",
+      "launchedTools": "Sur launched.tools · Vérifié",
+      "peerPush": "Tendance sur PeerPush",
+      "productHunt": "Sur Product Hunt",
+      "sellWithBoost": "Sur Sell With boost"
+    },
+    "nav": "Pied de page",
+    "open": "Chiffres ouverts",
+    "owners": "Tous les noms de produits, logos et marques appartiennent à leurs propriétaires respectifs.",
+    "notAffiliated": "Outlayr est l'app de dépenses de danestves LLC. Elle n'a aucun lien avec Outlayr, Inc. (outlayr.com), une entreprise de paiements.",
+    "privacy": "Confidentialité",
+    "source": "Code source",
+    "support": "Assistance",
+    "supportDetail": "Questions fréquentes",
+    "terms": "Conditions",
+    "tools": "Calculateurs",
+    "trademarks": "Apple, iPhone, Apple Watch et App Store sont des marques d'Apple Inc., déposées aux États-Unis et dans d'autres pays. Google Play et le logo Google Play sont des marques de Google LLC.",
+    "updated": "Mis à jour le {{date}}",
+    "watch": "Apple Watch et widgets",
+    "webApp": "App web"
+  },
+  "getApp": {
+    "close": "Fermer",
+    "free": "Gratuit pour commencer",
+    "line": "Scannez avec l'appareil photo de votre téléphone pour ouvrir la bonne boutique.",
+    "qr": "Code QR de la page de téléchargement d'Outlayr",
+    "scan": "Scannez pour installer",
+    "title": "Obtenir l'app"
+  },
+  "home": "Accueil Outlayr",
+  "nav": {
+    "bankStrip": "Liez votre banque aux États-Unis ou au Canada et vos débits s'enregistrent tout seuls.",
+    "close": "Fermer le menu",
+    "features": "Fonctionnalités",
+    "github": "Outlayr sur GitHub",
+    "how": "Comment ça marche",
+    "label": "Principal",
+    "open": "Ouvrir le menu",
+    "pricing": "Tarifs",
+    "signIn": "Se connecter",
+    "skip": "Aller au contenu"
+  },
+  "legal": {
+    "contents": "Sommaire",
+    "effective": "En vigueur depuis le {{date}}",
+    "updated": "Mis à jour le {{date}}"
+  },
+  "notFound": {
+    "meta": "Erreur 404",
+    "pages": {
+      "deleteAccount": "Supprimez votre compte",
+      "home": "Accueil",
+      "privacy": "Politique de confidentialité",
+      "support": "Assistance",
+      "terms": "Conditions d'utilisation"
+    },
+    "title": "Rien n'est classé à cette adresse"
+  },
+  "theme": {
+    "dark": "Sombre",
+    "label": "Thème",
+    "light": "Clair",
+    "system": "Système"
+  }
+}

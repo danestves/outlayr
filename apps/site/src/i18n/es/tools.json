@@ -1,0 +1,520 @@
+{
+  "hub": {
+    "lead": "Reparte tu sueldo, suma tus suscripciones, mira cuánto cuesta de verdad un plan de cuotas o salda una cuenta compartida. Gratis, y nada de lo que escribes sale de tu navegador.",
+    "meta": {
+      "description": "Reparte tu sueldo, suma tus suscripciones, calcula cuotas o divide una cuenta. Gratis, y nada sale de tu navegador.",
+      "title": "Calculadoras de dinero gratis · Outlayr"
+    },
+    "title": "Calculadoras de dinero gratis para cada día"
+  },
+  "labels": {
+    "at": {
+      "month": "el mes {{n}}",
+      "week": "la semana {{n}}"
+    },
+    "cadences": {
+      "month": "Mes",
+      "quarter": "3 meses",
+      "twoWeeks": "2 semanas",
+      "week": "Semana",
+      "year": "Año"
+    },
+    "currency": "Moneda",
+    "every": "Cada",
+    "method": "Cómo se calcula",
+    "more": "Y {{count}} más",
+    "rates": {
+      "amount": "Monto",
+      "buy": "compra",
+      "convert": "Convertir",
+      "kinds": {
+        "bcb": "Oficial (BCB)",
+        "bcv": "USD (BCV)",
+        "bcvEur": "EUR (BCV)",
+        "binance": "Paralelo (Binance P2P)",
+        "blue": "Blue",
+        "ccl": "CCL (contado con liquidación)",
+        "cripto": "Cripto",
+        "paralelo": "Paralelo",
+        "mayorista": "Mayorista",
+        "mep": "MEP (bolsa)",
+        "oficial": "Oficial",
+        "tarjeta": "Tarjeta"
+      },
+      "rate": "Tasa",
+      "result": "{{from}} son {{to}} a la tasa {{rate}}",
+      "sell": "venta",
+      "source": "Tasas de {{service}}, que toma cada una de la fuente enlazada en su fila. Cada fila muestra cuándo la actualizó esa fuente.",
+      "unavailable": "La tasa no está disponible en este momento. Intenta de nuevo en unos minutos."
+    },
+    "remove": "Quitar",
+    "row": {
+      "month": "Mes {{n}}",
+      "today": "Hoy",
+      "week": "Semana {{n}}"
+    }
+  },
+  "pages": {
+    "50-30-20-budget-calculator": {
+      "answer": "Gasta hasta {{needs}} en necesidades y {{wants}} en gustos, y ahorra {{savings}} al mes.",
+      "buckets": [
+        {
+          "name": "Necesidades",
+          "text": "Renta, súper, servicios, transporte, seguros, pagos mínimos de deudas"
+        },
+        {
+          "name": "Gustos",
+          "text": "Comer fuera, streaming, compras, viajes"
+        },
+        {
+          "name": "Ahorro",
+          "text": "Fondo de emergencia, retiro, pagar deudas más rápido"
+        }
+      ],
+      "columns": {
+        "month": "Al mes",
+        "share": "Parte",
+        "year": "Al año"
+      },
+      "faq": [
+        {
+          "answer": "Sobre el sueldo neto: lo que te llega a la cuenta después de impuestos y descuentos. Si tu empresa te descuenta un aporte para el retiro, puedes contarlo dentro del 20%.",
+          "question": "¿La regla 50/30/20 se calcula sobre el sueldo bruto o el neto?"
+        },
+        {
+          "answer": "Los pagos mínimos son necesidades. Lo que pagues por encima del mínimo cuenta como ahorro, porque baja lo que debes.",
+          "question": "¿Dónde van los pagos de deudas?"
+        },
+        {
+          "answer": "Anota lo que gastas en cada parte. En Outlayr puedes poner un presupuesto por categoría o uno para todo el mes, y ver a dónde te lleva tu ritmo antes de que termine el mes.",
+          "question": "¿Cómo lo cumplo?"
+        },
+        {
+          "answer": "No. Las cuentas se hacen en tu navegador, y nada de lo que escribes se guarda ni se envía.",
+          "question": "¿Se guarda lo que escribo?"
+        }
+      ],
+      "fields": {
+        "income": "Sueldo neto",
+        "split": "Reparto"
+      },
+      "lead": "Reparte tu sueldo neto entre necesidades, gustos y ahorro con la regla 50/30/20 o un reparto más ajustado.",
+      "meta": {
+        "title": "Calculadora regla 50 30 20: reparte tu sueldo · Outlayr"
+      },
+      "method": [
+        "La regla 50/30/20 reparte lo que te queda después de impuestos: la mitad para necesidades, 30% para gustos y 20% para ahorrar y pagar deudas. La propusieron Elizabeth Warren y su hija, Amelia Warren Tyagi, en su libro de 2005 All Your Worth: The Ultimate Lifetime Money Plan.",
+        "¿Te pagan cada semana o cada dos semanas? La calculadora primero lleva tu pago a un año de 52 semanas y luego a un mes, así que un mes recibe 4.33 pagos semanales, no 4.",
+        "Si la mitad de tu sueldo no alcanza para las necesidades, como pasa en una ciudad donde la renta es cara, empieza con 60/20/20 o 70/20/10 y ve ajustando."
+      ],
+      "related": [
+        "/guides/budget-planner",
+        "/guides/best-budget-apps",
+        "/guides/how-to-track-expenses"
+      ],
+      "title": "Calculadora de la regla 50 30 20"
+    },
+    "subscription-cost-calculator": {
+      "answer": "Tus suscripciones te cuestan {{monthly}} al mes, {{yearly}} al año.",
+      "add": "Agregar suscripción",
+      "empty": "Agrega una suscripción para ver cuánto cuesta al año.",
+      "examples": [
+        "Streaming",
+        "Música",
+        "Almacenamiento en la nube",
+        "Membresía del gimnasio",
+        "Noticias"
+      ],
+      "faq": [
+        {
+          "answer": "Busca recibos en tu correo y revisa los últimos dos o tres estados de cuenta de tu tarjeta buscando cobros repetidos. Revisa también las suscripciones de tu cuenta del App Store o de Google Play.",
+          "question": "¿Cómo encuentro todas mis suscripciones?"
+        },
+        {
+          "answer": "Casi siempre. Divide el precio anual entre 12 y compáralo con el mensual. El plan anual solo te ahorra dinero si igual lo ibas a pagar todo el año.",
+          "question": "¿Conviene más el plan anual?"
+        },
+        {
+          "answer": "No. Outlayr registra cada suscripción en su día, te muestra cuánto cuestan al mes y puede avisarte antes de cada cobro. La cancelación la haces con la empresa.",
+          "question": "¿Outlayr puede cancelar mis suscripciones?"
+        },
+        {
+          "answer": "No. Las cuentas se hacen en tu navegador, y nada de lo que escribes se guarda ni se envía.",
+          "question": "¿Se guarda lo que escribo?"
+        }
+      ],
+      "fields": {
+        "name": "Suscripción",
+        "price": "Precio",
+        "year": "Al año"
+      },
+      "lead": "Suma lo que te cuestan tus suscripciones y membresías al mes y al año, ya cobren cada semana, cada mes, cada 3 meses o una vez al año.",
+      "meta": {
+        "description": "Suma lo que te cuestan tus suscripciones y membresías al mes y al año, ya cobren cada semana, cada mes, cada 3 meses o una vez al año.",
+        "title": "Calculadora de suscripciones y membresías · Outlayr"
+      },
+      "method": [
+        "Cada precio se convierte primero en un costo anual: un cobro semanal cuenta 52 veces, uno mensual 12, uno cada 3 meses 4 y uno anual una vez. La cifra mensual es ese total dividido entre 12.",
+        "Como fórmula: costo anual = la suma de cada precio × sus cobros al año, y costo mensual = costo anual ÷ 12.",
+        "Por eso un cobro semanal de US$5 cuesta US$21.67 al mes y no US$20: un mes es un poco más de 4 semanas.",
+        "La pantalla de suscripciones de Outlayr cuenta igual, así que los totales coinciden cuando las registras ahí."
+      ],
+      "preview": {
+        "month": "al mes",
+        "title": "Suscripciones"
+      },
+      "related": [
+        "/guides/subscription-tracker",
+        "/guides/best-subscription-tracker-apps",
+        "/compare/pocketguard"
+      ],
+      "title": "Calculadora de suscripciones"
+    },
+    "installment-calculator": {
+      "answer": {
+        "covered": "Lo que pagas hoy ya cubre el precio de contado, así que pagas {{amount}} más que de contado.",
+        "empty": "Agrega el precio de lista y cada cuota para ver cuánto cuesta el plan.",
+        "less": "Pagas {{total}} en total, {{amount}} menos que de contado. Terminas en {{end}}.",
+        "more": "Pagas {{total}} en total, {{amount}} más que de contado, una tasa anual de {{rate}}. Terminas en {{end}}.",
+        "paid": "Lo que pagas hoy cubre el precio de contado, así que no queda nada por financiar.",
+        "same": "Pagas {{total}} en total, el precio de contado, sin costo extra. Terminas en {{end}}.",
+        "verdict": {
+          "cash": "Conviene pagar de contado. Las cuotas valen {{present}} en dinero de hoy contra {{cash}} de contado, {{amount}} más.",
+          "installments": "Conviene pagar en cuotas. Valen {{present}} en dinero de hoy contra {{cash}} de contado, {{amount}} menos.",
+          "same": "Da casi lo mismo. Las cuotas valen {{present}} en dinero de hoy contra {{cash}} de contado."
+        }
+      },
+      "faq": [
+        {
+          "answer": "Compara las cuotas, valuadas en dinero de hoy, con el precio de contado. Por ejemplo, un televisor de $1,200,000 pesos de lista se paga en 6 cuotas mensuales sin interés de $200,000, o de contado a $1,080,000 con 10% de descuento. Con 1% de inflación mensual las cuotas valen hoy cerca de $1,159,000, así que conviene el contado. Con 5% valen cerca de $1,015,000 y ganan las cuotas. El punto de equilibrio está cerca de 3% al mes. Pon el precio de lista, el descuento por contado y la inflación mensual que esperas, y la calculadora hace esta cuenta con cualquier plan.",
+          "question": "¿Conviene pagar en cuotas o de contado?"
+        },
+        {
+          "answer": "El aumento mensual de precios que esperas mientras pagas, por ejemplo la última cifra mensual del instituto de estadística de tu país. Si tu dinero rendiría más que eso en el tiempo que pagas, pon esa tasa mensual, porque es lo que vale esperar para ti. Un número más alto favorece las cuotas.",
+          "question": "¿Qué inflación mensual pongo?"
+        },
+        {
+          "answer": "No siempre. Sin interés las cuotas suman el precio de lista, así que en papel el plan no cuesta nada extra. Pero si la tienda te descuenta por pagar de contado, ese descuento es lo que pagas por las cuotas. Con inflación, además, las últimas cuotas valen menos que las primeras.",
+          "question": "¿Las cuotas sin interés o los meses sin intereses son gratis de verdad?"
+        },
+        {
+          "answer": "Porque el plan es corto. Con el ejemplo inicial, US$15 de más en una compra de US$400 a seis semanas equivalen a cerca de 89% al año: el cargo paga seis semanas de crédito, no un año.",
+          "question": "¿Por qué la tasa anual es tan alta si el cargo es chico?"
+        },
+        {
+          "answer": "Sí. Outlayr lleva las compras en cuotas de apps como Cashea, Klarna y Afterpay, y de tus tarjetas: la inicial, cada cuota y los recargos por atraso, con un aviso el día antes de cada pago. Para una compra que ya va por la mitad, toma una captura de su plan de pagos y Outlayr llena cada cuota y lo que ya pagaste. El plan gratis permite 2 apps de cuotas, y cada captura de pantalla cuenta para las 30 al mes.",
+          "question": "¿Outlayr puede llevar mis cuotas?"
+        },
+        {
+          "answer": "No. Las cuentas se hacen en tu navegador, y nada de lo que escribes se guarda ni se envía.",
+          "question": "¿Se guarda lo que escribo?"
+        }
+      ],
+      "fields": {
+        "count": "Cuotas",
+        "discount": "Descuento por contado",
+        "down": "Pagas hoy",
+        "inflation": "Inflación al mes",
+        "payment": "Cada cuota",
+        "price": "Precio de lista"
+      },
+      "lead": "Calcula cuánto pagas en total por una compra en cuotas o a plazos, a qué tasa anual pagas de más y si conviene el contado, con inflación y descuento.",
+      "meta": {
+        "description": "Calcula cuánto pagas en total por una compra en cuotas, a qué tasa anual pagas de más y si conviene el contado.",
+        "title": "Calculadora de cuotas y pago a plazos: ¿cuotas o contado?"
+      },
+      "method": [
+        "En un pago a plazos divides el precio en cuotas iguales cada cierto tiempo, a veces con un pago inicial. La calculadora suma lo que pagas hoy y todas las cuotas, y compara el total con el precio de contado: total = lo que pagas hoy + cuotas × cada cuota, y lo que pagas de más = total − precio de contado. Por ejemplo, algo que cuesta US$600 de contado, con US$100 hoy y 6 cuotas mensuales de US$95, suma US$670: US$70 más que de contado, una tasa anual de 57.8%.",
+        "La tasa anual es la tasa de interés con la que esas cuotas valen justo lo que financiaste, el precio de contado menos lo que pagas hoy. Se compone a un año, como una tasa efectiva anual, así que un cargo chico en un plan corto muestra su tamaño real.",
+        "Como fórmula: busca la tasa r por período donde cada cuota × (1 − (1 + r)^−n) ÷ r = precio de contado − lo que pagas hoy, con n cuotas. La tasa anual es (1 + r)^k − 1, donde k es 52 si pagas cada semana, 26 si pagas cada 2 semanas y 12 si pagas cada mes. Con el ejemplo inicial, US$300 financiados en 3 cuotas de US$105 cada 2 semanas, r es cerca de 2.48%, y (1.0248)^26 − 1 da cerca de 89%.",
+        "Muchas tiendas tienen un precio de lista y descuentan un porcentaje si pagas de contado. Pon el precio de lista y ese descuento: el precio de contado es el de lista menos el descuento, y lo que pagas de más, la tasa anual y el veredicto se comparan con él.",
+        "Para distinguir cuotas de contado cuando suben los precios, cada cuota se valúa en dinero de hoy: valor hoy = lo que pagas hoy + la suma de cada cuota ÷ (1 + i)^t, donde i es la inflación mensual y t son los meses hasta esa cuota. Una semana cuenta como 12 ÷ 52 de mes, así que con cuotas semanales la cuarta tiene t = 0.92, y con cuotas mensuales la cuarta tiene t = 4. Conviene pagar en cuotas si la suma queda por debajo del precio de contado, conviene el contado si queda por encima, y una diferencia menor a 1% cuenta como casi igual.",
+        "La calculadora no saca la cuota a partir de un interés: pon la cuota que te ofrece la tienda, el banco o la app. Solo cuenta los intereses y comisiones que ya estén dentro de esa cuota o de lo que pagas hoy; suma aparte cualquier otro cargo. No incluye recargos por atraso. La mayoría de los planes cobra uno cuando una cuota se atrasa, y eso sube el costo real."
+      ],
+      "preview": {
+        "left": "Te falta pagar",
+        "paid": "Pagaste {{paid}} de {{count}}"
+      },
+      "related": [
+        "/tools/loan-calculator",
+        "/guides/how-to-pay-cashea",
+        "/tools/split-expenses-calculator"
+      ],
+      "title": "Calculadora de cuotas y pago a plazos: ¿cuotas o contado?"
+    },
+    "split-expenses-calculator": {
+      "add": "Agregar persona",
+      "answer": "{{total}} entre {{count}} personas son {{share}} por persona.",
+      "columns": {
+        "amount": "Monto",
+        "balance": "Saldo",
+        "from": "Paga",
+        "to": "A"
+      },
+      "examples": [
+        "Ana",
+        "Luis",
+        "Marta"
+      ],
+      "faq": [
+        {
+          "answer": "Usa la calculadora una vez por cada parte del viaje, solo con quienes estuvieron, y luego suma lo que debe cada persona.",
+          "question": "¿Y si alguien solo estuvo en una parte del viaje?"
+        },
+        {
+          "answer": "Convierte primero cada monto a una sola moneda, con la tasa que acuerden, y luego anótalos aquí.",
+          "question": "Algunos pagamos en otra moneda. ¿Qué hago?"
+        },
+        {
+          "answer": "Sí. Cada persona tiene su propia cuenta en Outlayr, así que lo que prestaste, lo que te prestaron, lo que vendiste a crédito o lo que debes por un trabajo o una compra queda como saldo hasta que se paga. Ponle un plan de pago con fecha y Outlayr te muestra cuánto toca al mes y si vas adelantado o atrasado. El plan gratis permite 4 cuentas y personas y 2 planes de pago.",
+          "question": "¿Outlayr puede llevar quién me debe?"
+        },
+        {
+          "answer": "No. Las cuentas se hacen en tu navegador, y nada de lo que escribes se guarda ni se envía.",
+          "question": "¿Se guarda lo que escribo?"
+        }
+      ],
+      "fields": {
+        "name": "Nombre",
+        "paid": "Pagó"
+      },
+      "lead": "Anota lo que pagó cada persona en un viaje, una cena o una casa compartida, y mira quién le paga a quién para quedar a mano.",
+      "meta": {
+        "description": "Anota lo que pagó cada persona en un viaje, una cena o una casa compartida, y mira quién le paga a quién para quedar a mano.",
+        "title": "Calculadora para dividir gastos: quién le debe a quién"
+      },
+      "method": [
+        "La calculadora suma lo que pagó cada persona y lo divide en partes iguales. A quien pagó más que su parte le devuelven, y quien pagó menos, paga.",
+        "Primero cruza la deuda más grande con el saldo a favor más grande, así que nunca hacen falta más pagos que el número de personas menos uno.",
+        "Si el total no se divide exacto, los centavos que sobran le tocan a las primeras personas de la lista."
+      ],
+      "related": [
+        "/guides/multi-currency-expense-tracker",
+        "/tools/50-30-20-budget-calculator",
+        "/guides/expense-tracker-template"
+      ],
+      "settled": "Todos pagaron su parte. Nadie debe nada.",
+      "title": "Calculadora para dividir gastos"
+    },
+    "loan-calculator": {
+      "answer": {
+        "cost": "Pagas {{payment}} al mes por {{span}}. En total {{total}}, {{extra}} más de lo que pediste.",
+        "empty": "Pon el monto y el plazo para ver tu cuota mensual.",
+        "free": "Pagas {{payment}} al mes por {{span}}, {{total}} en total, sin intereses."
+      },
+      "faq": [
+        {
+          "answer": "La mayoría de los bancos usa una cuota fija: monto × r ÷ (1 − (1 + r)^−n), donde r es la tasa anual ÷ 12 y n es el número de meses. Un préstamo de $10,000 al 18% anual a 36 meses tiene r = 1.5% y una cuota de $361.52. Pon el monto, la tasa y el plazo arriba y la calculadora hace la cuenta con cualquier préstamo.",
+          "question": "¿Cómo se calcula la cuota de un préstamo?"
+        },
+        {
+          "answer": "La lista mes a mes de tus cuotas. Cada fila muestra cuánto de la cuota se va en intereses, cuánto baja el préstamo y cuánto te falta por pagar. El interés se lleva su parte más grande en los primeros meses, y al final casi toda la cuota baja el préstamo.",
+          "question": "¿Qué es una tabla de amortización?"
+        },
+        {
+          "answer": "Un plazo más largo baja la cuota pero sube los intereses. Los mismos $10,000 al 18% cuestan $499.24 al mes y $1,981.78 de intereses a 24 meses, $361.52 y $3,014.89 a 36, y $253.93 y $5,236.20 a 60.",
+          "question": "¿Conviene pedir el préstamo a más meses?"
+        },
+        {
+          "answer": "Pon la tasa anual. Si te dan una tasa mensual, multiplícala por 12: 1.5% al mes es 18% al año.",
+          "question": "¿Pongo la tasa anual o la mensual?"
+        },
+        {
+          "answer": "Sí. Anótalo como dinero que te prestaron, a nombre del banco o de quien te prestó, y queda como saldo hasta que lo pagas. Ponle un plan de pago con fecha y Outlayr te muestra cuánto toca al mes y si vas adelantado o atrasado. El plan gratis permite 4 cuentas y personas y 2 planes de pago.",
+          "question": "¿Outlayr puede llevar mi préstamo?"
+        },
+        {
+          "answer": "No. Las cuentas se hacen en tu navegador, y nada de lo que escribes se guarda ni se envía.",
+          "question": "¿Se guarda lo que escribo?"
+        }
+      ],
+      "fields": {
+        "amount": "Monto",
+        "fee": "Comisión de apertura",
+        "rate": "Tasa anual",
+        "term": "Plazo",
+        "unit": "Plazo en"
+      },
+      "lead": "Calcula la cuota mensual de un préstamo personal, de auto o hipotecario, cuánto pagas de intereses y la tabla de amortización mes a mes, con comisión de apertura.",
+      "meta": {
+        "description": "Calcula la cuota mensual de un préstamo personal, de auto o hipotecario, los intereses y la tabla de amortización mes a mes.",
+        "title": "Calculadora de préstamos: cuota y tabla de amortización"
+      },
+      "method": [
+        "La calculadora usa una cuota fija, el sistema francés que usan casi todos los bancos para préstamos personales, de auto e hipotecarios. Al principio el interés se lleva su parte más grande. Cada pago baja el saldo, así que el interés baja y más de la cuota se va al préstamo.",
+        "Como fórmula: cuota = monto × r ÷ (1 − (1 + r)^−n), donde r es la tasa anual ÷ 12 y n es el número de meses. Con el ejemplo inicial, $10,000 al 18% a 36 meses, r es 1.5% y la cuota es de $361.52. El primer mes $150 son intereses y $211.52 bajan el préstamo.",
+        "Cada mes el interés es el saldo × r, redondeado al centavo. Por ese redondeo la última cuota puede variar unos centavos: es la que deja el saldo en cero. Con tasa 0% la cuota es el monto ÷ el número de meses.",
+        "La comisión de apertura es un porcentaje del monto que se cobra una vez al recibir el préstamo. Se suma al total que pagas, pero no a la cuota. No incluye seguros, impuestos ni otros cargos que el banco sume a cada cuota, así que tu cuota real puede ser más alta."
+      ],
+      "preview": {
+        "payment": "Cuota mensual",
+        "split": "Capital {{principal}} · Intereses {{interest}}"
+      },
+      "related": [
+        "/tools/installment-calculator",
+        "/tools/50-30-20-budget-calculator",
+        "/guides/budget-planner"
+      ],
+      "table": {
+        "all": "Ver los {{count}} meses",
+        "balance": "Saldo",
+        "interest": "Interés",
+        "last": "Última cuota {{amount}}",
+        "less": "Ver menos",
+        "month": "Mes",
+        "principal": "Capital"
+      },
+      "term": {
+        "one": "1 mes",
+        "other": "{{n}} meses"
+      },
+      "title": "Calculadora de préstamos: cuota mensual y tabla de amortización",
+      "units": {
+        "months": "Meses",
+        "years": "Años"
+      }
+    },
+    "dolar-bcv-hoy": {
+      "faq": [
+        {
+          "answer": "El tipo de cambio oficial que publica el Banco Central de Venezuela para el bolívar frente al dólar. Sale de las operaciones de las mesas de cambio de los bancos, y es la referencia oficial para pasar dólares a bolívares.",
+          "question": "¿Qué es la tasa del BCV?"
+        },
+        {
+          "answer": "El BCV también publica una tasa oficial para el euro, el mismo día que la del dólar. Elige EUR (BCV) en la calculadora para pasar euros a bolívares y bolívares a euros. Su fila muestra la fecha para la que vale.",
+          "question": "¿Cuál es la tasa del euro BCV hoy?"
+        },
+        {
+          "answer": "El BCV publica una tasa para cada día hábil, así que cambia una vez al día y no minuto a minuto. Su fila en esta página muestra la fecha para la que vale.",
+          "question": "¿Cada cuánto cambia la tasa del BCV?"
+        },
+        {
+          "answer": "Es el precio del dólar fuera de los bancos, en lo que la gente se paga entre sí. Esta página muestra el promedio que publica DolarApi. No es una tasa oficial, se mueve durante el día y suele estar por encima de la del BCV.",
+          "question": "¿Qué es el dólar paralelo?"
+        },
+        {
+          "answer": "Sí. Outlayr es una app para controlar gastos en varias monedas que guarda la tasa que usó junto a cada registro. Para una compra en bolívares te ofrece USD (BCV) y EUR (BCV), las dos de las tasas que publica el banco central, y Mi tasa cuando la que te dieron fue distinta, como la del paralelo.",
+          "question": "¿Outlayr puede llevar mis gastos en bolívares y en dólares?"
+        },
+        {
+          "answer": "No. Las cuentas se hacen en tu navegador, y nada de lo que escribes se guarda ni se envía.",
+          "question": "¿Se guarda lo que escribo?"
+        }
+      ],
+      "lead": "La tasa oficial del BCV para el dólar y el euro en Venezuela hoy, el dólar paralelo y una calculadora para convertir bolívares a dólares o euros y al revés.",
+      "live": {
+        "description": "La tasa BCV del dólar está en {{rate}} para el {{when}}. También el euro BCV, el paralelo y una calculadora de bolívares a dólares o euros.",
+        "title": "Dólar BCV hoy: {{rate}} | Tasa BCV, euro y calculadora"
+      },
+      "meta": {
+        "description": "La tasa BCV oficial del dólar y el euro hoy en Venezuela, el paralelo y una calculadora de bolívares a dólares o euros y al revés.",
+        "title": "Dólar BCV hoy: tasa BCV oficial, euro y calculadora"
+      },
+      "method": [
+        "Las tasas del dólar y el euro son las oficiales que publica el Banco Central de Venezuela. Cada una se publica para una fecha, así que su fila muestra esa fecha y no una hora. La fila del paralelo es el promedio del mercado fuera de los bancos que publica DolarApi. No es oficial y se mueve durante el día, así que su fila muestra una hora.",
+        "La calculadora multiplica los dólares o los euros por la tasa que elijas, o divide los bolívares entre ella, y redondea al centavo. Los bancos y las tiendas pueden darte otra tasa, así que úsala como referencia.",
+        "Esta página actualiza las tasas desde DolarApi cada pocas horas, así que una tasa puede tener unas horas, y cada fila muestra cuándo la actualizó su fuente. Si no se puede llegar a DolarApi, la página lo dice en vez de mostrar un número viejo."
+      ],
+      "related": [
+        "/guides/how-to-pay-cashea",
+        "/guides/best-expense-tracker-apps-latin-america",
+        "/countries/venezuela"
+      ],
+      "title": "Dólar BCV hoy: tasa BCV oficial y calculadora"
+    },
+    "dolar-hoy-argentina": {
+      "faq": [
+        {
+          "answer": "Depende de lo que vayas a hacer. El oficial es el precio minorista en los bancos, la tarjeta es para pagar en dólares con tarjeta, el MEP y el CCL salen de operar bonos o acciones, y el blue es el mercado informal. Revisa qué cotización usa tu banco, tu comercio o tu tarjeta antes de convertir.",
+          "question": "¿Qué dólar tengo que mirar?"
+        },
+        {
+          "answer": "Los dos salen de comprar un bono o una acción con pesos y venderlo por dólares. Con el MEP los dólares quedan en Argentina, y con el CCL van a una cuenta en el exterior.",
+          "question": "¿Cuál es la diferencia entre el dólar MEP y el CCL?"
+        },
+        {
+          "answer": "Porque le suma al oficial los impuestos que se cobran en las compras con tarjeta en dólares.",
+          "question": "¿Por qué el dólar tarjeta es más alto que el oficial?"
+        },
+        {
+          "answer": "Sí. Outlayr es una app para controlar gastos en varias monedas que guarda la tasa que usó junto a cada registro. Elige Mi tasa y escribe la que te dieron, como el blue o el MEP al que pagaste, y el registro la conserva.",
+          "question": "¿Outlayr puede llevar mis gastos en pesos y en dólares?"
+        },
+        {
+          "answer": "No. Las cuentas se hacen en tu navegador, y nada de lo que escribes se guarda ni se envía.",
+          "question": "¿Se guarda lo que escribo?"
+        }
+      ],
+      "lead": "El dólar blue, oficial, MEP, CCL, tarjeta, mayorista y cripto de hoy en Argentina, con una calculadora para pasar de dólares a pesos y de pesos a dólares.",
+      "live": {
+        "description": "El dólar blue en Argentina está a {{rate}} ({{when}}). También el oficial, MEP, CCL, tarjeta, mayorista y cripto, con calculadora.",
+        "title": "Dólar blue hoy Argentina: {{rate}} | Oficial y MEP"
+      },
+      "meta": {
+        "description": "El dólar blue, oficial, MEP, CCL, tarjeta, mayorista y cripto de hoy en Argentina, con una calculadora de dólares a pesos.",
+        "title": "Dólar hoy Argentina: blue, oficial, MEP y tarjeta · Outlayr"
+      },
+      "method": [
+        "Cada fila es un dólar distinto en Argentina. El oficial es el precio minorista en los bancos, y el mayorista es la cotización de las operaciones entre bancos. El blue es el mercado informal, y el cripto es lo que cuesta un dólar en stablecoins como el USDT.",
+        "El MEP, también llamado bolsa, y el CCL, contado con liquidación, salen de comprar un bono o una acción en pesos y venderlo por dólares. Con el MEP los dólares quedan en Argentina, y con el CCL terminan en el exterior. La tarjeta es el oficial más los impuestos que se cobran en las compras con tarjeta en dólares.",
+        "La mayoría de las filas tiene un precio de compra y uno de venta. La calculadora usa el de venta, que es lo que cuesta comprar un dólar. Si vas a vender dólares, el que te pagan es el de compra. Los montos se multiplican o se dividen por la tasa y se redondean al centavo.",
+        "Esta página actualiza las tasas desde DolarApi cada pocas horas, así que una tasa puede tener unas horas, y cada fila muestra cuándo la actualizó su fuente. Si no se puede llegar a DolarApi, la página lo dice en vez de mostrar un número viejo."
+      ],
+      "related": [
+        "/guides/track-money-sent-home",
+        "/guides/best-expense-tracker-apps-latin-america",
+        "/tools/dolar-hoy-bolivia",
+        "/countries/argentina"
+      ],
+      "title": "Dólar hoy en Argentina: blue, oficial, MEP y tarjeta"
+    },
+    "dolar-hoy-bolivia": {
+      "faq": [
+        {
+          "answer": "Arriba en esta página: la fila del paralelo muestra el precio de compra y de venta del dólar blue en Binance P2P, y la del oficial, la tasa del Banco Central de Bolivia. Cada fila dice cuándo la actualizó su fuente.",
+          "question": "¿A cuánto está el dólar en Bolivia hoy?"
+        },
+        {
+          "answer": "El precio de Binance P2P se mueve todo el día, y esta página lo trae de DolarApi cada pocas horas, así que puede tener unas horas. El oficial del BCB cambia una vez por día hábil. Cada fila muestra su fecha, y la del paralelo también la hora.",
+          "question": "¿Cada cuánto se actualiza el dólar blue en Bolivia?"
+        },
+        {
+          "answer": "Es el precio al que la gente se compra y se vende dólares fuera de los bancos, también llamado dólar paralelo. Esta página muestra el precio de Binance P2P, donde la gente cambia USDT, una stablecoin que vale un dólar, por bolivianos. Es el número público más cercano al dólar blue, por eso muchos le dicen dólar Binance.",
+          "question": "¿Qué es el dólar blue en Bolivia?"
+        },
+        {
+          "answer": "El oficial es el que publica el Banco Central de Bolivia para cada día. El paralelo sale de lo que la gente acuerda pagarse en Binance, así que se mueve todo el día con la oferta y la demanda.",
+          "question": "¿Por qué el dólar paralelo es distinto del oficial?"
+        },
+        {
+          "answer": "Sí. Outlayr es una app para controlar gastos en varias monedas que guarda la tasa que usó junto a cada registro. Elige Mi tasa y escribe la que te dieron, como el paralelo al que pagaste, y el registro la conserva.",
+          "question": "¿Outlayr puede llevar mis gastos en bolivianos y en dólares?"
+        },
+        {
+          "answer": "No. Las cuentas se hacen en tu navegador, y nada de lo que escribes se guarda ni se envía.",
+          "question": "¿Se guarda lo que escribo?"
+        }
+      ],
+      "lead": "El dólar blue o paralelo de hoy en Bolivia, del mercado P2P de Binance, y el oficial del BCB, con una calculadora para pasar de dólares a bolivianos y de bolivianos a dólares.",
+      "live": {
+        "description": "¿A cuánto está el dólar en Bolivia hoy? El blue está a {{rate}} en Binance P2P ({{when}}). También el oficial del BCB y una calculadora.",
+        "title": "Dólar hoy Bolivia: {{rate}} | Blue, paralelo y oficial"
+      },
+      "meta": {
+        "description": "¿A cuánto está el dólar en Bolivia hoy? El dólar blue o paralelo de Binance P2P y el oficial del BCB, con la hora de actualización y una calculadora.",
+        "title": "Dólar hoy Bolivia: blue, paralelo, oficial y calculadora"
+      },
+      "method": [
+        "La fila del paralelo es el precio del USDT en Binance P2P, el mercado al que la gente se refiere con dólar blue o paralelo. No es una tasa de banco. La fila del oficial es la tasa que publica el Banco Central de Bolivia para una fecha, así que muestra esa fecha y no una hora.",
+        "Cada fila tiene un precio de compra y uno de venta. La calculadora usa el de venta, que es lo que cuesta comprar un dólar. Si vas a vender dólares, el que te pagan es el de compra. Los montos se multiplican o se dividen por la tasa y se redondean al centavo.",
+        "Esta página actualiza las tasas desde DolarApi cada pocas horas, así que una tasa puede tener unas horas, y cada fila muestra cuándo la actualizó su fuente. Si no se puede llegar a DolarApi, la página lo dice en vez de mostrar un número viejo."
+      ],
+      "related": [
+        "/tools/dolar-bcv-hoy",
+        "/guides/best-expense-tracker-apps-latin-america",
+        "/tools/dolar-hoy-argentina"
+      ],
+      "title": "Dólar hoy en Bolivia: blue, paralelo y oficial"
+    }
+  }
+}

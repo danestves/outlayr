@@ -1,9 +1,9 @@
 import Mic01Icon from "@hugeicons/core-free-icons/Mic01Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
-import type { Locale } from "@outlayr/shared/i18n";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 import type { ReactNode } from "react";
 
-import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { useCopy, useLocale } from "@/lib/copy";
 import { HOME_CURRENCY } from "@/lib/money";
 
 import { formatMoney, signedMoney } from "./money";
@@ -22,7 +22,7 @@ export const COFFEE_SHOP = {
     ko: "스타벅스",
     nl: "Coffee Company",
     pt: "Starbucks",
-} as const satisfies Record<Locale, string>;
+} as const satisfies Record<SiteLocale, string>;
 
 const AMOUNTS = {
     en: { coffee: 12.5, total: 54.28 },
@@ -34,7 +34,7 @@ const AMOUNTS = {
     ko: { coffee: 4500, total: 54_280 },
     nl: { coffee: 6.5, total: 54.28 },
     pt: { coffee: 12.5, total: 54.28 },
-} as const satisfies Record<Locale, { coffee: number; total: number }>;
+} as const satisfies Record<SiteLocale, { coffee: number; total: number }>;
 
 const STORE = {
     en: "Target",
@@ -46,7 +46,7 @@ const STORE = {
     ko: "올리브영",
     nl: "Kruidvat",
     pt: "Drogasil",
-} as const satisfies Record<Locale, string>;
+} as const satisfies Record<SiteLocale, string>;
 
 const RECEIPT = {
     en: [
@@ -157,7 +157,7 @@ const RECEIPT = {
         { left: "TOTAL", mark: 3, right: "54,28" },
         { left: "VISA", mark: null, right: "•••• 1008" },
     ],
-} as const satisfies Record<Locale, readonly { left: string; mark: number | null; right: string }[]>;
+} as const satisfies Record<SiteLocale, readonly { left: string; mark: number | null; right: string }[]>;
 
 const CSV_FILE = {
     en: "chase-activity.csv",
@@ -169,7 +169,7 @@ const CSV_FILE = {
     ko: "shinhan-card.csv",
     nl: "ing-afschrift.csv",
     pt: "nubank-extrato.csv",
-} as const satisfies Record<Locale, string>;
+} as const satisfies Record<SiteLocale, string>;
 
 const CSV_ROWS = {
     en: [
@@ -236,7 +236,7 @@ const CSV_ROWS = {
         { amount: "-38,90", category: "Dining Out", date: "22/09", label: "IFOOD *RESTAURANTE", matchedAt: 2 },
     ],
 } as const satisfies Record<
-    Locale,
+    SiteLocale,
     readonly { amount: string; category: string; date: string; label: string; matchedAt: number }[]
 >;
 
@@ -265,7 +265,7 @@ function Frame({ children, status, tag }: { children: ReactNode; status: ReactNo
 }
 
 function Logged({ amount, category, merchant }: { amount: number; category: string; merchant: string }) {
-    const { log } = useIntlayer("demo");
+    const { log } = useCopy("demo");
     const { locale } = useLocale();
     const nameOf = useNames();
     return (
@@ -307,7 +307,7 @@ function sayStatus(frame: number) {
 }
 
 export function SayPanel({ frame }: PanelProps) {
-    const { day, said, status, voiceAt } = useIntlayer("demo");
+    const { day, said, status, voiceAt } = useCopy("demo");
     const { locale } = useLocale();
     const nameOf = useNames();
     const shop = COFFEE_SHOP[locale];
@@ -376,7 +376,7 @@ function scanStatus(frame: number) {
 }
 
 export function ScanPanel({ frame }: PanelProps) {
-    const { scan, status } = useIntlayer("demo");
+    const { scan, status } = useCopy("demo");
     const { locale } = useLocale();
     const nameOf = useNames();
     const fields = [
@@ -428,7 +428,7 @@ export function ScanPanel({ frame }: PanelProps) {
 }
 
 function ImportPanel({ frame }: PanelProps) {
-    const { importFootnote, importStatus } = useIntlayer("demo");
+    const { importFootnote, importStatus } = useCopy("demo");
     const { locale } = useLocale();
     const nameOf = useNames();
     return (

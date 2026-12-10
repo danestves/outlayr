@@ -5,7 +5,7 @@ import { Icon } from "@/components/icon";
 import { LocalizedLink } from "@/components/localized-link";
 import type { LocalizedTo } from "@/components/localized-link";
 import { Page } from "@/components/page";
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 import { FOUNDER } from "@/lib/site";
 
 const SECTION = "py-24";
@@ -30,7 +30,7 @@ export interface FounderPhoto {
 }
 
 export function About({ photo }: { photo: FounderPhoto }) {
-    const { entity, title } = useIntlayer("about");
+    const { entity, title } = useCopy("about");
     return (
         <Page lead={entity} title={title}>
             <Story />
@@ -41,7 +41,7 @@ export function About({ photo }: { photo: FounderPhoto }) {
 }
 
 function Story() {
-    const { story, thesis } = useIntlayer("about");
+    const { story, thesis } = useCopy("about");
     return (
         <>
             <section className={SECTION}>
@@ -70,7 +70,7 @@ function Story() {
 }
 
 function Facts({ photo }: { photo: FounderPhoto }) {
-    const { data, facts, factsTitle } = useIntlayer("about");
+    const { data, facts, factsTitle } = useCopy("about");
     return (
         <section className={SECTION}>
             <h2 className={`${HEADING} max-w-[680px]`} data-reveal>
@@ -103,7 +103,7 @@ function Facts({ photo }: { photo: FounderPhoto }) {
 const MAKER_LINK = "fluid decoration-border hover:decoration-foreground underline underline-offset-4";
 
 function Maker({ photo }: { photo: FounderPhoto }) {
-    const { maker } = useIntlayer("about");
+    const { maker } = useCopy("about");
     return (
         <div
             className="bg-surface relative flex scroll-mt-24 flex-col gap-8 rounded-3xl p-6 md:col-span-2 md:p-8 lg:col-span-12"
@@ -154,8 +154,8 @@ function Maker({ photo }: { photo: FounderPhoto }) {
 }
 
 function Contact() {
-    const { allComparisons, allGuides, contact } = useIntlayer("about");
-    const { footer } = useIntlayer("site");
+    const { allComparisons, allGuides, contact } = useCopy("about");
+    const { footer } = useCopy("site");
     const links: readonly { label: ReactNode; to: LocalizedTo }[] = [
         { label: allGuides, to: "/guides" },
         { label: allComparisons, to: "/compare" },

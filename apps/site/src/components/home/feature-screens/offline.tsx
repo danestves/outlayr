@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { AppScreen } from "@/components/app-ui/canvas";
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 
 import { FlBack, FlTitle, ScreenStage, vars } from "./kit";
 import type { ScreenProps } from "./kit";
@@ -16,7 +16,7 @@ function SettingRow({ children, label }: { children: ReactNode; label: string })
 }
 
 export function OfflineScreen({ locale, theme }: ScreenProps) {
-    const copy = useIntlayer("landing-feature-screens");
+    const copy = useCopy("landing-feature-screens");
 
     return (
         <AppScreen fit label={copy.offline.description} locale={locale} theme={theme}>

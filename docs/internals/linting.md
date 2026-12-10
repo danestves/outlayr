@@ -37,7 +37,7 @@ Overrides live in `vite.config.ts`; these are the ones whose reason is not visib
 - Convex and Confect files are camelCase because the filename is the API path (`convex/exchangeRates.ts` is `api.exchangeRates.get`). `unicorn/prefer-at` is off there because Convex's generated tsconfig pins ES2021. A Confect `.spec.ts` declares a function group, not a test.
 - `apps/native/src/app/**` is exempt from `filename-case`: an expo-router segment is named for the param it binds.
 - `apps/native/src/widgets/**` is exempt from `consistent-function-scoping`: a widget body is stringified and evaluated in a bare `JSContext`, so a hoisted helper is a `ReferenceError` on the tile.
-- `apps/site/src/**/*.astro` is exempt from `rules-of-hooks`: `useIntlayer` and `useLocale` are plain functions there.
+- `apps/site/src/**/*.astro` is exempt from `rules-of-hooks`: `useCopy` and `useLocale` are plain functions there.
 - `apps/native/src/domain/**` is the pure layer. Its `no-restricted-imports` block restates `NATIVE_RESTRICTED_IMPORTS` because an override replaces the options. A domain file that needs a platform value takes it as an argument.
 - The hugeicons barrels are banned because Metro does not tree-shake. Import an icon by path.
 - `components/import-sheet/**` is one `BottomSheetModal`, never a route: only `import-sheet.tsx` may import the router, and step content sits on the root's paper, so `outlayr/no-sheet-repaint` bans background classes there.

@@ -10,7 +10,7 @@ import { LocalizedLink } from "@/components/localized-link";
 import { ASIDE, COLUMNS } from "@/components/page";
 import { StoreBadges } from "@/components/store-badges";
 import { contentHref } from "@/lib/content-href";
-import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { useCopy, useLocale } from "@/lib/copy";
 import { CONTAINER } from "@/lib/layout";
 import { longDate } from "@/lib/site";
 
@@ -95,7 +95,7 @@ export function FactList({
 }
 
 export function Takeaways({ items }: { items: readonly string[] }) {
-    const { labels } = useIntlayer("answers");
+    const { labels } = useCopy("answers");
     return (
         <section aria-labelledby="takeaways" className="mt-8 max-w-[680px] delay-200" data-reveal>
             <h2 className="text-muted font-mono text-xs" id="takeaways">
@@ -207,7 +207,7 @@ export function CompareTable({
 }
 
 function Contents({ sections }: { sections: readonly ArticleSection[] }) {
-    const { labels } = useIntlayer("answers");
+    const { labels } = useCopy("answers");
     return (
         <nav aria-label={labels.contents} className={`${ASIDE} hidden lg:block`} data-contents>
             <p className="text-muted font-mono text-xs">{labels.contents}</p>
@@ -252,7 +252,7 @@ export function Article({
     sections: readonly ArticleSection[];
     title: ReactNode;
 }) {
-    const { labels } = useIntlayer("answers");
+    const { labels } = useCopy("answers");
     const { locale } = useLocale();
     return (
         <main className={`${CONTAINER} pt-10 pb-24 lg:pt-14`} id="main">

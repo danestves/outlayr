@@ -1,7 +1,7 @@
 import { AppScreen } from "@/components/app-ui/canvas";
 import { USD_RATES } from "@/components/app-ui/country-casts";
 import { formatAmount } from "@/components/app-ui/money";
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 
 import { Header, ScreenStage, useScreenMoney, vars } from "./kit";
 import type { ScreenProps } from "./kit";
@@ -27,7 +27,7 @@ function useFx() {
 }
 
 export function CurrencyScreen({ locale, theme }: ScreenProps) {
-    const copy = useIntlayer("landing-feature-screens");
+    const copy = useCopy("landing-feature-screens");
     const fx = useFx();
     const names = new Intl.DisplayNames(locale, { type: "currency" });
     const pick = fx.foreigns.includes("JPY") ? "JPY" : (fx.foreigns[0] ?? "EUR");

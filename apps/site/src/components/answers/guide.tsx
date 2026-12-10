@@ -6,7 +6,7 @@ import type { DemoCast } from "@/components/app-ui/cast";
 import { Icon } from "@/components/icon";
 import { LocalizedLink } from "@/components/localized-link";
 import type { AnswerPage } from "@/lib/answers";
-import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { useCopy, useLocale } from "@/lib/copy";
 import type { ScreenImage, Screens } from "@/lib/screens";
 import { listChecked, longDate } from "@/lib/site";
 
@@ -63,7 +63,7 @@ export function DocGuide({
     sections: readonly { html: string; id: string; title: string }[];
     updated: Date;
 }) {
-    const { labels } = useIntlayer("answers");
+    const { labels } = useCopy("answers");
     return (
         <Article
             actions={doc.downloads ? <Downloads files={doc.downloads} /> : null}
@@ -114,7 +114,7 @@ export function Guide({
     screens: Screens<ScreenImage> | null;
     updated: Date;
 }) {
-    const { labels } = useIntlayer("answers");
+    const { labels } = useCopy("answers");
     const { locale } = useLocale();
     const { apps, columns, downloads, picked, reading, slug, steps, table, takeaways } = guide;
     const sections: ArticleSection[] = [];

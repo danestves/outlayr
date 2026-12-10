@@ -1,5 +1,5 @@
 import { Icon } from "@/components/icon";
-import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { useCopy, useLocale } from "@/lib/copy";
 import { CONTAINER } from "@/lib/layout";
 import { proPrices } from "@/lib/pro-prices";
 
@@ -7,9 +7,9 @@ const LABEL = "text-muted font-mono text-xs";
 const HEADING = "text-4xl font-semibold tracking-tight md:text-5xl";
 
 export function Pricing() {
-    const { limits, plansCopy, proOnly } = useIntlayer("home");
-    const { pricing: horizon } = useIntlayer("horizon");
-    const { pricing } = useIntlayer("story");
+    const { limits, plansCopy, proOnly } = useCopy("home");
+    const { pricing: horizon } = useCopy("horizon");
+    const { pricing } = useCopy("story");
     const { locale } = useLocale();
     const prices = proPrices(null, locale);
     const { banking } = prices;

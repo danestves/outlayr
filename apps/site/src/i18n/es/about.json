@@ -1,0 +1,86 @@
+{
+  "allComparisons": "Todas las comparativas",
+  "allGuides": "Todas las guías",
+  "contact": {
+    "lead": "Para soporte, prensa o una pregunta sobre la app.",
+    "title": "Escríbenos"
+  },
+  "data": {
+    "label": "Tus datos",
+    "text": "Tu registro se guarda en tu celular. Sin una cuenta ni Pro, tus registros, montos y notas nunca salen de él. Con Pro, la sincronización guarda una copia en nuestros servidores hasta que elimines tu cuenta. Las entradas por voz, los escaneos de recibos, las sugerencias de comercios y las notificaciones de pago que Outlayr registra los procesan Anthropic y ElevenLabs, y no guardamos las grabaciones, las fotos escaneadas ni las notificaciones. Si vinculas un banco, Stripe lo conecta, y nuestro servidor registra sus movimientos como entradas en tu registro sincronizado. Tus datos nunca se venden."
+  },
+  "entity": "Outlayr es una app de código abierto para controlar tus gastos, tu presupuesto y tus suscripciones en iPhone, Android y la web, hecha por danestves LLC.",
+  "facts": [
+    {
+      "label": "Registro",
+      "text": "Escribe una compra en una frase, díctala, escanea el recibo o importa un CSV. En iPhone, una automatización de Atajos puede registrar cada compra con Apple Pay."
+    },
+    {
+      "label": "Monedas",
+      "text": "165 monedas. Los totales se convierten a tu moneda principal con la tasa del día de cada compra."
+    },
+    {
+      "label": "Deudas",
+      "text": "Lo que prestaste o te prestaron, una venta a crédito o un trabajo o una compra que pagarás después, cada uno con su persona y un plan de pago opcional. Una sola pantalla de Cuentas muestra lo que tienes y lo que debes. Una tarjeta de crédito guarda su límite y sus fechas de corte y de pago, muestra cuánto pide el último corte y te avisa el día antes de pagar."
+    },
+    {
+      "label": "Cuotas",
+      "text": "Compras en apps de cuotas como Cashea y Klarna: la inicial y cada cuota, un aviso el día antes de cada pago y los recargos por atraso. Una compra que ya va por la mitad se puede leer desde una captura de su plan de pagos."
+    },
+    {
+      "label": "Plataformas",
+      "text": "iPhone con iOS 18 o posterior, Android y la web con Pro."
+    },
+    {
+      "label": "Idiomas",
+      "text": "Inglés, español de Latinoamérica y de España, portugués de Brasil y de Portugal, francés y alemán. En la web, además, italiano, neerlandés, japonés y coreano."
+    },
+    {
+      "label": "Cuenta",
+      "text": "Opcional. Necesitas iniciar sesión con Apple, con Google, o con un correo electrónico y una contraseña para sincronizar, y para dictar registros y escanear recibos salvo que compres Pro, que también funciona sin sesión."
+    },
+    {
+      "label": "Precio",
+      "text": "Gratis para empezar. En Estados Unidos, Pro cuesta US$4.99 al mes o US$29.99 al año. Pro + Banking cuesta US$9.99 al mes o US$59.99 al año en EE. UU., y CAD 11.99 al mes o CAD 69.99 al año en Canadá. Tu tienda de apps muestra el precio de tu país. No hay anuncios en ningún plan."
+    },
+    {
+      "label": "Plan gratis",
+      "text": "Registros, presupuestos, metas, estadísticas, suscripciones, deudas, cuotas y widgets, con 30 notificaciones de pago, notas de voz y recibos al mes, 4 cuentas y personas, 2 apps de cuotas, 2 planes de pago, 2 presupuestos por categoría, 2 monedas para tus cuentas y 1 ícono de la app."
+    },
+    {
+      "label": "Outlayr Pro",
+      "text": "Capturas sin límite, registros automáticos, cuentas, apps de cuotas, personas, planes de pago, presupuestos por categoría y monedas sin límite, sincronización entre dispositivos, respaldo de las fotos de tus recibos, asignación con IA al importar un CSV, importación de estados de cuenta en PDF, conexión con Notion, perfiles además de Personal, cada uno con sus propios movimientos y para compartir con hasta 5 personas, búsqueda web de comercios y 5 íconos de la app. La vinculación de bancos de EE. UU. y Canadá viene con Pro + Banking."
+    },
+    {
+      "label": "No hace",
+      "text": "Outlayr no cancela suscripciones ni negocia tus facturas por ti."
+    },
+    {
+      "label": "Código fuente",
+      "text": "Código abierto en GitHub, en github.com/danestves/outlayr. La app usa la licencia GPL-3.0 y el servidor, AGPL-3.0."
+    }
+  ],
+  "factsTitle": "Outlayr de un vistazo",
+  "maker": {
+    "bio": "Desarrollador de software venezolano, construyendo software desde 2016. Hace Outlayr en abierto, bajo su empresa.",
+    "company": "danestves LLC, una sociedad de responsabilidad limitada de Delaware. 651 N Broad St, Suite 201, Middletown, DE 19709, EE. UU. Outlayr, la app de danestves LLC, no tiene relación con Outlayr, Inc. (outlayr.com), una empresa de pagos.",
+    "label": "Quién la hace",
+    "name": "Daniel Esteves",
+    "role": "Fundador y desarrollador",
+    "website": "danestves.com"
+  },
+  "meta": {
+    "description": "Outlayr es una app de código abierto para controlar gastos y presupuesto, de danestves LLC: plataformas, planes y tus datos.",
+    "title": "Acerca de Outlayr: la app de gastos de danestves LLC"
+  },
+  "story": {
+    "body": [
+      "El dinero casi nunca está en un solo lugar. Está la tarjeta que usas a diario, el efectivo de tu bolsillo, las suscripciones que se renuevan solas, el sueldo, el viaje con precios en otra moneda. Cada una es una capa, y juntas se desordenan rápido.",
+      "La mayoría de las apps te piden ordenar esas capas a mano, un campo a la vez, y para el tercer café gana el formulario. Outlayr parte de la frase que dirías de todos modos. Escribe una compra, díctala o escanea el recibo, y queda en la cuenta, el presupuesto y el mes correctos.",
+      "Desde ahí, los presupuestos, las suscripciones, las cuentas y 165 monedas se actualizan solos, así que cada capa queda a la vista. Tu registro vive en tu celular, la cuenta es opcional y no hay anuncios en ningún plan."
+    ],
+    "title": "Por qué la creamos"
+  },
+  "thesis": "Suscripciones, gastos, ingresos, cada cuenta. Outlayr toma las capas desordenadas de tu dinero y te devuelve el control.",
+  "title": "Tu dinero viene en capas"
+}

@@ -1,9 +1,9 @@
 import { pageUrl } from "@outlayr/shared/i18n";
 import { SITE_URL } from "@outlayr/shared/urls";
-import { getIntlayer } from "intlayer";
 
 import { answerPages, guideCards, guideDocs } from "./answers";
 import type { AnswerPage } from "./answers";
+import { copyFor } from "./copy";
 import { llmsTxt } from "./llms-txt";
 import { postsIn } from "./posts";
 import type { Post } from "./posts";
@@ -115,7 +115,7 @@ function postText({ body = "", ...post }: Post): string {
 }
 
 export async function llmsFull(): Promise<string> {
-    const { citable } = getIntlayer("site", "en");
+    const { citable } = copyFor("site", "en");
     const [cards, guides, docs, countries, compare, posts] = await Promise.all([
         guideCards("en"),
         answerPages("guides", "en"),

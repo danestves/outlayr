@@ -2,13 +2,13 @@ import { LocalizedLink } from "@/components/localized-link";
 import { Page } from "@/components/page";
 import { StoreBadges } from "@/components/store-badges";
 import type { AnswerPage } from "@/lib/answers";
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 
 const LABEL = "text-muted font-mono text-xs";
 
 export function CountriesHub({ rows }: { rows: readonly AnswerPage<"countries">[] }) {
-    const { hub } = useIntlayer("countries");
-    const answers = useIntlayer("answers").labels;
+    const { hub } = useCopy("countries");
+    const answers = useCopy("answers").labels;
     return (
         <Page lead={hub.lead} title={hub.title}>
             <div className="mt-10 delay-300" data-reveal>

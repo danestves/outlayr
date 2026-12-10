@@ -1,5 +1,5 @@
 import { FILM_SECONDS } from "@/components/app-ui/capture-timing";
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 
 import { FirstPhone } from "./feature-phone";
 import { FEATURE_STEP_MS } from "./feature-screens/timing";
@@ -63,7 +63,7 @@ const FILM_STEP_MS: Partial<Record<ItemId, number>> = {
 };
 
 export function Features() {
-    const { features } = useIntlayer("landingSections");
+    const { features } = useCopy("landingSections");
     return (
         <section aria-labelledby="features-title" className="ld-s2 ld-feats-sec">
             <div className="ld-wrap" data-features="">

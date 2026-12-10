@@ -1,0 +1,63 @@
+{
+  "cant": {
+    "body": [
+      "Alle, die „Analysedaten teilen“ ausgeschaltet haben, die echten Zahlen liegen also höher als diese.",
+      "Deine Einträge bleiben auf deinem Handy, solange du sie nicht synchronisierst. Hier steht also nichts darüber, was jemand ausgibt, und wir sehen es auch nicht."
+    ],
+    "title": "Was wir nicht zählen können"
+  },
+  "delta": "{{delta}} zur Vorwoche",
+  "empty": "Die erste Zählung läuft heute Nacht. Schau morgen wieder vorbei.",
+  "hero": {
+    "lead": "Aus {{countries}} Ländern. Jeder Ori hier ist eine davon.",
+    "leadScaled": "Aus {{countries}} Ländern. Jeder Ori hier steht für {{scale}} davon.",
+    "title": "{{count}} Personen haben Outlayr diese Woche geöffnet"
+  },
+  "lead": "Outlayr ist Open Source, und seine Zahlen sind es auch. Jede verlinkt auf den Code, der sie zählt.",
+  "meta": {
+    "description": "Wie viele Menschen Outlayr nutzen, wie viel sie erfassen und was es einnimmt, täglich aktualisiert aus dem öffentlichen Repository.",
+    "title": "Outlayr in Zahlen"
+  },
+  "months": {
+    "accounts": "Neue Sync-Konten",
+    "entries": "Einträge",
+    "month": "Monat",
+    "people": "Personen",
+    "prs": "PRs gemergt",
+    "revenue": "Umsatz nach Store-Gebühren",
+    "soFar": "{{month}} bisher",
+    "title": "Monat für Monat"
+  },
+  "rows": {
+    "accounts": {
+      "description": "Konten, die ihr Haushaltsbuch sichern und synchronisieren. Outlayr funktioniert auch ohne Konto vollständig",
+      "label": "Sync-Konten"
+    },
+    "countries": {
+      "description": "Wo die Personen dieser Woche die App geöffnet haben, nach dem Land, das PostHog ableitet",
+      "label": "Länder"
+    },
+    "entries": {
+      "description": "Ausgaben und Einnahmen, die in den letzten 7 Tagen gespeichert wurden. Wir zählen das Speichern, nie den Betrag oder die Notiz",
+      "label": "Erfasste Einträge diese Woche"
+    },
+    "people": {
+      "description": "Installationen, die die App in den letzten 7 Tagen geöffnet haben, unter Personen, die Analysedaten teilen",
+      "label": "Personen diese Woche"
+    },
+    "pro": {
+      "description": "Aktive Outlayr-Pro-Abos und kostenlose Testphasen, wie RevenueCat sie meldet",
+      "label": "Pro-Abonnenten"
+    },
+    "stars": {
+      "description": "Aus der öffentlichen GitHub-API, mit {{count}} Personen, die Code beigetragen haben",
+      "label": "GitHub-Sterne"
+    }
+  },
+  "same": "wie in der Vorwoche",
+  "title": "Outlayr in Zahlen",
+  "updated": "Täglich aktualisiert · letzte Zählung {{date}} UTC",
+  "weeks": {
+    "title": "Woche für Woche"
+  }
+}

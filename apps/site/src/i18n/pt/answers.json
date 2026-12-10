@@ -1,0 +1,49 @@
+{
+  "hubs": {
+    "compare": {
+      "lead": "O Outlayr é um app de código aberto para controlar gastos que você preenche por frase, voz ou recibo, grátis para começar. Cada página compara preço, forma de registrar e plataformas lado a lado, conferidos no site do outro app.",
+      "meta": {
+        "description": "O Outlayr ao lado de YNAB, Monarch, Copilot, Spendee e mais oito apps: preço, registro e plataformas, conferidos em cada site.",
+        "title": "Outlayr vs YNAB, Monarch, Copilot e outros: comparação"
+      },
+      "title": "O Outlayr ao lado dos apps que você conhece"
+    },
+    "guides": {
+      "lead": "Como cada parte do Outlayr funciona, passo a passo, com o que o plano grátis inclui.",
+      "meta": {
+        "title": "Guias para controlar seus gastos · Outlayr"
+      },
+      "title": "Guias para controlar seus gastos, passo a passo"
+    }
+  },
+  "labels": {
+    "bestFor": "Ideal para",
+    "feature": "Recurso",
+    "fit": "Qual combina com você",
+    "fitHeading": "{{name}}, se você",
+    "questions": "Perguntas",
+    "checked": ", verificados em {{date}}.",
+    "source": "Dados do {{name}} tirados de",
+    "steps": "Como funciona",
+    "takeaways": "Pontos principais",
+    "summary": {
+      "app": "App",
+      "bestIf": "Para quem é",
+      "platforms": "Funciona em",
+      "price": "Preço"
+    },
+    "byline": "Por Daniel Esteves",
+    "updatedOn": "Atualizado em {{date}}",
+    "checkedOn": "Verificado em {{date}}",
+    "contents": "Nesta página",
+    "picked": "Como escolhemos",
+    "cta": {
+      "lead": "Grátis para começar. Sem anúncios em nenhum plano.",
+      "title": "Registre cada gasto em uma frase"
+    },
+    "exportsChecked": "Cada dado de exportação tem link para a página onde foi lido, verificado em {{date}}.",
+    "movingFrom": "Como migrar do {{name}}",
+    "related": "Continue lendo",
+    "sideBySide": "Outlayr e {{name}} lado a lado"
+  }
+}

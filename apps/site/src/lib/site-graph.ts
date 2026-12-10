@@ -1,9 +1,9 @@
 import { LANGUAGES, publishedLocales } from "@outlayr/shared/i18n";
-import type { Locale } from "@outlayr/shared/i18n";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 import { SITE_URL, SUPPORT_EMAIL } from "@outlayr/shared/urls";
-import { getIntlayer } from "intlayer";
 import type { Graph, SearchAction, WithActionConstraints } from "schema-dts";
 
+import { copyFor } from "./copy";
 import { APP_ID, FOUNDER_ID, FOUNDER_NAME, ORGANIZATION_ID, WEBSITE_ID, mobileApp, webApp } from "./seo";
 import { BRAND_NOTE, COMPANY, FOUNDER, INSTAGRAM_URL, LINKEDIN_URL, SOURCE_URL, TIKTOK_URL, X_URL } from "./site";
 
@@ -17,8 +17,8 @@ const SEARCH: WithActionConstraints<SearchAction> = {
     },
 };
 
-export function siteGraph(locale: Locale): Graph {
-    const { extras, meta } = getIntlayer("home", locale);
+export function siteGraph(locale: SiteLocale): Graph {
+    const { extras, meta } = copyFor("home", locale);
     return {
         "@context": "https://schema.org",
         "@graph": [

@@ -1,13 +1,13 @@
 import { linkPrefix } from "@outlayr/shared/i18n";
-import type { Locale } from "@outlayr/shared/i18n";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 import type { ComponentProps } from "react";
 
-import { useLocale } from "@/lib/intlayer";
+import { useLocale } from "@/lib/copy";
 
 export type LocalizedTo = `/${string}`;
 
 /** The href of a page in the reader's language, or in English where that language has no such page. */
-export function localizedHref(path: string, locale: Locale): string {
+export function localizedHref(path: string, locale: SiteLocale): string {
     const [pathname = "/", hash] = path.split("#");
     const prefix = linkPrefix(pathname, locale);
     const localized = prefix ? `/${prefix}${pathname === "/" ? "" : pathname}` : pathname;

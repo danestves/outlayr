@@ -1,7 +1,7 @@
 import { AppScreen } from "@/components/app-ui/canvas";
 import { Fab, NavHeader, TabBar, TOOLBAR_SYMBOLS } from "@/components/app-ui/chrome";
 import { CategoryIconTile } from "@/components/app-ui/tile";
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 
 import { FlDayHeader, FlLogRow, ScreenStage, useScreenMoney, vars } from "./kit";
 import type { ScreenProps } from "./kit";
@@ -13,7 +13,7 @@ const PARTS = [
 ] as const;
 
 export function SplitScreen({ locale, theme }: ScreenProps) {
-    const copy = useIntlayer("landing-feature-screens");
+    const copy = useCopy("landing-feature-screens");
     const { cast, format, local, signed } = useScreenMoney();
     const { grocery } = cast.merchants;
     const total = local(86.4);

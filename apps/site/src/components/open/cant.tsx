@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 import { CONTAINER } from "@/lib/layout";
 
 import thinking from "./thinking.webp";
 
 export function Cant({ children }: { children?: ReactNode }) {
-    const { cant } = useIntlayer("open");
+    const { cant } = useCopy("open");
     return (
         <section className={`${CONTAINER} py-24`}>
             <div className="op-cant">

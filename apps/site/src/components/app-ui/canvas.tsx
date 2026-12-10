@@ -1,5 +1,5 @@
 import "./app-theme.css";
-import type { Locale } from "@outlayr/shared/i18n";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 import { createContext, use, useMemo } from "react";
 import type { CSSProperties, ReactNode } from "react";
 
@@ -18,7 +18,7 @@ const DOUBLE_PERIOD = /(?<!\.)\.\.(?!\.)/gu;
 
 interface Replica {
     ledger: Ledger;
-    locale: Locale;
+    locale: SiteLocale;
     slot: string;
     t: AppT;
     theme: AppTheme;
@@ -56,7 +56,7 @@ export interface AppFragmentProps {
     fit?: boolean;
     height: number;
     label: string;
-    locale: Locale;
+    locale: SiteLocale;
     scale?: number;
     slot?: string;
     theme: AppTheme;

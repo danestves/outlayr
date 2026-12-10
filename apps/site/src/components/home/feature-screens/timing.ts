@@ -1,4 +1,4 @@
-import type { Locale } from "@outlayr/shared/i18n";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 
 export type ItemId =
     | "accounts"
@@ -44,7 +44,7 @@ export const FEATURE_STEP_MS: Partial<Record<ItemId, number>> = {
     languages: 4000,
 };
 
-const DATE_LOCALE: Record<Locale, string> = {
+const DATE_LOCALE: Record<SiteLocale, string> = {
     de: "de-DE",
     en: "en-US",
     es: "es-MX",
@@ -56,13 +56,13 @@ const DATE_LOCALE: Record<Locale, string> = {
     nl: "nl-NL",
 };
 
-export function monthName(month: number, locale: Locale): string {
+export function monthName(month: number, locale: SiteLocale): string {
     return new Intl.DateTimeFormat(DATE_LOCALE[locale], { month: "long", timeZone: "UTC" }).format(
         new Date(Date.UTC(2026, month, 1))
     );
 }
 
-export function monthYear(month: number, year: number, locale: Locale): string {
+export function monthYear(month: number, year: number, locale: SiteLocale): string {
     return new Intl.DateTimeFormat(DATE_LOCALE[locale], {
         month: "long",
         year: "numeric",
@@ -70,7 +70,7 @@ export function monthYear(month: number, year: number, locale: Locale): string {
     }).format(new Date(Date.UTC(year, month, 1)));
 }
 
-export function dayMonth(date: Date, locale: Locale): string {
+export function dayMonth(date: Date, locale: SiteLocale): string {
     return new Intl.DateTimeFormat(DATE_LOCALE[locale], {
         day: "numeric",
         month: "short",
@@ -78,7 +78,7 @@ export function dayMonth(date: Date, locale: Locale): string {
     }).format(date);
 }
 
-export function dayMonthYear(date: Date, locale: Locale): string {
+export function dayMonthYear(date: Date, locale: SiteLocale): string {
     return new Intl.DateTimeFormat(DATE_LOCALE[locale], {
         day: "numeric",
         month: "short",
@@ -87,6 +87,6 @@ export function dayMonthYear(date: Date, locale: Locale): string {
     }).format(date);
 }
 
-export function count(value: number, locale: Locale): string {
+export function count(value: number, locale: SiteLocale): string {
     return new Intl.NumberFormat(DATE_LOCALE[locale]).format(value);
 }

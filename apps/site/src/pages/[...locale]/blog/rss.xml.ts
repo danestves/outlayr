@@ -1,12 +1,12 @@
 import mdxRenderer from "@astrojs/mdx/server.js";
 import { LANGUAGES, localeFromParam, pageUrl } from "@outlayr/shared/i18n";
-import type { Locale } from "@outlayr/shared/i18n";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 import type { APIRoute, GetStaticPaths } from "astro";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { render } from "astro:content";
-import { getIntlayer } from "intlayer";
 
 import FeedLink from "@/components/blog/feed-link.astro";
+import { copyFor } from "@/lib/copy";
 import { postDay, postsIn } from "@/lib/posts";
 import { localeParams } from "@/lib/static-paths";
 
@@ -37,8 +37,8 @@ async function postHtml(entry: Awaited<ReturnType<typeof postsIn>>[number]["entr
     return renderer.renderToString(Content, { props: { components: { a: FeedLink } } });
 }
 
-async function feed(locale: Locale): Promise<string> {
-    const blog = getIntlayer("blog", locale);
+async function feed(locale: SiteLocale): Promise<string> {
+    const blog = copyFor("blog", locale);
     const self = pageUrl("/blog/rss.xml", locale);
     const posts = await postsIn(locale);
     const items = await Promise.all(

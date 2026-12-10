@@ -1,9 +1,8 @@
 import { offerPrice } from "@outlayr/money/pro-catalog";
 import type { OfferId } from "@outlayr/money/pro-catalog";
 import { LANGUAGES, isPublished, pageUrl, sitePageUrl } from "@outlayr/shared/i18n";
-import type { Locale } from "@outlayr/shared/i18n";
+import type { SiteLocale } from "@outlayr/shared/i18n";
 import { APP_STORE_URL, APP_URL, PLAY_STORE_URL, SITE_URL } from "@outlayr/shared/urls";
-import { getIntlayer } from "intlayer";
 import type {
     AboutPage,
     Article,
@@ -24,6 +23,7 @@ import type {
     WithContext,
 } from "schema-dts";
 
+import { copyFor } from "./copy";
 import { OG_HEIGHT, OG_WIDTH, ogCard, ogImagePath } from "./og";
 import { PRICED_REGIONS } from "./pro-prices";
 import { APP_LANGUAGES, BRAND_NOTE, SOURCE_URL, WEB_APP_LANGUAGES, WIKIDATA_URL, X_URL, legalInForce } from "./site";
@@ -86,7 +86,7 @@ export function ldJson(data: Graph | WithContext<Thing>) {
 const TRAILING_PERIOD = /\.$/u;
 
 export function answerTrail(
-    locale: Locale,
+    locale: SiteLocale,
     hub: "blog" | "compare" | "guides" | "help" | "tools",
     slug: string,
     title: string
@@ -96,7 +96,7 @@ export function answerTrail(
     const hubUrl = isPublished(hubPath, locale) ? pageUrl(hubPath, locale) : sitePageUrl(hubPath, locale);
     const crumbs = [
         { name: "Outlayr", url: pageUrl("/", locale) },
-        { name: getIntlayer("site", locale).footer[hub], url: hubUrl },
+        { name: copyFor("site", locale).footer[hub], url: hubUrl },
         { name: title.replace(TRAILING_PERIOD, ""), url: pageUrl(`/${hub}/${slug}`, locale) },
     ];
     return {
@@ -143,7 +143,7 @@ const PLANS = [
     { name: "Outlayr Pro + Banking, yearly", offer: "pro_banking_annual", period: "P1Y" },
 ] as const satisfies readonly { name: string; offer: OfferId; period: string }[];
 
-function proOffers(locale: Locale): Offer[] {
+function proOffers(locale: SiteLocale): Offer[] {
     const url = pageUrl("/pricing", locale);
     return PRICED_REGIONS.flatMap((region) =>
         PLANS.map(({ name, offer, period }): Offer => {
@@ -163,14 +163,14 @@ function proOffers(locale: Locale): Offer[] {
     );
 }
 
-function offers(locale: Locale): Offer[] {
+function offers(locale: SiteLocale): Offer[] {
     return [
         { "@type": "Offer", availability: IN_STOCK, name: "Outlayr", price: "0", priceCurrency: "USD" },
         ...proOffers(locale),
     ];
 }
 
-export function proProduct(locale: Locale, description: string): WithContext<Product> {
+export function proProduct(locale: SiteLocale, description: string): WithContext<Product> {
     return {
         "@context": "https://schema.org",
         "@id": `${SITE_URL}/pricing#pro`,
@@ -185,7 +185,7 @@ export function proProduct(locale: Locale, description: string): WithContext<Pro
 }
 
 export function mobileApp(
-    locale: Locale,
+    locale: SiteLocale,
     description: string,
     fields: Partial<MobileApplication> = {}
 ): MobileApplication {
@@ -223,7 +223,7 @@ export function webApp(description: string): WebApplication {
     };
 }
 
-export function legalPage(locale: Locale, slug: keyof typeof LEGAL_DAYS, name: string) {
+export function legalPage(locale: SiteLocale, slug: keyof typeof LEGAL_DAYS, name: string) {
     return webPage(locale, `/${slug}`, {
         dateModified: legalInForce(slug)?.toISOString().slice(0, 10),
         name,
@@ -231,7 +231,11 @@ export function legalPage(locale: Locale, slug: keyof typeof LEGAL_DAYS, name: s
     });
 }
 
-export function webPage(locale: Locale, path: string, fields: Partial<AboutPage | WebPageLeaf>): WithContext<WebPage> {
+export function webPage(
+    locale: SiteLocale,
+    path: string,
+    fields: Partial<AboutPage | WebPageLeaf>
+): WithContext<WebPage> {
     return {
         "@context": "https://schema.org",
         "@type": "WebPage",
@@ -243,12 +247,12 @@ export function webPage(locale: Locale, path: string, fields: Partial<AboutPage 
 }
 
 export function hubTrail(
-    locale: Locale,
+    locale: SiteLocale,
     hub: "blog" | "compare" | "guides" | "help" | "tools"
 ): WithContext<BreadcrumbList> {
     const crumbs = [
         { name: "Outlayr", url: pageUrl("/", locale) },
-        { name: getIntlayer("site", locale).footer[hub], url: pageUrl(`/${hub}`, locale) },
+        { name: copyFor("site", locale).footer[hub], url: pageUrl(`/${hub}`, locale) },
     ];
     return {
         "@context": "https://schema.org",
@@ -263,7 +267,7 @@ export function hubTrail(
 }
 
 export function article(
-    locale: Locale,
+    locale: SiteLocale,
     path: string,
     {
         dateModified,

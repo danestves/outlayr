@@ -1,5 +1,6 @@
-import type { Locale } from "@outlayr/shared/i18n";
-import { getIntlayer } from "intlayer";
+import type { SiteLocale } from "@outlayr/shared/i18n";
+
+import { copyFor } from "./copy";
 
 // Bump to give every card a new URL after changing src/server/og/card.tsx or any og.content.ts string
 // other than the kicker labels, which are hashed already.
@@ -38,11 +39,11 @@ export type OgDetail =
     | { readonly figure?: string; readonly kind: "tool"; readonly when?: string }
     | { readonly kind: Exclude<OgKind, "blog" | "country" | "legal" | "pricing" | "tool"> };
 
-export type OgOptions = OgDetail & { readonly accent?: OgAccent; readonly locale: Locale };
+export type OgOptions = OgDetail & { readonly accent?: OgAccent; readonly locale: SiteLocale };
 
 export type OgCard = OgDetail & {
     readonly accent: OgAccent;
-    readonly locale: Locale;
+    readonly locale: SiteLocale;
     readonly subtitle: string;
     readonly title: string;
 };
@@ -107,7 +108,7 @@ function detailEntries(card: OgCard): [string, string][] {
     }
 }
 
-export const ogKicker = (card: OgCard): string => getIntlayer("og", card.locale).kinds[card.kind];
+export const ogKicker = (card: OgCard): string => copyFor("og", card.locale).kinds[card.kind];
 
 const HASH_MODULUS = 2 ** 45;
 

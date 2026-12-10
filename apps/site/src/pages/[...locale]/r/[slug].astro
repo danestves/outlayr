@@ -2,7 +2,7 @@
 import { Chart } from "@/components/report/chart";
 import { SharedReportOff, SharedReportPage, useSharedReading } from "@/components/report/page";
 import Base from "@/layouts/base.astro";
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 import { chartOf } from "@/lib/report/chart";
 import { reportOf } from "@/lib/report/model";
 import { pageMeta } from "@/lib/seo";
@@ -12,8 +12,8 @@ export const prerender = false;
 
 const NO_INDEX = { content: "noindex", name: "robots" };
 
-const { notFound } = useIntlayer("site");
-const { meta } = useIntlayer("shared-report");
+const { notFound } = useCopy("site");
+const { meta } = useCopy("shared-report");
 const shared = await getSharedReport(Astro.params.slug ?? "");
 if (shared === null) {
     Astro.response.status = 404;

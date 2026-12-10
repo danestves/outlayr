@@ -1,5 +1,5 @@
 import { AppScreen } from "@/components/app-ui/canvas";
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 
 import { FlBack, FlCheck, FlGoalRing, FlTitle, ScreenStage, useScreenMoney } from "./kit";
 import type { ScreenProps } from "./kit";
@@ -9,7 +9,7 @@ const DUE = new Date(Date.UTC(2027, 2, 12));
 const MONTHS_LEFT = 6;
 
 export function GoalsScreen({ locale, theme }: ScreenProps) {
-    const copy = useIntlayer("landing-feature-screens");
+    const copy = useCopy("landing-feature-screens");
     const { format, ledger } = useScreenMoney();
     const savings = ledger.accounts.find((account) => account.id === "acc-savings") ?? ledger.accounts[0];
     const saved = savings?.balance ?? 0;

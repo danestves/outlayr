@@ -4,15 +4,15 @@ import { LANGUAGES } from "@outlayr/shared/i18n";
 import { Faq } from "@/components/faq";
 import Base from "@/layouts/base.astro";
 import { answerPages } from "@/lib/answers";
-import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { useCopy, useLocale } from "@/lib/copy";
 import { faqPage, ldJson, pageMeta, webPage } from "@/lib/seo";
 import { localeParams } from "@/lib/static-paths";
 
 export const getStaticPaths = () => localeParams("/faq").map((params) => ({ params }));
 
 const { locale } = useLocale();
-const { lead, meta } = useIntlayer("faq");
-const { faq } = useIntlayer("home");
+const { lead, meta } = useCopy("faq");
+const { faq } = useCopy("home");
 const pages = await answerPages("help", locale);
 const helpQuestions = pages.map(({ lead: answer, title }) => ({ answer, question: title }));
 ---

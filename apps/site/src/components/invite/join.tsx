@@ -2,10 +2,10 @@ import { APP_URL } from "@outlayr/shared/urls";
 
 import { Icon } from "@/components/icon";
 import { StoreBadges } from "@/components/store-badges";
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 
 export function JoinInfo({ code }: { code: string }) {
-    const { how, open, web } = useIntlayer("profileJoin");
+    const { how, open, web } = useCopy("profileJoin");
     return (
         <>
             <div className="mt-10 flex flex-col items-start gap-6 delay-300" data-reveal>

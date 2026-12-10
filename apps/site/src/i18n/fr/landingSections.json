@@ -1,0 +1,225 @@
+{
+  "ways": {
+    "title": "Tapez-le, dites-le ou photographiez-le.",
+    "lead": "Peu importe comment vous avez payé, l'enregistrer prend quelques secondes.",
+    "sheet": "Nouveau",
+    "add": "Ajouter la transaction",
+    "listening": "J'écoute",
+    "type": {
+      "name": "Tapez-le.",
+      "line": "Écrivez-le comme un message.",
+      "sentence": "{k:Café}",
+      "chips": [
+        "Café",
+        "partager",
+        "répéter"
+      ]
+    },
+    "say": {
+      "name": "Dites-le.",
+      "line": "Dites-le à voix haute. Outlayr le note pour vous.",
+      "sentence": "{k:Taxi}{m: pour l'}{k:aéroport}, {a:38}",
+      "chips": [
+        "Transport",
+        "note"
+      ]
+    },
+    "snap": {
+      "name": "Photographiez-le.",
+      "line": "Prenez le ticket en photo. Outlayr lit le magasin, la date, le total et chaque ligne.",
+      "sentence": "{{amount}} dépensés chez {{merchant}}",
+      "chips": [
+        "Courses",
+        "6 lignes",
+        "joindre"
+      ]
+    }
+  },
+  "insights": {
+    "eyebrow": "Bilan",
+    "title": "Voyez où est passée la semaine.",
+    "lead": "Chaque semaine, Outlayr vous dit simplement ce que vous avez dépensé et ce qui a changé depuis la semaine dernière.",
+    "verdicts": [
+      "Vous dépensez moins que d'habitude.",
+      "Courses épuisé le 10 sept., 20 jours plus tôt."
+    ],
+    "subscriptionVerdict": "8 abonnements vous coûtent {{amount}} par mois."
+  },
+  "budgets": {
+    "eyebrow": "Budgets",
+    "title": "Sachez-le avant de trop dépenser.",
+    "lead": "Le graphique montre où le mois se termine à votre rythme, pas seulement ce qui reste. Chaque catégorie a sa propre alerte.",
+    "quoteBefore": "Encore dans le vert, mais à ce rythme la période se termine avec ",
+    "quoteTint": "{{amount}} de moins",
+    "quoteAfter": ". Le loyer en a pris 65 %."
+  },
+  "watch": {
+    "eyebrow": "Apple Watch",
+    "title": "Directement au poignet.",
+    "lead": "Voyez d'un coup d'œil ce que vous avez dépensé aujourd'hui et ce qu'il reste ce mois-ci. Touchez + pour noter une dépense sans sortir votre téléphone.",
+    "points": [
+      "Les dépenses du jour et ce qu'il reste, toujours au poignet.",
+      "Notez une dépense avec +, elle arrive aussitôt sur votre téléphone.",
+      "Plus quatre widgets sur iPhone et six sur Android."
+    ],
+    "today": "Aujourd'hui · 12 sept.",
+    "left": "Reste",
+    "spent": "73 % dépensé · ce mois-ci",
+    "add": "Ajouter",
+    "typed": "café",
+    "coffee": "Café",
+    "logged": "Noté"
+  },
+  "chores": {
+    "title": "Et les corvées, réglées.",
+    "appleWatch": {
+      "title": "Et sur votre Apple Watch.",
+      "line": "Notez et voyez ce qu'il reste depuis votre poignet."
+    },
+    "push": {
+      "line": "{{name}} débite {{amount}}",
+      "when": [
+        "Demain",
+        "Dans 3 jours",
+        "Lundi"
+      ]
+    },
+    "bills": {
+      "title": "Des factures qui se notent toutes seules.",
+      "line": "Loyer, factures et abonnements s'ajoutent le bon jour, avec un rappel avant chaque prélèvement.",
+      "perMonth": "Par mois",
+      "rent": "Loyer",
+      "monthly": "Mensuel"
+    },
+    "accounts": {
+      "title": "Tous vos comptes sur une page.",
+      "line": "Espèces, cartes, épargne et dettes côte à côte, dans l'une des 165 devises.",
+      "label": "Comptes",
+      "cash": "Espèces"
+    },
+    "bank": {
+      "title": "Ou laissez votre banque s'en charger.",
+      "line": "Aux États-Unis et au Canada, reliez votre banque et les dépenses arrivent toutes seules. Celles en attente se mettent à jour une fois passées. Outlayr ne voit jamais vos identifiants.",
+      "tag": "Pro + Banque · Stripe Financial Connections",
+      "linked": "Relié",
+      "pending": "En attente",
+      "posted": "Passé",
+      "groceries": "Courses",
+      "whenPosts": "{{merchant}}, une fois passé"
+    },
+    "widgets": {
+      "title": "Vérifiez sans ouvrir l'app.",
+      "line": "Quatre widgets sur iPhone, six sur Android et une app Apple Watch.",
+      "week": "Cette semaine",
+      "net": "Net",
+      "today": "Aujourd'hui",
+      "time": "10:30"
+    }
+  },
+  "features": {
+    "title": "Tout ce que fait Outlayr.",
+    "lead": "23 fonctions dans une seule app. Touchez-en une pour la voir.",
+    "groupsLabel": "Groupes de fonctions",
+    "groups": {
+      "log": "Noter",
+      "plan": "Prévoir",
+      "money": "Argent",
+      "everywhere": "Partout",
+      "yours": "À vous"
+    },
+    "items": {
+      "type": {
+        "name": "Tapez-le",
+        "desc": "Une phrase, avec vos propres mots."
+      },
+      "say": {
+        "name": "Dites-le",
+        "desc": "Dictez une entrée au lieu de la taper."
+      },
+      "snap": {
+        "name": "Photographiez-le",
+        "desc": "Outlayr lit le magasin, la date, le total et chaque ligne."
+      },
+      "applePay": {
+        "name": "Apple Pay",
+        "desc": "Payez avec Apple Pay et le paiement se note tout seul."
+      },
+      "bank": {
+        "name": "Synchro bancaire",
+        "desc": "Aux États-Unis et au Canada, les dépenses arrivent toutes seules."
+      },
+      "import": {
+        "name": "Importer",
+        "desc": "Apportez un CSV ou un relevé bancaire en PDF. Les doublons sont ignorés."
+      },
+      "budgets": {
+        "name": "Budgets",
+        "desc": "Voyez où le mois se termine à ce rythme, pas seulement ce qui reste."
+      },
+      "goals": {
+        "name": "Objectifs d'épargne",
+        "desc": "Fixez un objectif et regardez-le se remplir au fil de vos entrées."
+      },
+      "subscriptions": {
+        "name": "Abonnements et factures",
+        "desc": "Ils se notent tout seuls le bon jour, avec un rappel avant chaque prélèvement."
+      },
+      "insights": {
+        "name": "Bilan",
+        "desc": "Chaque semaine, ce que vous avez dépensé et ce qui a changé, en termes simples."
+      },
+      "accounts": {
+        "name": "Comptes et dettes",
+        "desc": "Espèces, cartes, épargne et dettes côte à côte."
+      },
+      "currencies": {
+        "name": "165 devises",
+        "desc": "Les totaux sont convertis au taux du jour de chaque achat."
+      },
+      "split": {
+        "name": "Répartir",
+        "desc": "Répartissez un achat sur plusieurs catégories."
+      },
+      "widgets": {
+        "name": "Widgets",
+        "desc": "Quatre sur iPhone, six sur Android."
+      },
+      "watch": {
+        "name": "Apple Watch",
+        "desc": "Les dépenses du jour d'un coup d'œil, et + pour noter."
+      },
+      "web": {
+        "name": "Sur le web",
+        "desc": "Utilisez-le sur app.tryoutlayr.com, synchronisé avec votre téléphone."
+      },
+      "offline": {
+        "name": "Synchro et hors ligne",
+        "desc": "Les entrées sont d'abord enregistrées sur le téléphone. Pro les synchronise avec vos autres appareils."
+      },
+      "profiles": {
+        "name": "Profils et partage",
+        "desc": "Des profils en plus de Personnel. Partagez-en un avec 5 personnes maximum."
+      },
+      "notion": {
+        "name": "Notion",
+        "desc": "Connectez Outlayr à Notion."
+      },
+      "export": {
+        "name": "Exporter",
+        "desc": "Un CSV, ou une archive complète pour tout restaurer."
+      },
+      "appearance": {
+        "name": "Apparence",
+        "desc": "Clair et sombre, cinq couleurs d'accent, cinq icônes."
+      },
+      "privacy": {
+        "name": "Privé et open source",
+        "desc": "Aucune pub, quelle que soit la formule. Vos données ne sont jamais vendues. Le code est public."
+      },
+      "languages": {
+        "name": "5 langues",
+        "desc": "Anglais, espagnol, portugais, français et allemand."
+      }
+    }
+  }
+}

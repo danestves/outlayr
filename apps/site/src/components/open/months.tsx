@@ -1,4 +1,4 @@
-import { useIntlayer } from "@/lib/intlayer";
+import { useCopy } from "@/lib/copy";
 import { CONTAINER } from "@/lib/layout";
 import type { OpenStats } from "@/lib/open-stats";
 
@@ -8,7 +8,7 @@ const valueIn = <K extends string>(list: readonly ({ month: string } & Record<K,
     new Map((list ?? []).map((item) => [item.month, item[key]]));
 
 export function Months({ stats }: { stats: OpenStats }) {
-    const { months } = useIntlayer("open");
+    const { months } = useCopy("open");
     const numbers = useNumbers();
     const current = new Date(stats.computedAt).toISOString().slice(0, 7);
     const people = valueIn(stats.posthog?.months, "people");

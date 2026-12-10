@@ -1,6 +1,6 @@
 import { analyticsStarted } from "@outlayr/shared/analytics";
+import { localeFromPath } from "@outlayr/shared/i18n";
 import type { JsonObject } from "effect/Schema";
-import { defaultLocale, getLocaleFromPath } from "intlayer";
 
 import type { AgentSite, SitePage } from "@/lib/agent-tools";
 import { CALCULATOR_SPECS } from "@/lib/calculator-specs";
@@ -9,7 +9,7 @@ import { publishedSitePaths } from "@/lib/site-paths";
 
 const SPACES = /\s+/u;
 
-const locale = getLocaleFromPath(location.pathname) ?? defaultLocale;
+const locale = localeFromPath(location.pathname);
 
 const loadCalculatorTools = () => import("@/lib/calculator-tools");
 

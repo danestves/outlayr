@@ -3,7 +3,7 @@ import Image01Icon from "@hugeicons/core-free-icons/Image01Icon";
 import { decimalsFor } from "@outlayr/money/currency";
 import type { CSSProperties, ReactNode } from "react";
 
-import { copyFor } from "@/lib/intlayer";
+import { copyFor } from "@/lib/copy";
 
 import { AppScreen, useLedger, useReplica } from "./canvas";
 import type { CanvasProps } from "./canvas";

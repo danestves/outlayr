@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import { Icon } from "@/components/icon";
 import { formatAmount, formatCodeAmount } from "@/lib/calculators";
 import type { Cadence } from "@/lib/calculators";
-import { useIntlayer, useLocale } from "@/lib/intlayer";
+import { useCopy, useLocale } from "@/lib/copy";
 import { HOME_CURRENCY, moneyParts } from "@/lib/money";
 import { track } from "@/lib/track";
 
@@ -192,12 +192,12 @@ export function Choice<T extends string>({
 }
 
 export function useCadences<T extends Cadence>(cadences: readonly T[]) {
-    const { labels } = useIntlayer("tools");
+    const { labels } = useCopy("tools");
     return cadences.map((cadence) => ({ label: labels.cadences[cadence], value: cadence }));
 }
 
 export function CurrencyField({ onChange, value }: { onChange: (code: string) => void; value: string }) {
-    const { labels } = useIntlayer("tools");
+    const { labels } = useCopy("tools");
     const options = useCurrencyOptions();
     return (
         <Field label={labels.currency}>
@@ -287,7 +287,7 @@ export function RemoveButton({
 }
 
 export function InlineCurrency({ onChange, value }: { onChange: (code: string) => void; value: string }) {
-    const { labels } = useIntlayer("tools");
+    const { labels } = useCopy("tools");
     const options = useCurrencyOptions();
     return (
         <label className="flex items-center gap-3">
@@ -325,7 +325,7 @@ export function AppRows({
 }: {
     rows: readonly { amount: ReactNode; done?: boolean; key: string; label: ReactNode }[];
 }) {
-    const { labels } = useIntlayer("tools");
+    const { labels } = useCopy("tools");
     const shown = rows.length > MAX_ROWS ? rows.slice(0, MAX_ROWS - 1) : rows;
     return (
         <>

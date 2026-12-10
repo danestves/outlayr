@@ -1,0 +1,63 @@
+{
+  "cant": {
+    "body": [
+      "Quem desativou Compartilhar análises, então os números reais são mais altos que estes.",
+      "Seus lançamentos ficam no seu celular a menos que você os sincronize, então nada aqui diz quanto alguém gasta, e nós também não vemos."
+    ],
+    "title": "O que não conseguimos contar"
+  },
+  "delta": "{{delta}} em relação à semana passada",
+  "empty": "A primeira contagem roda hoje à noite. Volte amanhã.",
+  "hero": {
+    "lead": "De {{countries}} países. Cada Ori aqui é uma delas.",
+    "leadScaled": "De {{countries}} países. Cada Ori aqui são {{scale}} delas.",
+    "title": "{{count}} pessoas abriram o Outlayr esta semana"
+  },
+  "lead": "O Outlayr é de código aberto, e seus números também. Cada um leva ao código que o conta.",
+  "meta": {
+    "description": "Quantas pessoas usam o Outlayr, quanto registram e quanto ele ganha. Números atualizados todo dia, direto do código aberto.",
+    "title": "Outlayr em números"
+  },
+  "months": {
+    "accounts": "Novas contas sincronizadas",
+    "entries": "Lançamentos",
+    "month": "Mês",
+    "people": "Pessoas",
+    "prs": "PRs integrados",
+    "revenue": "Receita após taxas das lojas",
+    "soFar": "{{month}} até hoje",
+    "title": "Mês a mês"
+  },
+  "rows": {
+    "accounts": {
+      "description": "Contas que fazem backup e sincronizam seus lançamentos. O Outlayr funciona por completo sem uma",
+      "label": "Contas sincronizadas"
+    },
+    "countries": {
+      "description": "De onde as pessoas desta semana abriram o app, segundo o país que o PostHog deduz",
+      "label": "Países"
+    },
+    "entries": {
+      "description": "Despesas e receitas salvas nos últimos 7 dias. Contamos o salvamento, nunca o valor nem a nota",
+      "label": "Lançamentos esta semana"
+    },
+    "people": {
+      "description": "Instalações que abriram o app nos últimos 7 dias, entre as pessoas que compartilham análises",
+      "label": "Pessoas esta semana"
+    },
+    "pro": {
+      "description": "Assinaturas ativas do Outlayr Pro e testes gratuitos, conforme o RevenueCat informa",
+      "label": "Assinantes Pro"
+    },
+    "stars": {
+      "description": "Da API pública do GitHub, com {{count}} pessoas que contribuíram com código",
+      "label": "Estrelas no GitHub"
+    }
+  },
+  "same": "igual à semana passada",
+  "title": "Outlayr em números",
+  "updated": "Atualizado todo dia · última contagem {{date}} UTC",
+  "weeks": {
+    "title": "Semana a semana"
+  }
+}

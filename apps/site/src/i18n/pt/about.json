@@ -1,0 +1,86 @@
+{
+  "allComparisons": "Todas as comparações",
+  "allGuides": "Todos os guias",
+  "contact": {
+    "lead": "Para suporte, imprensa ou uma dúvida sobre o app.",
+    "title": "Fale com a gente"
+  },
+  "data": {
+    "label": "Seus dados",
+    "text": "Seu registro fica guardado no seu celular. Sem uma conta nem o Pro, seus lançamentos, valores e notas nunca saem dele. Com o Pro, a sincronização guarda uma cópia nos nossos servidores até você excluir sua conta. Os lançamentos por voz, os escaneamentos de recibos, as sugestões de estabelecimentos e as notificações de pagamento que o Outlayr registra são processados pela Anthropic e pela ElevenLabs, e as gravações, as fotos escaneadas e as notificações não são armazenadas. Se você vincular um banco, a Stripe faz a conexão, e nosso servidor registra as transações como lançamentos no seu registro sincronizado. Seus dados nunca são vendidos."
+  },
+  "entity": "O Outlayr é um app de código aberto para controlar gastos, orçamento e assinaturas no iPhone, Android e na web, feito pela danestves LLC.",
+  "facts": [
+    {
+      "label": "Lançamentos",
+      "text": "Digite uma compra em uma frase, dite, escaneie o recibo ou importe um CSV. No iPhone, uma automação do app Atalhos pode registrar cada compra com Apple Pay."
+    },
+    {
+      "label": "Moedas",
+      "text": "165 moedas. Os totais são convertidos para sua moeda principal pela cotação do dia de cada compra."
+    },
+    {
+      "label": "Dívidas",
+      "text": "O que você emprestou ou pegou emprestado, uma venda a prazo ou um trabalho ou uma compra que você vai pagar depois, cada um com sua pessoa e um plano de pagamento opcional. Uma única tela de Contas mostra o que você tem e o que você deve. Um cartão de crédito guarda seu limite e as datas de fechamento e de vencimento da fatura, mostra quanto a última fatura cobra e avisa você na véspera do vencimento."
+    },
+    {
+      "label": "Parcelamento",
+      "text": "Compras parceladas em apps de compre agora, pague depois, como Klarna: a entrada e cada parcela, um lembrete na véspera de cada vencimento e as multas por atraso. Uma compra que já está em andamento pode ser lida a partir de uma captura de tela do plano de pagamento."
+    },
+    {
+      "label": "Plataformas",
+      "text": "iPhone com iOS 18 ou posterior, Android e a web com o Pro."
+    },
+    {
+      "label": "Idiomas",
+      "text": "Inglês, espanhol da América Latina e da Espanha, português do Brasil e de Portugal, francês e alemão. Na web, também italiano, neerlandês, japonês e coreano."
+    },
+    {
+      "label": "Conta",
+      "text": "Opcional. É preciso entrar com Apple, Google ou e-mail e senha para sincronizar, e para registrar por voz e escanear recibos, a menos que você compre o Pro, que também funciona sem sessão."
+    },
+    {
+      "label": "Preço",
+      "text": "Grátis para começar. Nos Estados Unidos, o Pro custa US$ 4,99 por mês ou US$ 29,99 por ano. O Pro + Banking custa US$ 9,99 por mês ou US$ 59,99 por ano nos EUA, e CAD 11,99 por mês ou CAD 69,99 por ano no Canadá. Sua loja de apps mostra o preço do seu país. Não há anúncios em nenhum plano."
+    },
+    {
+      "label": "Plano grátis",
+      "text": "Lançamentos, orçamentos, metas, estatísticas, assinaturas, dívidas, parcelamentos e widgets, com 30 notificações de pagamento, notas de voz e recibos por mês, 4 contas e pessoas, 2 apps de parcelamento, 2 planos de pagamento, 2 orçamentos por categoria, 2 moedas para suas contas e 1 ícone do app."
+    },
+    {
+      "label": "Outlayr Pro",
+      "text": "Capturas sem limite, lançamentos automáticos, contas, apps de parcelamento, pessoas, planos de pagamento, orçamentos por categoria e moedas de conta sem limite, sincronização entre dispositivos, backup das fotos dos seus recibos, correspondência com IA ao importar um CSV, importação de extratos bancários em PDF, conexão com o Notion, perfis além do Pessoal, cada um com seus próprios lançamentos e compartilhável com até 5 pessoas, busca na web de estabelecimentos e 5 ícones do app. A vinculação de bancos dos EUA e do Canadá vem com o Pro + Banking."
+    },
+    {
+      "label": "O que não faz",
+      "text": "O Outlayr não cancela assinaturas nem negocia suas contas por você."
+    },
+    {
+      "label": "Código-fonte",
+      "text": "Código aberto no GitHub, em github.com/danestves/outlayr. O app usa a licença GPL-3.0 e o servidor, a AGPL-3.0."
+    }
+  ],
+  "factsTitle": "Outlayr em resumo",
+  "maker": {
+    "bio": "Desenvolvedor de software venezuelano, criando software desde 2016. Ele faz o Outlayr de forma aberta, pela própria empresa.",
+    "company": "danestves LLC, uma sociedade de responsabilidade limitada de Delaware. 651 N Broad St, Suite 201, Middletown, DE 19709, EUA. O Outlayr, o app da danestves LLC, não tem relação com a Outlayr, Inc. (outlayr.com), uma empresa de pagamentos.",
+    "label": "Quem faz",
+    "name": "Daniel Esteves",
+    "role": "Fundador e desenvolvedor",
+    "website": "danestves.com"
+  },
+  "meta": {
+    "description": "O Outlayr é um app de código aberto de gastos e orçamento da danestves LLC: plataformas, planos, limites e seus dados.",
+    "title": "Sobre o Outlayr: o app de gastos da danestves LLC"
+  },
+  "story": {
+    "body": [
+      "O dinheiro quase nunca está em um só lugar. Tem o cartão que você usa todo dia, o dinheiro vivo no bolso, as assinaturas que renovam sozinhas, o salário, a viagem com preços em outra moeda. Cada um é uma camada, e juntos ficam bagunçados rápido.",
+      "A maioria dos apps pede que você organize essas camadas na mão, um campo por vez, e no terceiro café o formulário ganha. O Outlayr parte da frase que você diria de qualquer jeito. Digite uma compra, dite ou escaneie o recibo, e ela cai na conta, no orçamento e no mês certos.",
+      "A partir daí, orçamentos, assinaturas, contas e 165 moedas se atualizam sozinhos, e cada camada fica à vista. Seus lançamentos ficam no seu celular, a conta é opcional e não há anúncios em nenhum plano."
+    ],
+    "title": "Por que a criamos"
+  },
+  "thesis": "Assinaturas, gastos, receitas, cada conta. O Outlayr pega as camadas bagunçadas do seu dinheiro e devolve o controle a você.",
+  "title": "Seu dinheiro vem em camadas"
+}

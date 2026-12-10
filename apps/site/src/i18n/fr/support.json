@@ -1,0 +1,73 @@
+{
+  "answers": [
+    {
+      "answer": "Non. Outlayr fonctionne sans compte. La connexion avec Apple, Google ou une adresse e-mail et un mot de passe est nécessaire pour la synchronisation, ainsi que pour la saisie vocale et le scan de tickets, sauf si vous achetez Pro, qui fonctionne aussi sans être connecté.",
+      "question": "Ai-je besoin d'un compte ?"
+    },
+    {
+      "answer": "Ouvrez Réglages, touchez Outlayr Pro, puis Restaurer. Pro suit le compte de la boutique d'apps qui l'a acheté. Si vous l'avez acheté sur le web, il suffit de vous connecter.",
+      "question": "Comment récupérer Pro sur un nouveau téléphone ?"
+    },
+    {
+      "answer": "Si vous avez acheté Pro sur le web, ouvrez Réglages › Forfait là-bas. Sinon, résiliez depuis la page des abonnements de votre boutique d'apps. Sur iPhone : ouvrez l'app Réglages, touchez votre nom, puis Abonnements, puis Outlayr. Sur Android : ouvrez l'app Google Play Store, touchez votre photo de profil, puis Paiements et abonnements, puis Abonnements, puis Outlayr. Pro reste actif jusqu'à la fin de la période payée.",
+      "question": "Comment résilier Pro ?"
+    },
+    {
+      "answer": "Pour un achat sur le web, écrivez à support@tryoutlayr.com ou au support de Link. Les achats dans l'app passent par votre boutique d'apps, les remboursements aussi. Sur iPhone, faites la demande sur reportaproblem.apple.com. Sur Android, suivez les étapes de Google Play sur support.google.com/googleplay/answer/2479637.",
+      "question": "Puis-je obtenir un remboursement ?"
+    },
+    {
+      "answer": "Ouvrez Réglages, puis Inviter des amis, et partagez votre code ou votre lien. Un ami qui l'active reçoit un mois de Pro. Vous recevez un mois une fois qu'il a saisi des opérations sur trois jours différents. À partir du 19 novembre 2026, vous recevez votre mois quand il achète Pro.",
+      "question": "Comment fonctionnent les invitations ?"
+    },
+    {
+      "answer": "Une personne dont le compte a moins de 7 jours et qui n'a jamais eu Pro. Chaque personne peut activer un seul code, une seule fois, et pas le sien.",
+      "question": "Qui peut activer une invitation ?"
+    },
+    {
+      "answer": "Le troisième jour où votre ami saisit une opération. Un jour compte une fois l'opération synchronisée. Les jours sont comptés selon la date UTC et à au moins 20 heures d'écart, donc trois opérations dans la même soirée comptent pour un jour. À partir du 19 novembre 2026, votre mois arrive dans la journée qui suit le premier paiement de votre ami pour Pro, mensuel, annuel ou à vie. Le mois offert par votre invitation ne compte pas.",
+      "question": "Quand est-ce que je reçois mon mois ?"
+    },
+    {
+      "answer": "Oui : 12 mois sur toute période de 365 jours. Une invitation qui aboutit au-delà ne rapporte pas de mois, et les détenteurs de Pro à vie ne gagnent pas de mois. Si vous payez Pro, le mois gagné attend et commence à la fin de votre formule payante.",
+      "question": "Les mois gagnés par invitation sont-ils limités ?"
+    },
+    {
+      "answer": "Votre invitation affiche votre prénom. Vous voyez le prénom de chaque ami, combien de jours il a saisis, jusqu'à trois, et la date du troisième. Jamais ses opérations ni ses montants. À partir du 19 novembre 2026, vous voyez plutôt si chaque ami a acheté Pro et quand. Jamais ce qu'il a payé.",
+      "question": "Que montrent les invitations à mon sujet ?"
+    },
+    {
+      "answer": "Votre code d'invitation, les invitations envoyées et les mois en attente de la fin de votre formule payante sont supprimés. Si vous avez activé une invitation qui a déjà rapporté un mois à votre ami, elle reste dans sa liste sans votre nom et compte toujours dans ses 12 par an. Toute autre invitation que vous avez activée est aussi supprimée.",
+      "question": "Que deviennent les invitations si je supprime mon compte ?"
+    },
+    {
+      "answer": "Non. Un mois gagné par invitation est un cadeau unique de Pro. À sa fin, Pro s'arrête, sauf si vous vous abonnez ou l'achetez vous-même, et rien ne vous est facturé.",
+      "question": "Les mois gagnés par invitation se renouvellent-ils ?"
+    },
+    {
+      "answer": "Ouvrez Réglages, puis Exporter les données. Choisissez Exporter en CSV pour un tableur, ou Exporter une archive complète pour un fichier qui contient chaque opération, catégorie et budget.",
+      "question": "Comment exporter mes données ?"
+    },
+    {
+      "answer": "Ouvrez Réglages, puis Compte, puis Supprimer le compte. Cela supprime votre compte et tout ce qui y est synchronisé. Le journal sur le téléphone reste, sauf si vous choisissez aussi d'effacer cet appareil.",
+      "question": "Comment supprimer mon compte ?"
+    },
+    {
+      "answer": "Anglais, espagnol, portugais, français et allemand. Changez de langue dans Réglages, sous Langue.",
+      "question": "Dans quelles langues Outlayr est-il disponible ?"
+    }
+  ],
+  "filter": {
+    "empty": "Aucune réponse ne correspond à « {{query}} ».",
+    "emptyHint": "Écrivez-nous et dites-nous ce que vous cherchiez.",
+    "label": "Filtrer les réponses",
+    "placeholder": "Essayez remboursement ou résilier"
+  },
+  "help": "Aide pas à pas",
+  "intro": "Écrivez-nous en précisant ce que vous avez touché et ce qui s'est passé. Les captures d'écran aident.",
+  "meta": {
+    "description": "Restaurez ou résiliez Outlayr Pro, obtenez un remboursement, exportez vos données ou supprimez votre compte.",
+    "title": "Aide Outlayr : restaurer Pro, exporter, effacer vos données"
+  },
+  "title": "Assistance Outlayr"
+}

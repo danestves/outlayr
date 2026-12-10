@@ -1,0 +1,86 @@
+{
+  "allComparisons": "Toutes les comparaisons",
+  "allGuides": "Tous les guides",
+  "contact": {
+    "lead": "Pour le support, la presse ou une question sur l'app.",
+    "title": "Écrivez-nous"
+  },
+  "data": {
+    "label": "Vos données",
+    "text": "Votre journal est stocké sur votre téléphone. Sans compte ni Pro, vos opérations, montants et notes ne le quittent jamais. Avec Pro, la synchronisation conserve une copie sur nos serveurs jusqu'à ce que vous supprimiez votre compte. Les saisies vocales, les scans de tickets, les suggestions de commerçants et les notifications de paiement qu'Outlayr enregistre sont traités par Anthropic et ElevenLabs, et les enregistrements, les photos scannées et les notifications ne sont pas conservés. Si vous liez une banque, Stripe la connecte, et notre serveur enregistre ses transactions comme opérations dans votre registre synchronisé. Vos données ne sont jamais vendues."
+  },
+  "entity": "Outlayr est une app open source pour suivre vos dépenses, votre budget et vos abonnements sur iPhone, Android et le Web, créée par danestves LLC.",
+  "facts": [
+    {
+      "label": "Saisie",
+      "text": "Saisissez un achat en une phrase, dictez-le, scannez le ticket ou importez un CSV. Sur iPhone, une automatisation Raccourcis peut enregistrer chaque achat payé avec Apple Pay."
+    },
+    {
+      "label": "Devises",
+      "text": "165 devises. Les totaux sont convertis dans votre devise principale au taux du jour de chaque achat."
+    },
+    {
+      "label": "Dettes",
+      "text": "L'argent que vous avez prêté ou emprunté, une vente à crédit, ou un travail ou un achat que vous paierez plus tard, chacun avec sa personne et un plan de remboursement facultatif. Un seul écran Comptes montre ce que vous avez et ce que vous devez. Une carte de crédit garde sa limite et ses dates d'arrêté et de paiement, indique ce que réclame le dernier relevé et vous prévient la veille de l'échéance."
+    },
+    {
+      "label": "Paiement en plusieurs fois",
+      "text": "Achats en plusieurs fois avec des apps de paiement fractionné comme Klarna ou Alma : l'apport initial et chaque échéance, un rappel la veille de chaque échéance et les frais de retard. Une commande déjà en cours peut être lue à partir d'une capture d'écran de son échéancier."
+    },
+    {
+      "label": "Plateformes",
+      "text": "iPhone avec iOS 18 ou plus récent, Android et le Web avec Pro."
+    },
+    {
+      "label": "Langues",
+      "text": "Anglais, espagnol d'Amérique latine et d'Espagne, portugais du Brésil et du Portugal, français et allemand. Sur le Web, aussi l'italien, le néerlandais, le japonais et le coréen."
+    },
+    {
+      "label": "Compte",
+      "text": "Facultatif. Il faut se connecter avec Apple, Google ou une adresse e-mail et un mot de passe pour synchroniser, ainsi que pour saisir à la voix et scanner des tickets, sauf si vous achetez Pro, qui fonctionne aussi sans être connecté."
+    },
+    {
+      "label": "Prix",
+      "text": "Gratuit pour commencer. Aux États-Unis, Pro coûte 4,99 $US par mois ou 29,99 $US par an. Pro + Banking coûte 9,99 $US par mois ou 59,99 $US par an aux États-Unis, et CAD 11,99 par mois ou CAD 69,99 par an au Canada. Votre boutique d'apps affiche le prix de votre pays. Aucune formule n'affiche de publicité."
+    },
+    {
+      "label": "Formule gratuite",
+      "text": "Saisie, budgets, objectifs, statistiques, abonnements, dettes, paiements en plusieurs fois et widgets, avec 30 notifications de paiement, saisies vocales et scans de tickets par mois, 4 comptes et personnes, 2 apps de paiement en plusieurs fois, 2 plans de remboursement, 2 budgets par catégorie, 2 devises de compte et 1 icône d'app."
+    },
+    {
+      "label": "Outlayr Pro",
+      "text": "Captures illimitées, opérations automatiques, comptes, apps de paiement en plusieurs fois, personnes, plans de remboursement, budgets par catégorie et devises de compte sans limite, synchronisation entre appareils, sauvegarde des photos de vos tickets, association par IA à l'import d'un CSV, import de relevés bancaires en PDF, connexion Notion, profils en plus de Personnel, chacun avec ses propres opérations et partageable avec jusqu'à 5 personnes, recherche web de commerçants et 5 icônes d'app. La liaison bancaire aux États-Unis et au Canada est incluse dans Pro + Banking."
+    },
+    {
+      "label": "Ce qu'elle ne fait pas",
+      "text": "Outlayr ne résilie pas d'abonnements et ne négocie pas vos factures à votre place."
+    },
+    {
+      "label": "Code source",
+      "text": "Open source sur GitHub, à github.com/danestves/outlayr. L'app est sous licence GPL-3.0 et le serveur sous AGPL-3.0."
+    }
+  ],
+  "factsTitle": "Outlayr en bref",
+  "maker": {
+    "bio": "Développeur vénézuélien qui crée des logiciels depuis 2016. Il développe Outlayr en open source, au sein de sa société.",
+    "company": "danestves LLC, une société à responsabilité limitée du Delaware. 651 N Broad St, Suite 201, Middletown, DE 19709, États-Unis. Outlayr, l'app de danestves LLC, n'a aucun lien avec Outlayr, Inc. (outlayr.com), une entreprise de paiements.",
+    "label": "Qui la crée",
+    "name": "Daniel Esteves",
+    "role": "Fondateur et développeur",
+    "website": "danestves.com"
+  },
+  "meta": {
+    "description": "Outlayr est une app open source de dépenses et de budget de danestves LLC : plateformes, formules, limites et vos données.",
+    "title": "À propos d'Outlayr : l'app de dépenses de danestves LLC"
+  },
+  "story": {
+    "body": [
+      "L'argent est rarement au même endroit. Il y a la carte que vous utilisez tous les jours, les espèces dans votre poche, les abonnements qui se renouvellent tout seuls, le salaire, le voyage aux prix dans une autre devise. Chacun est une couche, et ensemble ils s'embrouillent vite.",
+      "La plupart des apps vous demandent de trier ces couches à la main, un champ à la fois, et au troisième café, c'est le formulaire qui gagne. Outlayr part de la phrase que vous diriez de toute façon. Saisissez un achat, dictez-le ou scannez le ticket, et il atterrit dans le bon compte, le bon budget et le bon mois.",
+      "À partir de là, les budgets, les abonnements, les comptes et 165 devises se mettent à jour tout seuls, et chaque couche reste visible. Votre journal vit sur votre téléphone, un compte est facultatif et aucune formule n'affiche de publicité."
+    ],
+    "title": "Pourquoi nous l'avons créée"
+  },
+  "thesis": "Abonnements, dépenses, revenus, chaque compte. Outlayr prend les couches désordonnées de votre argent et vous en rend le contrôle.",
+  "title": "Votre argent vient en couches"
+}
