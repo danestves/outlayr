@@ -10,7 +10,7 @@ faq:
       question: Wie viele Währungen erlaubt der Gratis-Plan?
 more:
     - body:
-          - Die meisten Kurse aktualisieren sich jede Stunde; der BCV-Kurs für Bolívares alle zwei Stunden und der Binance-Kurs alle 30 Minuten. Ein Kauf von letztem Dienstag wird zum Kurs von letztem Dienstag umgerechnet, alte Summen verschieben sich also nicht, wenn der Kurs sich heute ändert.
+          - Die meisten Kurse aktualisieren sich jede Stunde; der BCV-Kurs für Bolívares und der Binance-Kurs alle zwei Stunden. Ein Kauf von letztem Dienstag wird zum Kurs von letztem Dienstag umgerechnet, alte Summen verschieben sich also nicht, wenn der Kurs sich heute ändert.
           - "{{productDefinition}}"
       id: rates
       title: Welcher Kurs verwendet wird
