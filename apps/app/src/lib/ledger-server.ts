@@ -100,7 +100,7 @@ async function pullLedger(client: ConvexHttpClient, profileId: string | null) {
         rows.push(...page.rows);
         ({ cursor } = page);
         if (!page.hasMore) {
-            return { cursor, opening: null, rows };
+            return { cursor, opening: null, rows, seeded: null };
         }
     }
 }
@@ -129,7 +129,12 @@ async function pullLight(
     }
     const opening = { cells: page.opening, cutoff: page.since };
     return opensLight(path, pulledBooks(page.rows, await rates), asOf, opening)
-        ? { cursor: 0, opening, rows: page.rows }
+        ? {
+              cursor: 0,
+              opening,
+              rows: page.rows,
+              seeded: page.through === undefined ? null : { since: page.since, tables, through: page.through },
+          }
         : null;
 }
 
@@ -300,8 +305,8 @@ export const serverLedger = createIsomorphicFn()
                         : timed("members", () =>
                               client.query(api.profileSharing.members, { profileId: scope }).catch(() => null)
                           );
-                const [{ cursor, opening, rows }, memberRows] = await Promise.all([pull(scope), members]);
-                return { cursor, memberRows, opening, rows };
+                const [{ cursor, opening, rows, seeded }, memberRows] = await Promise.all([pull(scope), members]);
+                return { cursor, memberRows, opening, rows, seeded };
             };
             let loaded: Awaited<ReturnType<typeof read>>;
             let paywalled = false;
@@ -314,7 +319,7 @@ export const serverLedger = createIsomorphicFn()
                         throw failure;
                     }
                     paywalled = true;
-                    return { cursor: 0, memberRows: null, opening: null, rows: [] };
+                    return { cursor: 0, memberRows: null, opening: null, rows: [], seeded: null };
                 }
             };
             if (lostProfileId === null) {
@@ -345,7 +350,7 @@ export const serverLedger = createIsomorphicFn()
                 }
             }
             return {
-                collections: ledgerSeed(loaded.rows, loaded.cursor, rateRows),
+                collections: ledgerSeed(loaded.rows, loaded.cursor, rateRows, loaded.seeded ?? undefined),
                 joined,
                 lostProfileId,
                 members: loaded.memberRows,

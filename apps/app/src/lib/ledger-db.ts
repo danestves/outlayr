@@ -21,8 +21,10 @@ import { CONVEX, SERVER } from "./db";
 import type { LedgerConvex } from "./db";
 import type { LedgerBooks, RateRow } from "./ledger-books";
 import { createLedgerSync, isSavedCursor } from "./ledger-sync";
-import type { LedgerSync, PulledRow } from "./ledger-sync";
+import type { LedgerSync, PulledRow, Seeded as SeedMeta } from "./ledger-sync";
 import { profileOf, pushRows } from "./ledger-write";
+import { noteLedgerLanding } from "./page-load-timing";
+import type { LedgerLanding } from "./page-load-timing";
 import { browserRatesPublic } from "./profile";
 import { noteProfileLost, profileLossCode } from "./profile-loss";
 import { removeProfileAndSwitch } from "./profile-switch";
@@ -101,6 +103,10 @@ const load = async (collection: Loadable) => {
 const syncedTables: SyncedTable[] = [];
 const openers: ((db: DbClient) => Loadable)[] = [];
 
+// A restored seed carries plain strings; only a table this client syncs has a name the pull knows.
+const syncedSeededTables = (tables: readonly string[]) =>
+    tables.filter((table): table is SyncedTable => syncedTables.some((known) => known === table));
+
 const ledgerTable = <Row extends object, Key extends string | number, Utils extends UtilsRecord>(
     options: CollectionOptions<Row, Key, never, Utils> & NonSingleResult
 ) => {
@@ -128,12 +134,28 @@ export function ledgerSync(db: DbClient) {
         },
         source: {
             head: () => convex.watchQuery(api.sync.currentSeq, scope),
-            pull: (cursor) => convex.watchQuery(api.sync.pullSinceV2, { cursor, tables: syncedTables, ...scope }),
+            pull: (cursor, seeded) =>
+                convex.watchQuery(api.sync.pullSinceV2, {
+                    cursor,
+                    ...(seeded && { seeded: { ...seeded, tables: syncedSeededTables(seeded.tables) } }),
+                    tables: syncedTables,
+                    ...scope,
+                }),
         },
         tables: syncedTables,
     });
     engines.set(db, engine);
+    noteLedgerLanding(landingOf(engine));
     return engine;
+}
+
+async function landingOf(engine: LedgerSync<SyncedTable>): Promise<LedgerLanding | null> {
+    try {
+        await engine.landed();
+        return { ...engine.stats(), landedMs: Math.round(performance.now()) };
+    } catch {
+        return null;
+    }
 }
 
 const nothingSynced = () => 0;
@@ -361,13 +383,14 @@ export function pulledBooks(rows: readonly PulledRow[], exchangeRates: readonly 
 export function ledgerSeed(
     rows: readonly PulledRow[],
     cursor: number,
-    rates: readonly ExchangeRate[]
+    rates: readonly ExchangeRate[],
+    seeded?: SeedMeta
 ): DehydratedDbState["collections"] {
     const byTable = Map.groupBy(rows, (row) => row.table);
     const synced = syncedTables.map((table) => ({
         collectionId: `ledger.${table}`,
         rows: seeders.get(table)?.(byTable.get(table) ?? []) ?? [],
-        syncMeta: { cursor },
+        syncMeta: { cursor, ...(seeded && { seeded }) },
     }));
     return [
         ...synced,
