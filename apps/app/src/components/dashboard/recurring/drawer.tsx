@@ -261,7 +261,7 @@ function Body({
                 >
                     {newestFirst.map((entry) => (
                         <div
-                            className="text-app-label flex h-8 items-center gap-3 border-b last:border-0"
+                            className="text-app-label flex h-8 items-center gap-3 border-b [contain-intrinsic-size:auto_--spacing(8)] [content-visibility:auto] last:border-0"
                             key={entry.id}
                         >
                             <span className="dash-figure">{dayText(entry.day)}</span>

@@ -1,5 +1,6 @@
 import { Button } from "panelui-web/button";
 import { Table } from "panelui-web/table";
+import { useState } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
@@ -12,6 +13,8 @@ import { Empty } from "../home/empty";
 import type { RulesData } from "./data";
 import { CategoryBadge, FIGURE, HEAD, LIT, TagMarks, useShortDay } from "./parts";
 
+// A broad rule can match every entry in the ledger.
+const PAGE = 15;
 const CELL = "h-13 px-3 py-0 align-middle first:ps-6 last:pe-6";
 const TOP = `${HEAD} first:ps-6 last:pe-6`;
 
@@ -37,6 +40,7 @@ export function RuleTest({ data, onBack, rule, run }: { data: RulesData; onBack:
     const { ledger } = useDashboard();
     const { money } = useDisplayFormat();
     const shortDay = useShortDay();
+    const [shown, setShown] = useState(PAGE);
     if (run.matched.length === 0) {
         const [only] = rule.conditions;
         const named = rule.conditions.length === 1 && only && only.field !== "amount" && only.value !== "";
@@ -71,6 +75,10 @@ export function RuleTest({ data, onBack, rule, run }: { data: RulesData; onBack:
         );
     }
     const changes = new Map(run.changes.map((change) => [change.entry.id, change]));
+    // The cap would hide the entries this test exists to show, so they come first.
+    const rows = run.matched.toSorted(
+        (a, b) => Number(changes.has(b.id)) - Number(changes.has(a.id)) || b.day.localeCompare(a.day)
+    );
     const total = run.matched.reduce((sum, entry) => sum + Math.abs(entry.worth), 0);
     return (
         <>
@@ -83,57 +91,71 @@ export function RuleTest({ data, onBack, rule, run }: { data: RulesData; onBack:
                     {run.changes.length}
                 </Stat>
             </div>
-            <Table className="border-border w-full border-t" containerClassName="min-h-0 flex-1 overflow-auto">
-                <Table.Header>
-                    <Table.Row className="border-0 hover:bg-transparent">
-                        <Table.Head className={TOP}>{columns.date}</Table.Head>
-                        <Table.Head className={TOP}>{columns.entry}</Table.Head>
-                        <Table.Head align="end" className={TOP}>
-                            {columns.amount}
-                        </Table.Head>
-                        <Table.Head className={TOP}>{columns.now}</Table.Head>
-                        <Table.Head className={TOP}>{columns.becomes}</Table.Head>
-                    </Table.Row>
-                </Table.Header>
-                <Table.Body>
-                    {run.matched.map((entry) => {
-                        const change = changes.get(entry.id);
-                        return (
-                            <Table.Row className={`border-0 ${change ? LIT : "hover:bg-transparent"}`} key={entry.id}>
-                                <Table.Cell className={`${CELL} ${FIGURE} text-muted-foreground`}>
-                                    <span className="text-app-label">{shortDay(entry.day)}</span>
-                                </Table.Cell>
-                                <Table.Cell className={CELL}>
-                                    <div className="text-app-body flex items-center gap-2.5 font-medium">
-                                        <MerchantTile imageUrl={photoSrc(entry.imageKey)} name={entry.note} />
-                                        <span className="max-w-44 truncate">{entry.note}</span>
-                                    </div>
-                                </Table.Cell>
-                                <Table.Cell align="end" className={`${CELL} ${FIGURE}`}>
-                                    <span className="text-app-label">
-                                        {money(entry.income ? entry.amount : -entry.amount, entry.currency)}
-                                    </span>
-                                </Table.Cell>
-                                <Table.Cell className={CELL}>
-                                    <CategoryBadge id={entry.categoryId} />
-                                </Table.Cell>
-                                <Table.Cell className={CELL}>
-                                    {change ? (
-                                        <div className="flex items-center gap-1.5">
-                                            {change.categoryId === null ? null : (
-                                                <CategoryBadge id={change.categoryId} />
-                                            )}
-                                            <TagMarks ids={change.tagIds} names={data.tagNames} />
+            <div className="min-h-0 flex-1 overflow-auto">
+                <Table className="border-border w-full border-t">
+                    <Table.Header>
+                        <Table.Row className="border-0 hover:bg-transparent">
+                            <Table.Head className={TOP}>{columns.date}</Table.Head>
+                            <Table.Head className={TOP}>{columns.entry}</Table.Head>
+                            <Table.Head align="end" className={TOP}>
+                                {columns.amount}
+                            </Table.Head>
+                            <Table.Head className={TOP}>{columns.now}</Table.Head>
+                            <Table.Head className={TOP}>{columns.becomes}</Table.Head>
+                        </Table.Row>
+                    </Table.Header>
+                    <Table.Body>
+                        {rows.slice(0, shown).map((entry) => {
+                            const change = changes.get(entry.id);
+                            return (
+                                <Table.Row
+                                    className={`border-0 ${change ? LIT : "hover:bg-transparent"}`}
+                                    key={entry.id}
+                                >
+                                    <Table.Cell className={`${CELL} ${FIGURE} text-muted-foreground`}>
+                                        <span className="text-app-label">{shortDay(entry.day)}</span>
+                                    </Table.Cell>
+                                    <Table.Cell className={CELL}>
+                                        <div className="text-app-body flex items-center gap-2.5 font-medium">
+                                            <MerchantTile imageUrl={photoSrc(entry.imageKey)} name={entry.note} />
+                                            <span className="max-w-44 truncate">{entry.note}</span>
                                         </div>
-                                    ) : (
-                                        <span className="text-muted-foreground text-app-label">{test.noChange}</span>
-                                    )}
-                                </Table.Cell>
-                            </Table.Row>
-                        );
-                    })}
-                </Table.Body>
-            </Table>
+                                    </Table.Cell>
+                                    <Table.Cell align="end" className={`${CELL} ${FIGURE}`}>
+                                        <span className="text-app-label">
+                                            {money(entry.income ? entry.amount : -entry.amount, entry.currency)}
+                                        </span>
+                                    </Table.Cell>
+                                    <Table.Cell className={CELL}>
+                                        <CategoryBadge id={entry.categoryId} />
+                                    </Table.Cell>
+                                    <Table.Cell className={CELL}>
+                                        {change ? (
+                                            <div className="flex items-center gap-1.5">
+                                                {change.categoryId === null ? null : (
+                                                    <CategoryBadge id={change.categoryId} />
+                                                )}
+                                                <TagMarks ids={change.tagIds} names={data.tagNames} />
+                                            </div>
+                                        ) : (
+                                            <span className="text-muted-foreground text-app-label">
+                                                {test.noChange}
+                                            </span>
+                                        )}
+                                    </Table.Cell>
+                                </Table.Row>
+                            );
+                        })}
+                    </Table.Body>
+                </Table>
+                {shown < run.matched.length ? (
+                    <div className="border-border border-t px-6 py-2">
+                        <Button onClick={() => setShown(shown + PAGE)} size="sm" variant="outline">
+                            {test.showMore}
+                        </Button>
+                    </div>
+                ) : null}
+            </div>
         </>
     );
 }

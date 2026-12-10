@@ -221,6 +221,17 @@ const dashboardInsightsFlow = {
                 ja: "すべて表示",
                 ko: "모두 보기",
             }),
+            showMore: t({
+                en: "Show more",
+                de: "Mehr anzeigen",
+                es: "Mostrar más",
+                fr: "Afficher plus",
+                pt: "Mostrar mais",
+                it: "Mostra altro",
+                nl: "Meer tonen",
+                ja: "もっと見る",
+                ko: "더 보기",
+            }),
             spent: t({
                 en: "Spent",
                 de: "Ausgegeben",

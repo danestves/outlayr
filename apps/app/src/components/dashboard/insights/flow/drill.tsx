@@ -30,6 +30,8 @@ import { Strip } from "./strip";
 import type { Cell } from "./strip";
 
 const PERCENT = 100;
+// A long span can hold every entry in the category.
+const PAGE = 15;
 const HUB_COLOR = "var(--color-muted-foreground)";
 const percent = (share: number) => `${Math.round(share * PERCENT)}%`;
 
@@ -144,6 +146,7 @@ function Entries({ categoryId, drill }: { categoryId: string; drill: DrillModel 
     const fmt = useInsightsFormat(ledger);
     const last = ledger.today < span.to ? ledger.today : span.to;
     const count = drill.entries.length;
+    const [shown, setShown] = useState(PAGE);
     return (
         <Card
             action={
@@ -169,7 +172,14 @@ function Entries({ categoryId, drill }: { categoryId: string; drill: DrillModel 
                     <Glyph icon={ArrowUpRight01Icon} size={16} />
                 </Button>
             }
-            panelClassName="min-h-0 flex-none! overflow-y-auto p-0"
+            footer={
+                shown < count ? (
+                    <Button onClick={() => setShown(shown + PAGE)} size="sm" variant="outline">
+                        {copy.showMore}
+                    </Button>
+                ) : null
+            }
+            panelClassName="min-h-0 flex-initial! overflow-y-auto p-0"
             title={count === 1 ? copy.entry : copy.entries({ count: String(count) })}
         >
             <Table framed maxHeight="none">
@@ -181,7 +191,7 @@ function Entries({ categoryId, drill }: { categoryId: string; drill: DrillModel 
                     </Table.Row>
                 </Table.Header>
                 <Table.Body>
-                    {drill.entries.map((entry) => (
+                    {drill.entries.slice(0, shown).map((entry) => (
                         <Table.Row key={entry.id}>
                             <Table.Cell>
                                 <span className="flex items-center gap-2.5 font-medium">
@@ -302,7 +312,11 @@ export function Drill({ categoryId }: { categoryId: string }) {
                             targets={drawn}
                         />
                     </Card>
-                    <Entries categoryId={categoryId} drill={drill} />
+                    <Entries
+                        categoryId={categoryId}
+                        drill={drill}
+                        key={[categoryId, span.from, span.to, ...filters.accounts].join(":")}
+                    />
                 </div>
             )}
         </>
