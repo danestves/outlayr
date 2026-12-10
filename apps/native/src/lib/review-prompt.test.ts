@@ -181,7 +181,7 @@ describe("askForReview", () => {
         await expect(pending(db)).resolves.toBe(false);
     });
 
-    it("keeps the record until the sheet is requested, so the catch-up paywall cannot open under it", async () => {
+    it("keeps the record until the sheet is requested, so the monthly recap offer cannot open under it", async () => {
         await writeEntries(db, [3]);
         await markPending(db);
         let pendingDuringRequest: boolean | undefined;

@@ -90,6 +90,7 @@ const SETTINGS = defineMeta({
     numberEntryType: { default: 2, schema: NumberText, scope: "device" },
     paymentAlerts: { default: false, schema: BoolText, scope: "device" },
     privacyNoticeSeen: { default: 0, schema: NumberText, scope: "device" },
+    recapOfferSeen: { default: 0, schema: NumberText, scope: "device" },
     secondEntryNudgeArmedAt: { default: 0, schema: NumberText, scope: "device" },
     secondEntryNudgeSavedAt: { default: 0, schema: NumberText, scope: "device" },
     sentenceCoachSeen: { default: false, schema: BoolText, scope: "device" },

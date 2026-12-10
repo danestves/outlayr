@@ -29,6 +29,7 @@ import { PaymentAlertsSheet } from "@/components/payment-alerts-sheet";
 import { PendingInviteLink } from "@/components/pending-invite-link";
 import { PendingProfileJoin } from "@/components/pending-profile-join";
 import { PolicyNoticeSheet } from "@/components/policy-notice-sheet";
+import { RecapOfferOpener } from "@/components/recap-offer-opener";
 import { Text } from "@/components/text";
 import { UpdateSheet } from "@/components/update-sheet";
 import { YearSheetOpener } from "@/components/year-sheet-opener";
@@ -56,7 +57,6 @@ import { GROUP_ENTRY, ROOT_STACK, SUGGEST_SCREEN } from "@/lib/root-stack";
 import type { RootScreen } from "@/lib/root-stack";
 import { identityPickerDetent, LARGE_ONLY } from "@/lib/sheet-detents";
 import { useAccountOffer } from "@/lib/use-account-offer";
-import { useCatchUpPaywall } from "@/lib/use-catch-up-paywall";
 import { useSubscriptionReminderTaps } from "@/lib/use-subscription-reminder-taps";
 import { useWalletPushTaps } from "@/lib/use-wallet-push-taps";
 import { screenFrameLayout } from "@/navigation/screen-frame";
@@ -281,11 +281,6 @@ function AccountOffer({ db, ready }: { db: Database; ready: boolean }) {
     return null;
 }
 
-function CatchUpPaywall({ db, ready }: { db: Database; ready: boolean }) {
-    useCatchUpPaywall(db, ready);
-    return null;
-}
-
 // Split out so `useDatabase` is only called below the splash gate, where the database is guaranteed open.
 function RootStack() {
     const db = useDatabase();
@@ -344,7 +339,7 @@ function RootStack() {
     return (
         <>
             <AccountOffer db={db} ready={tapsReady} />
-            <CatchUpPaywall db={db} ready={tapsReady} />
+            <RecapOfferOpener db={db} ready={tapsReady} />
             <YearSheetOpener db={db} ready={tapsReady} />
             <HeardFromOpener db={db} ready={tapsReady} />
             <PendingProfileJoin ready={tapsReady} />

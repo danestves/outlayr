@@ -173,6 +173,7 @@ const STORED_TODAY = {
     ],
     privacyNoticeSeen: ["3"],
     profileMadeHere: ["true"],
+    recapOfferSeen: ["0", "202611"],
     recurrenceRepaired: ["true"],
     referralRewardSeen: ["1762650000000"],
     reminderAsked: ["true"],
