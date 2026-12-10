@@ -3,9 +3,12 @@ import { decimalsFor } from "@outlayr/money/currency";
 import { rateTableOf, settingsOf, zoneOf, bySeq } from "@outlayr/money/ledger-view";
 import type { LedgerOpening } from "@outlayr/money/ledger-view";
 import { DAY_MS, dayStart, isoDay, wall, wallMidnight } from "@outlayr/money/ledger-zone";
+import type { OffsetAt } from "@outlayr/money/ledger-zone";
+import { lastBy } from "@outlayr/money/memo";
 import { roundMoney } from "@outlayr/money/round";
 import { partsByEntry, rowsByPart } from "@outlayr/money/split";
 import { valueDatedRowsIn } from "@outlayr/money/valuation";
+import type { RateTable } from "@outlayr/money/valuation";
 
 import type { LedgerBooks } from "./ledger-books";
 
@@ -88,95 +91,127 @@ export const startOfDay = (ledger: Pick<Ledger, "offsetAt">, day: string) =>
 export const endOfDay = (ledger: Pick<Ledger, "offsetAt">, day: string) =>
     dayStart(wallMidnight(day) + DAY_MS, ledger.offsetAt) - 1;
 
-export function prepareLedger(books: LedgerBooks, now: number, opening: LedgerOpening | null = null): Ledger {
-    const settings = settingsOf(books.appMeta);
-    const { currency } = settings;
-    const offsetAt = zoneOf(settings.timeZone, books.transactions, now);
-    const rates = rateTableOf(books.exchangeRates);
-    const live = books.transactions.filter((row) => row.deletedAt === null).toSorted(bySeq);
-    const happened = live.filter((row) => row.date <= now);
-    const later = live
-        .filter((row) => row.date > now && (row.transferId ?? null) === null)
-        .toSorted((a, b) => a.date - b.date || a.seq - b.seq);
-    const values = valueDatedRowsIn(
-        happened.map((row) => ({ ...row, date: new Date(row.date) })),
-        currency,
-        rates
-    );
-    const laterValues = valueDatedRowsIn(
-        later.map((row) => ({ ...row, date: new Date(row.date) })),
-        currency,
-        rates
-    );
-    const filed = new Map(books.categories.filter((row) => row.deletedAt === null).map((row) => [row.localId, row]));
-    const categories = new Map<string, LedgerCategory>([
-        [UNCATEGORIZED_ID, { color: NEUTRAL_COLOR, id: UNCATEGORIZED_ID, name: UNCATEGORIZED_NAME }],
-    ]);
-    const categoryFields = (categoryId: string | null) => {
-        const category = categoryId ? filed.get(categoryId) : undefined;
-        const top = category?.parentId ? filed.get(category.parentId) : category;
-        if (top && !categories.has(top.localId)) {
-            categories.set(top.localId, {
-                color: top.color ?? NEUTRAL_COLOR,
-                id: top.localId,
-                name: top.name ?? UNCATEGORIZED_NAME,
-            });
+type Entry = LedgerBooks["transactions"][number];
+type Unfiled = Omit<LedgerRow, "parentId" | "topId">;
+
+const unfiled = (row: Entry, amount: number, offsetAt: OffsetAt): Unfiled => ({
+    accountId: row.accountId ?? null,
+    amount,
+    at: row.date,
+    categoryId: row.categoryId,
+    day: isoDay(row.date, offsetAt(row.date)),
+    feeFor: row.feeForId ?? row.transferId ?? null,
+    id: row.localId,
+    income: row.income,
+    note: row.note,
+    original: row.amount,
+});
+
+// Valuing every entry is the expensive stage, so it reads only what a value depends on.
+const valuedEntries = lastBy(
+    (
+        transactions: LedgerBooks["transactions"],
+        rates: RateTable,
+        currency: string,
+        offsetAt: OffsetAt,
+        now: number
+    ) => {
+        const live = transactions.filter((row) => row.deletedAt === null).toSorted(bySeq);
+        const happened = live.filter((row) => row.date <= now);
+        const later = live
+            .filter((row) => row.date > now && (row.transferId ?? null) === null)
+            .toSorted((a, b) => a.date - b.date || a.seq - b.seq);
+        const values = valueDatedRowsIn(
+            happened.map((row) => ({ ...row, date: new Date(row.date) })),
+            currency,
+            rates
+        );
+        const laterValues = valueDatedRowsIn(
+            later.map((row) => ({ ...row, date: new Date(row.date) })),
+            currency,
+            rates
+        );
+        return {
+            offsetAt,
+            rows: happened.map((row, index) => unfiled(row, values[index] ?? 0, offsetAt)),
+            upcoming: later.map((row, index) => unfiled(row, laterValues[index] ?? 0, offsetAt)),
+        };
+    }
+);
+
+const filedEntries = lastBy(
+    (
+        valued: ReturnType<typeof valuedEntries>,
+        categoryRows: LedgerBooks["categories"],
+        transactionSplits: LedgerBooks["transactionSplits"]
+    ) => {
+        const { offsetAt } = valued;
+        const filed = new Map(categoryRows.filter((row) => row.deletedAt === null).map((row) => [row.localId, row]));
+        const categories = new Map<string, LedgerCategory>([
+            [UNCATEGORIZED_ID, { color: NEUTRAL_COLOR, id: UNCATEGORIZED_ID, name: UNCATEGORIZED_NAME }],
+        ]);
+        const categoryFields = (categoryId: string | null) => {
+            const category = categoryId ? filed.get(categoryId) : undefined;
+            const top = category?.parentId ? filed.get(category.parentId) : category;
+            if (top && !categories.has(top.localId)) {
+                categories.set(top.localId, {
+                    color: top.color ?? NEUTRAL_COLOR,
+                    id: top.localId,
+                    name: top.name ?? UNCATEGORIZED_NAME,
+                });
+            }
+            return { categoryId, parentId: category?.parentId ?? null, topId: top?.localId ?? UNCATEGORIZED_ID };
+        };
+        const file = (row: Unfiled): LedgerRow => ({ ...row, ...categoryFields(row.categoryId) });
+        const rows = valued.rows.map(file);
+        const upcoming = valued.upcoming.map(file);
+        const splits = partsByEntry(transactionSplits);
+        // Splits weigh the valued amount and the native amount the same way, so each part keeps both.
+        const expandParts = (entries: readonly LedgerRow[]): LedgerRow[] =>
+            rowsByPart(
+                entries.map((row) => ({ ...row, amountUsd: row.original })),
+                splits,
+                (row) => row.id
+            ).map(({ amountUsd, ...row }): LedgerRow => ({
+                ...row,
+                ...categoryFields(row.categoryId),
+                original: amountUsd,
+            }));
+        const parts = expandParts(rows);
+        const upcomingParts = expandParts(upcoming);
+        const expensesByCategory = new Map<string, Expense[]>();
+        for (const row of parts) {
+            if (row.income) {
+                continue;
+            }
+            const expense: Expense = {
+                amount: row.amount,
+                categoryId: row.categoryId,
+                date: wall(row.at, offsetAt(row.at)),
+                day: row.day,
+                parentId: row.parentId,
+            };
+            for (const id of new Set([row.categoryId, row.parentId])) {
+                if (id !== null) {
+                    const same = expensesByCategory.get(id);
+                    if (same) {
+                        same.push(expense);
+                    } else {
+                        expensesByCategory.set(id, [expense]);
+                    }
+                }
+            }
         }
-        return { categoryId, parentId: category?.parentId ?? null, topId: top?.localId ?? UNCATEGORIZED_ID };
-    };
-    const mapRow = (row: (typeof live)[number], amount: number): LedgerRow => ({
-        accountId: row.accountId ?? null,
-        amount,
-        at: row.date,
-        ...categoryFields(row.categoryId),
-        day: isoDay(row.date, offsetAt(row.date)),
-        feeFor: row.feeForId ?? row.transferId ?? null,
-        id: row.localId,
-        income: row.income,
-        note: row.note,
-        original: row.amount,
-    });
-    const rows = happened.map((row, index) => mapRow(row, values[index] ?? 0));
-    const upcoming = later.map((row, index) => mapRow(row, laterValues[index] ?? 0));
-    const splits = partsByEntry(books.transactionSplits);
-    // Splits weigh the valued amount and the native amount the same way, so each part keeps both.
-    const expandParts = (entries: readonly LedgerRow[]): LedgerRow[] =>
-        rowsByPart(
-            entries.map((row) => ({ ...row, amountUsd: row.original })),
-            splits,
-            (row) => row.id
-        ).map(({ amountUsd, ...row }): LedgerRow => ({
-            ...row,
-            ...categoryFields(row.categoryId),
-            original: amountUsd,
-        }));
-    const parts = expandParts(rows);
-    const upcomingParts = expandParts(upcoming);
-    const moved = books.transfers.filter((row) => row.deletedAt === null && row.date <= now).toSorted(bySeq);
-    const movedValues = valueDatedRowsIn(
-        moved.map((row) => ({
-            amount: row.fromAmount,
-            amountUsd: row.fromAmountUsd,
-            currency: row.fromCurrency,
-            date: new Date(row.date),
-        })),
-        currency,
-        rates
-    );
-    const transfers = moved.map((row, index): LedgerTransfer => ({
-        amount: movedValues[index] ?? 0,
-        arrived: row.toAmount,
-        arrivedCurrency: row.toCurrency,
-        at: row.date,
-        day: isoDay(row.date, offsetAt(row.date)),
-        fromId: row.fromAccountId,
-        id: row.localId,
-        sent: row.fromAmount,
-        sentCurrency: row.fromCurrency,
-        toId: row.toAccountId,
-    }));
+        return { categories, expensesByCategory, filed, parts, rows, upcoming, upcomingParts };
+    }
+);
+
+const budgetedCategories = lastBy((entries: ReturnType<typeof filedEntries>, budgets: LedgerBooks["budgets"]) => {
+    const { filed } = entries;
+    // A copy, so the entries stage keeps its own map when only budgets change.
+    const categories = new Map(entries.categories);
     const budgetTargets = new Map<string, BudgetTarget>();
-    for (const budget of books.budgets) {
+    for (const budget of budgets) {
         const row = budget.deletedAt === null && budget.categoryId !== null ? filed.get(budget.categoryId) : undefined;
         if (!row) {
             continue;
@@ -199,48 +234,73 @@ export function prepareLedger(books: LedgerBooks, now: number, opening: LedgerOp
             topId: orphaned ? UNCATEGORIZED_ID : top.localId,
         });
     }
-    const expensesByCategory = new Map<string, Expense[]>();
-    for (const row of parts) {
-        if (row.income) {
-            continue;
-        }
-        const expense: Expense = {
-            amount: row.amount,
-            categoryId: row.categoryId,
-            date: wall(row.at, offsetAt(row.at)),
-            day: row.day,
-            parentId: row.parentId,
-        };
-        for (const id of new Set([row.categoryId, row.parentId])) {
-            if (id !== null) {
-                const same = expensesByCategory.get(id);
-                if (same) {
-                    same.push(expense);
-                } else {
-                    expensesByCategory.set(id, [expense]);
-                }
-            }
-        }
+    return { budgetTargets, categories };
+});
+
+const movedTransfers = lastBy(
+    (transfers: LedgerBooks["transfers"], rates: RateTable, currency: string, offsetAt: OffsetAt, now: number) => {
+        const moved = transfers.filter((row) => row.deletedAt === null && row.date <= now).toSorted(bySeq);
+        const movedValues = valueDatedRowsIn(
+            moved.map((row) => ({
+                amount: row.fromAmount,
+                amountUsd: row.fromAmountUsd,
+                currency: row.fromCurrency,
+                date: new Date(row.date),
+            })),
+            currency,
+            rates
+        );
+        return moved.map((row, index): LedgerTransfer => ({
+            amount: movedValues[index] ?? 0,
+            arrived: row.toAmount,
+            arrivedCurrency: row.toCurrency,
+            at: row.date,
+            day: isoDay(row.date, offsetAt(row.date)),
+            fromId: row.fromAccountId,
+            id: row.localId,
+            sent: row.fromAmount,
+            sentCurrency: row.fromCurrency,
+            toId: row.toAccountId,
+        }));
     }
+);
+
+const accountsById = lastBy(
+    (accounts: LedgerBooks["accounts"]) =>
+        new Map(accounts.map((row) => [row.localId, { currency: row.currency, name: row.name }]))
+);
+
+/** Each stage is cached by the collections it reads, so a write recomputes only the stages that read its table. */
+export function prepareLedger(books: LedgerBooks, now: number, opening: LedgerOpening | null = null): Ledger {
+    const settings = settingsOf(books.appMeta);
+    const { currency } = settings;
+    const offsetAt = zoneOf(settings.timeZone, books.transactions, now);
+    const rates = rateTableOf(books.exchangeRates);
+    const entries = filedEntries(
+        valuedEntries(books.transactions, rates, currency, offsetAt, now),
+        books.categories,
+        books.transactionSplits
+    );
+    const { budgetTargets, categories } = budgetedCategories(entries, books.budgets);
     return {
-        accounts: new Map(books.accounts.map((row) => [row.localId, { currency: row.currency, name: row.name }])),
+        accounts: accountsById(books.accounts),
         books,
         budgetTargets,
         categories,
         currency,
-        expensesByCategory,
+        expensesByCategory: entries.expensesByCategory,
         firstDayOfMonth: settings.firstDayOfMonth,
         firstWeekday: settings.firstWeekday,
         now,
         offsetAt,
         opening,
-        parts,
+        parts: entries.parts,
         rates,
-        rows,
+        rows: entries.rows,
         today: isoDay(now, offsetAt(now)),
-        transfers,
-        upcoming,
-        upcomingParts,
+        transfers: movedTransfers(books.transfers, rates, currency, offsetAt, now),
+        upcoming: entries.upcoming,
+        upcomingParts: entries.upcomingParts,
     };
 }
 

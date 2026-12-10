@@ -16,7 +16,7 @@ import type { ErrorComponentProps } from "@tanstack/react-router";
 import { ConvexError } from "convex/values";
 import { Table } from "panelui-web/table";
 import { Toast, useToast } from "panelui-web/toast";
-import { Suspense, lazy, useCallback, useMemo, useState, useSyncExternalStore } from "react";
+import { Suspense, lazy, useCallback, useDeferredValue, useMemo, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
@@ -403,9 +403,13 @@ function LiveDashboard({ bare, books, children }: { bare: boolean; books: Ledger
     const [asOf, setAsOf] = useState(loaded.asOf);
     const [landing, setLanding] = useState<"landed" | Error | null>(null);
     const opening = landing === "landed" ? null : loaded.opening;
-    const overview = useMemo(() => ledgerGlance(books, asOf, opening), [books, asOf, opening]);
+    // Sync pages and writes repaint first; revaluing the ledger follows at low priority, so input never waits on it.
+    // The opening defers with the rows: dropping it before the history arrives would paint balances without it.
+    const live = useMemo(() => ({ books, opening }), [books, opening]);
+    const settled = useDeferredValue(live);
+    const overview = useMemo(() => ledgerGlance(settled.books, asOf, settled.opening), [settled, asOf]);
     useTurnover(overview.nextChangeAt, setAsOf);
-    const ledger = useMemo(() => prepareLedger(books, asOf, opening), [books, asOf, opening]);
+    const ledger = useMemo(() => prepareLedger(settled.books, asOf, settled.opening), [settled, asOf]);
     const retryLanding = useLiveLedger(loaded.userId, setLanding);
     const [retrying, setRetrying] = useState(false);
     const retryStale = () => {
@@ -417,7 +421,7 @@ function LiveDashboard({ bare, books, children }: { bare: boolean; books: Ledger
     const pageSearch = useLocation({ select: (location) => location.search });
     const [stranded, setStranded] = useState(false);
     const waiting =
-        opening !== null &&
+        ledger.opening !== null &&
         (stranded || !viewCovered(ledger, pathname === "/" ? filters.range : filters.period, pathname, pageSearch));
     let content: ReactNode = children;
     if (waiting) {

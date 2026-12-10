@@ -1,6 +1,7 @@
 import type { Doc, TableNames } from "@outlayr/backend/convex/_generated/dataModel";
 import { BUDGET_TYPE } from "@outlayr/money/budget-window";
-import { accountBalances, ledgerOverview } from "@outlayr/money/ledger-view";
+import { accountBalances, ledgerGlance, ledgerOverview } from "@outlayr/money/ledger-view";
+import type { LedgerOpening } from "@outlayr/money/ledger-view";
 import { RECURRING_TYPE } from "@outlayr/money/recurrence";
 import { describe, expect, it } from "vite-plus/test";
 
@@ -796,5 +797,174 @@ describe("an entry split across categories", () => {
         expect(detail.spent).toBe(100);
         expect(detail.count).toBe(1);
         expect(detail.merchants).toStrictEqual([{ amount: 100, count: 1, name: "Groceries", share: 1 }]);
+    });
+});
+
+describe("a ledger rebuilt after one table changes", () => {
+    const eurRate = (date: string, value: number) =>
+        docOf<"exchangeRates">({
+            date,
+            fetchedAt: 0,
+            quote: "EUR",
+            rate: value,
+            rateType: "official",
+            source: "openexchangerates",
+        });
+    const outsidePayment = (amount: number) =>
+        docOf<"outsidePayments">({
+            ...envelope("paid"),
+            amount,
+            amountUsd: amount,
+            date: at("2026-10-04T16:00:00Z"),
+            planId: "plan",
+        });
+    const base = (): LedgerBooks => ({
+        ...october(),
+        appMeta: [...caracas, { key: "currency", value: "EUR" }],
+        exchangeRates: [eurRate("2026-01-01", 0.9)],
+        installmentPlans: [
+            docOf<"installmentPlans">({
+                ...envelope("plan"),
+                accountId: "chase",
+                dateCreated: 0,
+                transactionId: "rent",
+            }),
+        ],
+        outsidePayments: [outsidePayment(30)],
+    });
+    const opening: LedgerOpening = {
+        cells: [
+            {
+                accountId: "chase",
+                amount: 500,
+                amountUsd: 500,
+                count: 1,
+                currencyCode: "USD",
+                dateKey: "2026-06-01",
+                income: true,
+                unconvertedAmount: 0,
+                unconvertedCount: 0,
+            },
+        ],
+        cutoff: at("2026-07-01T04:00:00Z"),
+    };
+    // Copies of every table share no cache entry with the edited books, so they compute from scratch.
+    const fromScratch = (shelf: LedgerBooks): LedgerBooks =>
+        Object.fromEntries(Object.entries(shelf).map(([table, rows]) => [table, [...rows]])) as unknown as LedgerBooks;
+    const figures = ({ books: _books, offsetAt: _offsetAt, rates: _rates, ...rest }: Ledger) => rest;
+
+    it.each([
+        [
+            "a category",
+            (shelf: LedgerBooks) => ({
+                ...shelf,
+                categories: shelf.categories.map((row) =>
+                    row.localId === "groceries" ? { ...row, name: "Food", color: "#000000" } : row
+                ),
+            }),
+        ],
+        [
+            "a subcategory's parent",
+            (shelf: LedgerBooks) => ({
+                ...shelf,
+                categories: shelf.categories.map((row) =>
+                    row.localId === "costco" ? { ...row, parentId: "rent" } : row
+                ),
+            }),
+        ],
+        [
+            "a split",
+            (shelf: LedgerBooks) => ({
+                ...shelf,
+                transactionSplits: [part("rent", "groceries", 1000), part("rent", "rent", 850, 1)],
+            }),
+        ],
+        ["a budget", (shelf: LedgerBooks) => ({ ...shelf, budgets: [budget("rent", 2000)] })],
+        ["a rate", (shelf: LedgerBooks) => ({ ...shelf, exchangeRates: [eurRate("2026-01-01", 0.5)] })],
+        [
+            "an account",
+            (shelf: LedgerBooks) => ({
+                ...shelf,
+                accounts: [...shelf.accounts, account("euro", "Euro", { currency: "EUR", initialBalance: 50 })],
+            }),
+        ],
+        [
+            "a transfer",
+            (shelf: LedgerBooks) => ({ ...shelf, transfers: [transfer("move", "2026-10-12T16:00:00Z", 300)] }),
+        ],
+        [
+            "an installment plan",
+            (shelf: LedgerBooks) => ({
+                ...shelf,
+                installmentPlans: shelf.installmentPlans.map((row) => ({ ...row, accountId: "cash" })),
+            }),
+        ],
+        ["an outside payment", (shelf: LedgerBooks) => ({ ...shelf, outsidePayments: [outsidePayment(45)] })],
+        [
+            "an outside move",
+            (shelf: LedgerBooks) => ({
+                ...shelf,
+                outsideMoves: [
+                    docOf<"outsideMoves">({
+                        ...envelope("move"),
+                        accountId: "cash",
+                        amount: 12,
+                        amountUsd: 12,
+                        date: at("2026-10-07T16:00:00Z"),
+                        note: "",
+                    }),
+                ],
+            }),
+        ],
+        ["the ledger currency", (shelf: LedgerBooks) => ({ ...shelf, appMeta: caracas })],
+        [
+            "the time zone",
+            (shelf: LedgerBooks) => ({
+                ...shelf,
+                appMeta: [
+                    { key: "timeZone", value: "Asia/Tokyo" },
+                    { key: "currency", value: "EUR" },
+                ],
+            }),
+        ],
+    ])("follows %s while the other tables stay the same", (_, edit) => {
+        const before = base();
+        prepareLedger(before, NOW);
+        ledgerGlance(before, NOW);
+        const after = edit(before);
+
+        expect(figures(prepareLedger(after, NOW))).toStrictEqual(figures(prepareLedger(fromScratch(after), NOW)));
+        expect(ledgerGlance(after, NOW)).toStrictEqual(ledgerGlance(fromScratch(after), NOW));
+    });
+
+    it("follows the clock while every table stays the same", () => {
+        const shelf = base();
+        prepareLedger(shelf, NOW);
+        ledgerGlance(shelf, NOW);
+        const later = at("2026-10-26T15:00:00Z");
+
+        expect(figures(prepareLedger(shelf, later))).toStrictEqual(figures(prepareLedger(fromScratch(shelf), later)));
+        expect(ledgerGlance(shelf, later)).toStrictEqual(ledgerGlance(fromScratch(shelf), later));
+    });
+
+    it("follows the opening while every table stays the same", () => {
+        const shelf = base();
+        prepareLedger(shelf, NOW);
+        ledgerGlance(shelf, NOW);
+
+        expect(figures(prepareLedger(shelf, NOW, opening))).toStrictEqual(
+            figures(prepareLedger(fromScratch(shelf), NOW, opening))
+        );
+        expect(ledgerGlance(shelf, NOW, opening)).toStrictEqual(ledgerGlance(fromScratch(shelf), NOW, opening));
+    });
+
+    it("keeps the valued entries and the balances when only a budget changes", () => {
+        const shelf = base();
+        const before = prepareLedger(shelf, NOW);
+        const glance = ledgerGlance(shelf, NOW);
+        const budgeted = { ...shelf, budgets: [budget("rent", 2000)] };
+
+        expect(prepareLedger(budgeted, NOW).rows).toBe(before.rows);
+        expect(ledgerGlance(budgeted, NOW).balances).toBe(glance.balances);
     });
 });
