@@ -17,6 +17,7 @@ export default defineApp({
         create_entry: createEntry,
         record_transfer: recordTransfer,
     },
+    flags: { cleanInputData: false },
     platformVersion: version,
     searches: {
         find_entry: findEntry,

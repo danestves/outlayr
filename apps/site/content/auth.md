@@ -35,7 +35,7 @@ Authorization code flow with PKCE, `S256` only:
 
 Request the scopes the assistant needs. The consent screen shows each requested permission.
 
-- `ledger:read` reads the synced ledger, including categories and budget status.
+- `ledger:read` reads the account email and the synced ledger, including categories and budget status.
 - `ledger:write` adds expenses and income.
 - `ledger:manage` creates and updates categories, budgets, goals, and merchant rules.
 - `ledger:edit` changes or deletes entries, adds transfers, and creates, renames or archives accounts.
@@ -78,6 +78,7 @@ Send `Authorization: Bearer <access_token>` with every request to `{origin}/mcp`
 - `search_merchants`: find descriptions in synced entry history. Management access also shows matching personal rules. Follow `nextCursor` until it is null.
 - `set_merchant_rule`: remember the name and default category to use when `log_entry` receives a matching description. An explicit entry category takes precedence for filing. A matching rule can still replace the note with the merchant display name. Set `icon` or an `imageKey` for a photo already uploaded and confirmed in your Outlayr account. Omit either field to keep it or pass null to clear it.
 - `list_merchant_rules` and `remove_merchant_rule`: view or remove personal rules by ID, without changing past entries. Listing needs `ledger:read` and `ledger:manage`; removing needs `ledger:manage`.
+- `whoami`: the email address of the account the connection belongs to, for labeling the connection.
 - `upcoming_charges`: subscriptions and other recurring entries with their next charge, plus the monthly cost.
 - `list_tags`: the person's tags, each with its ID and how many live entries carry it.
 - `log_entry`: adds one expense or income, optionally repeating (`repeat` with `every`, `interval` and `until`) and tagged with up to 10 `tags`.

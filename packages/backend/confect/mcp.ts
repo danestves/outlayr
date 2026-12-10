@@ -64,6 +64,7 @@ const MANAGE = "ledger:manage";
 const EDIT = "ledger:edit";
 const GOALS = "ledger:goals:read";
 const SERVER = { name: "com.tryoutlayr/ledger", version: "0.1.0" };
+const Whoami = Schema.Struct({ email: Schema.String });
 
 function requireScopes(user: { scopes: string[] }, ...scopes: string[]) {
     if (!scopes.every((scope) => user.scopes.includes(scope))) {
@@ -81,7 +82,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
         "Read the signed-in user's Outlayr ledger, and, with permission, log, change or delete entries or manage categories, budgets, goals, and merchant rules. Amounts are in each entry's own currency unless a tool says main currency. Everything reflects what the user's devices last synced. Reading is free. Every tool that changes the ledger needs Outlayr Pro, a paid plan, except remove_merchant_rule; when a tool says the account is on the free plan, tell the user they need Pro and where to upgrade instead of retrying.",
     name: SERVER.name,
     scopes: {
-        [READ]: "Read your accounts, balances, categories, budgets and entries",
+        [READ]: "See your email address and read your accounts, balances, categories, budgets and entries",
         [MANAGE]: "Create and change categories, budgets and goals, and manage merchant rules",
         [GOALS]: "Read your savings goals and debt payoff plans",
         [WRITE]: "Add expenses and income for you",
@@ -397,6 +398,22 @@ export const mcp: McpServer = new McpServer(components.mcp, {
                         "The user's recurring and future-dated entries, soonest first, as on Outlayr's Upcoming list: the date each next lands, its amount and currency, category, note, cadence and end date. `monthlyCost` is what the recurring expenses cost per month, per currency, converted into the main currency where a rate allows.",
                     handler: (ctx, _args, user) => ctx.runQuery(internal.mcpLedger.upcomingCharges, { user }),
                     returns: SchemaToValidator.compileSchema(UpcomingCharges),
+                    scope: READ,
+                }),
+                whoami: tool({
+                    annotations: { readOnlyHint: true },
+                    description:
+                        "The email address of the Outlayr account this connection belongs to, so an app can show which account it is connected to.",
+                    handler: async (ctx, _args, user) => {
+                        const account = await ctx.runQuery(components.betterAuth.session.userById, {
+                            userId: user.userId,
+                        });
+                        if (!account) {
+                            throw new ConvexError("This Outlayr account no longer exists.");
+                        }
+                        return { email: account.email };
+                    },
+                    returns: SchemaToValidator.compileSchema(Whoami),
                     scope: READ,
                 }),
             },

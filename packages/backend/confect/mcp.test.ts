@@ -308,6 +308,7 @@ describe("the MCP server", () => {
             rules: [{ id: ruleId } = { id: "" }],
         } = JSON.parse(listed.body.result?.content[0]?.text ?? "{}") as { rules: { id: string }[] };
         const removed = await call("tools/call", { arguments: { ruleId }, name: "remove_merchant_rule" });
+        const whoami = await call("tools/call", { arguments: {}, name: "whoami" });
 
         expect(read.body.result?.isError).toBeUndefined();
         for (const refused of [write, manage]) {
@@ -315,6 +316,7 @@ describe("the MCP server", () => {
             expect(refused.body.result?.content[0]?.text).toContain("needs Outlayr Pro, a paid plan");
         }
         expect(JSON.parse(removed.body.result?.content[0]?.text ?? "{}")).toStrictEqual({ removed: true });
+        expect(JSON.parse(whoami.body.result?.content[0]?.text ?? "{}")).toStrictEqual({ email: owner.email });
     });
 
     it("keeps a read-only connection from writing", async () => {

@@ -85,15 +85,21 @@ const call = async (z: ZObject, method: string, params: JsonRecord, name?: strin
     });
 };
 
-export const callTool = async <T>(z: ZObject, name: string, args: JsonRecord): Promise<T> => {
-    const response = await call(z, "tools/call", { arguments: args, name }, name);
-    return unwrapResult<T>(z, response.data);
-};
+const isBlank = (value: unknown): boolean =>
+    value === undefined || value === null || value === "" || (Array.isArray(value) && value.length === 0);
 
-export const listTools = async (z: ZObject): Promise<void> => {
-    const response = await call(z, "tools/list", {});
-    const { tools } = unwrapRpc(z, response.data);
-    if (!Array.isArray(tools)) {
-        throw new z.errors.Error("Outlayr returned an unexpected tool list.");
-    }
+// flags.cleanInputData is off, so a field left empty in the Zap arrives as "" or [] and is dropped here.
+export const withoutBlanks = (args: JsonRecord): JsonRecord =>
+    Object.fromEntries(
+        Object.entries(args)
+            .map(([key, value]): [string, unknown] => [
+                key,
+                Array.isArray(value) ? value.filter((item) => !isBlank(item)) : value,
+            ])
+            .filter(([, value]) => !isBlank(value))
+    );
+
+export const callTool = async <T>(z: ZObject, name: string, args: JsonRecord): Promise<T> => {
+    const response = await call(z, "tools/call", { arguments: withoutBlanks(args), name }, name);
+    return unwrapResult<T>(z, response.data);
 };
