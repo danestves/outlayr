@@ -1,14 +1,17 @@
 // `generate` writes the English catalogs GT translates from src/content; `check` fails when they drift from
-// src/content, when a translation's keys or placeholders differ from English, or when it breaks the punctuation
-// rules in docs/internals/i18n-glossary.md. Needs no GT credentials.
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+// src/content or from gt-lock.json, when a translation's keys or placeholders differ from English, or when it breaks
+// the punctuation rules in docs/internals/i18n-glossary.md. Needs no GT credentials.
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 
 import { ENGLISH } from "../src/content";
 
-const ROOT = path.join(import.meta.dirname, "../src/i18n");
-const PLACEHOLDER = /\{\{\s*(\w+)\s*\}\}/gu;
+const SITE = path.join(import.meta.dirname, "..");
+const ROOT = path.join(SITE, "src/i18n");
+// Page copy fills {{name}}; the app-ui and og strings fill {name}.
+const PLACEHOLDER = /\{\{?\s*\w+\s*\}?\}/gu;
 // Limits like FREE_CAPTURES come from code, so a translation must follow English when they change.
 const NUMBER = /^\d+$/u;
 const PUNCTUATION = [
@@ -18,13 +21,17 @@ const PUNCTUATION = [
     ["¡", "an exclamation mark"],
     ["...", "three dots instead of …"],
 ] as const;
-const { locales } = JSON.parse(readFileSync(path.join(import.meta.dirname, "../gt.config.json"), "utf-8")) as {
+const { locales } = JSON.parse(readFileSync(path.join(SITE, "gt.config.json"), "utf-8")) as {
     locales: readonly string[];
+};
+const lock = JSON.parse(readFileSync(path.join(SITE, "gt-lock.json"), "utf-8")) as {
+    entries: readonly { fileId: string; versionId: string }[];
 };
 
 type Json = string | number | boolean | null | readonly Json[] | { readonly [key: string]: Json };
 
 const fileOf = (locale: string, name: string) => path.join(ROOT, locale, `${name}.json`);
+const sha256 = (text: string) => createHash("sha256").update(text).digest("hex");
 const english: readonly (readonly [string, Json])[] = Object.entries(ENGLISH);
 
 function readCatalog(file: string): Json | undefined {
@@ -51,7 +58,7 @@ const dropsEdgeSpace = (source: string, translated: string) =>
 
 const placeholders = (text: string) =>
     [...text.matchAll(PLACEHOLDER)]
-        .map(([, name]) => name)
+        .map(([match]) => match.replaceAll(/\s/gu, ""))
         .toSorted()
         .join(",");
 
@@ -69,6 +76,8 @@ function compare(source: Json, translation: Json, catalog: string): string[] {
             if (value !== translated) {
                 problems.push(`${at}: ${JSON.stringify(translated)} should stay ${JSON.stringify(value)}`);
             }
+        } else if (translated.trim() === "" && value.trim() !== "") {
+            problems.push(`${at}: empty`);
         } else if (NUMBER.test(value) && value !== translated) {
             problems.push(`${at}: ${JSON.stringify(translated)} should stay ${JSON.stringify(value)}`);
         } else if (dropsEdgeSpace(value, translated)) {
@@ -80,7 +89,7 @@ function compare(source: Json, translation: Json, catalog: string): string[] {
                 )
             );
         } else {
-            problems.push(`${at}: placeholders {{${placeholders(translated)}}} should be {{${placeholders(value)}}}`);
+            problems.push(`${at}: placeholders ${placeholders(translated) || "none"} should be ${placeholders(value)}`);
         }
     }
     return problems;
@@ -94,15 +103,36 @@ function generate() {
     console.log(`Wrote ${english.length} English catalogs to src/i18n/en.`);
 }
 
+// GT keys its lock by the English file's path and hashes its exact text, so an edit it hasn't translated shows here.
+function untranslated(name: string): boolean {
+    const file = `src/i18n/en/${name}.json`;
+    const entry = lock.entries.find(({ fileId }) => fileId === sha256(file));
+    return entry?.versionId !== sha256(readFileSync(path.join(SITE, file), "utf-8"));
+}
+
 function check() {
     const names = new Set(english.map(([name]) => name));
     const problems = english
         .filter(([name, copy]) => !isDeepStrictEqual(readCatalog(fileOf("en", name)), copy))
         .map(([name]) => `en/${name}.json: out of date with src/content`);
-    for (const locale of ["en", ...locales]) {
-        const files = readdirSync(path.join(ROOT, locale)).map((file) => path.basename(file, ".json"));
+    if (problems.length === 0) {
         problems.push(
-            ...files.filter((name) => !names.has(name)).map((name) => `${locale}/${name}.json: no English source`)
+            ...english
+                .filter(([name]) => untranslated(name))
+                .map(([name]) => `en/${name}.json: changed since the last gt translate`)
+        );
+    }
+    const known = new Set(["en", ...locales]);
+    // The runtime reads any language folder, so one gt.config.json doesn't list would ship unchecked.
+    for (const locale of readdirSync(ROOT).filter((entry) => !known.has(entry))) {
+        problems.push(`${locale}: not a locale in gt.config.json`);
+    }
+    for (const locale of known) {
+        const files = existsSync(path.join(ROOT, locale)) ? readdirSync(path.join(ROOT, locale)) : [];
+        problems.push(
+            ...files
+                .filter((file) => file.endsWith(".json") && !names.has(path.basename(file, ".json")))
+                .map((file) => `${locale}/${file}: no English source`)
         );
     }
     for (const locale of locales) {
@@ -118,11 +148,11 @@ function check() {
     if (problems.length > 0) {
         console.error(problems.join("\n"));
         console.error(
-            "\nRun `vp run i18n:generate` in apps/site, then translate the new copy with `vp run i18n:translate` or by hand."
+            "\nRun `vp run i18n:translate` in apps/site, which regenerates English and translates what changed."
         );
         process.exitCode = 1;
     } else {
-        console.log(`${english.length} catalogs match English in ${locales.join(", ")}.`);
+        console.log(`${english.length} catalogs match English and gt-lock.json in ${locales.join(", ")}.`);
     }
 }
 

@@ -17,9 +17,14 @@ export const localePrefix = (locale: SiteLocale): SiteLocale | undefined =>
 
 const LOCAL_ORIGIN = "http://local.invalid";
 const ABSOLUTE = /^[a-z][a-z\d+.-]*:\/\//iu;
+// Protocol-relative and mailto-style links belong to other hosts; leave them as written.
+const foreign = (url: string) => !ABSOLUTE.test(url) && (!url.startsWith("/") || url.startsWith("//"));
 
 /** Drops a leading locale segment and a trailing slash, keeping any origin, query and hash. */
 export function pathWithoutLocale(url: string): string {
+    if (foreign(url)) {
+        return url;
+    }
     const parsed = new URL(url.endsWith("/") ? url.slice(0, -1) : url, LOCAL_ORIGIN);
     const [, first, ...rest] = parsed.pathname.split("/");
     if (isSiteLocale(first)) {
@@ -30,6 +35,9 @@ export function pathWithoutLocale(url: string): string {
 
 /** A path or URL moved under a locale's prefix, replacing any prefix it had. */
 export function localizedPath(url: string, locale: SiteLocale): string {
+    if (foreign(url)) {
+        return url;
+    }
     const parsed = new URL(pathWithoutLocale(url), LOCAL_ORIGIN);
     const prefix = localePrefix(locale) ?? "";
     const path = `/${prefix}${parsed.pathname}`.replaceAll(/\/+/gu, "/");

@@ -7,12 +7,6 @@ export interface Template<Field extends string = string> {
     (values: Readonly<Record<Field, ReactNode>>): ReactNode;
 }
 
-export type Templated<T> = T extends (values: infer Values) => string
-    ? Template<Extract<keyof Values, string>>
-    : T extends object
-      ? { [Key in keyof T]: Templated<T[Key]> }
-      : T;
-
 const PLACEHOLDER = /\{\{\s*(\w+)\s*\}\}/u;
 
 export function template(text: string): Template {
