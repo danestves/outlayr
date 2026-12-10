@@ -57,6 +57,7 @@ const CHROME: StackChrome = {
     fitSheet,
     firstRunStep: {
         animation: "fade",
+        animationDuration: 120,
         headerBackButtonDisplayMode: "minimal",
         headerShadowVisible: false,
         headerTransparent: true,

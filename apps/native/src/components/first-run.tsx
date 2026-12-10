@@ -193,7 +193,7 @@ function FirstRunPhone({
     const enter = staggered ? undefined : riseEntering(2, reduced);
 
     const dock = (
-        <Animated.View entering={dockEntering(reduced)}>
+        <Animated.View entering={dockEntering(reduced, layout === "cover")}>
             {action ? <InkButton action={action} /> : null}
             <Footer footerHidden={footerHidden} footnote={footnote} links={links} skip={skip} />
         </Animated.View>

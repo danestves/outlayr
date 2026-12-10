@@ -1,36 +1,37 @@
 import Tick02Icon from "@hugeicons-pro/core-stroke-rounded/Tick02Icon";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import { View } from "react-native";
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
 import { useCSSVariable } from "uniwind";
 
 import { useOnChange, useOnMount } from "@/lib/lifecycle";
 
+import { EASE_OUT } from "./first-run-motion";
 import { cn } from "./tw";
 
-const CHECK_MS = 260;
+const CHECK_MS = 150;
 
 /** The goal's radio and the money step's checkbox share one mark, so selection reads the same on both. */
 export function FirstRunCheck({ checked, variant }: { checked: boolean; variant: "radio" | "checkbox" }) {
     const reduced = useReducedMotion();
-    const scale = useSharedValue(checked && !reduced ? 0.6 : 1);
+    const shown = useSharedValue(reduced ? 1 : 0);
     // SAFETY: declared in global.css for both schemes, so it always resolves.
     const [ground] = useCSSVariable(["--color-fr-ground"]) as [string];
 
     useOnMount(() => {
         if (checked && !reduced) {
-            scale.set(withSpring(1, { dampingRatio: 0.7, duration: CHECK_MS }));
+            shown.set(withTiming(1, { duration: CHECK_MS, easing: EASE_OUT }));
         }
     });
     useOnChange([checked, reduced], ([on, still]) => {
         if (!on) {
-            scale.set(0.6);
+            shown.set(0);
             return;
         }
-        scale.set(still ? 1 : withSpring(1, { dampingRatio: 0.7, duration: CHECK_MS }));
+        shown.set(still ? 1 : withTiming(1, { duration: CHECK_MS, easing: EASE_OUT }));
     });
 
-    const checkStyle = useAnimatedStyle(() => ({ transform: reduced ? [] : [{ scale: scale.get() }] }));
+    const checkStyle = useAnimatedStyle(() => ({ opacity: shown.get() }));
 
     return (
         <View

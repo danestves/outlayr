@@ -4,10 +4,10 @@ export const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
 
 export const FADE_MS = 200;
 
-const RISE = 12;
-const RISE_MS = 420;
-const RISE_START_MS = 60;
-const RISE_STEP_MS = 45;
+const RISE = 6;
+const RISE_MS = 350;
+const RISE_START_MS = 100;
+const RISE_STEP_MS = 55;
 const RISE_ORDER_CAP = 8;
 const DOCK_DELAY_MS = 220;
 const DOCK_MS = 320;
@@ -35,7 +35,10 @@ export function riseEntering(order: number, reduced: boolean) {
 }
 
 /** The dock only fades: moving the button under the thumb is the one thing it must never do. */
-export function dockEntering(reduced: boolean) {
+export function dockEntering(reduced: boolean, cover: boolean) {
+    if (!cover) {
+        return undefined;
+    }
     return new Keyframe({ 0: { opacity: 0 }, 100: { easing: EASE_OUT, opacity: 1 } })
         .duration(reduced ? FADE_MS : DOCK_MS)
         .delay(reduced ? 0 : DOCK_DELAY_MS)
