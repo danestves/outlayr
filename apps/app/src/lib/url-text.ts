@@ -7,11 +7,12 @@ interface Field {
 }
 
 // React puts a controlled input back to its value right after onChange, and a URL value only changes once the
-// router commits, so fast typing lost keys. The field keeps its own text and ignores the URL echoing its writes.
+// router commits, so fast typing lost keys. The field keeps its own text and ignores the URL echoing its writes;
+// the router can skip a superseded write, so the newest match clears every older echo with it.
 export function useUrlText(value: string, write: (next: string) => void) {
     const [field, setField] = useState<Field>({ echoes: [], seen: value, text: value });
     if (value !== field.seen) {
-        const echo = field.echoes.indexOf(value);
+        const echo = field.echoes.lastIndexOf(value);
         setField(
             echo === -1
                 ? { echoes: [], seen: value, text: value }
