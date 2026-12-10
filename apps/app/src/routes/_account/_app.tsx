@@ -253,7 +253,8 @@ function Pending() {
     if (onboarding) {
         return null;
     }
-    // Suspending without a boundary of its own makes Redact re-render the outgoing page against a dropped match.
+    // RoutePending is lazy and this renders as a Suspense fallback; a fallback that suspends with no boundary
+    // of its own suspends the boundary above it, taking the outgoing page down too.
     return (
         <Suspense fallback={null}>
             <RoutePending />

@@ -30,6 +30,7 @@ import { MenuContent } from "@/components/ui/menu-content";
 import { Switch } from "@/components/ui/switch";
 import { parseAmount } from "@/lib/account-writes";
 import { useDisplayFormat } from "@/lib/ledger-settings";
+import { useUrlText } from "@/lib/url-text";
 
 import { AccountMenu, CategoryMenu } from "../home/filter-bar";
 import { COLUMNS } from "./columns";
@@ -396,6 +397,7 @@ export function FilterRow({
     transfers,
 }: FilterRowProps) {
     const { filters: words, review } = useIntlayer("dashboard-ledger");
+    const [text, setText] = useUrlText(query.q, (q) => setSearch({ q }, { replace: true }));
     return (
         <div className="flex min-w-0 flex-wrap items-center gap-2 px-3 py-2.5">
             <Input.Group className="w-48 max-w-full" size="sm">
@@ -404,7 +406,7 @@ export function FilterRow({
                 </Input.Addon>
                 <Input
                     aria-label={transfers ? words.searchTransfers.value : words.search.value}
-                    onChange={(event) => setSearch({ q: event.target.value }, { replace: true })}
+                    onChange={(event) => setText(event.target.value)}
                     onKeyDown={(event) => {
                         if (event.key === "Escape") {
                             event.currentTarget.blur();
@@ -413,7 +415,7 @@ export function FilterRow({
                     placeholder={transfers ? words.searchTransfers.value : words.search.value}
                     ref={searchField}
                     enterKeyHint="search"
-                    value={query.q}
+                    value={text}
                 />
                 <Input.Addon align="end" className="pointer-coarse:hidden">
                     <kbd className="text-app-micro">/</kbd>
