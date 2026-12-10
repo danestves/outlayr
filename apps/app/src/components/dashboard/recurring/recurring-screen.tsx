@@ -41,6 +41,7 @@ import { Trend } from "../accounts/parts";
 import { Empty } from "../home/empty";
 import { useDocked } from "../insights/use-wide";
 import { csvOf } from "../transactions/model";
+import { useHandler } from "../transactions/use-handler";
 import { AllTable, allSchedules, nextDayOf } from "./all";
 import { CalendarGrid, CalendarSide } from "./calendar";
 import { useRecurringData, useRecurringWrites } from "./data";
@@ -388,6 +389,26 @@ export function RecurringScreen({ data, search, setSearch, writes }: ScreenProps
     const [stepDir, setStepDir] = useState<"next" | "prev" | undefined>(undefined);
     const opened = useRef<{ item: string; key: string } | null>(null);
     const latestSearch = useLatest(search);
+    // Both panels keep this prop, so one identity keeps them out of a keystroke's render.
+    const closePanel = useHandler(() => {
+        const { item } = search;
+        const remembered = opened.current;
+        const key = remembered !== null && remembered.item === item ? remembered.key : null;
+        opened.current = null;
+        setStepDir(undefined);
+        setSearch({ item: null });
+        if (item === undefined) {
+            return;
+        }
+        const target =
+            (key === null ? null : openerOf(key)) ??
+            firstOpenerOf(item) ??
+            document.querySelector<HTMLElement>("[data-recurring-list]");
+        target?.focus();
+        if (document.activeElement !== target) {
+            document.querySelector<HTMLElement>("[data-recurring-list]")?.focus();
+        }
+    });
     const { model } = data;
     const tab = tabOf(search);
     const month = monthOf(search, ledger.today);
@@ -557,26 +578,6 @@ export function RecurringScreen({ data, search, setSearch, writes }: ScreenProps
             confirmedCandidate(writes.current(), candidate, true, now())
         );
         setSearch({ item: null });
-    };
-
-    const closePanel = () => {
-        const { item } = search;
-        const remembered = opened.current;
-        const key = remembered !== null && remembered.item === item ? remembered.key : null;
-        opened.current = null;
-        setStepDir(undefined);
-        setSearch({ item: null });
-        if (item === undefined) {
-            return;
-        }
-        const target =
-            (key === null ? null : openerOf(key)) ??
-            firstOpenerOf(item) ??
-            document.querySelector<HTMLElement>("[data-recurring-list]");
-        target?.focus();
-        if (document.activeElement !== target) {
-            document.querySelector<HTMLElement>("[data-recurring-list]")?.focus();
-        }
     };
 
     const fresh = model.schedules.length === 0 && candidates.length === 0;
@@ -776,5 +777,6 @@ export function RecurringScreen({ data, search, setSearch, writes }: ScreenProps
 
 export function LiveRecurring({ search, setSearch }: Pick<ScreenProps, "search" | "setSearch">) {
     const data = useRecurringData();
-    return <RecurringScreen data={data} search={search} setSearch={setSearch} writes={useRecurringWrites()} />;
+    const writes = useRecurringWrites();
+    return <RecurringScreen data={data} search={search} setSearch={setSearch} writes={writes} />;
 }
