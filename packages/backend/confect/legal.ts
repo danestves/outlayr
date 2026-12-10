@@ -1930,6 +1930,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "With Pro, apps like Zapier can connect to your account the way AI assistants do, after you approve them. They can read and log entries, and add a webhook address that receives your new entries. Disconnecting the app ends it.",
                     label: "Zapier and similar apps",
                 },
+                {
+                    detail: "RevenueCat tells Klibon about app store purchases, so it can pay whoever referred you. On the web, once you allow the cookie, an affiliate’s link sets a 60-day cookie, and creating an account sends Klibon your email, kept as a salted hash.",
+                    label: "Our affiliate program, on Klibon",
+                },
             ],
             es: [
                 {
