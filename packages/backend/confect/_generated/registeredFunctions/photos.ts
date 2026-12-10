@@ -19,7 +19,6 @@ export default {
 ["callerId"]: RegisteredConvexFunction.register({ ...definitions["callerId"], handler: forward(definitions["callerId"].handler) }),
 ["confirmUpload"]: RegisteredConvexFunction.register({ ...definitions["confirmUpload"], handler: forward(definitions["confirmUpload"].handler) }),
 ["recordPhotoSize"]: RegisteredConvexFunction.register({ ...definitions["recordPhotoSize"], handler: forward(definitions["recordPhotoSize"].handler) }),
-["isUnweighed"]: RegisteredConvexFunction.register({ ...definitions["isUnweighed"], handler: forward(definitions["isUnweighed"].handler) }),
 ["discardPhotoSize"]: RegisteredConvexFunction.register({ ...definitions["discardPhotoSize"], handler: forward(definitions["discardPhotoSize"].handler) }),
 ["discardUnweighedPhotoSize"]: RegisteredConvexFunction.register({ ...definitions["discardUnweighedPhotoSize"], handler: forward(definitions["discardUnweighedPhotoSize"].handler) }),
 ["weighUpload"]: RegisteredConvexFunction.register({ ...definitions["weighUpload"], handler: forward(definitions["weighUpload"].handler) }),

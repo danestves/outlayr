@@ -45,13 +45,6 @@ export default GroupSpec.make()
         })
     )
     .addFunction(
-        FunctionSpec.internalQuery({
-            name: "isUnweighed",
-            args: () => ({ key: Schema.String }),
-            returns: () => Schema.Boolean,
-        })
-    )
-    .addFunction(
         FunctionSpec.internalMutation({
             name: "discardPhotoSize",
             args: () => ({ key: Schema.String }),

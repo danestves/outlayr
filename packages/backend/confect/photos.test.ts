@@ -206,6 +206,17 @@ describe("requestUpload", () => {
         ).rejects.toMatchObject({ data: { code: "PHOTO_QUOTA_EXCEEDED", limit: PHOTO_QUOTA_BYTES } });
     });
 
+    it("refuses a negative size from an account at its ceiling", async () => {
+        const t = harness();
+        const owner = await seedProUser(t);
+        await storeSize(t, photoKeyFor(owner.userId, "big.jpg"), PHOTO_QUOTA_BYTES);
+        const request = (bytes: number) =>
+            authenticatedAs(t, owner).mutation(api.photos.requestUpload, { bytes, name: PHOTO });
+
+        await expect(request(-1e12)).rejects.toMatchObject({ data: { code: "PHOTO_SIZE_INVALID" } });
+        await expect(request(0)).rejects.toMatchObject({ data: { code: "PHOTO_QUOTA_EXCEEDED" } });
+    });
+
     it("mints a url while the account is still under the ceiling", async () => {
         const t = harness();
         const owner = await seedProUser(t);
@@ -335,6 +346,23 @@ describe("weighing unconfirmed uploads", () => {
         vi.useRealTimers();
 
         await expect(totalStored(t, owner.userId)).resolves.toBe(1234);
+    });
+
+    it("drops an oversize object written through a reused url after its confirm", async () => {
+        const t = harness();
+        const owner = await seedProUser(t);
+        const key = photoKeyFor(owner.userId, PHOTO);
+        useBucket(1234);
+        vi.useFakeTimers();
+
+        await authenticatedAs(t, owner).mutation(api.photos.requestUpload, { name: PHOTO });
+        await authenticatedAs(t, owner).action(api.photos.confirmUpload, { key });
+        const methods = useBucket(MAX_PHOTO_BYTES + 1);
+        await t.finishAllScheduledFunctions(vi.runAllTimers);
+        vi.useRealTimers();
+
+        await expect(t.run((ctx) => ctx.db.query("photoSizes").collect())).resolves.toHaveLength(0);
+        expect(methods).toContain("DELETE");
     });
 
     it("records the size of an object whose confirm never ran", async () => {

@@ -37,6 +37,8 @@ export class PhotoQuotaExceeded extends Schema.TaggedError<PhotoQuotaExceeded>()
     used: Schema.Number,
 }) {}
 
+export class PhotoSizeInvalid extends Schema.TaggedError<PhotoSizeInvalid>()("PhotoSizeInvalid", {}) {}
+
 export class PhotoTooLarge extends Schema.TaggedError<PhotoTooLarge>()("PhotoTooLarge", {
     limit: Schema.Number,
 }) {}

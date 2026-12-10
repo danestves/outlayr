@@ -37,6 +37,7 @@ import {
     PhotoNotOwned,
     PhotoQuotaExceeded,
     PhotoReadTooLarge,
+    PhotoSizeInvalid,
     PhotoTooLarge,
     PhotoUploadsUnconfirmed,
     UNCONFIRMED_UPLOAD_LIMIT,
@@ -93,7 +94,7 @@ const checkPhotoQuota = Effect.fn("Photos.checkPhotoQuota")(function* checkPhoto
         .index("by_user", (q) => q.eq("userId", userId))
         .collect();
     const used = stored.reduce((total, row) => total + row.bytes, 0);
-    if (bytes === undefined ? used >= limit : used + bytes > limit) {
+    if (used >= limit || (bytes !== undefined && used + bytes > limit)) {
         return yield* new PhotoQuotaExceeded({ limit, used });
     }
 });
@@ -144,6 +145,9 @@ const requestUpload = FunctionImpl.make(
             }
             // A reported size above the cap can never be confirmed, so refusing it here saves the bytes and a
             // reservation.
+            if (args.bytes !== undefined && !(Number.isFinite(args.bytes) && args.bytes >= 0)) {
+                return yield* new PhotoSizeInvalid();
+            }
             if (args.bytes !== undefined && args.bytes > MAX_PHOTO_BYTES) {
                 return yield* new PhotoTooLarge({ limit: MAX_PHOTO_BYTES });
             }
@@ -168,6 +172,7 @@ const requestUpload = FunctionImpl.make(
             Unauthenticated: dieAsConvexError,
             PhotoQuotaExceeded: ({ limit, used }) =>
                 Effect.die(new ConvexError({ code: "PHOTO_QUOTA_EXCEEDED", limit, used })),
+            PhotoSizeInvalid: () => Effect.die(new ConvexError({ code: "PHOTO_SIZE_INVALID" })),
             PhotoTooLarge: ({ limit }) => Effect.die(new ConvexError({ code: "PHOTO_TOO_LARGE", limit })),
             PhotoUploadsUnconfirmed: ({ limit }) =>
                 Effect.die(new ConvexError({ code: "PHOTO_UPLOADS_UNCONFIRMED", limit })),
@@ -276,20 +281,6 @@ const recordPhotoSize = FunctionImpl.make(
     }, Effect.orDie)
 );
 
-const isUnweighed = FunctionImpl.make(
-    spec,
-    "isUnweighed",
-    Effect.fn("Photos.isUnweighed")(function* isUnweighed(args) {
-        const reader = yield* DatabaseReader;
-        const row = yield* reader
-            .table(photoSizesTable)
-            .get("by_key", args.key)
-            .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
-        // No row also counts: an earlier look can drop the reservation before a later url's bytes arrive.
-        return row === null || row.bytes === 0;
-    }, Effect.orDie)
-);
-
 const discardPhotoSize = FunctionImpl.make(
     spec,
     "discardPhotoSize",
@@ -317,18 +308,14 @@ const discardUnweighedPhotoSize = FunctionImpl.make(
     }, Effect.orDie)
 );
 
-// The url a client holds outlives its confirm by minutes. This second look weighs what was never confirmed and drops
-// what the store holds beyond the cap; a confirm that already recorded a size turns it into a no-op.
+// The url a client holds outlives its confirm by minutes and can be reused, so this look after it expires is the last
+// word on the key: it records what the store holds, or drops it beyond the cap.
 const weighUpload = FunctionImpl.make(
     spec,
     "weighUpload",
     Effect.fn("Photos.weighUpload")(function* weighUpload(args) {
         const ctx = yield* ActionCtx;
-        const { runQuery } = yield* QueryRunner;
         const { runMutation } = yield* MutationRunner;
-        if (!(yield* runQuery(refs.internal.photos.isUnweighed, { key: args.key }))) {
-            return null;
-        }
         const setup = yield* storageSetup;
         const provider = componentProvider(setup);
         const upload = yield* Effect.promise(() =>
@@ -492,7 +479,6 @@ export default GroupImpl.make(spec).pipe(
     Layer.provide(callerId),
     Layer.provide(confirmUpload),
     Layer.provide(recordPhotoSize),
-    Layer.provide(isUnweighed),
     Layer.provide(discardPhotoSize),
     Layer.provide(discardUnweighedPhotoSize),
     Layer.provide(weighUpload),
