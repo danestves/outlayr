@@ -101,8 +101,8 @@ export function SignInFlow({ onDone, target }: { onDone: (method: SignInMethod) 
         run(
             Effect.gen(function* verifyProgram() {
                 yield* authRequest(() => authClient.emailOtp.verifyEmail({ email, otp }));
-                reportAffiliateSignup(email);
                 onDone("email");
+                reportAffiliateSignup(email);
             }),
             "verify"
         );
