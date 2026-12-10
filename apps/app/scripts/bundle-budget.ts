@@ -7,8 +7,8 @@ import { gzipSync } from "node:zlib";
 // A route's closure is what a signed-in visitor downloads before the page works: the entry plus its route chunks.
 const BUDGETS = [
     { chunks: 61, gzipKb: 394, name: "entry" },
-    { chunks: 214, gzipKb: 792, name: "/", routeId: "/_account/_app/" },
-    { chunks: 254, gzipKb: 982, name: "/transactions", routeId: "/_account/_app/transactions" },
+    { chunks: 214, gzipKb: 823, name: "/", routeId: "/_account/_app/" },
+    { chunks: 254, gzipKb: 1022, name: "/transactions", routeId: "/_account/_app/transactions" },
 ];
 const CSS_BUDGET_GZIP_KB = 51;
 

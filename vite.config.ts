@@ -351,7 +351,7 @@ export default defineConfig({
             },
             {
                 // The compiler memoizes these files, so a manual memo would only add a second cache.
-                files: COMPILED_FOLDERS.map((folder) => `apps/app/src/components/dashboard/${folder}/**`),
+                files: COMPILED_FOLDERS.map((folder) => `apps/app/src/components/${folder}/**`),
                 rules: {
                     "outlayr/no-manual-memo": "error",
                 },

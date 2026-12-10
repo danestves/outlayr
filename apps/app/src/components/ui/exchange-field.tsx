@@ -159,7 +159,6 @@ function AmountInput({
     const held = useRef(false);
     const input = useRef<HTMLInputElement>(null);
     const [draft, setDraft] = useState<string | null>(null);
-    const shown = draft ?? figureOfText(text, code, locale);
     const committed = useRef<{ amount: number | null; code: string; text: string }>({ amount: null, code, text });
     const replace = useRef(replaceKey);
     const report = (pending: boolean) => {
@@ -192,6 +191,7 @@ function AmountInput({
         setDraft(null);
         report(false);
     });
+    const shown = draft ?? figureOfText(text, code, locale);
     const typed = (event: { target: EventTarget }) => {
         if (!(event.target instanceof HTMLInputElement)) {
             return;
@@ -321,11 +321,6 @@ function RateInput({
     const [draft, setDraft] = useState<{ direction: ExchangeOperator; text: string; touched: boolean } | null>(null);
     const committed = useRef({ edited, pair });
     const replace = useRef(replaceKey);
-    const normalized = pair === null || !(pair > 0) ? null : quoteRate(pair);
-    const heldDirection = normalized?.operator ?? direction;
-    const shown = draft?.text ?? (normalized === null ? "" : rateFigure(normalized.value, locale));
-    const operator = draft?.direction ?? heldDirection;
-    const invalid = draft?.touched === true && pairOfDraft(draft.direction, draft.text, locale) === null;
     const report = (pending: boolean) => {
         if (held.current === pending) {
             return;
@@ -358,6 +353,11 @@ function RateInput({
         setDraft(null);
         report(false);
     });
+    const normalized = pair === null || !(pair > 0) ? null : quoteRate(pair);
+    const heldDirection = normalized?.operator ?? direction;
+    const shown = draft?.text ?? (normalized === null ? "" : rateFigure(normalized.value, locale));
+    const operator = draft?.direction ?? heldDirection;
+    const invalid = draft?.touched === true && pairOfDraft(draft.direction, draft.text, locale) === null;
     const label = text$.ratePer({
         from: operator === "×" ? targetCode : sourceCode,
         to: operator === "×" ? sourceCode : targetCode,
