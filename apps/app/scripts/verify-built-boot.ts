@@ -117,12 +117,14 @@ async function checkPages(browserUrl: string) {
     const socket = new WebSocket(browserUrl);
     await once(socket, "open");
     let nextId = 0;
-    const replies = new Map<number, (reply: CdpReply) => void>();
+    const replies = new Map<number, PromiseWithResolvers<CdpReply>>();
     const listeners = new Set<(event: CdpEvent) => void>();
     socket.addEventListener("message", ({ data }) => {
         const message: CdpReply | CdpEvent = JSON.parse(String(data));
         if ("id" in message) {
-            replies.get(message.id)?.(message);
+            if (typeof message.id === "number") {
+                replies.get(message.id)?.resolve(message);
+            }
             return;
         }
         for (const listener of listeners) {
@@ -133,7 +135,7 @@ async function checkPages(browserUrl: string) {
         nextId += 1;
         const id = nextId;
         const reply = Promise.withResolvers<CdpReply>();
-        replies.set(id, reply.resolve);
+        replies.set(id, reply);
         socket.send(JSON.stringify({ id, method, params, sessionId }));
         const { error, result } = await reply.promise;
         replies.delete(id);
