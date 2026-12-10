@@ -3,11 +3,13 @@
     "private": true,
     "type": "module",
     "scripts": {
+        "boot-check": "vpx scripts/verify-built-boot.ts",
         "build": "vp build",
+        "bundle-budget": "vpx scripts/bundle-budget.ts",
         "check-types": "intlayer build && tsc --noEmit",
         "dev": "vp dev",
-        "test": "vp test run",
-        "start": "node .output/server/index.mjs"
+        "start": "node .output/server/index.mjs",
+        "test": "vp test run"
     },
     "dependencies": {
         "@base-ui/react": "^1.7.0",
