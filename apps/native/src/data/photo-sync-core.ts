@@ -1,8 +1,10 @@
+import { ConvexError } from "convex/values";
 import { and, eq, isNotNull, isNull } from "drizzle-orm";
 import * as Effect from "effect/Effect";
+import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
-import type { CloudError } from "@/lib/cloud-error";
+import { CloudError } from "@/lib/cloud-error";
 
 import type { SpendDb } from "./budget-spent";
 import { isMerchantKey, merchantKeyOfFile, PHOTO_TABLES, photoFileName, photoUriFor } from "./photo-store-core";
@@ -24,7 +26,8 @@ export interface PhotoTransport {
     readUrls: (keys: readonly string[]) => Effect.Effect<{ key: string; url: string }[], CloudError>;
     release: (key: string) => Effect.Effect<void, CloudError>;
     requestUpload: (
-        name: string
+        name: string,
+        bytes: number
     ) => Effect.Effect<{ key: string; method?: PhotoUploadMethod; url: string }, CloudError>;
 }
 
@@ -76,6 +79,14 @@ function needsUpload(imageUri: string, imageKey: string | null): boolean {
     const merchantKey = merchantKeyOfFile(photoFileName(imageUri));
     return merchantKey === null || imageKey !== merchantKey;
 }
+
+const decodeCode = Schema.decodeUnknownOption(Schema.Struct({ code: Schema.String }));
+
+// The server refuses a photo over its cap before minting a url and would refuse it on every pass too.
+const oversize = (error: PhotoTransferError) =>
+    error.cause instanceof CloudError &&
+    error.cause.cause instanceof ConvexError &&
+    Option.exists(decodeCode(error.cause.cause.data), ({ code }) => code === "PHOTO_TOO_LARGE");
 
 interface PhotoRow {
     id: string;
@@ -160,7 +171,14 @@ export const uploadPhotos = Effect.fn("PhotoSync.uploadPhotos")(function* upload
             }
 
             const superseded = row.imageKey;
-            const { key, url, method } = yield* remote("upload", transport.requestUpload(name));
+            const ticket = yield* remote("upload", transport.requestUpload(name, bytes.byteLength)).pipe(
+                Effect.catchIf(oversize, () => Effect.succeed(null))
+            );
+            // The photo stays on this device; the refusal comes before any bytes move, so a retry costs one call.
+            if (ticket === null) {
+                continue;
+            }
+            const { key, url, method } = ticket;
             // Older servers minted PUT-only urls and sent no method.
             const storageId = yield* remote("upload", transport.put(url, bytes, method ?? "PUT"));
             yield* remote("upload", transport.confirmUpload(key, storageId));

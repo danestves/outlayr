@@ -1,4 +1,5 @@
 import BetterSqlite3 from "better-sqlite3";
+import { ConvexError } from "convex/values";
 import { eq } from "drizzle-orm";
 import * as Effect from "effect/Effect";
 import { describe, expect, it } from "vite-plus/test";
@@ -323,6 +324,33 @@ describe("uploadPhotos", () => {
 
         expect((await Effect.runPromise(uploadPhotos(db, files, transport, NOW))).uploaded).toBe(0);
         expect(bucket.confirmed).toHaveLength(0);
+    });
+
+    it("keeps a photo the server refuses as too large and still uploads the rest", async () => {
+        const db = makeDb();
+        const files = new FakeFiles(DIRECTORY, [
+            ["a.jpg", "HUGE"],
+            ["b.jpg", "PHOTO"],
+        ]);
+        const { bucket, transport } = fakeTransport(undefined, {
+            async requestUpload(name) {
+                if (name === "a.jpg") {
+                    throw new ConvexError({ code: "PHOTO_TOO_LARGE", limit: 1 });
+                }
+                const key = `transaction-photos/${USER}/${name}`;
+                return { key, url: `https://r2.test/put/${key}` };
+            },
+        });
+        await insert(db, "t1", { imageUri: `${DIRECTORY}/a.jpg` });
+        await insert(db, "t2", { imageUri: `${DIRECTORY}/b.jpg` });
+
+        const result = await Effect.runPromise(uploadPhotos(db, files, transport, NOW));
+
+        expect(result.uploaded).toBe(1);
+        expect(bucket.confirmed).toStrictEqual([`transaction-photos/${USER}/b.jpg`]);
+        const refused = await readRow(db, "t1");
+        expect(refused.imageUri).toBe(`${DIRECTORY}/a.jpg`);
+        expect(refused.imageKey).toBeNull();
     });
 
     it("re-uses the same key when a previous attempt died mid-PUT", async () => {

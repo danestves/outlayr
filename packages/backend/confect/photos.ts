@@ -16,6 +16,13 @@ export const PHOTO_QUOTA_BYTES = 2 * 1024 * 1024 * 1024;
 // Free accounts keep receipt photos, so their ceiling is smaller but never zero.
 export const PHOTO_QUOTA_FREE_BYTES = 500 * 1024 * 1024;
 
+// A receipt is a photo of paper: 25 MiB is far past any phone shot and still bounds what one upload can add.
+export const MAX_PHOTO_BYTES = 25 * 1024 * 1024;
+
+// The storage component signs an upload url for 900s; the sweep looks again once the bytes could not still be
+// in flight.
+export const UPLOAD_WEIGH_DELAY_SECONDS = 915;
+
 // A retry reuses its key, so a device crashing repeatedly on one photo occupies one slot.
 export const UNCONFIRMED_UPLOAD_LIMIT = 50;
 
@@ -28,6 +35,12 @@ export class NotAPhotoName extends Schema.TaggedError<NotAPhotoName>()("NotAPhot
 export class PhotoQuotaExceeded extends Schema.TaggedError<PhotoQuotaExceeded>()("PhotoQuotaExceeded", {
     limit: Schema.Number,
     used: Schema.Number,
+}) {}
+
+export class PhotoSizeInvalid extends Schema.TaggedError<PhotoSizeInvalid>()("PhotoSizeInvalid", {}) {}
+
+export class PhotoTooLarge extends Schema.TaggedError<PhotoTooLarge>()("PhotoTooLarge", {
+    limit: Schema.Number,
 }) {}
 
 export class PhotoUploadsUnconfirmed extends Schema.TaggedError<PhotoUploadsUnconfirmed>()("PhotoUploadsUnconfirmed", {

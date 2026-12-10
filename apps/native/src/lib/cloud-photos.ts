@@ -109,6 +109,7 @@ export const photoTransport = Effect.fn("Cloud.photoTransport")(function* photoT
                 key,
                 ...profileArgs(activeProfileId()),
             }).pipe(Effect.asVoid),
-        requestUpload: (name) => cloudMutation("photos:requestUpload", { name, ...profileArgs(activeProfileId()) }),
+        requestUpload: (name, bytes) =>
+            cloudMutation("photos:requestUpload", { bytes, name, ...profileArgs(activeProfileId()) }),
     } satisfies PhotoTransport;
 });
