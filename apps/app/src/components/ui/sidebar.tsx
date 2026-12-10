@@ -204,10 +204,11 @@ function SidebarProvider({
     const [mobileOpen, setMobileOpen] = useState(false);
     const mobile = useIsBelow(mobileBreakpoint);
     const collapsed = collapsedProp ?? inner;
-    const latest = useLatest({ collapsed, controlled: collapsedProp !== undefined, onCollapsedChange });
+    // The Ref suffix tells the compiler this is a ref, so `.current` stays out of the callbacks' cache keys.
+    const latestRef = useLatest({ collapsed, controlled: collapsedProp !== undefined, onCollapsedChange });
 
     const setCollapsed = (next: boolean) => {
-        const { collapsed: current, controlled, onCollapsedChange: notify } = latest.current;
+        const { collapsed: current, controlled, onCollapsedChange: notify } = latestRef.current;
         if (!controlled) {
             setInner(next);
         }
@@ -220,7 +221,7 @@ function SidebarProvider({
         if (mobile) {
             setMobileOpen((open) => !open);
         } else {
-            setCollapsed(!latest.current.collapsed);
+            setCollapsed(!latestRef.current.collapsed);
         }
     };
 
