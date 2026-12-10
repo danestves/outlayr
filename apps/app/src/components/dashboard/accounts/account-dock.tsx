@@ -8,7 +8,7 @@ import { entryLook } from "@outlayr/money/ledger-log";
 import { isoDay } from "@outlayr/money/ledger-zone";
 import { Link } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -261,6 +261,29 @@ function Installments({ account }: { account: AccountRow }) {
     );
 }
 
+function chartOf(
+    ledger: ReturnType<typeof useDashboard>["ledger"],
+    row: AccountRow,
+    range: DockRange,
+    checkedDay: string | null
+) {
+    const span = rangeDays(ledger, RANGES[range]);
+    const first = span[0] ?? ledger.today;
+    const [opening, ...closes] = accountSeries(ledger, row.id, [addDays(first, -1), ...span]);
+    const owes = row.kind !== "asset";
+    const data = [...(opening ? [{ ...opening, day: first }] : []), ...closes].map((point) => ({
+        ...point,
+        value: owes ? -point.value : point.value,
+    }));
+    // Samples are weekly or monthly on longer ranges, so the check lands on the first close that includes it.
+    const lead = opening ? 1 : 0;
+    const marked =
+        checkedDay === null || checkedDay < first
+            ? -1
+            : data.findIndex((point, at) => at >= lead && point.day >= checkedDay);
+    return { data, marked };
+}
+
 export function AccountDock({
     change,
     index,
@@ -286,40 +309,12 @@ export function AccountDock({
     const cardAccount = isCard(row);
     const checkedDay = row.checkedAt === null ? null : isoDay(row.checkedAt, ledger.offsetAt(row.checkedAt));
     const checkedLabel = checkedDay === null ? null : dock.checked({ date: date.day(checkedDay) });
-    const statement = useMemo(
-        () => (row.statementDay === null || row.paymentDay === null ? null : statementOf(ledger, row)),
-        [ledger, row]
-    );
-    const chart = useMemo(() => {
-        if (cardAccount) {
-            return { data: [], marked: -1 };
-        }
-        const span = rangeDays(ledger, RANGES[range]);
-        const [first = ledger.today] = span;
-        const [opening, ...closes] = accountSeries(ledger, row.id, [addDays(first, -1), ...span]);
-        const owes = row.kind !== "asset";
-        const data = [...(opening ? [{ ...opening, day: first }] : []), ...closes].map((point) => ({
-            ...point,
-            value: owes ? -point.value : point.value,
-        }));
-        // Samples are weekly or monthly on longer ranges, so the check lands on the first close that includes it.
-        const lead = opening ? 1 : 0;
-        const marked =
-            checkedDay === null || checkedDay < first
-                ? -1
-                : data.findIndex((point, at) => at >= lead && point.day >= checkedDay);
-        return { data, marked };
-    }, [cardAccount, checkedDay, ledger, range, row.id, row.kind]);
-    const recent = useMemo(
-        () => (cardAccount ? [] : accountEntries(ledger, row.id, row.openedDay, ledger.today)),
-        [cardAccount, ledger, row.id, row.openedDay]
-    );
-    const thisCycle = useMemo(() => {
-        if (!statement) {
-            return [];
-        }
-        return accountEntries(ledger, row.id, addDays(statement.cycle.closedOn, 1), ledger.today);
-    }, [ledger, row.id, statement]);
+    const statement = row.statementDay === null || row.paymentDay === null ? null : statementOf(ledger, row);
+    const chart = cardAccount ? { data: [], marked: -1 } : chartOf(ledger, row, range, checkedDay);
+    const recent = cardAccount ? [] : accountEntries(ledger, row.id, row.openedDay, ledger.today);
+    const thisCycle = statement
+        ? accountEntries(ledger, row.id, addDays(statement.cycle.closedOn, 1), ledger.today)
+        : [];
     const kindOf = () => {
         if (cardAccount) {
             return detail.card;

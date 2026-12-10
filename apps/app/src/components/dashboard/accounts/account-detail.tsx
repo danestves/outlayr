@@ -34,7 +34,7 @@ import { Frame } from "panelui-web/frame";
 import { Menu } from "panelui-web/menu";
 import { Table } from "panelui-web/table";
 import { Toast } from "panelui-web/toast";
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
@@ -473,15 +473,13 @@ function HistoryCard({ row }: { row: AccountRow }) {
     const [range, setRange] = useState<WorthRange>("month");
     const owes = row.kind !== "asset";
     // A debt reads as what is owed, so the line climbs when it grows.
-    const data = useMemo(() => {
-        const days = rangeDays(ledger, range);
-        const [first = ledger.today] = days;
-        const [opening, ...closes] = accountSeries(ledger, row.id, [addDays(first, -1), ...days]);
-        return [...(opening ? [{ ...opening, day: first }] : []), ...closes].map((point) => ({
-            ...point,
-            value: owes ? -point.value : point.value,
-        }));
-    }, [ledger, owes, range, row.id]);
+    const days = rangeDays(ledger, range);
+    const first = days[0] ?? ledger.today;
+    const [opening, ...closes] = accountSeries(ledger, row.id, [addDays(first, -1), ...days]);
+    const data = [...(opening ? [{ ...opening, day: first }] : []), ...closes].map((point) => ({
+        ...point,
+        value: owes ? -point.value : point.value,
+    }));
     const change = (data.at(-1)?.value ?? 0) - (data[0]?.value ?? 0);
     const amount = money(change, row.currency, "always");
     return (
@@ -659,20 +657,15 @@ function TransactionsCard({ row }: { row: AccountRow }) {
     const date = useDateFormat();
     const monthName = useMonthName();
     const current = ledger.today.slice(0, 7);
-    const foreign = row.currency !== ledger.currency;
     const [month, setMonth] = useState(current);
     const [category, setCategory] = useState<string | null>(null);
-    const months = useMemo(
-        () =>
-            Array.from({ length: monthsBetween(row.openedDay, ledger.today) + 1 }, (_, index) =>
-                monthBack(current, index)
-            ),
-        [current, ledger.today, row.openedDay]
+    const deleteEntries = useDeleteEntries();
+    const [opened, setOpened] = useState<{ id: string; start?: EntryStart } | null>(null);
+    const foreign = row.currency !== ledger.currency;
+    const months = Array.from({ length: monthsBetween(row.openedDay, ledger.today) + 1 }, (_, index) =>
+        monthBack(current, index)
     );
-    const entries = useMemo(
-        () => accountEntries(ledger, row.id, `${month}-01`, lastDayOf(month)),
-        [ledger, month, row.id]
-    );
+    const entries = accountEntries(ledger, row.id, `${month}-01`, lastDayOf(month));
     const categories = [...new Set(entries.flatMap((entry) => (entry.categoryId ? [entry.categoryId] : [])))].flatMap(
         (id) => {
             const found = ledger.categories.get(id);
@@ -681,9 +674,7 @@ function TransactionsCard({ row }: { row: AccountRow }) {
     );
     const shown = category ? entries.filter((entry) => entry.categoryId === category) : entries;
     const chosen = category ? ledger.categories.get(category) : undefined;
-    const deleteEntries = useDeleteEntries();
-    const [opened, setOpened] = useState<{ id: string; start?: EntryStart } | null>(null);
-    const openedRow = useMemo(() => (opened ? rowOf(ledger, opened.id) : null), [ledger, opened]);
+    const openedRow = opened ? rowOf(ledger, opened.id) : null;
     const remove = (id: string) => {
         setOpened(null);
         deleteEntries([id]);
@@ -1087,12 +1078,10 @@ function DetailsCard({ row }: { row: AccountRow }) {
     const { detail, flows } = useIntlayer("dashboard-accounts");
     const { money } = useDisplayFormat();
     const monthYear = useMonthYear();
-    const average = useMemo(() => {
-        const months = accountSeries(ledger, row.id, rangeDays(ledger, "year")).filter(
-            (point) => point.day >= row.openedDay
-        );
-        return months.length === 0 ? null : months.reduce((sum, point) => sum + point.value, 0) / months.length;
-    }, [ledger, row.id, row.openedDay]);
+    const months = accountSeries(ledger, row.id, rangeDays(ledger, "year")).filter(
+        (point) => point.day >= row.openedDay
+    );
+    const average = months.length === 0 ? null : months.reduce((sum, point) => sum + point.value, 0) / months.length;
     const card = isCard(row);
     let type: ReactNode = detail.account;
     if (card) {
@@ -1156,11 +1145,8 @@ function DetailsCard({ row }: { row: AccountRow }) {
 export function AccountDetail({ accountId }: { accountId: string }) {
     const { ledger, overview } = useDashboard();
     const { detail } = useIntlayer("dashboard-accounts");
-    const row = useMemo(
-        // A full page load arrives lowercased by the canonical URL redirect, so ids match without case.
-        () => accountRows(ledger, overview).find((each) => each.id.toLowerCase() === accountId.toLowerCase()),
-        [accountId, ledger, overview]
-    );
+    // A full page load arrives lowercased by the canonical URL redirect, so ids match without case.
+    const row = accountRows(ledger, overview).find((each) => each.id.toLowerCase() === accountId.toLowerCase());
     if (!row) {
         return (
             <main className="min-w-0 px-4 pb-5 sm:px-6">
