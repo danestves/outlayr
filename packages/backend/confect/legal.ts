@@ -55,9 +55,6 @@ export const USAGE_ANALYTICS_AT_MS = END_OF_NOVEMBER_NOTICE_AT_MS;
 
 const PROFILES_AT_MS = LATE_NOVEMBER_NOTICE_AT_MS;
 
-// The server sends nobody's plan to PostHog before the privacy notice that announces it takes effect.
-export const PLAN_ANALYTICS_AT_MS = DECEMBER_14_NOTICE_AT_MS;
-
 export const POLICY_NOTICES: readonly PolicyNotice[] = [
     {
         changes: {
