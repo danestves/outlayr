@@ -10,7 +10,7 @@ faq:
       question: ¿Cuántas monedas permite el plan gratis?
 more:
     - body:
-          - La mayoría de las tasas se actualizan cada hora; la del BCV cada dos horas y la de Binance cada 30 minutos. Una compra del martes pasado se convierte con la tasa del martes pasado, así que los totales viejos no cambian cuando la tasa cambia hoy.
+          - La mayoría de las tasas se actualizan cada hora; las del BCV y Binance cada dos horas. Una compra del martes pasado se convierte con la tasa del martes pasado, así que los totales viejos no cambian cuando la tasa cambia hoy.
           - "Outlayr es la app de gastos que no necesita tu banco: registras con una frase, con tu voz, con un recibo o con Apple Pay, en cualquiera de 165 monedas."
       id: rates
       title: Qué tasa se usa

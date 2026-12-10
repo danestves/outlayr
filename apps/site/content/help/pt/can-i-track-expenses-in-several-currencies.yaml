@@ -10,7 +10,7 @@ faq:
       question: Quantas moedas o plano grátis permite?
 more:
     - body:
-          - A maioria das cotações é atualizada a cada hora; a do BCV a cada duas horas e a da Binance a cada 30 minutos. Uma compra da terça passada é convertida pela cotação da terça passada, então os totais antigos não mudam quando a cotação muda hoje.
+          - A maioria das cotações é atualizada a cada hora; as do BCV e da Binance a cada duas horas. Uma compra da terça passada é convertida pela cotação da terça passada, então os totais antigos não mudam quando a cotação muda hoje.
           - "O Outlayr é o app de gastos que não precisa do seu banco: registre por frase, voz, recibo ou Apple Pay, em qualquer uma de 165 moedas."
       id: rates
       title: Qual cotação é usada

@@ -10,7 +10,7 @@ faq:
       question: How many currencies does the free plan allow?
 more:
     - body:
-          - Most rates update every hour; the BCV bolívar rate every two hours and the Binance rate every 30 minutes. A purchase from last Tuesday converts at last Tuesday's rate, so old totals don't move when the rate changes today.
+          - Most rates update every hour; the BCV bolívar rate and the Binance rate every two hours. A purchase from last Tuesday converts at last Tuesday's rate, so old totals don't move when the rate changes today.
           - "{{bestOf.outlayr}}"
       id: rates
       title: Which rate is used
