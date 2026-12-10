@@ -1,0 +1,11 @@
+{
+    "extends": "@outlayr/config/tsconfig.base.json",
+    "include": ["src/**/*.ts"],
+    "compilerOptions": {
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "noEmit": true,
+        "outDir": "dist",
+        "rootDir": "src"
+    }
+}

@@ -5,6 +5,7 @@ export const LastDelivery = Schema.Struct({ at: Schema.Number, status: Schema.Nu
 
 export default Table.make(() =>
     Schema.Struct({
+        connectionId: Schema.optional(Schema.String),
         createdAt: Schema.Number,
         disabledAt: Schema.optional(Schema.Number),
         failures: Schema.Number,

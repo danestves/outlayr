@@ -1,0 +1,25 @@
+{
+    "name": "@outlayr/zapier",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Zapier integration for Outlayr",
+    "type": "module",
+    "exports": {
+        ".": "./dist/index.js"
+    },
+    "scripts": {
+        "build": "tsc -p tsconfig.build.json",
+        "check-types": "tsc --noEmit",
+        "push": "vp run build && vp dlx zapier-platform-cli@19.3.0 push --skip-dep-install",
+        "test": "vp test run",
+        "validate": "vp run build && vp dlx zapier-platform-cli@19.3.0 validate --without-style"
+    },
+    "dependencies": {
+        "zapier-platform-core": "19.3.0"
+    },
+    "devDependencies": {
+        "@outlayr/config": "workspace:*",
+        "typescript": "catalog:",
+        "vite-plus": "catalog:"
+    }
+}

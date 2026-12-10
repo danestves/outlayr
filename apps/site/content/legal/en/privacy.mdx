@@ -305,6 +305,8 @@ Notifications from apps you haven’t turned on, and text messages from senders 
 
 You can connect an AI assistant that supports the Model Context Protocol (MCP), such as Claude, to your Outlayr account. Nothing is connected until you add Outlayr in the assistant, sign in to your Outlayr account on tryoutlayr.com, and approve the assistant on a screen that shows its name and the site your access goes to. If the assistant gave you a link instead, that screen shows a code to compare with the one your assistant shows. We ask for that approval every time an assistant connects.
 
+Automation tools such as Zapier connect the same way, and everything in this section applies to them too.
+
 With Outlayr Pro, once approved, the assistant can read what your devices last synced: entries, categories, tags, accounts and their balances, budgets, and upcoming charges. It can export your entries as a CSV file, which goes to the assistant like anything else it reads. It can also add an expense or income, once or repeating and with tags, which reaches your devices through sync like any other entry. Without sync, there is nothing on our servers for it to read.
 
 You can also let the assistant read your savings goals and debt payoff plans, and approve a separate permission to create or change categories, budgets, goals, and merchant rules. Changes to categories, budgets, and goals sync to your devices. A merchant rule stores a statement description, display name, category, and optional currency, icon, and reference to a photo you already uploaded. We use it when an assistant logs a matching entry and keep it until you remove the rule or delete your account.
@@ -321,11 +323,13 @@ To keep the connection working, we store the assistant's name and web address, y
 
 ## Webhooks
 
-With Outlayr Pro, you can connect Outlayr to automation tools such as IFTTT, Zapier, or Tasker in **Settings › Integrations › Webhooks**. Nothing is received or sent until you set it up there.
+With Outlayr Pro, you can connect Outlayr to automation tools such as IFTTT, Zapier, or Tasker in **Settings › Integrations › Webhooks**. Nothing is received or sent until you set it up there, or until an app you connected adds an address for you, as explained below.
 
 Under **Receive**, you create a token. Anything that sends that token to our server can add an expense or income to your account: an amount, and if it includes them, a currency, date, note, category, card or app name, and the text of a message. We keep the token only as a one-way hash, with its last 4 characters so you can tell it apart, and when it was created and last used. Each entry waits on our server until one of your devices collects it, then it’s deleted there and filed like any other entry. Up to 200 can wait at once. Message text is read on your device like a [bank notification](#reading-bank-notifications), so if it shows an amount and Smart fill is on, Anthropic reads it too.
 
 Under **Send**, you add up to 5 web addresses. When a new entry reaches our server, through sync or an AI assistant, we send it to each address: its ID, amount, currency, date, note, whether it’s income, and the names of its category and account. Only entries saved after you added the address, for a purchase in the past week, are sent, so turning sync on doesn’t send your history. Recent purchases you import or edit after adding it can be sent. Each request is signed with a secret the app makes for that address, so the receiver can check it came from Outlayr. If an address doesn’t answer, we retry for about 9 hours, and after 20 failures in a row we stop sending to it until you test it again.
+
+With Pro, an app you connect like an AI assistant, such as Zapier, can add a **Send** address for you. It counts toward the 5, and we note which connection added it. Once you disconnect that app, we stop sending to that address and delete it the next time an entry would go there.
 
 What reaches an address is handled by whoever runs it, under their own policy, so only add one you control or trust. We store each address and its secret, when it was added and last tested, and the time and result of its last delivery, until you remove it or delete your account. An entry waiting to be sent is kept until it’s delivered or its retries run out.
 

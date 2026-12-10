@@ -88,6 +88,30 @@ Reuse an idempotency key when retrying a create. Send the version from the lates
 
 Every tool needs Outlayr Pro except `list_merchant_rules` and `remove_merchant_rule`, so people keep control of their rules after Pro ends. On the free plan a tool returns an error saying so, with where to upgrade. The read tools see what the person's devices last synced.
 
+## 4. Subscribe to webhooks
+
+The same access token can send the person's ledger events to an outbound webhook, such as a Zapier catch hook. Subscribing needs `ledger:read` and Outlayr Pro:
+
+```http
+POST {origin}/hooks/subscriptions
+Authorization: Bearer <access_token>
+Content-Type: application/json
+
+{"url": "https://hooks.zapier.com/hooks/catch/1/abc", "secret": "a long random string"}
+
+HTTP/1.1 201 Created
+{"id": "<endpoint_id>"}
+```
+
+`url` must be an https URL. `secret` is 32 to 128 characters and signs each delivery; Outlayr never returns it again. The event payload is documented in the Outlayr app under Settings > Webhooks. A subscription made with a connection ends when that connection is disconnected. Subscribing the same URL again returns the existing subscription and its `id`, and replaces its secret.
+
+```http
+DELETE {origin}/hooks/subscriptions/<endpoint_id>
+Authorization: Bearer <access_token>
+```
+
+Unsubscribing needs `ledger:read` but not Pro. It answers `204` even when the ID is unknown or belongs to someone else, so a retry is safe. A token without `ledger:read` is refused. Errors are `{"error": "<code>", "message": "<sentence>"}`.
+
 ## Not supported
 
 - auth.md agent registration (`identity_endpoint`, ID-JAG, `service_auth`, anonymous). The `agent_auth` block in the authorization server metadata only points back to this page.

@@ -1912,6 +1912,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "Bei eingeschaltetem „Analysedaten teilen“ auf jedem Telefon, das bei deinem Konto angemeldet ist, teilt unser Server PostHog mit, ob du Pro hast und woher es kommt: der Store oder die Aktion, aus der es stammt, ob es ein Testkauf war, das Produkt und sein Zeitraum, ob es eine Testphase ist und wann es sich verlängert oder endet. Nie den Preis oder deine Zahlungsdetails. Wenn du das nicht möchtest, schalte „Analysedaten teilen“ in den Einstellungen der App aus.",
                     label: "Dein Tarif wird mit deinen Analysedaten verknüpft",
                 },
+                {
+                    detail: "Mit Pro können Apps wie Zapier sich wie KI-Assistenten mit deinem Konto verbinden, nachdem du zugestimmt hast. Sie können Einträge lesen und erfassen und eine Webhook-Adresse hinzufügen, die deine neuen Einträge erhält. Wenn du die App trennst, endet das.",
+                    label: "Zapier und ähnliche Apps",
+                },
             ],
             en: [
                 {
@@ -1921,6 +1925,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                 {
                     detail: "With Share analytics on for every phone signed in to your account, our server tells PostHog whether you have Pro and how you got it: the store or promotion it came from, whether it was a test purchase, the product and its period, whether it is a free trial, and when it renews or ends. Never the price or your payment details. If you don’t want this, turn off Share analytics in the app’s Settings.",
                     label: "Your plan is linked to your analytics",
+                },
+                {
+                    detail: "With Pro, apps like Zapier can connect to your account the way AI assistants do, after you approve them. They can read and log entries, and add a webhook address that receives your new entries. Disconnecting the app ends it.",
+                    label: "Zapier and similar apps",
                 },
             ],
             es: [
@@ -1932,6 +1940,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "Con Compartir analíticas activado en todos los teléfonos con sesión iniciada en tu cuenta, nuestro servidor le informa a PostHog si tienes Pro y de dónde vino: la tienda o la promoción de la que salió, si fue una compra de prueba, el producto y su período, si es una prueba gratis y cuándo se renueva o termina. Nunca el precio ni tus datos de pago. Si no quieres esto, desactiva Compartir analíticas en la Configuración de la app.",
                     label: "Tu plan queda vinculado a tus analíticas",
                 },
+                {
+                    detail: "Con Pro, apps como Zapier pueden conectarse a tu cuenta como los asistentes de IA, después de que las apruebes. Pueden leer y registrar entradas, y agregar una dirección de webhook que recibe tus entradas nuevas. Al desconectar la app, eso termina.",
+                    label: "Zapier y apps parecidas",
+                },
             ],
             fr: [
                 {
@@ -1942,6 +1954,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "Avec Partager les données d’analyse activé sur chaque téléphone connecté à votre compte, notre serveur indique à PostHog si vous avez Pro et d’où il vient : la boutique ou la promotion dont il provient, s’il s’agit d’un achat test, le produit et sa période, s’il s’agit d’un essai gratuit et quand il se renouvelle ou se termine. Jamais le prix ni vos informations de paiement. Si vous ne le souhaitez pas, désactivez Partager les données d’analyse dans les Réglages de l’app.",
                     label: "Votre formule est liée à vos données d’analyse",
                 },
+                {
+                    detail: "Avec Pro, des apps comme Zapier peuvent se connecter à votre compte comme les assistants IA, une fois que vous les avez approuvées. Elles peuvent lire et enregistrer des entrées, et ajouter une adresse de webhook qui reçoit vos nouvelles entrées. Déconnecter l’app y met fin.",
+                    label: "Zapier et les apps similaires",
+                },
             ],
             pt: [
                 {
@@ -1951,6 +1967,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                 {
                     detail: "Com Compartilhar análises ativado em todos os celulares com sessão iniciada na sua conta, nosso servidor informa ao PostHog se você tem o Pro e de onde ele veio: a loja ou a promoção de onde veio, se foi uma compra de teste, o produto e o período dele, se é um teste grátis e quando ele se renova ou termina. Nunca o preço ou seus dados de pagamento. Se não quiser isso, desative Compartilhar análises nos Ajustes do app.",
                     label: "Seu plano fica vinculado às suas análises",
+                },
+                {
+                    detail: "Com o Pro, apps como o Zapier podem se conectar à sua conta como os assistentes de IA, depois que você os aprovar. Eles podem ler e registrar lançamentos e adicionar um endereço de webhook que recebe seus novos lançamentos. Desconectar o app encerra isso.",
+                    label: "Zapier e apps parecidos",
                 },
             ],
         },

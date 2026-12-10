@@ -8,7 +8,7 @@ import type { ActionCtx } from "../convex/_generated/server";
 import { sha256Hex } from "./lib/sha256Hex";
 import type { InboundWrite } from "./tables/inboundWrites";
 
-const MAX_BODY_LENGTH = 8000;
+export const MAX_BODY_LENGTH = 8000;
 const BEARER = /^Bearer\s+([A-Za-z0-9_-]{32,128})$/;
 const MAX_AMOUNT = 1e12;
 
@@ -61,7 +61,7 @@ const REFUSED = {
 } as const;
 
 // Content-Length is optional on a chunked request, so the cap holds while reading.
-async function readCapped(request: Request): Promise<string | null> {
+export async function readCapped(request: Request): Promise<string | null> {
     if (request.body === null) {
         return "";
     }

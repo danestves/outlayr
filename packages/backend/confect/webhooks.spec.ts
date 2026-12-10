@@ -32,6 +32,11 @@ export const AddedEndpoint = Schema.Union([
     Schema.Struct({ kind: Schema.Literals(["invalidUrl", "invalidSecret", "tooMany", "unavailable"]) }),
 ]);
 
+export const AddedEndpointForUser = Schema.Union([
+    AddedEndpoint,
+    Schema.Struct({ kind: Schema.Literal("proRequired") }),
+]);
+
 export const Received = Schema.Union([
     Schema.Struct({ kind: Schema.Literals(["unknownToken", "refused", "full"]) }),
     Schema.Struct({ id: Id("inboundWrites"), kind: Schema.Literal("queued") }),
@@ -80,6 +85,25 @@ export default GroupSpec.make()
         FunctionSpec.publicMutation({
             args: () => ({ endpointId: Id("webhookEndpoints") }),
             name: "removeEndpoint",
+            returns: () => Schema.Null,
+        })
+    )
+    .addFunction(
+        FunctionSpec.internalMutation({
+            args: () => ({
+                connectionId: Schema.optional(Schema.String),
+                secret: Schema.String,
+                url: Schema.String,
+                userId: Schema.String,
+            }),
+            name: "addEndpointForUser",
+            returns: () => AddedEndpointForUser,
+        })
+    )
+    .addFunction(
+        FunctionSpec.internalMutation({
+            args: () => ({ endpointId: Schema.String, userId: Schema.String }),
+            name: "removeEndpointForUser",
             returns: () => Schema.Null,
         })
     )
