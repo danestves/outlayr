@@ -69,6 +69,11 @@ export const AutologUsage = Schema.Record(Schema.String, Schema.Struct({ held: S
 
 export type AutologUsage = typeof AutologUsage.Type;
 
+/** The highest nudge stage shown and dismissed in `month`; a new month starts from nothing. */
+export const AutologNudge = Schema.Struct({ dismissed: Schema.Finite, month: Schema.String, shown: Schema.Finite });
+
+export type AutologNudge = typeof AutologNudge.Type;
+
 /** Only five fields are required: an extension build older than the app is normal. */
 export const PendingWrite = Schema.Struct({
     amount: Schema.Finite,

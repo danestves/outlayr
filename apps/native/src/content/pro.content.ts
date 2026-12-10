@@ -106,6 +106,31 @@ const pro = {
             pt: "O Grátis fica neste",
             "pt-PT": "O Grátis fica neste",
         }),
+        "pro.autolog.held.sub": t({
+            en: "Saved on this phone. With Pro you add them in one tap, and auto-log never pauses.",
+            de: "Auf diesem Handy gespeichert. Mit Pro fügst du sie mit einem Tipp hinzu, und die Auto-Erfassung pausiert nie.",
+            es: "Están guardados en este teléfono. Con Pro los agregas con un toque y el registro automático no se pausa.",
+            "es-ES":
+                "Están guardados en este móvil. Con Pro los añades con un toque y el registro automático no se pausa.",
+            fr: "Gardés sur ce téléphone. Avec Pro, vous les ajoutez d'un geste et la saisie auto ne s'arrête plus.",
+            pt: "Estão salvos neste celular. Com o Pro você os adiciona com um toque e o registro automático não pausa.",
+            "pt-PT":
+                "Estão guardados neste telemóvel. Com o Pro adiciona-os com um toque e o registo automático não pausa.",
+        }),
+        "pro.autolog.held.title_one": t({
+            en: "{count} payment waiting",
+            de: "{count} Zahlung wartet",
+            es: "{count} pago en espera",
+            fr: "{count} paiement en attente",
+            pt: "{count} pagamento em espera",
+        }),
+        "pro.autolog.held.title_other": t({
+            en: "{count} payments waiting",
+            de: "{count} Zahlungen warten",
+            es: "{count} pagos en espera",
+            fr: "{count} paiements en attente",
+            pt: "{count} pagamentos em espera",
+        }),
         "pro.checking": t({
             en: "Checking…",
             de: "Wird geprüft…",

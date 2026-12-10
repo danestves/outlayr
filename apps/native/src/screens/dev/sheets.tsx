@@ -10,6 +10,8 @@ import { UpdateSheetView } from "@/components/update-sheet";
 import { useDatabase } from "@/contexts/local-data-context";
 import { Meta } from "@/data/app-meta-core";
 import { writeAutologAccess, writeAutologWaiting } from "@/data/autolog-cap-core";
+import { autologMonthKey } from "@/domain/autolog-cap";
+import { FREE_FILLED_PER_MONTH } from "@/domain/pro-limits";
 import { useOnMount } from "@/lib/lifecycle";
 import { PRO_STATUS_STATES, ProStatusFixture } from "@/screens/dev/pro-status-fixture";
 import { heldCapturesFixture, TERMS_NOTICE_FIXTURE, UPDATE_FIXTURE } from "@/screens/dev/sheets-fixtures";
@@ -25,6 +27,8 @@ const SHEETS = [
     "session-ended",
     "pro",
     "held-autolog",
+    "autolog-nudge",
+    "autolog-paused",
 ] as const;
 const isSheet = Schema.is(Schema.Literals(SHEETS));
 const isProStatusState = Schema.is(Schema.Literals(PRO_STATUS_STATES));
@@ -67,6 +71,8 @@ export function DevSheets() {
             {sheet === "session-ended" ? <SessionEndedFixture /> : null}
             {sheet === "pro" ? <ProStatusFixture onLeave={close} state={proState} /> : null}
             {sheet === "held-autolog" ? <HeldAutologFixture /> : null}
+            {sheet === "autolog-nudge" ? <FreeAutologFixture state="nudge" /> : null}
+            {sheet === "autolog-paused" ? <FreeAutologFixture state="paused" /> : null}
         </View>
     );
 }
@@ -94,6 +100,25 @@ function HeldAutologFixture() {
         void Effect.runPromise(
             writeAutologWaiting(db, heldCapturesFixture(Date.now())).pipe(
                 Effect.andThen(writeAutologAccess(db, "open")),
+                Effect.andThen(Effect.sync(() => router.replace("/")))
+            )
+        );
+    });
+    return null;
+}
+
+// A free month five short of the cap, or full with captures held; staging either for real takes 30 bank alerts.
+function FreeAutologFixture({ state }: { state: "nudge" | "paused" }) {
+    const db = useDatabase();
+    const router = useRouter();
+    useOnMount(() => {
+        const now = Date.now();
+        const used = state === "nudge" ? FREE_FILLED_PER_MONTH - 5 : FREE_FILLED_PER_MONTH;
+        void Effect.runPromise(
+            Meta.set(db, "autologUsage", { [autologMonthKey(now)]: { held: state === "paused", used } }).pipe(
+                Effect.andThen(Meta.remove(db, ["autologNudge"])),
+                Effect.andThen(writeAutologWaiting(db, state === "paused" ? heldCapturesFixture(now) : [])),
+                Effect.andThen(writeAutologAccess(db, "free")),
                 Effect.andThen(Effect.sync(() => router.replace("/")))
             )
         );

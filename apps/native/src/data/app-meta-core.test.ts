@@ -29,6 +29,7 @@ const STORED_TODAY = {
     aiEnrichment: BOOL,
     animatedCharts: BOOL,
     autologAccess: ["free", "open", "pending"],
+    autologNudge: [JSON.stringify({ dismissed: 1, month: "2026-11", shown: 2 })],
     autologUsage: [JSON.stringify({ "2026-11": { held: true, used: 30 } }), "{}"],
     autologWaiting: [
         JSON.stringify([

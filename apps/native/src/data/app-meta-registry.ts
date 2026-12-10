@@ -4,6 +4,7 @@ import { analyticsOnByDefault } from "@/domain/analytics-consent";
 import { INSTALLMENT_REMINDERS_DEFAULT } from "@/domain/installment-reminder";
 import {
     AutologAccess,
+    AutologNudge,
     AutologUsage,
     BitText,
     BoolText,
@@ -115,6 +116,7 @@ const BOOKKEEPING = defineMeta({
     accountDeferred: { default: false, schema: BoolText, scope: "device" },
     accountOfferHeld: { default: false, schema: BoolText, scope: "device" },
     autologAccess: { default: "open", schema: AutologAccess, scope: "device" },
+    autologNudge: { default: null, schema: Schema.fromJsonString(AutologNudge), scope: "device" },
     autologUsage: { default: {}, schema: Schema.fromJsonString(AutologUsage), scope: "device" },
     autologWaiting: { elements: PendingWrite, scope: "device" },
     categoryLanguage: { default: null, schema: Schema.String, scope: "device" },

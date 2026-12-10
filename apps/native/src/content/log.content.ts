@@ -175,6 +175,22 @@ const log = {
             pt: "Últimos 30 dias",
             "pt-PT": "Últimos 30 dias",
         }),
+        "log.autolog.left_one": t({
+            en: "{count} of {cap} automatic entries left this month",
+            de: "Noch {count} von {cap} automatischen Einträgen diesen Monat",
+            es: "Te queda {count} de {cap} registros automáticos este mes",
+            fr: "Plus que {count} saisie automatique sur {cap} ce mois-ci",
+            pt: "Resta {count} de {cap} registros automáticos este mês",
+            "pt-PT": "Resta {count} de {cap} registos automáticos este mês",
+        }),
+        "log.autolog.left_other": t({
+            en: "{count} of {cap} automatic entries left this month",
+            de: "Noch {count} von {cap} automatischen Einträgen diesen Monat",
+            es: "Te quedan {count} de {cap} registros automáticos este mes",
+            fr: "Plus que {count} saisies automatiques sur {cap} ce mois-ci",
+            pt: "Restam {count} de {cap} registros automáticos este mês",
+            "pt-PT": "Restam {count} de {cap} registos automáticos este mês",
+        }),
         "log.autolog.notAdded_one": t({
             en: "{count} payment not added yet",
             de: "{count} Zahlung noch nicht hinzugefügt",
@@ -218,6 +234,13 @@ const log = {
             fr: "Saisie auto en pause",
             pt: "Registro automático pausado",
             "pt-PT": "Registo automático em pausa",
+        }),
+        "log.autolog.seePro": t({
+            en: "See Pro",
+            de: "Pro ansehen",
+            es: "Ver Pro",
+            fr: "Voir Pro",
+            pt: "Ver Pro",
         }),
         "log.autolog.skipAll": t({
             en: "Skip all",

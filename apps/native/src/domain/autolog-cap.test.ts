@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { autologAccessOf, holdsAutolog, withAutologEntry } from "./autolog-cap";
-import type { AutologUsage } from "./meta-values";
+import { autologAccessOf, autologMonthKey, dueAutologNudge, holdsAutolog, withAutologEntry } from "./autolog-cap";
+import type { AutologNudge, AutologUsage } from "./meta-values";
 import { FREE_FILLED_PER_MONTH } from "./pro-limits";
 
 const OCT_31_LATE = new Date("2026-10-31T23:30:00-04:00").getTime();
@@ -55,5 +55,35 @@ describe("autologAccessOf", () => {
         expect(autologAccessOf({ kind: "pro", mirrored: false, pending: true }, true)).toBe("open");
         expect(autologAccessOf({ kind: "free", pending: false }, false)).toBe("open");
         expect(autologAccessOf({ kind: "unconfigured" }, true)).toBe("open");
+    });
+});
+
+describe("dueAutologNudge", () => {
+    const stageAt = (used: number, nudge: AutologNudge | null = null) =>
+        dueAutologNudge(usedIn(OCT_31_LATE, used), "free", nudge, OCT_31_LATE)?.stage ?? null;
+
+    it("stays quiet until five are left, then warns again at two, and hands over to the paused banner when full", () => {
+        expect(stageAt(FREE_FILLED_PER_MONTH - 6)).toBeNull();
+        expect(stageAt(FREE_FILLED_PER_MONTH - 5)).toBe(1);
+        expect(stageAt(FREE_FILLED_PER_MONTH - 3)).toBe(1);
+        expect(stageAt(FREE_FILLED_PER_MONTH - 2)).toBe(2);
+        expect(stageAt(FREE_FILLED_PER_MONTH - 1)).toBe(2);
+        expect(stageAt(FREE_FILLED_PER_MONTH)).toBeNull();
+    });
+
+    it("keeps a dismissal until the next stage, and forgets it when the month turns", () => {
+        const dismissedFirst: AutologNudge = { dismissed: 1, month: autologMonthKey(OCT_31_LATE), shown: 1 };
+
+        expect(stageAt(FREE_FILLED_PER_MONTH - 4, dismissedFirst)).toBeNull();
+        expect(stageAt(FREE_FILLED_PER_MONTH - 2, dismissedFirst)).toBe(2);
+        const november = usedIn(NOV_1_EARLY, FREE_FILLED_PER_MONTH - 5);
+        expect(dueAutologNudge(november, "free", dismissedFirst, NOV_1_EARLY)?.stage).toBe(1);
+    });
+
+    it("never nudges Pro or an unresolved entitlement", () => {
+        const near = usedIn(OCT_31_LATE, FREE_FILLED_PER_MONTH - 1);
+
+        expect(dueAutologNudge(near, "open", null, OCT_31_LATE)).toBeNull();
+        expect(dueAutologNudge(near, "pending", null, OCT_31_LATE)).toBeNull();
     });
 });
