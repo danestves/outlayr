@@ -56,6 +56,7 @@
         "@outlayr/config": "workspace:*",
         "@rolldown/plugin-babel": "^0.2.4",
         "@tanstack/redact": "0.2.0",
+        "@types/babel__core": "^7.20.5",
         "@types/react": "^19.2.18",
         "@types/react-dom": "^19.2.7",
         "@varlock/vite-integration": "1.5.4",

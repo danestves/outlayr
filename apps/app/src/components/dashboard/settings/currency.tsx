@@ -14,7 +14,7 @@ import { Button } from "panelui-web/button";
 import { Command } from "panelui-web/command";
 import { Dialog } from "panelui-web/dialog";
 import { Table } from "panelui-web/table";
-import { useContext, useMemo, useState } from "react";
+import { useContext, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -108,7 +108,7 @@ function Favourites({ books, currency }: { books: Parameters<typeof usdRates>[0]
     const date = useDateFormat();
     const favourites = parseFavourites(meta.get("favouriteCurrencies") ?? null).filter((code) => code !== currency);
     const stored = parseFavourites(meta.get("favouriteCurrencies") ?? null);
-    const { latest, rate } = useMemo(() => usdRates(books), [books]);
+    const { latest, rate } = usdRates(books);
     const toggle = (code: string) => save({ favouriteCurrencies: serialiseFavourites(toggleFavourite(stored, code)) });
     return (
         <>

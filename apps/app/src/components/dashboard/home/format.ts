@@ -1,6 +1,5 @@
 import { wallNoon } from "@outlayr/money/ledger-zone";
 import { LANGUAGES } from "@outlayr/shared/i18n";
-import { useMemo } from "react";
 import type { CSSProperties } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
@@ -20,63 +19,56 @@ const WEEK = 7;
 export function useDateFormat() {
     const { locale } = useLocale();
     const { date } = LANGUAGES[locale];
-    return useMemo(() => {
-        // The redesign reads "Oct 28" in English; the site's en-GB date locale would flip it.
-        const dated = date === "en-GB" ? "en-US" : date;
-        const short = new Intl.DateTimeFormat(dated, {
-            day: "numeric",
-            month: "short",
-            timeZone: "UTC",
-        });
-        const withYear = new Intl.DateTimeFormat(dated, {
-            day: "numeric",
-            month: "short",
-            timeZone: "UTC",
-            year: "numeric",
-        });
-        const withWeekday = new Intl.DateTimeFormat(dated, {
-            day: "numeric",
-            month: "short",
-            timeZone: "UTC",
-            weekday: "short",
-        });
-        const withLongWeekday = new Intl.DateTimeFormat(dated, {
-            day: "numeric",
-            month: "short",
-            timeZone: "UTC",
-            weekday: "long",
-        });
-        const month = new Intl.DateTimeFormat(date, { month: "long", timeZone: "UTC" });
-        const monthShort = new Intl.DateTimeFormat(date, { month: "short", timeZone: "UTC" });
-        const dayNumber = new Intl.DateTimeFormat(date, { day: "numeric", timeZone: "UTC" });
-        const weekdayShort = new Intl.DateTimeFormat(date, { timeZone: "UTC", weekday: "short" });
-        const monthYear = new Intl.DateTimeFormat(date, { month: "long", timeZone: "UTC", year: "numeric" });
-        return {
-            day: (day: string) => short.format(wallNoon(day)),
-            dayNumber: (day: string) => dayNumber.format(wallNoon(day)),
-            full: (day: string) => withYear.format(wallNoon(day)),
-            month: (key: string) => month.format(wallNoon(`${key}-15`)),
-            monthShort: (key: string) => monthShort.format(wallNoon(`${key}-15`)),
-            monthYear: (key: string) => monthYear.format(wallNoon(`${key}-15`)),
-            weekday: (day: string) => withWeekday.format(wallNoon(day)).replace(WEEKDAY_LEAD, "$1, "),
-            weekdayLong: (day: string) => withLongWeekday.format(wallNoon(day)).replace(WEEKDAY_LEAD, "$1, "),
-            weekdayShort: (day: string) => weekdayShort.format(wallNoon(day)),
-        };
-    }, [date]);
+    const dated = date === "en-GB" ? "en-US" : date;
+    const short = new Intl.DateTimeFormat(dated, {
+        day: "numeric",
+        month: "short",
+        timeZone: "UTC",
+    });
+    const withYear = new Intl.DateTimeFormat(dated, {
+        day: "numeric",
+        month: "short",
+        timeZone: "UTC",
+        year: "numeric",
+    });
+    const withWeekday = new Intl.DateTimeFormat(dated, {
+        day: "numeric",
+        month: "short",
+        timeZone: "UTC",
+        weekday: "short",
+    });
+    const withLongWeekday = new Intl.DateTimeFormat(dated, {
+        day: "numeric",
+        month: "short",
+        timeZone: "UTC",
+        weekday: "long",
+    });
+    const month = new Intl.DateTimeFormat(date, { month: "long", timeZone: "UTC" });
+    const monthShort = new Intl.DateTimeFormat(date, { month: "short", timeZone: "UTC" });
+    const dayNumber = new Intl.DateTimeFormat(date, { day: "numeric", timeZone: "UTC" });
+    const weekdayShort = new Intl.DateTimeFormat(date, { timeZone: "UTC", weekday: "short" });
+    const monthYear = new Intl.DateTimeFormat(date, { month: "long", timeZone: "UTC", year: "numeric" });
+    return {
+        day: (day: string) => short.format(wallNoon(day)),
+        dayNumber: (day: string) => dayNumber.format(wallNoon(day)),
+        full: (day: string) => withYear.format(wallNoon(day)),
+        month: (key: string) => month.format(wallNoon(`${key}-15`)),
+        monthShort: (key: string) => monthShort.format(wallNoon(`${key}-15`)),
+        monthYear: (key: string) => monthYear.format(wallNoon(`${key}-15`)),
+        weekday: (day: string) => withWeekday.format(wallNoon(day)).replace(WEEKDAY_LEAD, "$1, "),
+        weekdayLong: (day: string) => withLongWeekday.format(wallNoon(day)).replace(WEEKDAY_LEAD, "$1, "),
+        weekdayShort: (day: string) => weekdayShort.format(wallNoon(day)),
+    };
 }
 
 /** `firstWeekday` is 1 for Sunday and 2 for Monday, as the ledger stores it. */
 export function useWeekLetters(firstWeekday: number) {
     const { locale } = useLocale();
-    return useMemo(() => {
-        const format = new Intl.DateTimeFormat(LANGUAGES[locale].date, {
-            timeZone: "UTC",
-            weekday: "narrow",
-        });
-        return Array.from({ length: WEEK }, (_, index) =>
-            format.format(SUNDAY_NOON + (firstWeekday - 1 + index) * DAY_MS)
-        );
-    }, [firstWeekday, locale]);
+    const format = new Intl.DateTimeFormat(LANGUAGES[locale].date, {
+        timeZone: "UTC",
+        weekday: "narrow",
+    });
+    return Array.from({ length: WEEK }, (_, index) => format.format(SUNDAY_NOON + (firstWeekday - 1 + index) * DAY_MS));
 }
 
 export const titled = (name: string, locale: string) => `${name.charAt(0).toLocaleUpperCase(locale)}${name.slice(1)}`;
@@ -138,28 +130,24 @@ export function usePeriodHeading() {
 
 export function useMonthYear() {
     const { locale } = useLocale();
-    return useMemo(() => {
-        const format = new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC", year: "numeric" });
-        return (day: string) => format.format(wallNoon(day)).replace(".", "");
-    }, [locale]);
+    const format = new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC", year: "numeric" });
+    return (day: string) => format.format(wallNoon(day)).replace(".", "");
 }
 
 export function useWholeMoney(currency: string) {
     const numberLocale = useNumberLocale();
-    return useMemo(() => {
-        const whole = moneyFormatter(numberLocale, {
-            currency,
-            maximumFractionDigits: 0,
-            style: "currency",
-        });
-        const compact = moneyFormatter(numberLocale, {
-            currency,
-            maximumFractionDigits: 1,
-            notation: "compact",
-            style: "currency",
-        });
-        return { compact: (amount: number) => compact.format(amount), whole: (amount: number) => whole.format(amount) };
-    }, [currency, numberLocale]);
+    const whole = moneyFormatter(numberLocale, {
+        currency,
+        maximumFractionDigits: 0,
+        style: "currency",
+    });
+    const compact = moneyFormatter(numberLocale, {
+        currency,
+        maximumFractionDigits: 1,
+        notation: "compact",
+        style: "currency",
+    });
+    return { compact: (amount: number) => compact.format(amount), whole: (amount: number) => whole.format(amount) };
 }
 
 export const percentChange = (delta: number) => `${delta > 0 ? "+" : ""}${(delta * 100).toFixed(1)}%`;

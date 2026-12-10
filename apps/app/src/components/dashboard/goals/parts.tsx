@@ -10,7 +10,7 @@ import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
 import { Kpi } from "panelui-web/kpi";
 import { Menu } from "panelui-web/menu";
-import { useCallback, useContext } from "react";
+import { useContext } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -31,11 +31,8 @@ export const PERCENT = 100;
 export function useGoalMoney() {
     const { showCents } = useContext(LedgerSettingsContext);
     const numberLocale = useNumberLocale();
-    return useCallback(
-        (amount: number, currency: string, sign?: "always" | "auto") =>
-            money(amount, currency, sign, showCents && Math.round(amount * PERCENT) % PERCENT !== 0, numberLocale),
-        [numberLocale, showCents]
-    );
+    return (amount: number, currency: string, sign?: "always" | "auto") =>
+        money(amount, currency, sign, showCents && Math.round(amount * PERCENT) % PERCENT !== 0, numberLocale);
 }
 
 export const percentOf = (view: Pick<GoalView, "progress">) => Math.round(view.progress.fraction * PERCENT);

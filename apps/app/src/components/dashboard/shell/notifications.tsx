@@ -3,7 +3,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
 import { useToast } from "panelui-web/toast";
-import { createContext, useCallback, useContext, useMemo } from "react";
+import { createContext, useContext } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -37,23 +37,19 @@ export function NoticesProvider({ children }: { children: ReactNode }) {
     const failed = useIntlayer("dashboard-shell").notifications.seenFailed.value;
     const rawBook = meta.get(RECURRING_KEY);
     const rawSeen = meta.get(SEEN_KEY);
-    const book = useMemo(() => recurringBookOf(rawBook), [rawBook]);
-    const feed = useMemo((): Feed | null => {
-        if (ledger.opening !== null) {
-            return null;
-        }
-        return feedOf(noticesOf(ledger, recurringModel(ledger, book, nameOf)), rawSeen);
-    }, [book, ledger, nameOf, rawSeen]);
+    const book = recurringBookOf(rawBook);
+    const feed =
+        ledger.opening === null ? feedOf(noticesOf(ledger, recurringModel(ledger, book, nameOf)), rawSeen) : null;
     const unread = feed?.unread ?? 0;
-    const markSeen = useCallback(() => {
+    const markSeen = () => {
         if (unread === 0) {
             return;
         }
         writeSettings(db, { [SEEN_KEY]: String(Date.now()) }).catch(() =>
             toast.add({ title: failed, type: "destructive" })
         );
-    }, [db, failed, toast, unread]);
-    const value = useMemo(() => ({ feed, markSeen }), [feed, markSeen]);
+    };
+    const value = { feed, markSeen };
     return <NoticesContext value={value}>{children}</NoticesContext>;
 }
 

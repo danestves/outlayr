@@ -84,6 +84,15 @@ function useStartFile() {
     };
 }
 
+// The hook is compiled too, so its try belongs outside: a value block inside one is a bailout.
+const csvOfBytes = (bytes: Uint8Array): string | null => {
+    try {
+        return isZip(bytes) ? csvFromArchive(bytes) : null;
+    } catch {
+        return null;
+    }
+};
+
 export function useExportUpload(onError: (message: string) => void) {
     const { notion } = useIntlayer("dashboard-import");
     const start = useStartFile();
@@ -94,12 +103,7 @@ export function useExportUpload(onError: (message: string) => void) {
             return;
         }
         const bytes = new Uint8Array(await file.arrayBuffer());
-        let csv: string | null = null;
-        try {
-            csv = isZip(bytes) ? csvFromArchive(bytes) : null;
-        } catch {
-            csv = null;
-        }
+        const csv = csvOfBytes(bytes);
         if (csv === null) {
             onError(notion.error.zip.value);
             return;
@@ -192,6 +196,36 @@ function MoreRow({
     );
 }
 
+const importTables = async ({
+    chosen,
+    failed,
+    messageOf,
+    noLedger,
+    setBusy,
+    start,
+}: {
+    chosen: ReadonlySet<string>;
+    failed: (failure: NotionFailure) => void;
+    messageOf: (kind: NotionTrouble) => string;
+    noLedger: string;
+    setBusy: (busy: boolean) => void;
+    start: (csv: string, name: string) => void;
+}) => {
+    try {
+        const tables = await convexClient().action(api.notion.tables, { ids: [...chosen] });
+        const csv = csvFromNotionTables(tables);
+        if (csv === null) {
+            failed({ action: "import", message: noLedger });
+            return;
+        }
+        start(csv, tables.map((table) => table.title).join(", "));
+    } catch (caught) {
+        failed({ action: "import", message: messageOf(caught instanceof Error ? troubleOf(caught) : "unavailable") });
+    } finally {
+        setBusy(false);
+    }
+};
+
 function DatabasesBody({ notion: state, onClose }: { notion: ReturnType<typeof useNotion>; onClose: () => void }) {
     const { cancel, notion, tryAgain } = useIntlayer("dashboard-import");
     const client = useQueryClient();
@@ -221,22 +255,14 @@ function DatabasesBody({ notion: state, onClose }: { notion: ReturnType<typeof u
     const read = async () => {
         setBusy(true);
         setFailed(null);
-        try {
-            const tables = await convexClient().action(api.notion.tables, { ids: [...chosen] });
-            const csv = csvFromNotionTables(tables);
-            if (csv === null) {
-                setFailed({ action: "import", message: notion.error.noLedger.value });
-                return;
-            }
-            start(csv, tables.map((table) => table.title).join(", "));
-        } catch (caught) {
-            setFailed({
-                action: "import",
-                message: notion.error[caught instanceof Error ? troubleOf(caught) : "unavailable"].value,
-            });
-        } finally {
-            setBusy(false);
-        }
+        await importTables({
+            chosen,
+            failed: setFailed,
+            messageOf: (kind) => notion.error[kind].value,
+            noLedger: notion.error.noLedger.value,
+            setBusy,
+            start,
+        });
     };
 
     const disconnect = async () => {

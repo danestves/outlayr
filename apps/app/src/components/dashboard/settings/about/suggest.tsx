@@ -15,6 +15,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { DialogContent } from "@/components/ui/dialog-content";
 import { TextField } from "@/components/ui/text-field";
 import { convexClient } from "@/lib/convex";
+import { settleJob } from "@/lib/settle";
 
 import packageJson from "../../../../../../native/package.json";
 
@@ -77,30 +78,29 @@ function SuggestForm({ answerKnown, onClose }: { answerKnown: boolean; onClose: 
         const entry = { reason, wish };
         setBusy(true);
         setFailure(null);
-        try {
-            const result = await convexClient().action(api.featureRequests.send, {
-                appVersion: packageJson.version,
-                linkAccount: readConsent() === "granted",
-                locale,
-                notify,
-                osName: "Web",
-                osVersion: browserName(navigator.userAgent),
-                reason,
-                submissionId,
-                wish,
-            });
-            if (result.status === "ok" && answerKnown && onWeb(result.feature)) {
-                setMatch({ entry, feature: result.feature });
-            } else if (result.status === "ok") {
-                setSent(entry);
-            } else {
-                setFailure(result.status === "rateLimited" ? copy.rateLimited.value : copy.failed.value);
-            }
-        } catch {
-            setFailure(copy.failed.value);
-        } finally {
-            setBusy(false);
-        }
+        await settleJob(
+            async () => {
+                const result = await convexClient().action(api.featureRequests.send, {
+                    appVersion: packageJson.version,
+                    linkAccount: readConsent() === "granted",
+                    locale,
+                    notify,
+                    osName: "Web",
+                    osVersion: browserName(navigator.userAgent),
+                    reason,
+                    submissionId,
+                    wish,
+                });
+                if (result.status === "ok" && answerKnown && onWeb(result.feature)) {
+                    setMatch({ entry, feature: result.feature });
+                } else if (result.status === "ok") {
+                    setSent(entry);
+                } else {
+                    setFailure(result.status === "rateLimited" ? copy.rateLimited.value : copy.failed.value);
+                }
+            },
+            { done: () => setBusy(false), failed: () => setFailure(copy.failed.value) }
+        );
     };
     if (match !== null) {
         const { entry, feature } = match;

@@ -16,7 +16,7 @@ import { Frame } from "panelui-web/frame";
 import { Menu } from "panelui-web/menu";
 import { Table } from "panelui-web/table";
 import { Tabs } from "panelui-web/tabs";
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -816,8 +816,8 @@ function BudgetsBody({ search, setSearch }: { search: BudgetsSearch; setSearch: 
     const { period } = useBudgetMonth();
     const docked = useDocked();
     const [step, setStep] = useState<{ dir: "next" | "prev"; id: string } | undefined>(undefined);
-    const model = useMemo(() => budgetsOverview(ledger, period), [ledger, period]);
-    const byTab = useMemo(() => tabRows(model), [model]);
+    const model = budgetsOverview(ledger, period);
+    const byTab = tabRows(model);
     const hasBudgets = model.lines.length > 0 || model.overall !== null;
     const tab = tabOf(search);
     const rows = byTab[tab];

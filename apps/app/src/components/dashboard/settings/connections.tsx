@@ -198,9 +198,10 @@ export function Connections() {
     const disconnect = async (agent: Agent) => {
         setDisconnecting(false);
         setGone((current) => new Set(current).add(agent.id));
+        const name = agent.name ?? copy.agent.value;
         try {
             await convexClient().mutation(api.mcp.revokeConnection, { id: agent.id });
-            toast.add({ title: copy.disconnected({ name: agent.name ?? copy.agent.value }).value });
+            toast.add({ title: copy.disconnected({ name }).value });
         } catch {
             setGone((current) => {
                 const next = new Set(current);

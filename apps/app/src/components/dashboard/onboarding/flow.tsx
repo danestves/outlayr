@@ -27,7 +27,7 @@ import {
     writeProgress,
 } from "@/lib/onboarding";
 import type { OnboardingProgress, OnboardingScreen } from "@/lib/onboarding";
-import { currentPush, pushAccess, subscribePush } from "@/lib/web-push";
+import { currentPush, pushAccess, pushKeysOf, subscribePush } from "@/lib/web-push";
 
 import { AutoLog } from "./auto-log";
 import { StepMotionContext } from "./chrome";
@@ -176,19 +176,23 @@ export function Onboarding({ step }: { step: string | undefined }) {
     };
     // Asked for from the click that leaves the last step: a browser only shows the prompt to a fresh gesture.
     const remind = async (minute: number) => {
+        const publicKey = push?.publicKey;
         try {
-            const subscription = push?.publicKey ? await subscribePush(push.publicKey) : null;
+            let subscription: PushSubscription | null = null;
+            if (publicKey) {
+                subscription = await subscribePush(publicKey);
+            }
             if (subscription === null) {
                 keepReminder(null);
                 return;
             }
-            const { auth, p256dh } = subscription.toJSON().keys ?? {};
+            const { auth, p256dh } = pushKeysOf(subscription);
             await convexClient().mutation(api.webPush.save, {
-                auth: auth ?? "",
+                auth,
                 dailyMinute: minute,
                 endpoint: subscription.endpoint,
                 locale: String(locale),
-                p256dh: p256dh ?? "",
+                p256dh,
                 timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
             });
         } catch {

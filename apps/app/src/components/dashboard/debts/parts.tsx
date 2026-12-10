@@ -10,7 +10,6 @@ import { useNavigate } from "@tanstack/react-router";
 import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
 import { Menu } from "panelui-web/menu";
-import { useMemo } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -35,10 +34,8 @@ const BADGE = "text-app-caption! h-5.5 rounded-md px-2 font-medium normal-nums";
 
 export function useDebts() {
     const { ledger, overview } = useDashboard();
-    return useMemo(() => {
-        const rows = accountRows(ledger, overview);
-        return { model: debtsModel(ledger, rows), rows };
-    }, [ledger, overview]);
+    const rows = accountRows(ledger, overview);
+    return { model: debtsModel(ledger, rows), rows };
 }
 
 export const peopleOf = (model: DebtsModel) => [...model.owesYou, ...model.youOwe, ...model.settled];
@@ -366,7 +363,9 @@ export function PayoffBar({ row }: { row: DebtRow }) {
     const behind = liveLine(row)?.behind ?? 0;
     const share = (amount: number) => (added.total > 0 ? Math.min(PERCENT, (amount / added.total) * PERCENT) : 0);
     const paid = share(repaid.total);
-    const late = Math.min(PERCENT - paid, share(behind));
+    // A call inside Math.min's arguments here crashes the compiler's codegen (babel-plugin-react-compiler 1.0.0).
+    const behindShare = share(behind);
+    const late = Math.min(PERCENT - paid, behindShare);
     return (
         <div className="flex h-2 gap-0.5 overflow-hidden rounded-full">
             <i

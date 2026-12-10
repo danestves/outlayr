@@ -6,7 +6,7 @@ import { Link } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
 import { Table } from "panelui-web/table";
 import { Tabs } from "panelui-web/tabs";
-import { useId, useMemo, useState } from "react";
+import { useId, useState } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
 import { useAccountFlows } from "@/components/dashboard/accounts/flows";
@@ -65,18 +65,14 @@ export function Transactions({ quiet, setup }: { quiet: boolean; setup: SetupSta
     useOnMount(() => {
         setRowsEnter(true);
     });
-    const every = useMemo(
-        () =>
-            foldFees(
-                viewRows(
-                    ledger,
-                    { accounts: filters.accounts, categories: filters.categories, period: filters.range },
-                    "newest"
-                ).filter((row) => tab === "all" || ("income" in row && row.income === (tab === "incomeTab")))
-            ),
-        [filters.accounts, filters.categories, filters.range, ledger, tab]
+    const every = foldFees(
+        viewRows(
+            ledger,
+            { accounts: filters.accounts, categories: filters.categories, period: filters.range },
+            "newest"
+        ).filter((row) => tab === "all" || ("income" in row && row.income === (tab === "incomeTab")))
     );
-    const rows = useMemo(() => every.slice(0, ROWS_SHOWN), [every]);
+    const rows = every.slice(0, ROWS_SHOWN);
     const tableId = useId();
     if (quiet) {
         const current = periodOf(filters.currentKey, ledger.firstDayOfMonth);

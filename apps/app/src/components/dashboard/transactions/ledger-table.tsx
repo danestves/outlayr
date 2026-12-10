@@ -4,7 +4,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { Avatar } from "panelui-web/avatar";
 import { Badge } from "panelui-web/badge";
 import { Table } from "panelui-web/table";
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -117,7 +117,7 @@ export function LedgerTable({
     const { bulk, installmentOf, kind, recurring } = useIntlayer("dashboard-transactions");
     const { moneyGroups } = useDisplayFormat();
     const date = useDateFormat();
-    const plans = useMemo(() => installmentTags(ledger.books), [ledger.books]);
+    const plans = installmentTags(ledger.books);
     // A row selected on the first paint keeps a still bar; only a later selection grows one.
     const [bar, setBar] = useState({ animate: false, id: selected });
     if (bar.id !== selected) {

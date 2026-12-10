@@ -1,6 +1,6 @@
 import { useOnMount } from "@outlayr/shared/lifecycle";
 import { Dialog } from "panelui-web/dialog";
-import { Suspense, lazy, useCallback, useMemo, useState } from "react";
+import { Suspense, lazy, useState } from "react";
 import type { ReactNode } from "react";
 
 import { DialogContent } from "@/components/ui/dialog-content";
@@ -21,11 +21,8 @@ interface OpenFlow {
 
 export function BudgetFlowsProvider({ children }: { children: ReactNode }) {
     const [{ flow, open }, setState] = useState<OpenFlow>({ flow: null, open: false });
-    const setFlow = useCallback(
-        (next: BudgetFlow | null) => setState((last) => ({ flow: next ?? last.flow, open: next !== null })),
-        []
-    );
-    const value = useMemo(() => ({ open: setFlow }), [setFlow]);
+    const setFlow = (next: BudgetFlow | null) => setState((last) => ({ flow: next ?? last.flow, open: next !== null }));
+    const value = { open: setFlow };
     // A click on a budget must not wait on the network for its form.
     useOnMount(() => {
         void loadBudgetDialogs();

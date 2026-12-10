@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { Sampled, useSample } from "@/components/dashboard/shell/sampled";
@@ -26,7 +25,7 @@ export function RecurringPending() {
 /** Names read the dashboard context, which only exists inside `Sampled`. */
 function SampleScreen({ ledger }: { ledger: Ledger }) {
     const nameOf = useSeedName();
-    const data = useMemo(() => recurringData(ledger, EMPTY_RECURRING, nameOf), [ledger, nameOf]);
+    const data = recurringData(ledger, EMPTY_RECURRING, nameOf);
     const writes: RecurringWrites = { current: () => ledger, run: STAY };
     return <RecurringScreen data={data} search={NO_SEARCH} setSearch={STAY} writes={writes} />;
 }

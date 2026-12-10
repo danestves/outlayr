@@ -1,5 +1,4 @@
 import { Frame } from "panelui-web/frame";
-import { useMemo } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -40,12 +39,10 @@ function useHeroTitle() {
 /** The period's spending, narrowed to the picked categories when there are any. */
 export function useSpentFigures() {
     const { filters, ledger } = useDashboard();
-    const scope = useMemo(() => ({ accounts: filters.accounts }), [filters.accounts]);
-    const figures = useMemo(() => kpis(ledger, filters.range, scope), [filters.range, ledger, scope]);
-    const picked = useMemo(
-        () => (filters.categories.length > 0 ? categorySpend(ledger, filters.range, scope, filters.categories) : null),
-        [filters.categories, filters.range, ledger, scope]
-    );
+    const scope = { accounts: filters.accounts };
+    const figures = kpis(ledger, filters.range, scope);
+    const picked =
+        filters.categories.length > 0 ? categorySpend(ledger, filters.range, scope, filters.categories) : null;
     return { figures, picked, scope, spent: picked ?? figures.spent };
 }
 
@@ -76,14 +73,8 @@ export function SpentHero({ quiet, setup }: { quiet: boolean; setup: SetupState 
     const categoryName = useCategoryName();
     const title = useHeroTitle();
     const { scope, spent: figure } = useSpentFigures();
-    const split = useMemo(
-        () => spendSplit(ledger, filters.range, scope, filters.categories),
-        [filters.categories, filters.range, ledger, scope]
-    );
-    const days = useMemo(
-        () => everyDay(ledger, filters.range, scope, filters.categories),
-        [filters.categories, filters.range, ledger, scope]
-    );
+    const split = spendSplit(ledger, filters.range, scope, filters.categories);
+    const days = everyDay(ledger, filters.range, scope, filters.categories);
     const empty = quiet || figure.value <= 0;
     const slices = [...split.slices, ...(split.rest ? [split.rest] : [])];
     const nameOf = (slice: SpendSlice) => {

@@ -11,7 +11,7 @@ import { Dialog } from "panelui-web/dialog";
 import { Field } from "panelui-web/field";
 import { Input } from "panelui-web/input";
 import { Tabs } from "panelui-web/tabs";
-import { useId, useMemo, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
@@ -137,10 +137,7 @@ function MerchantForm({ doc, onDone, onSaved }: MerchantFormProps) {
     const category = ledger.books.categories.find((each) => each.localId === doc.categoryId);
     const current = doc.note.trim();
     const shownName = current || (category ? categoryName({ id: category.localId, name: category.name ?? "" }) : "");
-    const entries = useMemo(
-        () => merchantEntries(ledger.books.transactions, doc.localId),
-        [doc.localId, ledger.books.transactions]
-    );
+    const entries = merchantEntries(ledger.books.transactions, doc.localId);
     const startDomain = doc.imageKey?.startsWith(LOGO_PREFIX) ? doc.imageKey.slice(LOGO_PREFIX.length) : null;
     const [name, setName] = useState(current);
     const [everywhere, setEverywhere] = useState(true);

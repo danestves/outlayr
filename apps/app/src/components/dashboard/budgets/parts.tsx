@@ -11,7 +11,6 @@ import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
 import { Frame } from "panelui-web/frame";
 import { Menu } from "panelui-web/menu";
-import { useMemo } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
@@ -48,20 +47,18 @@ export const quiet = (children: ReactNode) => (
 export function useMonthNames() {
     const { locale } = useLocale();
     const { date } = LANGUAGES[locale];
-    return useMemo(() => {
-        const long = new Intl.DateTimeFormat(date, { month: "long", timeZone: "UTC", year: "numeric" });
-        const short = new Intl.DateTimeFormat(date === "en-GB" ? "en-US" : date, { month: "short", timeZone: "UTC" });
-        const month = new Intl.DateTimeFormat(date, { month: "long", timeZone: "UTC" });
-        const capital = (text: string) => `${text.charAt(0).toLocaleUpperCase(date)}${text.slice(1)}`;
-        return {
-            /** "October 2026" */
-            long: (key: string) => capital(long.format(wallNoon(`${key.slice(0, 7)}-15`))),
-            /** "October" */
-            month: (key: string) => capital(month.format(wallNoon(`${key.slice(0, 7)}-15`))),
-            /** "Oct", from a month key or any day in it */
-            short: (key: string) => capital(short.format(wallNoon(`${key.slice(0, 7)}-15`)).replace(".", "")),
-        };
-    }, [date]);
+    const long = new Intl.DateTimeFormat(date, { month: "long", timeZone: "UTC", year: "numeric" });
+    const short = new Intl.DateTimeFormat(date === "en-GB" ? "en-US" : date, { month: "short", timeZone: "UTC" });
+    const month = new Intl.DateTimeFormat(date, { month: "long", timeZone: "UTC" });
+    const capital = (text: string) => `${text.charAt(0).toLocaleUpperCase(date)}${text.slice(1)}`;
+    return {
+        /** "October 2026" */
+        long: (key: string) => capital(long.format(wallNoon(`${key.slice(0, 7)}-15`))),
+        /** "October" */
+        month: (key: string) => capital(month.format(wallNoon(`${key.slice(0, 7)}-15`))),
+        /** "Oct", from a month key or any day in it */
+        short: (key: string) => capital(short.format(wallNoon(`${key.slice(0, 7)}-15`)).replace(".", "")),
+    };
 }
 
 /** The month the budgets screens read; unlike the other screens it reaches `MONTHS_AHEAD` past the current one. */
@@ -76,7 +73,7 @@ export function useBudgetMonth() {
     if (raw !== undefined && periodKindOf(raw) === "month" && raw <= last) {
         key = raw < first ? first : raw;
     }
-    const period = useMemo(() => periodOf(key, ledger.firstDayOfMonth), [key, ledger.firstDayOfMonth]);
+    const period = periodOf(key, ledger.firstDayOfMonth);
     const go = (next: string) => setFilters({ period: next === current ? null : next });
     return {
         canNext: key < last,
@@ -561,7 +558,8 @@ export function BudgetMenuItems({ line }: { line: BudgetLine }) {
 export function useMoney() {
     const { ledger } = useDashboard();
     const money = useGoalMoney();
-    return (amount: number, currency = ledger.currency, sign?: "always" | "auto") => money(amount, currency, sign);
+    const defaultCurrency = ledger.currency;
+    return (amount: number, currency = defaultCurrency, sign?: "always" | "auto") => money(amount, currency, sign);
 }
 
 export function Note({

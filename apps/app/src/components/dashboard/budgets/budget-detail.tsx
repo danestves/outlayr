@@ -9,7 +9,6 @@ import { Button } from "panelui-web/button";
 import { Frame } from "panelui-web/frame";
 import { Menu } from "panelui-web/menu";
 import { Table } from "panelui-web/table";
-import { useMemo } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -287,11 +286,9 @@ function PaceCard({ detail, line }: { detail: BudgetDetail; line: BudgetLine }) 
 
 function EntryTile({ row }: { row: LedgerRow }) {
     const { ledger } = useDashboard();
-    const look = useMemo(() => {
-        const source = ledger.books.transactions.find((each) => each.localId === row.id);
-        const category = ledger.books.categories.find((each) => each.localId === source?.categoryId);
-        return source ? entryLook(source, category) : null;
-    }, [ledger.books, row.id]);
+    const source = ledger.books.transactions.find((each) => each.localId === row.id);
+    const category = ledger.books.categories.find((each) => each.localId === source?.categoryId);
+    const look = source ? entryLook(source, category) : null;
     if (!(look?.icon || look?.emoji)) {
         return <MerchantTile name={row.note || "?"} size="lg" />;
     }
@@ -539,7 +536,7 @@ function NotFound() {
 function DetailPage({ categoryId }: { categoryId: string }) {
     const { ledger } = useDashboard();
     const { period } = useBudgetMonth();
-    const detail = useMemo(() => budgetDetail(ledger, categoryId, period), [categoryId, ledger, period]);
+    const detail = budgetDetail(ledger, categoryId, period);
     if (!detail) {
         return <NotFound />;
     }

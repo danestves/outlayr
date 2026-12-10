@@ -11,7 +11,7 @@ import { Dialog } from "panelui-web/dialog";
 import { Field } from "panelui-web/field";
 import { Input } from "panelui-web/input";
 import { Select } from "panelui-web/select";
-import { useId, useMemo, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { FormEvent, InputEvent, ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -543,7 +543,7 @@ function GoalForm({
     const once = useSubmitOnce();
     const date = useDateFormat();
     const amountDraft = useAmountDraft();
-    const rows = useMemo(() => accountRows(ledger, overview), [ledger, overview]);
+    const rows = accountRows(ledger, overview);
     const [accountId, setAccountId] = useState(view?.account.id ?? rows[0]?.id ?? null);
     const [name, setName] = useState(view?.name ?? "");
     const [day, setDay] = useState<string | null>(view ? view.targetDay : addDays(ledger.today, DEFAULT_SPAN_DAYS));
@@ -732,10 +732,11 @@ function TransferPreview({ added, after, view }: { added: number; after: number;
     const beforePercent = Math.round(Math.min(PERCENT, Math.max(0, (view.saved / view.target) * PERCENT)));
     const afterPercent = Math.round(Math.min(PERCENT, Math.max(0, (after / view.target) * PERCENT)));
     const addedShare = Math.max(0, afterPercent - beforePercent);
-    const standingChanged =
-        before?.kind !== afterStanding?.kind ||
+    const kindsDiffer = before?.kind !== afterStanding?.kind;
+    const amountsDiffer =
         (before && "amount" in before ? Math.round(before.amount * PERCENT) : -1) !==
-            (afterStanding && "amount" in afterStanding ? Math.round(afterStanding.amount * PERCENT) : -1);
+        (afterStanding && "amount" in afterStanding ? Math.round(afterStanding.amount * PERCENT) : -1);
+    const standingChanged = kindsDiffer || amountsDiffer;
     let afterBadge: ReactNode = null;
     if (reachedAfter) {
         afterBadge = <ReachedBadge />;
@@ -808,7 +809,7 @@ function AddMoney({ onClose, view }: { onClose: () => void; view: GoalView }) {
     const formId = useId();
     const amountErrorId = useId();
     const once = useSubmitOnce();
-    const rows = useMemo(() => accountRows(ledger, overview), [ledger, overview]);
+    const rows = accountRows(ledger, overview);
     const amountDraft = useAmountDraft();
     const arrivedDraft = useAmountDraft();
     const [values, setValues] = useState<NewTransferValues>(() =>
@@ -856,7 +857,9 @@ function AddMoney({ onClose, view }: { onClose: () => void; view: GoalView }) {
     const arriving = input?.toAmount ?? 0;
     const overdrawn = from !== null && from.kind === "asset" && (sent ?? 0) > Math.max(0, from.balance);
     const { added, after } = afterDeposit(ledger, view, arriving);
-    const [dayText = ledger.today, time = "00:00"] = values.dateText.split("T");
+    const [typedDayText, typedTime] = values.dateText.split("T");
+    const dayText = typedDayText ?? ledger.today;
+    const time = typedTime ?? "00:00";
     const submit = () => {
         const at = nowMs();
         const current = committer.current();
@@ -1004,7 +1007,7 @@ export function GoalFlowFrame({
     opener: () => HTMLElement | null;
 }) {
     const { ledger, overview } = useDashboard();
-    const views = useMemo(() => goalViews(ledger, accountRows(ledger, overview)), [ledger, overview]);
+    const views = goalViews(ledger, accountRows(ledger, overview));
     if (flow === null) {
         return null;
     }

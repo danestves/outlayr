@@ -3,7 +3,7 @@ import DragDropVerticalIcon from "@hugeicons/core-free-icons/DragDropVerticalIco
 import { useTimers } from "@outlayr/shared/lifecycle";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent, ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -143,7 +143,7 @@ export function ReorderAccounts() {
     const { sort: saveSort } = useAccountFlows();
     const committer = useLedgerCommitter();
     const navigate = useNavigate();
-    const all = useMemo(() => accountRows(ledger, overview), [ledger, overview]);
+    const all = accountRows(ledger, overview);
     // Both stay unset until the first change: a reload paints the local copy, and sync may still move rows under it.
     const [pickedSort, setSort] = useState<AccountSort | null>(null);
     const [movedIds, setDraft] = useState<readonly string[] | null>(null);

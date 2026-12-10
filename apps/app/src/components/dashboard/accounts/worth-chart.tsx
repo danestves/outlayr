@@ -1,7 +1,6 @@
 import { wallNoon } from "@outlayr/money/ledger-zone";
 import { LANGUAGES } from "@outlayr/shared/i18n";
 import { Plot } from "panelui-web/plot";
-import { useMemo } from "react";
 import { useLocale } from "react-intlayer";
 
 import { useDateFormat, useWholeMoney } from "@/components/dashboard/home/format";
@@ -28,13 +27,11 @@ export interface WorthDatum {
 export function useMonthShort() {
     const { locale } = useLocale();
     const { date } = LANGUAGES[locale];
-    return useMemo(() => {
-        const short = new Intl.DateTimeFormat(date === "en-GB" ? "en-US" : date, {
-            month: "short",
-            timeZone: "UTC",
-        });
-        return (day: string) => short.format(wallNoon(day)).replace(".", "");
-    }, [date]);
+    const short = new Intl.DateTimeFormat(date === "en-GB" ? "en-US" : date, {
+        month: "short",
+        timeZone: "UTC",
+    });
+    return (day: string) => short.format(wallNoon(day)).replace(".", "");
 }
 
 const STEPS = 3;
@@ -67,10 +64,7 @@ export function WorthChart({
     const domain = niceDomain(data.map((datum) => datum.value));
     const [floor, top] = domain;
     const last = data.at(-1);
-    const marked = useMemo(
-        () => data.map((datum) => (datum === last ? { ...datum, end: datum.value } : datum)),
-        [data, last]
-    );
+    const marked = data.map((datum) => (datum === last ? { ...datum, end: datum.value } : datum));
     const axis = (value: number) => {
         // Steps under a hundred would round to the same compact label twice.
         if ((top - floor) / STEPS < FINE_STEP) {

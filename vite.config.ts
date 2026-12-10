@@ -52,6 +52,10 @@ const MANUAL_MEMO_FILES = [
     "apps/native/src/lib/auth-session.tsx",
     "apps/native/src/lib/ledger-adoption.tsx",
     "apps/native/src/lib/use-day-card-share.ts",
+    // The Ledger recompute PR rewrites these; drop them when it lands.
+    "apps/app/src/lib/dashboard-series*.ts",
+    "apps/app/src/lib/ledger-db.ts",
+    "apps/app/src/routes/_account/_app.tsx",
 ];
 const SHIPPED_SOURCE = ["apps/native/src/**", "apps/site/src/**", "apps/app/src/**", "packages/*/src/**"];
 const TEST_FILES = ["**/*.test.{ts,tsx,mts,cts,js,jsx,mjs,cjs}", "**/*.spec.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"];
@@ -278,6 +282,9 @@ export default defineConfig({
                 files: ["apps/app/src/**"],
                 rules: {
                     "outlayr/app-text-scale": "error",
+                    "outlayr/no-manual-memo": "error",
+                    // The compiler caches a provider's value, and react-compiler.test.ts fails a file it skips.
+                    "react/jsx-no-constructed-context-values": "off",
                 },
             },
             {

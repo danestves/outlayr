@@ -5,7 +5,7 @@ import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { wallNoon } from "@outlayr/money/ledger-zone";
 import { useEventListener, useLatest, useWhen } from "@outlayr/shared/lifecycle";
-import { useId, useMemo, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { useLocale } from "react-intlayer";
@@ -202,7 +202,7 @@ export function DateField(props: DateFieldProps) {
     const { ledger } = useDashboard();
     const { locale } = useLocale();
     const words = useFieldWords();
-    const lexicon = useMemo(() => dayLexicon(locale, words), [locale, words]);
+    const lexicon = dayLexicon(locale, words);
     const date = useDateFormat();
     const { clockTime } = useDisplayFormat();
     const typedId = useId();

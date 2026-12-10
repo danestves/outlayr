@@ -2,7 +2,7 @@ import { PICKABLE_CURRENCY_CODES } from "@outlayr/money/catalog";
 import { currencyDisplayFor, decimalsFor } from "@outlayr/money/currency";
 import { roundMoney } from "@outlayr/money/round";
 import { useOnChange, useOnMount, useOnUnmount } from "@outlayr/shared/lifecycle";
-import { useId, useMemo, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { ChangeEvent, ClipboardEvent, ComponentProps, FocusEvent, ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
@@ -89,7 +89,7 @@ export function MoneyField({
         initialDraft !== undefined &&
         readCurrencyAmount(initialDraft, code, locale)?.publish === false;
     const held = useRef(restoredPending);
-    const options = useMemo(() => currencyOptionsFor(codes, uiLocale), [codes, uiLocale]);
+    const options = currencyOptionsFor(codes, uiLocale);
     const ownDescription = warned ? warnId : undefined;
     const inputDescription = invalid ? describedBy : ownDescription;
     const report = (pending: boolean) => {

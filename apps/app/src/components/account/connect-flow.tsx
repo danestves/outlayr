@@ -71,6 +71,25 @@ function ConnectShell({ children, step }: { children: ReactNode; step: string })
     );
 }
 
+const findRequest = Effect.fn("Connect.findRequest")(function* findRequestProgram({
+    code,
+    find,
+    noMatch,
+    report,
+}: {
+    code: string;
+    find: (args: { userCode: string }) => Promise<string | null>;
+    noMatch: string;
+    report: (message: string) => void;
+}) {
+    const request = yield* connectRequest(() => find({ userCode: code }));
+    if (request === null) {
+        report(noMatch);
+        return;
+    }
+    window.location.assign(`/connect?request=${encodeURIComponent(request)}`);
+});
+
 function FindRequest() {
     const copy = useIntlayer("connect");
     const find = useMutation(findAuthRequest);
@@ -83,13 +102,11 @@ function FindRequest() {
         setError(null);
         setBusy(true);
         Effect.runFork(
-            Effect.gen(function* submitProgram() {
-                const request = yield* connectRequest(() => find({ userCode: code }));
-                if (request === null) {
-                    setError(copy.noMatch.value);
-                    return;
-                }
-                window.location.assign(`/connect?request=${encodeURIComponent(request)}`);
+            findRequest({
+                code,
+                find,
+                noMatch: copy.noMatch.value,
+                report: setError,
             }).pipe(
                 Effect.catchTags({
                     ConnectFailure: (failed) =>
@@ -203,6 +220,31 @@ function ScopeRows({ scopes }: { scopes: AuthRequest["scopes"] }) {
     });
 }
 
+const answerRequest = Effect.fn("Connect.answerRequest")(function* answerRequestProgram({
+    approve,
+    decide,
+    onAnswered,
+    requestId,
+    userCode,
+}: {
+    approve: boolean;
+    decide: (args: {
+        approve: boolean;
+        requestId: string;
+        userCode?: string;
+    }) => Promise<{ redirectUrl: string | null }>;
+    onAnswered: (answer: Answer) => void;
+    requestId: string;
+    userCode: string | undefined;
+}) {
+    const { redirectUrl } = yield* connectRequest(() => decide({ approve, requestId, userCode }));
+    if (redirectUrl === null) {
+        onAnswered(approve ? "approved" : "denied");
+        return;
+    }
+    window.location.assign(redirectUrl);
+});
+
 function Decision({
     answered,
     onAnswered,
@@ -227,19 +269,12 @@ function Decision({
         setError(null);
         setBusy(approve ? "approve" : "deny");
         Effect.runFork(
-            Effect.gen(function* answerProgram() {
-                const { redirectUrl } = yield* connectRequest(() =>
-                    decide({
-                        approve,
-                        requestId,
-                        userCode: device && approve ? request.userCode : undefined,
-                    })
-                );
-                if (redirectUrl === null) {
-                    onAnswered(approve ? "approved" : "denied");
-                    return;
-                }
-                window.location.assign(redirectUrl);
+            answerRequest({
+                approve,
+                decide,
+                onAnswered,
+                requestId,
+                userCode: device && approve ? request.userCode : undefined,
             }).pipe(
                 Effect.catchTags({
                     ConnectFailure: (failed) =>

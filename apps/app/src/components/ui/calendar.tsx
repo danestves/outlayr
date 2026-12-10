@@ -6,7 +6,7 @@ import { wallNoon } from "@outlayr/money/ledger-zone";
 import { LANGUAGES } from "@outlayr/shared/i18n";
 import { useLayoutMirror } from "@outlayr/shared/lifecycle";
 import { Button } from "panelui-web/button";
-import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import type { FocusEvent, KeyboardEvent, ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
@@ -260,14 +260,10 @@ export function SingleCalendar({
         cells.days.find((day) => !blocked(day)) ??
         null;
     const shownDay = enabledIn([cursor, value, today]);
-    const monthNames = useMemo(
-        () =>
-            Array.from({ length: MONTHS }, (_, index) =>
-                new Intl.DateTimeFormat(LANGUAGES[locale].date, { month: "short", timeZone: "UTC" })
-                    .format(wallNoon(`${month.slice(0, 4)}-${String(index + 1).padStart(2, "0")}-15`))
-                    .replace(".", "")
-            ),
-        [locale, month]
+    const monthNames = Array.from({ length: MONTHS }, (_, index) =>
+        new Intl.DateTimeFormat(LANGUAGES[locale].date, { month: "short", timeZone: "UTC" })
+            .format(wallNoon(`${month.slice(0, 4)}-${String(index + 1).padStart(2, "0")}-15`))
+            .replace(".", "")
     );
     const focusDay = (day: string) => {
         // The cursor already there means no render, so a pending request would fire on a later month change.

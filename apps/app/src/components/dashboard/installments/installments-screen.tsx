@@ -16,7 +16,7 @@ import { Menu } from "panelui-web/menu";
 import { Select } from "panelui-web/select";
 import { Table } from "panelui-web/table";
 import { Tabs } from "panelui-web/tabs";
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -77,10 +77,8 @@ const rowStyle = (index: number): CSSProperties => ({ "--i": Math.min(index, 12)
 
 function useModel() {
     const { ledger } = useDashboard();
-    return useMemo(() => {
-        const views = planViews(ledger);
-        return { summary: installmentsSummary(ledger, views), views };
-    }, [ledger]);
+    const views = planViews(ledger);
+    return { summary: installmentsSummary(ledger, views), views };
 }
 
 function Kpis({ summary }: { summary: InstallmentsSummary }) {

@@ -277,6 +277,9 @@ importers:
       '@tanstack/redact':
         specifier: 0.2.0
         version: 0.2.0(patch_hash=3e057eed274f5dbd5b1ef16cb36a8e25ceaa1f46ccbe72d259034f09db90c0ea)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.5)(@volar/typescript@2.4.33(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(next@16.4.6(@babel/core@7.29.7(supports-color@8.1.1))(@opentelemetry/api@1.9.1)(@types/node@26.6.5)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+      '@types/babel__core':
+        specifier: ^7.20.5
+        version: 7.20.5
       '@types/react':
         specifier: ^19.2.18
         version: 19.3.0

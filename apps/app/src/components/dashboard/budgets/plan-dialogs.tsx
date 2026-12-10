@@ -20,7 +20,7 @@ import { Button } from "panelui-web/button";
 import { Dialog } from "panelui-web/dialog";
 import { Field } from "panelui-web/field";
 import { Select } from "panelui-web/select";
-import { useId, useMemo, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -275,7 +275,7 @@ function PlanEditor({
     const { input, projection } = plan;
     const { year } = projection;
     const categoryId = meta.id;
-    const opened = useMemo(() => editorMonths(projection, categoryId), [categoryId, projection]);
+    const opened = editorMonths(projection, categoryId);
     const editable = opened.filter((month) => !month.locked);
     const typical = projection.typical.get(categoryId) ?? null;
     const [values, setValues] = useState(() => new Map(opened.map((month) => [month.key, month.value])));
@@ -563,10 +563,7 @@ function TrimDialog({ flow, onClose }: { flow: TrimFlow; onClose: () => void }) 
     const [amountTried, setAmountTried] = useState(false);
     const amount = typed ?? 0;
     const { through } = opening;
-    const effect = useMemo(
-        () => trimEffect(input, projection, categoryId, amount, fromKey, through),
-        [amount, categoryId, fromKey, input, projection, through]
-    );
+    const effect = trimEffect(input, projection, categoryId, amount, fromKey, through);
     const saves = was - amount;
     const ready = saves > 0;
     const month = months.month(through);

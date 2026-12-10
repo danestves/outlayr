@@ -29,6 +29,123 @@ type Action = "create" | "other" | "reset" | "sign-in" | "verify";
 
 const FIELD_FAILURES: ReadonlySet<FailureKey> = new Set(["code", "credentials", "email"]);
 
+const signInProgram = Effect.fn("SignIn.signIn")(function* signInProgram({
+    email,
+    password,
+    signedIn,
+}: {
+    email: string;
+    password: string;
+    signedIn: () => void;
+}) {
+    yield* authRequest(() => authClient.signIn.email({ email, password }));
+    signedIn();
+});
+
+const createAccountProgram = Effect.fn("SignIn.createAccount")(function* createAccountProgram({
+    email,
+    onVerify,
+    password,
+}: {
+    email: string;
+    onVerify: () => void;
+    password: string;
+}) {
+    yield* authRequest(() => authClient.signUp.email({ email, name: "", password }));
+    onVerify();
+});
+
+const verifyProgram = Effect.fn("SignIn.verify")(function* verifyProgram({
+    email,
+    onVerified,
+    otp,
+}: {
+    email: string;
+    onVerified: () => void;
+    otp: string;
+}) {
+    yield* authRequest(() => authClient.emailOtp.verifyEmail({ email, otp }));
+    onVerified();
+});
+
+const resendVerificationProgram = Effect.fn("SignIn.resendVerification")(function* resendVerificationProgram({
+    email,
+    onSent,
+}: {
+    email: string;
+    onSent: () => void;
+}) {
+    yield* authRequest(() => authClient.emailOtp.sendVerificationOtp({ email, type: "email-verification" }));
+    onSent();
+});
+
+const requestResetProgram = Effect.fn("SignIn.requestReset")(function* requestResetProgram({
+    email,
+    onReset,
+    showSending,
+}: {
+    email: string;
+    onReset: () => void;
+    showSending: (sending: boolean) => void;
+}) {
+    if (!email) {
+        return yield* new AuthFailure({ code: "INVALID_EMAIL" });
+    }
+    let shownAt: number | null = null;
+    const label = yield* Effect.forkChild(
+        Effect.gen(function* showLabelProgram() {
+            shownAt = yield* Clock.currentTimeMillis;
+            showSending(true);
+        }).pipe(Effect.delay(SHOW_AFTER_MS))
+    );
+    const hide = Fiber.interrupt(label).pipe(
+        Effect.andThen(
+            Effect.suspend(() => {
+                if (shownAt === null) {
+                    return Effect.void;
+                }
+                const hideAt = shownAt + SHOW_AT_LEAST_MS;
+                return Clock.currentTimeMillis.pipe(
+                    Effect.flatMap((now) =>
+                        Effect.forkDetach(
+                            Effect.sync(() => showSending(false)).pipe(Effect.delay(Math.max(0, hideAt - now)))
+                        )
+                    )
+                );
+            })
+        )
+    );
+    yield* authRequest(() => authClient.emailOtp.requestPasswordReset({ email })).pipe(Effect.ensuring(hide));
+    onReset();
+});
+
+const resendResetProgram = Effect.fn("SignIn.resendReset")(function* resendResetProgram({
+    email,
+    onSent,
+}: {
+    email: string;
+    onSent: () => void;
+}) {
+    yield* authRequest(() => authClient.emailOtp.requestPasswordReset({ email }));
+    onSent();
+});
+
+const resetPasswordProgram = Effect.fn("SignIn.resetPassword")(function* resetPasswordProgram({
+    code,
+    email,
+    onDone,
+    password,
+}: {
+    code: string;
+    email: string;
+    onDone: () => void;
+    password: string;
+}) {
+    yield* authRequest(() => authClient.emailOtp.resetPassword({ email, otp: code, password }));
+    yield* authRequest(() => authClient.signIn.email({ email, password }));
+    onDone();
+});
+
 export function SignInFlow({ onDone, target }: { onDone: (method: SignInMethod) => void; target: string }) {
     const copy = useIntlayer("sign-in");
     const [step, setStep] = useState<Step>("sign-in");
@@ -68,9 +185,10 @@ export function SignInFlow({ onDone, target }: { onDone: (method: SignInMethod) 
     const signIn = (event: FormEvent) => {
         event.preventDefault();
         run(
-            Effect.gen(function* signInProgram() {
-                yield* authRequest(() => authClient.signIn.email({ email, password }));
-                onDone("email");
+            signInProgram({
+                email,
+                password,
+                signedIn: () => onDone("email"),
             }).pipe(
                 Effect.catchIf(
                     (failure) => failure.code === "EMAIL_NOT_VERIFIED",
@@ -88,9 +206,10 @@ export function SignInFlow({ onDone, target }: { onDone: (method: SignInMethod) 
             return;
         }
         run(
-            Effect.gen(function* createProgram() {
-                yield* authRequest(() => authClient.signUp.email({ email, name: "", password }));
-                go("verify");
+            createAccountProgram({
+                email,
+                onVerify: () => go("verify"),
+                password,
             }),
             "create"
         );
@@ -98,79 +217,53 @@ export function SignInFlow({ onDone, target }: { onDone: (method: SignInMethod) 
 
     const verify = (otp: string) =>
         run(
-            Effect.gen(function* verifyProgram() {
-                yield* authRequest(() => authClient.emailOtp.verifyEmail({ email, otp }));
-                onDone("email");
+            verifyProgram({
+                email,
+                onVerified: () => onDone("email"),
+                otp,
             }),
             "verify"
         );
 
     const resendVerification = () =>
         run(
-            Effect.gen(function* resendVerificationProgram() {
-                yield* authRequest(() =>
-                    authClient.emailOtp.sendVerificationOtp({ email, type: "email-verification" })
-                );
-                setCode("");
-                setResent(true);
+            resendVerificationProgram({
+                email,
+                onSent: () => {
+                    setCode("");
+                    setResent(true);
+                },
             })
         );
 
     const requestReset = () =>
         run(
-            Effect.gen(function* requestResetProgram() {
-                if (!email) {
-                    return yield* new AuthFailure({ code: "INVALID_EMAIL" });
-                }
-                let shownAt: number | null = null;
-                const label = yield* Effect.forkChild(
-                    Effect.gen(function* showLabelProgram() {
-                        shownAt = yield* Clock.currentTimeMillis;
-                        setSendingCode(true);
-                    }).pipe(Effect.delay(SHOW_AFTER_MS))
-                );
-                const hide = Fiber.interrupt(label).pipe(
-                    Effect.andThen(
-                        Effect.suspend(() => {
-                            if (shownAt === null) {
-                                return Effect.void;
-                            }
-                            const hideAt = shownAt + SHOW_AT_LEAST_MS;
-                            return Clock.currentTimeMillis.pipe(
-                                Effect.flatMap((now) =>
-                                    Effect.forkDetach(
-                                        Effect.sync(() => setSendingCode(false)).pipe(
-                                            Effect.delay(Math.max(0, hideAt - now))
-                                        )
-                                    )
-                                )
-                            );
-                        })
-                    )
-                );
-                yield* authRequest(() => authClient.emailOtp.requestPasswordReset({ email })).pipe(
-                    Effect.ensuring(hide)
-                );
-                go("reset");
+            requestResetProgram({
+                email,
+                onReset: () => go("reset"),
+                showSending: setSendingCode,
             })
         );
 
     const resendReset = () =>
         run(
-            Effect.gen(function* resendResetProgram() {
-                yield* authRequest(() => authClient.emailOtp.requestPasswordReset({ email }));
-                setCode("");
-                setResent(true);
+            resendResetProgram({
+                email,
+                onSent: () => {
+                    setCode("");
+                    setResent(true);
+                },
             })
         );
 
     const reset = (event: FormEvent) => {
         event.preventDefault();
         run(
-            Effect.gen(function* resetProgram() {
-                yield* authRequest(() => authClient.emailOtp.resetPassword({ email, otp: code, password }));
-                yield* authRequest(() => authClient.signIn.email({ email, password }));
-                onDone("email");
+            resetPasswordProgram({
+                code,
+                email,
+                onDone: () => onDone("email"),
+                password,
             }),
             "reset"
         );

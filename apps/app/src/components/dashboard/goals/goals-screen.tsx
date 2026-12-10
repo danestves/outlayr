@@ -7,7 +7,7 @@ import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
 import { Frame } from "panelui-web/frame";
 import { Table } from "panelui-web/table";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -71,18 +71,16 @@ const FIGURE = "dash-figure text-app-label!";
 
 function useGoalsModel() {
     const { ledger, overview } = useDashboard();
-    return useMemo(() => {
-        const views = goalViews(ledger, accountRows(ledger, overview));
-        const summary = goalsSummary(ledger, views);
-        const active = riskOrder(summary.active);
-        return {
-            active,
-            added: addedByMonth(ledger, active),
-            last: lastMonth(ledger),
-            reached: summary.reached,
-            summary,
-        };
-    }, [ledger, overview]);
+    const views = goalViews(ledger, accountRows(ledger, overview));
+    const summary = goalsSummary(ledger, views);
+    const active = riskOrder(summary.active);
+    return {
+        active,
+        added: addedByMonth(ledger, active),
+        last: lastMonth(ledger),
+        reached: summary.reached,
+        summary,
+    };
 }
 
 /** The rows already on the first paint must not animate; only rows that arrive later do. */
@@ -522,15 +520,12 @@ function GoalsBody({ search, setSearch }: { search: GoalsSearch; setSearch: SetG
     const [step, setStep] = useState<{ dir: "next" | "prev"; id: string } | undefined>(undefined);
     const model = useGoalsModel();
     const { active, added, last, reached, summary } = model;
-    const all = useMemo(() => [...active, ...reached], [active, reached]);
+    const all = [...active, ...reached];
     const selected = goalFor(all, search.goal);
     const showReached = expanded || selected?.progress.reached === true;
     const rows = showReached ? all : active;
     const index = selected === null ? -1 : rows.findIndex((view) => view.id === selected.id);
-    const projections = useMemo(
-        () => new Map(active.map((view) => [view.id, projectedFinish(ledger, view)])),
-        [active, ledger]
-    );
+    const projections = new Map(active.map((view) => [view.id, projectedFinish(ledger, view)]));
     const empty = all.length === 0;
 
     // A goal deleted while open leaves its id in the URL; clear it so the next visit starts from the list.

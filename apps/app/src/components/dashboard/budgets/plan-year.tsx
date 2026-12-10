@@ -87,7 +87,10 @@ export function usePlanYear() {
     const raw = useSearch({ from: "/_account/_app", select: (search) => search.period });
     const current = Number(ledger.today.slice(0, 4));
     const earliest = ledger.rows.reduce((first, row) => (row.day < first ? row.day : first), ledger.today);
-    const first = Math.min(current, Number(earliest.slice(0, 4)));
+    // A method call inside Math.min's arguments here crashes the compiler's
+    // codegen (babel-plugin-react-compiler 1.0.0).
+    const earliestYear = Number(earliest.slice(0, 4));
+    const first = Math.min(current, earliestYear);
     const last = current + 1;
     const kind = raw === undefined ? null : periodKindOf(raw);
     const asked = raw !== undefined && kind !== null ? Number(raw.slice(0, 4)) : current;

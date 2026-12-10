@@ -1,5 +1,4 @@
 import { createToaster } from "panelui-web/toast";
-import { useCallback, useMemo } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
 import { useLedgerDb } from "@/components/dashboard/accounts/flows";
@@ -32,20 +31,17 @@ export function useSeedName() {
     const { uncategorized } = useIntlayer("dashboard-home");
     const { locale } = useLocale();
     const fallback = uncategorized.value;
-    return useCallback(
-        (seed: Pick<Seed, "categoryId" | "note">) => {
-            const note = seed.note.trim();
-            if (note !== "") {
-                return note;
-            }
-            const category = seed.categoryId === null ? undefined : categories.get(seed.categoryId);
-            if (!category) {
-                return "";
-            }
-            return category.id === UNCATEGORIZED_ID ? fallback : titled(category.name, locale);
-        },
-        [categories, fallback, locale]
-    );
+    return (seed: Pick<Seed, "categoryId" | "note">) => {
+        const note = seed.note.trim();
+        if (note !== "") {
+            return note;
+        }
+        const category = seed.categoryId === null ? undefined : categories.get(seed.categoryId);
+        if (!category) {
+            return "";
+        }
+        return category.id === UNCATEGORIZED_ID ? fallback : titled(category.name, locale);
+    };
 }
 
 export function recurringData(ledger: Ledger, book: RecurringBook, nameOf: (seed: Seed) => string): RecurringData {
@@ -56,9 +52,9 @@ export function recurringData(ledger: Ledger, book: RecurringBook, nameOf: (seed
 export function useRecurringData(): RecurringData {
     const { ledger } = useDashboard();
     const raw = useMeta().get(RECURRING_KEY);
-    const book = useMemo(() => recurringBookOf(raw), [raw]);
+    const book = recurringBookOf(raw);
     const nameOf = useSeedName();
-    return useMemo(() => recurringData(ledger, book, nameOf), [book, ledger, nameOf]);
+    return recurringData(ledger, book, nameOf);
 }
 
 export interface RecurringWrites {

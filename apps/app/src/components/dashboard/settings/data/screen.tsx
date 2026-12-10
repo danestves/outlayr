@@ -13,7 +13,7 @@ import { Field } from "panelui-web/field";
 import { Input } from "panelui-web/input";
 import { Table } from "panelui-web/table";
 import { Tabs } from "panelui-web/tabs";
-import { useId, useMemo, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { DragEvent } from "react";
 import { useIntlayer } from "react-intlayer";
 import { Skeleton } from "skullet/react";
@@ -33,6 +33,7 @@ import { shiftPeriodKey } from "@/lib/dashboard-series-period";
 import { addDays } from "@/lib/ledger";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { pushRows } from "@/lib/ledger-write";
+import { settleJob } from "@/lib/settle";
 
 import { settingsNotices, settingsToasts } from "../categories/write";
 import { ChoiceRow, Row, SectionHead, SettingsCard, Tray } from "../parts";
@@ -131,30 +132,28 @@ function ExportTab() {
         key: range.key,
         to: range.key === "custom" ? range.to : (rangePreset?.to ?? ""),
     };
-    const csv = useMemo(() => {
-        const nameOf = new Map(names.map((row) => [row.localId, row.name]));
-        const picked = entries
-            .filter((row) =>
-                inRange(row.date, { from: rangeValue.from, key: "custom", to: rangeValue.to }, today, ledger.offsetAt)
-            )
-            .toSorted((a, b) => b.date - a.date)
-            .map((row) => ({
-                amount: row.amount,
-                categoryName: nameOf.get(row.categoryId ?? "") ?? null,
-                currency: row.currency,
-                date: new Date(row.date),
-                exchangeRate: row.exchangeRate ?? null,
-                exchangeRateType: row.exchangeRateType ?? null,
-                income: row.income,
-                note: row.note,
-            }));
-        return {
-            body: transactionsToCsv(picked, ledger.currency),
-            count: picked.length,
-            first: picked.at(-1)?.date.getTime(),
-            last: picked[0]?.date.getTime(),
-        };
-    }, [entries, names, ledger.currency, ledger.offsetAt, rangeValue.from, rangeValue.to, today]);
+    const nameOf = new Map(names.map((row) => [row.localId, row.name]));
+    const picked = entries
+        .filter((row) =>
+            inRange(row.date, { from: rangeValue.from, key: "custom", to: rangeValue.to }, today, ledger.offsetAt)
+        )
+        .toSorted((a, b) => b.date - a.date)
+        .map((row) => ({
+            amount: row.amount,
+            categoryName: nameOf.get(row.categoryId ?? "") ?? null,
+            currency: row.currency,
+            date: new Date(row.date),
+            exchangeRate: row.exchangeRate ?? null,
+            exchangeRateType: row.exchangeRateType ?? null,
+            income: row.income,
+            note: row.note,
+        }));
+    const csv = {
+        body: transactionsToCsv(picked, ledger.currency),
+        count: picked.length,
+        first: picked.at(-1)?.date.getTime(),
+        last: picked[0]?.date.getTime(),
+    };
     const isArchive = format === "archive";
     const exportLabel = isArchive ? copy.exportArchive : copy.exportCsv;
     const save = async () => {
@@ -163,14 +162,16 @@ function ExportTab() {
             return;
         }
         setBusy(true);
-        try {
-            const document = buildArchive(await pullRows(), nowMs());
-            download(archiveFileName(now), serializeArchive(document), "application/json");
-        } catch {
-            settingsToasts.add({ title: copy.failed.value, type: "destructive" });
-        } finally {
-            setBusy(false);
-        }
+        await settleJob(
+            async () => {
+                const document = buildArchive(await pullRows(), nowMs());
+                download(archiveFileName(now), serializeArchive(document), "application/json");
+            },
+            {
+                done: () => setBusy(false),
+                failed: () => settingsToasts.add({ title: copy.failed.value, type: "destructive" }),
+            }
+        );
     };
     const footer = (
         <div className="flex w-full flex-wrap items-center justify-between gap-2">
@@ -290,23 +291,25 @@ function RestoreTab({ onExport }: { onExport: () => void }) {
         }
         setConfirming(false);
         setRestoring(true);
-        try {
-            const pushes = archivePushes(picked.document, await pullRows(), nowMs());
-            if (pushes === null) {
-                setBadName(picked.name);
+        await settleJob(
+            async () => {
+                const pushes = archivePushes(picked.document, await pullRows(), nowMs());
+                if (pushes === null) {
+                    setBadName(picked.name);
+                    setPicked(null);
+                    return;
+                }
+                setProgress({ done: 0, total: pushes.length });
+                await pushRows(dbClient, pushes, (done) => setProgress({ done, total: pushes.length }));
+                queryClient.removeQueries({ queryKey: DELETED_KEY });
                 setPicked(null);
-                return;
+                settingsToasts.add({ title: copy.done.value });
+            },
+            {
+                done: () => setRestoring(false),
+                failed: () => settingsToasts.add({ title: copy.failed.value, type: "destructive" }),
             }
-            setProgress({ done: 0, total: pushes.length });
-            await pushRows(dbClient, pushes, (done) => setProgress({ done, total: pushes.length }));
-            queryClient.removeQueries({ queryKey: DELETED_KEY });
-            setPicked(null);
-            settingsToasts.add({ title: copy.done.value });
-        } catch {
-            settingsToasts.add({ title: copy.failed.value, type: "destructive" });
-        } finally {
-            setRestoring(false);
-        }
+        );
     };
     const chooser = (
         <input
@@ -454,11 +457,8 @@ function DeletedTab() {
     const date = useDateFormat();
     const query = useDeletedRows();
     const accounts = useDeletedAccounts();
-    const list = useMemo(() => deletedEntries(query.data ?? [], accounts), [query.data, accounts]);
-    const categoryNames = useMemo(
-        () => new Map(ledger.books.categories.map((row) => [row.localId, row.name])),
-        [ledger.books.categories]
-    );
+    const list = deletedEntries(query.data ?? [], accounts);
+    const categoryNames = new Map(ledger.books.categories.map((row) => [row.localId, row.name]));
     const restore = async (id: string) => {
         const rows = query.data ?? [];
         const push = restoreEntryRows(rows, id, accounts, nowMs());
@@ -776,10 +776,7 @@ const useDeletedRows = () => useQuery({ queryFn: () => pullRows(DELETED_TABLES),
 
 function useDeletedAccounts() {
     const { accounts } = useDashboard().ledger.books;
-    return useMemo(
-        () => new Set(accounts.filter((row) => row.deletedAt !== null).map((row) => row.localId)),
-        [accounts]
-    );
+    return new Set(accounts.filter((row) => row.deletedAt !== null).map((row) => row.localId));
 }
 
 export function DataSettings() {
@@ -792,7 +789,7 @@ export function DataSettings() {
         navigate({ replace: true, search: { tab: next }, to: "/settings/data" });
     const deleted = useDeletedRows();
     const accounts = useDeletedAccounts();
-    const held = useMemo(() => deletedEntries(deleted.data ?? [], accounts).length, [deleted.data, accounts]);
+    const held = deletedEntries(deleted.data ?? [], accounts).length;
     return (
         <Tray>
             <SectionHead title={sections.data} />

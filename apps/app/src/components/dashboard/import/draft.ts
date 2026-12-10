@@ -1,7 +1,7 @@
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import { useCallback, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 
 import { FIELDS } from "@/lib/import-file";
 import { scopedStorageKey } from "@/lib/profile";
@@ -227,7 +227,7 @@ export function draftStore(userId: string): DraftStore {
 const serverSnapshot = () => EMPTY;
 
 export function useDraft(store: DraftStore | null) {
-    const subscribe = useCallback((listener: () => void) => store?.subscribe(listener) ?? (() => undefined), [store]);
+    const subscribe = (listener: () => void) => store?.subscribe(listener) ?? (() => undefined);
     return useSyncExternalStore(subscribe, store?.snapshot ?? serverSnapshot, serverSnapshot);
 }
 

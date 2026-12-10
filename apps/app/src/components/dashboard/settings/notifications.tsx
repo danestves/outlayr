@@ -15,7 +15,7 @@ import { pushConfigQuery, pushEndpointQuery, reminderQuery } from "@/lib/account
 import { convexClient } from "@/lib/convex";
 import { clockOf } from "@/lib/ledger";
 import { useDisplayFormat } from "@/lib/ledger-settings";
-import { currentPush, pushAccess, subscribePush } from "@/lib/web-push";
+import { currentPush, pushAccess, pushKeysOf, pushSubscription } from "@/lib/web-push";
 import type { PushAccess } from "@/lib/web-push";
 
 import { Tile } from "./account";
@@ -68,27 +68,29 @@ export function Notifications() {
 
     const save = async (next: number) => {
         const previous = draft;
+        const publicKey = config?.publicKey;
         setDraft(next);
         try {
-            const publicKey = config?.publicKey;
             const held = await currentPush();
-            let subscription = foreign ? null : held;
-            if (subscription === null && publicKey) {
-                await held?.unsubscribe();
-                subscription = await subscribePush(publicKey);
+            let subscription: PushSubscription | null = null;
+            if (!foreign) {
+                subscription = held;
+            }
+            if (subscription === null) {
+                subscription = await pushSubscription(publicKey, held);
             }
             reread();
             if (subscription === null) {
                 setDraft(previous);
                 return;
             }
-            const { auth, p256dh } = subscription.toJSON().keys ?? {};
+            const { auth, p256dh } = pushKeysOf(subscription);
             await convexClient().mutation(api.webPush.save, {
-                auth: auth ?? "",
+                auth,
                 dailyMinute: next,
                 endpoint: subscription.endpoint,
                 locale: String(locale),
-                p256dh: p256dh ?? "",
+                p256dh,
                 timeZone: new Intl.DateTimeFormat().resolvedOptions().timeZone,
             });
             queryClient.setQueryData(pushEndpointQuery.queryKey, { endpoint: subscription.endpoint });

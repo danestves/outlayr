@@ -3,7 +3,7 @@ import { decimalsFor } from "@outlayr/money/currency";
 import { useOnChange, useOnUnmount } from "@outlayr/shared/lifecycle";
 import { Dialog } from "panelui-web/dialog";
 import { Label } from "panelui-web/label";
-import { useCallback, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { ChangeEvent, ClipboardEvent, FocusEvent, ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
@@ -120,15 +120,12 @@ export function CurrencyAmountField({
         held.current = pending;
         onDraft?.(pending);
     };
-    const setInput = useCallback(
-        (node: HTMLInputElement | null) => {
-            input.current = node;
-            if (autoFocus) {
-                focusNode(node);
-            }
-        },
-        [autoFocus]
-    );
+    const setInput = (node: HTMLInputElement | null) => {
+        input.current = node;
+        if (autoFocus) {
+            focusNode(node);
+        }
+    };
     useOnUnmount(() => report(false));
     useSubmitGuard(input, held, () => {
         setWarned(true);

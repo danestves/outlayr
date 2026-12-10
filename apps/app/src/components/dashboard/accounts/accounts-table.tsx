@@ -14,7 +14,7 @@ import { Frame } from "panelui-web/frame";
 import { Menu } from "panelui-web/menu";
 import { Table } from "panelui-web/table";
 import { Tabs } from "panelui-web/tabs";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 import { Skeleton } from "skullet/react";
@@ -119,14 +119,10 @@ function MonthCell({ line, row }: { line: readonly number[]; row: AccountRow }) 
     const { card, detail } = useIntlayer("dashboard-accounts");
     const { whole } = useWholeMoney(row.currency);
     if (!isCard(row)) {
+        const rising = (line.at(-1) ?? 0) >= (line[0] ?? 0);
         return (
             <Cell>
-                <Spark
-                    className="w-30"
-                    color={(line.at(-1) ?? 0) >= (line[0] ?? 0) ? "success" : "destructive"}
-                    height={26}
-                    values={line}
-                />
+                <Spark className="w-30" color={rising ? "success" : "destructive"} height={26} values={line} />
             </Cell>
         );
     }
@@ -249,7 +245,7 @@ export function ArchivedCard() {
     const { ledger } = useDashboard();
     const { flows } = useIntlayer("dashboard-accounts");
     const [open, setOpen] = useState(false);
-    const rows = useMemo(() => archivedRows(ledger), [ledger]);
+    const rows = archivedRows(ledger);
     if (rows.length === 0) {
         return null;
     }
@@ -321,9 +317,9 @@ export function AccountsTable({
     const navigate = useNavigate();
     const rowsEnter = useRowsEnter();
     const bar = useBar(selectedId);
-    const assets = useMemo(() => sortRows(model.assets, sort), [model.assets, sort]);
-    const cards = useMemo(() => sortRows(model.cards, sort), [model.cards, sort]);
-    const all = useMemo(() => [...assets, ...cards], [assets, cards]);
+    const assets = sortRows(model.assets, sort);
+    const cards = sortRows(model.cards, sort);
+    const all = [...assets, ...cards];
     const byTab = { all, cards, cash: assets } as const;
     const visible = byTab[tab === "archived" ? "all" : tab];
     const names = {

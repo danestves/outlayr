@@ -3,7 +3,7 @@ import Calendar03Icon from "@hugeicons/core-free-icons/Calendar03Icon";
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Button } from "panelui-web/button";
-import { useId, useMemo, useState } from "react";
+import { useId, useState } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
 import { useDateFormat } from "@/components/dashboard/home/format";
@@ -59,7 +59,7 @@ export function DateRangeField<K extends string>({
     const { ledger } = useDashboard();
     const { locale } = useLocale();
     const words = useFieldWords();
-    const lexicon = useMemo(() => dayLexicon(locale, words), [locale, words]);
+    const lexicon = dayLexicon(locale, words);
     const date = useDateFormat();
     const copy = useIntlayer("dashboard").filters.range;
     const [open, setOpen] = useState(false);

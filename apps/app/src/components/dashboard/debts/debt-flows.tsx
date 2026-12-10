@@ -1,5 +1,5 @@
 import { Dialog } from "panelui-web/dialog";
-import { useCallback, useMemo, useState } from "react";
+import { useState } from "react";
 import type { ReactNode } from "react";
 
 import { DialogContent } from "@/components/ui/dialog-content";
@@ -15,11 +15,8 @@ interface OpenFlow {
 
 export function DebtFlowsProvider({ children }: { children: ReactNode }) {
     const [{ flow, open }, setState] = useState<OpenFlow>({ flow: null, open: false });
-    const setFlow = useCallback(
-        (next: DebtFlow | null) => setState((last) => ({ flow: next ?? last.flow, open: next !== null })),
-        []
-    );
-    const value = useMemo(() => ({ open: setFlow }), [setFlow]);
+    const setFlow = (next: DebtFlow | null) => setState((last) => ({ flow: next ?? last.flow, open: next !== null }));
+    const value = { open: setFlow };
     return (
         <DebtFlowsContext value={value}>
             {children}

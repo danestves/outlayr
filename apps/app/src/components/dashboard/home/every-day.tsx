@@ -1,7 +1,7 @@
 import { wallNoon } from "@outlayr/money/ledger-zone";
 import { LANGUAGES } from "@outlayr/shared/i18n";
 import { DayGrid } from "panelui-web/day-grid";
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
@@ -37,13 +37,11 @@ const NO_TAG = "[&>span.absolute]:hidden";
 
 function useMonthName(width: "narrow" | "short") {
     const { locale } = useLocale();
-    return useMemo(() => {
-        const format = new Intl.DateTimeFormat(LANGUAGES[locale].date, {
-            month: width,
-            timeZone: "UTC",
-        });
-        return (key: string) => format.format(wallNoon(`${key.slice(0, 7)}-15`)).replace(".", "");
-    }, [locale, width]);
+    const format = new Intl.DateTimeFormat(LANGUAGES[locale].date, {
+        month: width,
+        timeZone: "UTC",
+    });
+    return (key: string) => format.format(wallNoon(`${key.slice(0, 7)}-15`)).replace(".", "");
 }
 
 function Stat({ amount, day, label }: { amount: string; day?: string; label: string }) {
@@ -69,10 +67,7 @@ function DayCard({ amount, day, pointed }: { amount: number; day: string; pointe
     const date = useDateFormat();
     const categoryName = useCategoryName();
     const { money } = useDisplayFormat();
-    const entries = useMemo(
-        () => dayEntries(ledger, day, { accounts: filters.accounts }, filters.categories),
-        [day, filters.accounts, filters.categories, ledger]
-    );
+    const entries = dayEntries(ledger, day, { accounts: filters.accounts }, filters.categories);
     let shift = "-50%";
     if (pointed.share < EDGE) {
         shift = "-12%";
@@ -208,10 +203,7 @@ function EveryMonth() {
     const { whole } = useWholeMoney(ledger.currency);
     const letter = useMonthName("narrow");
     const short = useMonthName("short");
-    const months = useMemo(
-        () => everyMonth(ledger, filters.range, { accounts: filters.accounts }, filters.categories),
-        [filters.accounts, filters.categories, filters.range, ledger]
-    );
+    const months = everyMonth(ledger, filters.range, { accounts: filters.accounts }, filters.categories);
     const tallest = Math.max(...months.months.map((month) => month.amount), 1);
     const last = lastMonthIn(filters.range, ledger.firstDayOfMonth);
     const color = filters.category ? ledger.categories.get(filters.category)?.color : undefined;
@@ -269,10 +261,7 @@ export function EveryDayPanel({ quiet, setup }: { quiet: boolean; setup: SetupSt
     const date = useDateFormat();
     const numberLocale = useNumberLocale();
     const { money } = useDisplayFormat();
-    const days = useMemo(
-        () => everyDay(ledger, filters.range, { accounts: filters.accounts }, filters.categories),
-        [filters.accounts, filters.categories, filters.range, ledger]
-    );
+    const days = everyDay(ledger, filters.range, { accounts: filters.accounts }, filters.categories);
     if (setup && !setup.done.entry) {
         return (
             <section className="flex min-w-0 flex-col">

@@ -9,7 +9,7 @@ import { Link } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
 import { Frame } from "panelui-web/frame";
 import { Menu } from "panelui-web/menu";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { Empty } from "@/components/dashboard/home/empty";
@@ -54,23 +54,21 @@ const TYPING =
 
 function useAccountsModel(): AccountsModel {
     const { ledger, overview } = useDashboard();
-    return useMemo(() => {
-        const rows = accountRows(ledger, overview);
-        const { assets, cards } = groupRows(rows);
-        const [now] = worthSeries(ledger, [ledger.today]);
-        const [before] = worthSeries(ledger, [addDays(ledger.today, -RECENT_DAYS)]);
-        return {
-            archived: archivedRows(ledger),
-            assets,
-            before,
-            cards,
-            changes: changeSince(ledger, addDays(ledger.today, -RECENT_DAYS)),
-            multi: rows.some((row) => row.currency !== ledger.currency),
-            now,
-            recent: recentBalances(ledger, RECENT_DAYS),
-            rows,
-        };
-    }, [ledger, overview]);
+    const rows = accountRows(ledger, overview);
+    const { assets, cards } = groupRows(rows);
+    const [now] = worthSeries(ledger, [ledger.today]);
+    const [before] = worthSeries(ledger, [addDays(ledger.today, -RECENT_DAYS)]);
+    return {
+        archived: archivedRows(ledger),
+        assets,
+        before,
+        cards,
+        changes: changeSince(ledger, addDays(ledger.today, -RECENT_DAYS)),
+        multi: rows.some((row) => row.currency !== ledger.currency),
+        now,
+        recent: recentBalances(ledger, RECENT_DAYS),
+        rows,
+    };
 }
 
 const CELL = "flex min-w-0 flex-col gap-1 px-4 py-3";
@@ -293,9 +291,9 @@ export function AccountsScreen({
     const docked = useDocked();
     // Tied to the row it moved to, so a Back or tab restore never replays the slide.
     const [step, setStep] = useState<{ dir: "next" | "prev"; id: string } | undefined>(undefined);
-    const assets = useMemo(() => sortRows(model.assets, sort), [model.assets, sort]);
-    const cards = useMemo(() => sortRows(model.cards, sort), [model.cards, sort]);
-    const all = useMemo(() => [...assets, ...cards], [assets, cards]);
+    const assets = sortRows(model.assets, sort);
+    const cards = sortRows(model.cards, sort);
+    const all = [...assets, ...cards];
     const byTab: Record<AccountsTab, readonly AccountRow[]> = { all, archived: [], cards, cash: assets };
     const visible = byTab[tab];
     const selected = visible.find((row) => row.id === account) ?? visible[0] ?? null;

@@ -22,6 +22,7 @@ import { DialogContent } from "@/components/ui/dialog-content";
 import { LoadError, StaleLine, useKeptFailure } from "@/components/ui/load-error";
 import { limitsQuery, webhooksQuery } from "@/lib/account-state";
 import { convexClient, convexUrls } from "@/lib/convex";
+import { settleJob } from "@/lib/settle";
 import { endpointAddress, endpointState, inboundEndpoint, newInboundToken, newSigningSecret } from "@/lib/webhooks";
 import type { EndpointState, WebhookEndpoint, WebhookStatusView } from "@/lib/webhooks";
 
@@ -202,32 +203,35 @@ function WebhookSections({
         }
         minting.current = true;
         setTokenBusy(true);
-        try {
-            const token = newInboundToken();
-            const saved = await convexClient().mutation(api.webhooks.setInboundToken, { token });
-            if (!saved) {
-                fail();
-                return;
+        await settleJob(
+            async () => {
+                const token = newInboundToken();
+                const saved = await convexClient().mutation(api.webhooks.setInboundToken, { token });
+                if (!saved) {
+                    fail();
+                    return;
+                }
+                setShownSecret({ kind: "token", value: token });
+            },
+            {
+                done: () => {
+                    minting.current = false;
+                    setTokenBusy(false);
+                },
+                failed: fail,
             }
-            setShownSecret({ kind: "token", value: token });
-        } catch {
-            fail();
-        } finally {
-            minting.current = false;
-            setTokenBusy(false);
-        }
+        );
     };
 
     const revokeToken = async () => {
         setRevoking(false);
         setTokenBusy(true);
-        try {
-            await convexClient().mutation(api.webhooks.revokeInboundToken, {});
-        } catch {
-            fail();
-        } finally {
-            setTokenBusy(false);
-        }
+        await settleJob(
+            async () => {
+                await convexClient().mutation(api.webhooks.revokeInboundToken, {});
+            },
+            { done: () => setTokenBusy(false), failed: fail }
+        );
     };
 
     const markBusy = (id: string, busy: boolean) =>
@@ -243,16 +247,15 @@ function WebhookSections({
 
     const testEndpoint = async (endpoint: WebhookEndpoint) => {
         markBusy(endpoint._id, true);
-        try {
-            const sent = await convexClient().mutation(api.webhooks.testEndpoint, { endpointId: endpoint._id });
-            if (!sent) {
-                toast.add({ title: copy.testSoon.value });
-            }
-        } catch {
-            fail();
-        } finally {
-            markBusy(endpoint._id, false);
-        }
+        await settleJob(
+            async () => {
+                const sent = await convexClient().mutation(api.webhooks.testEndpoint, { endpointId: endpoint._id });
+                if (!sent) {
+                    toast.add({ title: copy.testSoon.value });
+                }
+            },
+            { done: () => markBusy(endpoint._id, false), failed: fail }
+        );
     };
 
     const rotateSecret = async (endpoint: WebhookEndpoint) => {
@@ -261,35 +264,38 @@ function WebhookSections({
         }
         minting.current = true;
         markBusy(endpoint._id, true);
-        try {
-            const secret = newSigningSecret();
-            const saved = await convexClient().mutation(api.webhooks.setEndpointSecret, {
-                endpointId: endpoint._id,
-                secret,
-            });
-            if (!saved) {
-                fail();
-                return;
+        await settleJob(
+            async () => {
+                const secret = newSigningSecret();
+                const saved = await convexClient().mutation(api.webhooks.setEndpointSecret, {
+                    endpointId: endpoint._id,
+                    secret,
+                });
+                if (!saved) {
+                    fail();
+                    return;
+                }
+                setShownSecret({ kind: "signing", value: secret });
+            },
+            {
+                done: () => {
+                    minting.current = false;
+                    markBusy(endpoint._id, false);
+                },
+                failed: fail,
             }
-            setShownSecret({ kind: "signing", value: secret });
-        } catch {
-            fail();
-        } finally {
-            minting.current = false;
-            markBusy(endpoint._id, false);
-        }
+        );
     };
 
     const removeEndpoint = async (endpoint: WebhookEndpoint) => {
         setRemoving(null);
         markBusy(endpoint._id, true);
-        try {
-            await convexClient().mutation(api.webhooks.removeEndpoint, { endpointId: endpoint._id });
-        } catch {
-            fail();
-        } finally {
-            markBusy(endpoint._id, false);
-        }
+        await settleJob(
+            async () => {
+                await convexClient().mutation(api.webhooks.removeEndpoint, { endpointId: endpoint._id });
+            },
+            { done: () => markBusy(endpoint._id, false), failed: fail }
+        );
     };
 
     return (
@@ -633,36 +639,43 @@ function AddDialog({ onClose, open }: { onClose: () => void; open: boolean }) {
         minting.current = true;
         setBusy(true);
         setError(null);
-        try {
-            const minted = newSigningSecret();
-            const result = await convexClient().mutation(api.webhooks.addEndpoint, { secret: minted, url: trimmed });
-            switch (result.kind) {
-                case "added": {
-                    setSecret(minted);
-                    break;
+        await settleJob(
+            async () => {
+                const minted = newSigningSecret();
+                const result = await convexClient().mutation(api.webhooks.addEndpoint, {
+                    secret: minted,
+                    url: trimmed,
+                });
+                switch (result.kind) {
+                    case "added": {
+                        setSecret(minted);
+                        break;
+                    }
+                    case "invalidUrl": {
+                        setError(copy.invalidUrl.value);
+                        break;
+                    }
+                    case "invalidSecret": {
+                        setError(copy.invalidSecret.value);
+                        break;
+                    }
+                    case "tooMany": {
+                        setError(copy.tooMany.value);
+                        break;
+                    }
+                    default: {
+                        setError(copy.addFailed.value);
+                    }
                 }
-                case "invalidUrl": {
-                    setError(copy.invalidUrl.value);
-                    break;
-                }
-                case "invalidSecret": {
-                    setError(copy.invalidSecret.value);
-                    break;
-                }
-                case "tooMany": {
-                    setError(copy.tooMany.value);
-                    break;
-                }
-                default: {
-                    setError(copy.addFailed.value);
-                }
+            },
+            {
+                done: () => {
+                    minting.current = false;
+                    setBusy(false);
+                },
+                failed: () => setError(copy.addFailed.value),
             }
-        } catch {
-            setError(copy.addFailed.value);
-        } finally {
-            minting.current = false;
-            setBusy(false);
-        }
+        );
     };
 
     return (

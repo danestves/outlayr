@@ -4,17 +4,7 @@ import { useRender } from "@base-ui/react/use-render";
 import { useEventListener, useLayoutMirror, useLatest, useTimers, useWhen } from "@outlayr/shared/lifecycle";
 import type { Cleanup } from "@outlayr/shared/lifecycle";
 import { Sheet } from "panelui-web/sheet";
-import {
-    createContext,
-    isValidElement,
-    useCallback,
-    useContext,
-    useId,
-    useMemo,
-    useRef,
-    useState,
-    useSyncExternalStore,
-} from "react";
+import { createContext, isValidElement, useContext, useId, useRef, useState, useSyncExternalStore } from "react";
 import type {
     ComponentProps,
     CSSProperties,
@@ -170,21 +160,15 @@ export function useSidebar(): SidebarState {
  * draws the wide layout, and the first client frame corrects it without a hydration mismatch.
  */
 function useIsBelow(breakpoint: string): boolean {
-    const subscribe = useCallback(
-        (onChange: () => void) => {
-            if (typeof window === "undefined") {
-                return () => undefined;
-            }
-            const query = window.matchMedia(`(width < ${breakpoint})`);
-            query.addEventListener("change", onChange);
-            return () => query.removeEventListener("change", onChange);
-        },
-        [breakpoint]
-    );
-    const read = useCallback(
-        () => typeof window !== "undefined" && window.matchMedia(`(width < ${breakpoint})`).matches,
-        [breakpoint]
-    );
+    const subscribe = (onChange: () => void) => {
+        if (typeof window === "undefined") {
+            return () => undefined;
+        }
+        const query = window.matchMedia(`(width < ${breakpoint})`);
+        query.addEventListener("change", onChange);
+        return () => query.removeEventListener("change", onChange);
+    };
+    const read = () => typeof window !== "undefined" && window.matchMedia(`(width < ${breakpoint})`).matches;
     return useSyncExternalStore(subscribe, read, () => false);
 }
 
@@ -222,26 +206,23 @@ function SidebarProvider({
     const collapsed = collapsedProp ?? inner;
     const latest = useLatest({ collapsed, controlled: collapsedProp !== undefined, onCollapsedChange });
 
-    const setCollapsed = useCallback(
-        (next: boolean) => {
-            const { collapsed: current, controlled, onCollapsedChange: notify } = latest.current;
-            if (!controlled) {
-                setInner(next);
-            }
-            if (next !== current) {
-                notify?.(next);
-            }
-        },
-        [latest]
-    );
+    const setCollapsed = (next: boolean) => {
+        const { collapsed: current, controlled, onCollapsedChange: notify } = latest.current;
+        if (!controlled) {
+            setInner(next);
+        }
+        if (next !== current) {
+            notify?.(next);
+        }
+    };
 
-    const toggle = useCallback(() => {
+    const toggle = () => {
         if (mobile) {
             setMobileOpen((open) => !open);
         } else {
             setCollapsed(!latest.current.collapsed);
         }
-    }, [mobile, setCollapsed, latest]);
+    };
 
     // The shortcut belongs to the shell, not to focus: it works from anywhere on the page, but not from
     // inside a field where the letter is being typed.
@@ -279,10 +260,7 @@ function SidebarProvider({
         [shortcut]
     );
 
-    const value = useMemo<SidebarState>(
-        () => ({ collapsed, mobile, mobileOpen, setCollapsed, setMobileOpen, toggle }),
-        [collapsed, mobile, mobileOpen, setCollapsed, toggle]
-    );
+    const value: SidebarState = { collapsed, mobile, mobileOpen, setCollapsed, setMobileOpen, toggle };
 
     return (
         <div
@@ -321,13 +299,10 @@ function SidebarRoot({
     const timers = useTimers();
     // In a drawer the rail is always drawn open; the fold is the page's, not the drawer's.
     const collapsed = parent.mobile ? false : parent.collapsed;
-    const setRoot = useCallback((node: HTMLElement | null) => setRootElement(node), []);
+    const setRoot = (node: HTMLElement | null) => setRootElement(node);
     const { mobile, mobileOpen, setCollapsed, setMobileOpen, toggle } = parent;
 
-    const value = useMemo<SidebarState>(
-        () => ({ collapsed, mobile, mobileOpen, setCollapsed, setMobileOpen, toggle }),
-        [collapsed, mobile, mobileOpen, setCollapsed, setMobileOpen, toggle]
-    );
+    const value: SidebarState = { collapsed, mobile, mobileOpen, setCollapsed, setMobileOpen, toggle };
 
     const width: CSSProperties & { "--sidebar-width": string } = {
         ...style,

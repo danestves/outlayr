@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -27,14 +26,12 @@ export interface GoalDetailData {
 /** The figures a goal page and its docked panel both read. */
 export function useGoalDetail(view: GoalView | null): GoalDetailData | null {
     const { ledger } = useDashboard();
-    return useMemo(() => {
-        if (view === null) {
-            return null;
-        }
-        const added = monthlyAdded(ledger, view);
-        const chart = view.comparable ? goalChart(ledger, view, projectedFinish(ledger, view)?.day ?? null) : null;
-        return { added, chart, plan: pacePlan(ledger, view), rows: contributions(ledger, view) };
-    }, [ledger, view]);
+    if (view === null) {
+        return null;
+    }
+    const added = monthlyAdded(ledger, view);
+    const chart = view.comparable ? goalChart(ledger, view, projectedFinish(ledger, view)?.day ?? null) : null;
+    return { added, chart, plan: pacePlan(ledger, view), rows: contributions(ledger, view) };
 }
 
 export function Section({ children, right, title }: { children: ReactNode; right?: ReactNode; title: ReactNode }) {

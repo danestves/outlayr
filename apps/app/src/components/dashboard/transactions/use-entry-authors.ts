@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { authorIdOf, memberNames } from "@/lib/profile-authors";
@@ -26,15 +25,12 @@ export function useEntryAuthors(
     const people = members?.members ?? [];
     const ownerId = people.find((member) => member.owner)?.id ?? null;
     const names = memberNames(people, copy.memberUnknown.value);
-    const authorOf = useMemo(
-        () => (row: FoldedRow) =>
-            authorIdOf(
-                "fromId" in row ? list.catalog.transfer(row.id) : list.catalog.transaction(row.id),
-                ownerId,
-                viewerId
-            ),
-        [list, ownerId, viewerId]
-    );
+    const authorOf = (row: FoldedRow) =>
+        authorIdOf(
+            "fromId" in row ? list.catalog.transfer(row.id) : list.catalog.transaction(row.id),
+            ownerId,
+            viewerId
+        );
     const labelOf = (id: string | null) => {
         if (id === null) {
             return null;

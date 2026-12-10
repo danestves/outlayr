@@ -5,7 +5,7 @@ import { Button } from "panelui-web/button";
 import { Frame } from "panelui-web/frame";
 import { Kpi } from "panelui-web/kpi";
 import { Tabs } from "panelui-web/tabs";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -74,17 +74,14 @@ export function RulesScreen({ data, search, setSearch, writes }: ScreenProps) {
     const { book, conflicts, stats, suggestions } = data;
     const { rules } = book;
     const tab = tabOf(search);
-    const target = useMemo((): SheetTarget | null => {
-        if (search.rule === undefined) {
-            return null;
-        }
-        if (search.rule === NEW_RULE) {
-            const seed = suggestions.find((suggestion) => suggestion.key === search.from) ?? null;
-            return { key: `${NEW_RULE}:${search.from ?? ""}`, rule: null, seed };
-        }
+    let target: SheetTarget | null = null;
+    if (search.rule === NEW_RULE) {
+        const seed = suggestions.find((suggestion) => suggestion.key === search.from) ?? null;
+        target = { key: `${NEW_RULE}:${search.from ?? ""}`, rule: null, seed };
+    } else if (search.rule !== undefined) {
         const rule = rules.find((each) => each.id === search.rule);
-        return rule ? { key: rule.id, rule, seed: null } : null;
-    }, [rules, search.from, search.rule, suggestions]);
+        target = rule ? { key: rule.id, rule, seed: null } : null;
+    }
     const categoryName = (id: string) => look(id)?.name ?? "";
     const closeSheet = () => setSearch({ from: null, rule: null, view: null });
     const create = () => setSearch({ from: null, rule: NEW_RULE, view: null });

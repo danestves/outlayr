@@ -11,7 +11,7 @@ import { Button } from "panelui-web/button";
 import { Menu } from "panelui-web/menu";
 import { Sheet } from "panelui-web/sheet";
 import { Table } from "panelui-web/table";
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
@@ -52,7 +52,7 @@ const BAR_MENU_OVERHANG = -23;
 
 function usePlan(planId: string) {
     const { ledger } = useDashboard();
-    return useMemo(() => planById(planViews(ledger), planId), [ledger, planId]);
+    return planById(planViews(ledger), planId);
 }
 
 function PaidOffBadge({ view }: { view: PlanView }) {

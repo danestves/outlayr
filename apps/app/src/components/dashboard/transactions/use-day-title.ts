@@ -1,6 +1,5 @@
 import { wallNoon } from "@outlayr/money/ledger-zone";
 import { LANGUAGES } from "@outlayr/shared/i18n";
-import { useMemo } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
@@ -13,15 +12,13 @@ const WEEKDAY_LEAD = /^([^\s,]+),?\s/u;
 export function useWeekday() {
     const { locale } = useLocale();
     const { date } = LANGUAGES[locale];
-    return useMemo(() => {
-        const format = new Intl.DateTimeFormat(date === "en-GB" ? "en-US" : date, {
-            day: "numeric",
-            month: "short",
-            timeZone: "UTC",
-            weekday: "short",
-        });
-        return (day: string) => format.format(wallNoon(day)).replace(WEEKDAY_LEAD, "$1, ");
-    }, [date]);
+    const format = new Intl.DateTimeFormat(date === "en-GB" ? "en-US" : date, {
+        day: "numeric",
+        month: "short",
+        timeZone: "UTC",
+        weekday: "short",
+    });
+    return (day: string) => format.format(wallNoon(day)).replace(WEEKDAY_LEAD, "$1, ");
 }
 
 /** A day as `lead` ("Today") and `date` ("Sun, Nov 8"), with the year once it isn't this one. */

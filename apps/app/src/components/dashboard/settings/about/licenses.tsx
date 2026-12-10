@@ -3,7 +3,7 @@ import { Chip } from "panelui-web/chip";
 import { Frame } from "panelui-web/frame";
 import { Sheet } from "panelui-web/sheet";
 import { Table } from "panelui-web/table";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -30,7 +30,7 @@ export function LicensesTab() {
     const [filter, setFilter] = useState<Filter>("all");
     const [expanded, setExpanded] = useState(false);
     const [open, setOpen] = useState<License | null>(null);
-    const shown = useMemo(() => licenses.filter((row) => matches(filter, row.license)), [filter]);
+    const shown = licenses.filter((row) => matches(filter, row.license));
     const rows = expanded ? shown : shown.slice(0, COLLAPSED);
     const labels: Partial<Record<Filter, ReactNode>> = { all: copy.all, other: copy.other };
     const count = (value: Filter) => licenses.filter((row) => matches(value, row.license)).length;

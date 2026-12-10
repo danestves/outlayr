@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { Sampled, useSample } from "@/components/dashboard/shell/sampled";
@@ -26,7 +25,7 @@ function sampleRules(ledger: Ledger) {
 export function RulesPending() {
     const { loadingLabel } = useIntlayer("dashboard");
     const sample = useSample();
-    const data = useMemo(() => sampleRules(sample.ledger), [sample]);
+    const data = sampleRules(sample.ledger);
     return (
         <Sampled label={loadingLabel.value} sample={sample}>
             <RulesScreen data={data} search={NO_SEARCH} setSearch={STAY} writes={NO_WRITES} />

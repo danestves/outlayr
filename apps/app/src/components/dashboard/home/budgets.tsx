@@ -3,7 +3,6 @@ import ArrowUpRight01Icon from "@hugeicons/core-free-icons/ArrowUpRight01Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
-import { useMemo } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -66,19 +65,25 @@ function BudgetRow({ category, standing }: { category: BudgetTarget; standing: C
     );
 }
 
+const biggestCategoryOf = (
+    ledger: ReturnType<typeof useDashboard>["ledger"],
+    filters: ReturnType<typeof useDashboard>["filters"],
+    setup: SetupState | null
+) => {
+    if (setup) {
+        return setup.firstSpendTopId ? ledger.categories.get(setup.firstSpendTopId) : undefined;
+    }
+    const { categories } = spendSeries(ledger, filters.range, { accounts: filters.accounts, category: null });
+    const [top] = categories.toSorted((a, b) => b.total - a.total);
+    return top ? ledger.categories.get(top.id) : undefined;
+};
+
 function NoBudgets({ setup }: { setup: SetupState | null }) {
     const { filters, ledger } = useDashboard();
     const { panel: copy, setup: setupCopy } = useIntlayer("dashboard-home");
     const categoryName = useCategoryName();
     const { open } = useBudgetFlows();
-    const biggest = useMemo(() => {
-        if (setup) {
-            return setup.firstSpendTopId ? ledger.categories.get(setup.firstSpendTopId) : undefined;
-        }
-        const { categories } = spendSeries(ledger, filters.range, { accounts: filters.accounts, category: null });
-        const [top] = categories.toSorted((a, b) => b.total - a.total);
-        return top ? ledger.categories.get(top.id) : undefined;
-    }, [filters.accounts, filters.range, ledger, setup]);
+    const biggest = biggestCategoryOf(ledger, filters, setup);
     let line: ReactNode = copy.budgetsEmptyLine;
     if (biggest) {
         line = setup
@@ -109,10 +114,7 @@ export function Budgets({ setup }: { setup: SetupState | null }) {
     const { filters, ledger } = useDashboard();
     const { panel: copy } = useIntlayer("dashboard-home");
     const { whole } = useWholeMoney(ledger.currency);
-    const { left, limit, over, rows } = useMemo(
-        () => budgetRows(ledger, rangeBudgets(ledger, filters.range)),
-        [filters.range, ledger]
-    );
+    const { left, limit, over, rows } = budgetRows(ledger, rangeBudgets(ledger, filters.range));
     if (rows.length === 0) {
         return <NoBudgets setup={setup} />;
     }

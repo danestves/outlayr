@@ -1,6 +1,5 @@
 import { proPrice } from "@outlayr/money/pro-prices";
 import { Tabs } from "panelui-web/tabs";
-import { useMemo } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { Empty } from "@/components/dashboard/home/empty";
@@ -38,15 +37,13 @@ function useYear() {
     const { filters, ledger } = useDashboard();
     const { accounts, span } = filters;
     const choice = periodKindOf(span.key) === "year" ? span.key : null;
-    return useMemo(() => {
-        const scope = { accounts };
-        const years = yearsWithData(ledger, scope);
-        return {
-            choice,
-            model: yearOf(ledger, scope, choice, accounts.length === 0),
-            years: choice !== null && !years.includes(choice) ? [choice, ...years] : years,
-        };
-    }, [accounts, choice, ledger]);
+    const scope = { accounts };
+    const years = yearsWithData(ledger, scope);
+    return {
+        choice,
+        model: yearOf(ledger, scope, choice, accounts.length === 0),
+        years: choice !== null && !years.includes(choice) ? [choice, ...years] : years,
+    };
 }
 
 function Choice({ choice, years }: { choice: string | null; years: readonly string[] }) {

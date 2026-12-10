@@ -4,7 +4,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { accountLook } from "@outlayr/money/ledger-log";
 import { Button } from "panelui-web/button";
 import { Sheet } from "panelui-web/sheet";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
 import { titled } from "@/components/dashboard/home/format";
@@ -84,11 +84,9 @@ export function AccountsChip({ quiet }: { quiet: boolean }) {
     const { filters, ledger, setFilters } = useDashboard();
     const { filters: copy } = useIntlayer("dashboard");
     const { money } = useDisplayFormat();
-    const accounts = useMemo(() => openAccounts(ledger.books), [ledger.books]);
-    const balances = useMemo(
-        () =>
-            new Map(accountBalances(ledger, filters.period, quiet, []).accounts.map((each) => [each.id, each.balance])),
-        [filters.period, ledger, quiet]
+    const accounts = openAccounts(ledger.books);
+    const balances = new Map(
+        accountBalances(ledger, filters.period, quiet, []).accounts.map((each) => [each.id, each.balance])
     );
     if (accounts.length < 2) {
         return null;

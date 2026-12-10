@@ -3,7 +3,7 @@ import { wallNoon } from "@outlayr/money/ledger-zone";
 import { Button } from "panelui-web/button";
 import { Sheet } from "panelui-web/sheet";
 import { Tabs } from "panelui-web/tabs";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
@@ -43,10 +43,8 @@ const NO_RUN: Run = { changes: [], kept: 0, matched: [], right: 0 };
 
 function useMonth() {
     const { locale } = useLocale();
-    return useMemo(() => {
-        const format = new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" });
-        return (day: string) => format.format(wallNoon(day));
-    }, [locale]);
+    const format = new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" });
+    return (day: string) => format.format(wallNoon(day));
 }
 
 function Body({

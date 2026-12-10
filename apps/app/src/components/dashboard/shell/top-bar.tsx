@@ -8,7 +8,7 @@ import { Chip } from "panelui-web/chip";
 import { Menu } from "panelui-web/menu";
 import { Sheet } from "panelui-web/sheet";
 import { Tabs } from "panelui-web/tabs";
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { RefObject } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -87,15 +87,11 @@ function PeriodRows({ onPick }: { onPick: (key: string) => void }) {
     const { money } = useDisplayFormat();
     const title = usePeriodTitle(ledger.firstDayOfMonth, "");
     const keys = usePeriodKeys(dashboard);
-    const periods = useMemo(
-        () =>
-            keys.map((key) => {
-                const period = periodOf(key, ledger.firstDayOfMonth);
-                const spent = total(ledger, rowsBetween(ledger, filters, period.from, period.to, false));
-                return { period, spent };
-            }),
-        [filters, keys, ledger]
-    );
+    const periods = keys.map((key) => {
+        const period = periodOf(key, ledger.firstDayOfMonth);
+        const spent = total(ledger, rowsBetween(ledger, filters, period.from, period.to, false));
+        return { period, spent };
+    });
     return periods.map(({ period, spent }) => {
         const on = period.key === filters.period.key && !isCustomKey(filters.range.key);
         return (

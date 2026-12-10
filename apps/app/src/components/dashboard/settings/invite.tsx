@@ -30,6 +30,7 @@ import { referralsQuery } from "@/lib/account-state";
 import { convexClient } from "@/lib/convex";
 import { redeemInvite } from "@/lib/referrals";
 import type { Refusal } from "@/lib/referrals";
+import { settleJob } from "@/lib/settle";
 
 import { Row, SectionHead, SettingsCard, Tray } from "./parts";
 import { Stat } from "./usage";
@@ -190,19 +191,21 @@ function EnterCode() {
         }
         setBusy(true);
         setProblem(null);
-        try {
-            const inviter = await convexClient().query(api.referrals.inviter, { code });
-            if (inviter === null) {
-                setProblem(copy.refusal.invalid);
-            } else {
+        await settleJob(
+            async () => {
+                const inviter = await convexClient().query(api.referrals.inviter, { code });
+                if (inviter === null) {
+                    setProblem(copy.refusal.invalid);
+                    return;
+                }
                 setClaim({ code, name: inviter.name });
                 setClaiming(true);
+            },
+            {
+                done: () => setBusy(false),
+                failed: () => setProblem(copy.refusal.offline),
             }
-        } catch {
-            setProblem(copy.refusal.offline);
-        } finally {
-            setBusy(false);
-        }
+        );
     };
     return (
         <SettingsCard title={copy.enter}>

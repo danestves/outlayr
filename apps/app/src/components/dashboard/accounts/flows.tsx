@@ -2,7 +2,7 @@ import { useMirror, useOnMount, useTimers } from "@outlayr/shared/lifecycle";
 import { useRouteContext } from "@tanstack/react-router";
 import { Dialog } from "panelui-web/dialog";
 import { createToaster, Toast } from "panelui-web/toast";
-import { lazy, Suspense, createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, createContext, useContext, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -72,15 +72,10 @@ const OpenFlowContext = createContext<[OpenFlow, SetFlow, Reopen]>([
 /** Holds the open flow above the ledger's providers, for the mobile bar, which renders outside them. */
 export function FlowRoot({ children }: { children: ReactNode }) {
     const [state, setState] = useState<OpenFlow>({ flow: null, open: false });
-    const setFlow = useCallback(
-        (next: AccountFlow | null) => setState((last) => ({ flow: next ?? last.flow, open: next !== null })),
-        []
-    );
-    const reopen = useCallback(
-        (flow: AccountFlow) => setState((last) => (last.open ? last : { flow, open: true })),
-        []
-    );
-    const value = useMemo((): [OpenFlow, SetFlow, Reopen] => [state, setFlow, reopen], [state, setFlow, reopen]);
+    const setFlow = (next: AccountFlow | null) =>
+        setState((last) => ({ flow: next ?? last.flow, open: next !== null }));
+    const reopen = (flow: AccountFlow) => setState((last) => (last.open ? last : { flow, open: true }));
+    const value: [OpenFlow, SetFlow, Reopen] = [state, setFlow, reopen];
     return <OpenFlowContext value={value}>{children}</OpenFlowContext>;
 }
 
@@ -143,38 +138,33 @@ export function AccountFlowsProvider({ children }: { children: ReactNode }) {
     useOnMount(() => {
         void loadFlowDialogs();
     });
-    const clearToast = useMemo(
-        () => () => {
-            shown.current = null;
-            setToast(null);
-        },
-        []
-    );
+    const clearToast = () => {
+        shown.current = null;
+        setToast(null);
+    };
     const targetGone =
         (flow?.kind === "archive" || flow?.kind === "check" || flow?.kind === "delete" || flow?.kind === "edit") &&
         !ledger.books.accounts.some((row) => row.localId === flow.accountId && row.deletedAt === null);
-    const flows = useMemo(() => {
-        const show = (next: Notice) => {
-            shown.current?.onExpire?.();
-            shown.current = next;
-            setToast(next);
-            return () => {
-                if (shown.current === next) {
-                    clearToast();
-                }
-            };
+    const show = (next: Notice) => {
+        shown.current?.onExpire?.();
+        shown.current = next;
+        setToast(next);
+        return () => {
+            if (shown.current === next) {
+                clearToast();
+            }
         };
-        return {
-            open: setFlow,
-            reopen,
-            sort: (sort: AccountSort) => {
-                writeSettings(db, { accountsByHand: String(sort === "order") }).catch(() => {
-                    show({ failed: true, text: sortFailed });
-                });
-            },
-            toast: show,
-        };
-    }, [clearToast, db, reopen, setFlow, sortFailed]);
+    };
+    const flows = {
+        open: setFlow,
+        reopen,
+        sort: (sort: AccountSort) => {
+            writeSettings(db, { accountsByHand: String(sort === "order") }).catch(() => {
+                show({ failed: true, text: sortFailed });
+            });
+        },
+        toast: show,
+    };
     return (
         <FlowsContext value={flows}>
             {children}

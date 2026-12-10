@@ -1,7 +1,7 @@
 import Add01Icon from "@hugeicons/core-free-icons/Add01Icon";
 import { useNavigate } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
-import { useContext, useMemo, useState } from "react";
+import { useContext, useState } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { useAccountFlows } from "@/components/dashboard/accounts/flows";
@@ -40,102 +40,99 @@ type Fmt = ReturnType<typeof useInsightsFormat>;
 function useFlow() {
     const { filters, ledger } = useDashboard();
     const { accounts, span } = filters;
-    return useMemo(() => {
-        const budgets =
-            accounts.length === 0 && (periodKindOf(span.key) ?? "month") === "month"
-                ? categoryBudgets(ledger, span)
-                : new Map<string, CategoryBudget>();
-        return { budgets, map: flowMap(ledger, span, { accounts }) };
-    }, [accounts, ledger, span]);
+    const budgets =
+        accounts.length === 0 && (periodKindOf(span.key) ?? "month") === "month"
+            ? categoryBudgets(ledger, span)
+            : new Map<string, CategoryBudget>();
+    return { budgets, map: flowMap(ledger, span, { accounts }) };
 }
+
+const shareRow = (edge: FlowEdge, label: string) =>
+    edge.share === null ? [] : [{ label, value: percent(edge.share) }];
 
 function useNodes(map: FlowMap, budgets: ReadonlyMap<string, CategoryBudget>, fmt: Fmt) {
     const copy = useIntlayer("dashboard-insights-flow");
     const categoryName = useCategoryName();
-    return useMemo(() => {
-        const hubName = map.deficit ? copy.hub.spent.value : copy.hub.income.value;
-        const nameOf = (edge: FlowEdge) => {
-            if (edge.tone === "kept") {
-                return copy.kpi.kept.value;
-            }
+    const hubName = map.deficit ? copy.hub.spent.value : copy.hub.income.value;
+    const nameOf = (edge: FlowEdge) => {
+        if (edge.tone === "kept") {
+            return copy.kpi.kept.value;
+        }
+        if (edge.tone === "savings") {
+            return copy.kpi.savings.value;
+        }
+        return categoryName({ id: edge.categoryId ?? "", name: edge.label });
+    };
+    const budgetRow = (edge: FlowEdge) => {
+        const budget = edge.categoryId === null ? undefined : budgets.get(edge.categoryId);
+        if (!budget) {
+            return [];
+        }
+        const over = budget.overBudget;
+        const amount = fmt.amount(Math.abs(over ? budget.spent - budget.effectiveLimit : budget.remaining));
+        return [
+            {
+                label: copy.tip.budget.value,
+                tone: over ? ("poor" as const) : undefined,
+                value: (over ? copy.drill.over : copy.drill.under)({ amount }).value,
+            },
+        ];
+    };
+    const tipOf = (edge: FlowEdge, source: boolean): ChartTip => {
+        const name = nameOf(edge);
+        const rows = [
+            ...shareRow(edge, map.deficit && !source ? copy.tip.ofSpending.value : copy.tip.ofIncome.value),
+            ...(source ? [] : budgetRow(edge)),
+        ];
+        const drillable = !source && edge.tone === "category";
+        const title = (() => {
             if (edge.tone === "savings") {
-                return copy.kpi.savings.value;
+                return name;
             }
-            return categoryName({ id: edge.categoryId ?? "", name: edge.label });
-        };
-        const shareRow = (edge: FlowEdge, label: string) =>
-            edge.share === null ? [] : [{ label, value: percent(edge.share) }];
-        const budgetRow = (edge: FlowEdge) => {
-            const budget = edge.categoryId === null ? undefined : budgets.get(edge.categoryId);
-            if (!budget) {
-                return [];
+            if (source) {
+                return copy.tip.toCategory({ from: name, to: hubName }).value;
             }
-            const over = budget.overBudget;
-            const amount = fmt.amount(Math.abs(over ? budget.spent - budget.effectiveLimit : budget.remaining));
-            return [
-                {
-                    label: copy.tip.budget.value,
-                    tone: over ? ("poor" as const) : undefined,
-                    value: (over ? copy.drill.over : copy.drill.under)({ amount }).value,
-                },
-            ];
-        };
-        const tipOf = (edge: FlowEdge, source: boolean): ChartTip => {
-            const name = nameOf(edge);
-            const rows = [
-                ...shareRow(edge, map.deficit && !source ? copy.tip.ofSpending.value : copy.tip.ofIncome.value),
-                ...(source ? [] : budgetRow(edge)),
-            ];
-            const drillable = !source && edge.tone === "category";
-            const title = (() => {
-                if (edge.tone === "savings") {
-                    return name;
-                }
-                if (source) {
-                    return copy.tip.toCategory({ from: name, to: hubName }).value;
-                }
-                return map.deficit ? name : copy.tip.toCategory({ from: hubName, to: name }).value;
-            })();
-            return {
-                open: drillable ? copy.tip.drill.value : undefined,
-                rows,
-                title,
-                value: fmt.amount(edge.amount),
-            };
-        };
-        const nodeOf =
-            (source: boolean) =>
-            (edge: FlowEdge): ChartNode => ({
-                amount: edge.amount,
-                categoryId: edge.categoryId,
-                color: edge.color,
-                id: edge.id,
-                label: edge.label,
-                name: nameOf(edge),
-                note:
-                    source || edge.share === null
-                        ? fmt.amount(edge.amount)
-                        : `${fmt.amount(edge.amount)} · ${percent(edge.share)}`,
-                tip: tipOf(edge, source),
-                tone: edge.tone,
-            });
+            return map.deficit ? name : copy.tip.toCategory({ from: hubName, to: name }).value;
+        })();
         return {
-            hubName,
-            nameOf,
-            sources: map.sources.map(nodeOf(true)),
-            targets: foldTail(map.targets.map(nodeOf(false)), (amount): ChartNode => ({
-                amount,
-                categoryId: null,
-                color: OTHER_COLOR,
-                id: "other",
-                label: "",
-                name: copy.other.value,
-                note: fmt.amount(amount),
-                tip: { rows: [], title: copy.other.value, value: fmt.amount(amount) },
-                tone: "other",
-            })),
+            open: drillable ? copy.tip.drill.value : undefined,
+            rows,
+            title,
+            value: fmt.amount(edge.amount),
         };
-    }, [budgets, categoryName, copy, fmt, map]);
+    };
+    const nodeOf =
+        (source: boolean) =>
+        (edge: FlowEdge): ChartNode => ({
+            amount: edge.amount,
+            categoryId: edge.categoryId,
+            color: edge.color,
+            id: edge.id,
+            label: edge.label,
+            name: nameOf(edge),
+            note:
+                source || edge.share === null
+                    ? fmt.amount(edge.amount)
+                    : `${fmt.amount(edge.amount)} · ${percent(edge.share)}`,
+            tip: tipOf(edge, source),
+            tone: edge.tone,
+        });
+    return {
+        hubName,
+        nameOf,
+        sources: map.sources.map(nodeOf(true)),
+        targets: foldTail(map.targets.map(nodeOf(false)), (amount): ChartNode => ({
+            amount,
+            categoryId: null,
+            color: OTHER_COLOR,
+            id: "other",
+            label: "",
+            name: copy.other.value,
+            note: fmt.amount(amount),
+            tip: { rows: [], title: copy.other.value, value: fmt.amount(amount) },
+            tone: "other",
+        })),
+    };
 }
 
 function useSentence(map: FlowMap, fmt: Fmt) {

@@ -33,6 +33,7 @@ import { useDisplayFormat } from "@/lib/ledger-settings";
 import { photoSrc } from "@/lib/photo-src";
 import { useUploadPhoto } from "@/lib/photo-upload";
 import { attachedFile, removedFile, splitRows } from "@/lib/record-writes";
+import { settleJob } from "@/lib/settle";
 import { allocationsOf, partsFromAllocations, settleParts, withAllocations } from "@/lib/split-parts";
 import type { PartRow } from "@/lib/split-parts";
 
@@ -435,17 +436,20 @@ function FilesSection({
         if (file.size > MAX_FILE_BYTES) {
             return setProblem("tooLarge");
         }
+        const fileType = file.type;
         setProblem(null);
         setUploading(true);
-        try {
-            const imageKey = await upload(file, file.type);
-            const row = attachedFile(recordBooks(db), entryId, { imageKey, name: file.name }, Date.now());
-            await committer.commit([row], { failed: record.uploadFailed.value });
-        } catch {
-            setProblem("uploadFailed");
-        } finally {
-            setUploading(false);
-        }
+        await settleJob(
+            async () => {
+                const imageKey = await upload(file, fileType);
+                const row = attachedFile(recordBooks(db), entryId, { imageKey, name: file.name }, Date.now());
+                await committer.commit([row], { failed: record.uploadFailed.value });
+            },
+            {
+                done: () => setUploading(false),
+                failed: () => setProblem("uploadFailed"),
+            }
+        );
     };
     return (
         <>

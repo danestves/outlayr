@@ -12,7 +12,7 @@ import { Chip } from "panelui-web/chip";
 import { Input } from "panelui-web/input";
 import { Menu } from "panelui-web/menu";
 import { Sheet } from "panelui-web/sheet";
-import { createContext, useContext, useMemo, useState } from "react";
+import { createContext, useContext, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -201,10 +201,8 @@ function AccountRows({
 }) {
     const { filters, ledger, setFilters } = useDashboard();
     const { money } = useDisplayFormat();
-    const balances = useMemo(
-        () =>
-            new Map(accountBalances(ledger, filters.range, quiet, []).accounts.map((each) => [each.id, each.balance])),
-        [filters.range, ledger, quiet]
+    const balances = new Map(
+        accountBalances(ledger, filters.range, quiet, []).accounts.map((each) => [each.id, each.balance])
     );
     return (
         <div className="dash-menu-list flex max-h-80 flex-col gap-0.5 overflow-y-auto">
@@ -228,7 +226,7 @@ function AccountRows({
 export function AccountMenu({ compact = false, quiet }: { compact?: boolean; quiet: boolean }) {
     const { filters, ledger, setFilters } = useDashboard();
     const { filters: copy } = useIntlayer("dashboard");
-    const accounts = useMemo(() => openAccounts(ledger.books), [ledger.books]);
+    const accounts = openAccounts(ledger.books);
     if (accounts.length < 2) {
         return null;
     }
@@ -298,10 +296,7 @@ export function CategoryMenu({ compact = false }: { compact?: boolean }) {
     const { filters: copy } = useIntlayer("dashboard");
     const categoryName = useCategoryName();
     const { money } = useDisplayFormat();
-    const choices = useMemo(
-        () => categoryChoices(ledger, filters.range, { accounts: filters.accounts }, filters.categories),
-        [filters.accounts, filters.categories, filters.range, ledger]
-    );
+    const choices = categoryChoices(ledger, filters.range, { accounts: filters.accounts }, filters.categories);
     const row = (each: (typeof choices.all)[number]) => {
         const on = filters.categories.includes(each.id);
         return (

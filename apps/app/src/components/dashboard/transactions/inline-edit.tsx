@@ -1,7 +1,7 @@
 import { decimalsFor } from "@outlayr/money/currency";
 import { Field } from "panelui-web/field";
 import { Input } from "panelui-web/input";
-import { useCallback, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { ClipboardEvent, ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -104,11 +104,11 @@ function CellEditor({ addon, align, code, initial, label, numeric, onCancel, onC
     const [error, setError] = useState<string | null>(null);
     const field = useRef<HTMLInputElement>(null);
     // autoFocus only took on the first editor after a load, so the field focuses itself on attach.
-    const attach = useCallback((node: HTMLInputElement | null) => {
+    const attach = (node: HTMLInputElement | null) => {
         field.current = node;
         node?.focus();
         node?.select();
-    }, []);
+    };
     // Enter and Escape unmount the field, and a blur on the way out must not write a second time.
     const settled = useRef(false);
     const commit = () => {

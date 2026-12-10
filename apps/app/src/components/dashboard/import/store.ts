@@ -1,7 +1,7 @@
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import { useCallback, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 
 import { scopedStorageKey } from "@/lib/profile";
 
@@ -114,7 +114,7 @@ export function importStore(userId: string): ImportStore {
 const serverSnapshot = () => NONE;
 
 export function useImportHistory(store: ImportStore | null) {
-    const subscribe = useCallback((listener: () => void) => store?.subscribe(listener) ?? (() => undefined), [store]);
+    const subscribe = (listener: () => void) => store?.subscribe(listener) ?? (() => undefined);
     return useSyncExternalStore(subscribe, store?.snapshot ?? serverSnapshot, serverSnapshot);
 }
 

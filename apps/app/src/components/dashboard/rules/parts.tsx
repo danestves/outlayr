@@ -1,7 +1,6 @@
 import { wallNoon } from "@outlayr/money/ledger-zone";
 import { LANGUAGES } from "@outlayr/shared/i18n";
 import { Badge } from "panelui-web/badge";
-import { useMemo } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
@@ -20,14 +19,12 @@ export const NOTE = "text-muted-foreground text-app-label";
 export function useShortDay() {
     const { locale } = useLocale();
     const { date } = LANGUAGES[locale];
-    return useMemo(() => {
-        const format = new Intl.DateTimeFormat(date === "en-GB" ? "en-US" : date, {
-            day: "numeric",
-            month: "short",
-            timeZone: "UTC",
-        });
-        return (day: string) => format.format(wallNoon(day));
-    }, [date]);
+    const format = new Intl.DateTimeFormat(date === "en-GB" ? "en-US" : date, {
+        day: "numeric",
+        month: "short",
+        timeZone: "UTC",
+    });
+    return (day: string) => format.format(wallNoon(day));
 }
 
 export function useCategoryLook() {

@@ -1,5 +1,4 @@
 import { createToaster } from "panelui-web/toast";
-import { useMemo } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { useLedgerDb } from "@/components/dashboard/accounts/flows";
@@ -50,8 +49,8 @@ export function useRulesData(): RulesData {
     const { ledger } = useDashboard();
     const raw = useMeta().get(RULES_KEY);
     const tagBooks = useTagBooks();
-    const book = useMemo(() => ruleBookOf(raw), [raw]);
-    return useMemo(() => rulesData(ledger, book, tagBooks), [book, ledger, tagBooks]);
+    const book = ruleBookOf(raw);
+    return rulesData(ledger, book, tagBooks);
 }
 
 export type RuleWrites = ReturnType<typeof useRuleWrites>;

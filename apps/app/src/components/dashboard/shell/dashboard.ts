@@ -1,5 +1,5 @@
 import { isoDay } from "@outlayr/money/ledger-zone";
-import { createContext, useContext, useMemo } from "react";
+import { createContext, useContext } from "react";
 
 import type { Overview } from "@/components/ledger/overview";
 import type { Ledger } from "@/lib/dashboard-series-ledger";
@@ -72,25 +72,22 @@ export function useFilters(search: DashboardSearch, ledger: Ledger): DashboardFi
     const categoryKey = accountIdsOf(search.category)
         .filter((id) => ledger.categories.has(id))
         .join(",");
-    const accounts = useMemo(() => (accountKey === "" ? NONE : accountKey.split(",")), [accountKey]);
-    const categories = useMemo(() => (categoryKey === "" ? NONE : categoryKey.split(",")), [categoryKey]);
-    const period = useMemo(() => periodOf(periodKey, firstDayOfMonth), [firstDayOfMonth, periodKey]);
+    const accounts = accountKey === "" ? NONE : accountKey.split(",");
+    const categories = categoryKey === "" ? NONE : categoryKey.split(",");
+    const period = periodOf(periodKey, firstDayOfMonth);
     const choice = rangeChoiceOf(search.range);
     const rangeKey = rangeKeyIn(periodKey, choice, ledger);
-    const range = useMemo(() => periodOf(rangeKey, firstDayOfMonth), [firstDayOfMonth, rangeKey]);
+    const range = periodOf(rangeKey, firstDayOfMonth);
     const spanKey = spanKeyOr(search.period, today, { firstDayOfMonth, firstWeekday });
-    const span = useMemo(() => periodOf(spanKey, firstDayOfMonth), [firstDayOfMonth, spanKey]);
-    return useMemo(
-        () => ({
-            accounts,
-            categories,
-            category: categories.length === 1 ? (categories[0] ?? null) : null,
-            choice,
-            currentKey,
-            period,
-            range,
-            span,
-        }),
-        [accounts, categories, choice, currentKey, period, range, span]
-    );
+    const span = periodOf(spanKey, firstDayOfMonth);
+    return {
+        accounts,
+        categories,
+        category: categories.length === 1 ? (categories[0] ?? null) : null,
+        choice,
+        currentKey,
+        period,
+        range,
+        span,
+    };
 }

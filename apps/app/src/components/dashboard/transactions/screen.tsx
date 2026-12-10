@@ -7,7 +7,7 @@ import { useEventListener, useOnMount } from "@outlayr/shared/lifecycle";
 import { useMatch } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
 import { Chip } from "panelui-web/chip";
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
@@ -51,6 +51,7 @@ import type { PageQuery, PageSearch, SearchPatch } from "./search";
 import { TagPicker } from "./tag-picker";
 import { useDeleteEntries } from "./use-delete";
 import { useEntryAuthors } from "./use-entry-authors";
+import type { EntryAuthors } from "./use-entry-authors";
 import { useLedgerList } from "./use-ledger-list";
 import type { ListParams } from "./use-ledger-list";
 import { ViewDialogs } from "./view-dialogs";
@@ -126,6 +127,220 @@ function useRowsEnter() {
     return entered ? { "data-rows-enter": "" } : {};
 }
 
+const upcomingRowsOf = (
+    list: ReturnType<typeof useLedgerList>,
+    query: PageQuery,
+    filters: ReturnType<typeof useDashboard>["filters"],
+    authors: EntryAuthors
+) => {
+    const { tab } = query;
+    if (tab !== "all" && tab !== "expenses" && tab !== "income") {
+        return [];
+    }
+    const listed = list.upcoming(listParamsOf(query, filters.accounts, filters.categories));
+    const matched =
+        query.loggedBy.length === 0
+            ? listed
+            : listed.filter((row) => {
+                  const author = authors.authorOf(row);
+                  return author !== null && query.loggedBy.includes(author);
+              });
+    return matched.filter((row) => inTab(tab, row, list.review));
+};
+
+const pinnedRowsOf = (rows: readonly FoldedRow[], ids: readonly string[]) => {
+    const byId = new Map(rows.map((row) => [row.id, row]));
+    return ids.flatMap((id) => byId.get(id) ?? []);
+};
+
+const selectedRowOf = (
+    browsed: readonly FoldedRow[],
+    selectedIndex: number,
+    entry: string | undefined,
+    ledger: ReturnType<typeof useDashboard>["ledger"],
+    text: (row: FoldedRow) => string
+): FoldedRow | null => {
+    if (entry === undefined) {
+        return null;
+    }
+    const found = browsed[selectedIndex];
+    if (found) {
+        return found;
+    }
+    // A link from home can name an entry outside these filters; it still opens.
+    const listed = queryRows(
+        ledger,
+        {
+            accounts: [],
+            categories: [],
+            max: null,
+            min: null,
+            q: "",
+            range: null,
+            sort: "newest",
+            type: undefined,
+        },
+        text
+    ).find((row) => row.id === entry);
+    if (listed) {
+        return listed;
+    }
+    return rowOf({ rows: ledger.upcoming, transfers: [] }, entry);
+};
+
+const splitsOf = (
+    authors: EntryAuthors,
+    rows: readonly FoldedRow[],
+    ledger: ReturnType<typeof useDashboard>["ledger"],
+    transfers: boolean,
+    sharing: ReturnType<typeof useIntlayer<"profile-sharing">>
+) => {
+    if (!authors.shared || transfers) {
+        return [];
+    }
+    const memberIds = new Set(authors.people.map((person) => person.id));
+    const splitTotals = new Map<string, { count: number; total: number }>();
+    for (const row of rows) {
+        if ("fromId" in row) {
+            continue;
+        }
+        const id = authorBucket(authors.authorOf(row), memberIds);
+        if (id === null) {
+            continue;
+        }
+        const figure = figureOf(ledger, row);
+        const known = splitTotals.get(id) ?? { count: 0, total: 0 };
+        splitTotals.set(id, {
+            count: known.count + 1,
+            total: known.total + (row.income ? figure.amount : -figure.amount),
+        });
+    }
+    const people = authors.people.flatMap((person) => {
+        const known = splitTotals.get(person.id);
+        if (known === undefined || known.count === 0) {
+            return [];
+        }
+        return [
+            {
+                id: person.id,
+                label:
+                    person.id === authors.viewerId ? sharing.you.value : (person.name ?? sharing.memberUnknown.value),
+                total: known.total,
+            },
+        ];
+    });
+    const former = splitTotals.get(FORMER_AUTHORS);
+    return former
+        ? [...people, { id: FORMER_AUTHORS, label: sharing.formerMembers.value, total: former.total }]
+        : people;
+};
+
+const tagOptionsOf = (
+    all: readonly FoldedRow[],
+    list: ReturnType<typeof useLedgerList>,
+    noTag: string
+): PickOption[] => {
+    const uses = new Map<string, number>();
+    let untagged = 0;
+    for (const row of all) {
+        const tags = list.tagsOf(row.id);
+        untagged += tags.length === 0 ? 1 : 0;
+        for (const tag of tags) {
+            uses.set(tag.localId, (uses.get(tag.localId) ?? 0) + 1);
+        }
+    }
+    return [
+        ...list.tags.map((tag) => ({ count: uses.get(tag.localId) ?? 0, id: tag.localId, name: tag.name })),
+        { count: untagged, id: NO_TAG, name: noTag },
+    ];
+};
+
+const merchantOptionsOf = (
+    all: readonly FoldedRow[],
+    upcomingRows: readonly FoldedRow[],
+    list: ReturnType<typeof useLedgerList>
+): PickOption[] => {
+    const seen = new Map<string, PickOption>();
+    for (const row of [...all, ...upcomingRows]) {
+        if (!("fromId" in row) && row.feeFor === null) {
+            const name = list.names.merchant(row);
+            const known = seen.get(name);
+            seen.set(name, {
+                count: (known?.count ?? 0) + 1,
+                id: name,
+                imageUrl: known?.imageUrl ?? photoSrc(list.catalog.transaction(row.id)?.imageKey),
+                name,
+            });
+        }
+    }
+    return [...seen.values()].toSorted((left, right) => right.count - left.count);
+};
+
+const personOptionsOf = (
+    queried: readonly FoldedRow[],
+    authors: EntryAuthors,
+    copy: { memberUnknown: string; you: string }
+): PickOption[] => {
+    const byPerson = new Map<string, number>();
+    for (const row of queried) {
+        const author = authors.authorOf(row);
+        if (author !== null) {
+            byPerson.set(author, (byPerson.get(author) ?? 0) + 1);
+        }
+    }
+    return authors.people.map((person) => ({
+        count: byPerson.get(person.id) ?? 0,
+        id: person.id,
+        name: person.id === authors.viewerId ? copy.you : (person.name ?? copy.memberUnknown),
+    }));
+};
+
+const appliedChipsOf = (
+    list: ReturnType<typeof useLedgerList>,
+    query: PageQuery,
+    filters: ReturnType<typeof useDashboard>["filters"],
+    authors: EntryAuthors,
+    copy: { memberUnknown: string; noTag: string; you: string },
+    amountLabel: ReturnType<typeof useAmountLabel>
+): { key: string; label: string; patch: SearchPatch }[] => {
+    const chips: { key: string; label: string; patch: SearchPatch }[] = [];
+    for (const id of filters.accounts) {
+        const rest = filters.accounts.filter((each) => each !== id);
+        chips.push({ key: `a${id}`, label: list.names.account(id), patch: { accounts: rest.join(",") || null } });
+    }
+    for (const id of filters.categories) {
+        const rest = filters.categories.filter((each) => each !== id);
+        chips.push({ key: `c${id}`, label: list.names.category(id), patch: { category: rest.join(",") || null } });
+    }
+    for (const id of query.tags) {
+        const name = id === NO_TAG ? copy.noTag : `#${list.tags.find((tag) => tag.localId === id)?.name ?? ""}`;
+        chips.push({
+            key: `t${id}`,
+            label: name,
+            patch: { tags: query.tags.filter((each) => each !== id).join(",") || null },
+        });
+    }
+    for (const name of query.merchants) {
+        chips.push({
+            key: `m${name}`,
+            label: name,
+            patch: { merchant: merchantParam(query.merchants.filter((each) => each !== name)) },
+        });
+    }
+    for (const id of query.loggedBy) {
+        const person = authors.people.find((each) => each.id === id);
+        chips.push({
+            key: `p${id}`,
+            label: id === authors.viewerId ? copy.you : (person?.name ?? copy.memberUnknown),
+            patch: { by: query.loggedBy.filter((each) => each !== id).join(",") || null },
+        });
+    }
+    if (query.min !== null || query.max !== null) {
+        chips.push({ key: "amount", label: amountLabel(query), patch: { max: null, min: null } });
+    }
+    return chips;
+};
+
 export function TransactionsScreen({ search, setSearch }: TransactionsScreenProps) {
     const { filters, ledger } = useDashboard();
     const words = useIntlayer("dashboard-ledger");
@@ -139,7 +354,7 @@ export function TransactionsScreen({ search, setSearch }: TransactionsScreenProp
     const date = useDateFormat();
     const amountLabel = useAmountLabel();
     const searchField = useRef<HTMLInputElement>(null);
-    const query = useMemo(() => pageQueryOf(search), [search]);
+    const query = pageQueryOf(search);
     const list = useLedgerList();
     const loaded = useMatch({ from: "/_account/_app", select: (match) => match.loaderData, shouldThrow: false });
     const members = useProfileMembers(loaded?.profileId ?? null);
@@ -157,58 +372,34 @@ export function TransactionsScreen({ search, setSearch }: TransactionsScreenProp
     const transfers = query.tab === "transfers";
     const grouped = groupsByDay(query.sort, transfers);
 
-    const queried = useMemo(
-        () => list.rows(listParamsOf(query, filters.accounts, filters.categories)),
-        [filters.accounts, filters.categories, list, query]
-    );
-    const all = useMemo(
-        () =>
-            query.loggedBy.length === 0
-                ? queried
-                : queried.filter((row) => {
-                      const author = authors.authorOf(row);
-                      return author !== null && query.loggedBy.includes(author);
-                  }),
-        [authors, queried, query.loggedBy]
-    );
-    const counts = useMemo(() => tabCounts(all, list.review), [all, list.review]);
-    const rows = useMemo(() => all.filter((row) => inTab(query.tab, row, list.review)), [all, list.review, query.tab]);
-    const upcomingRows = useMemo(() => {
-        const { tab } = query;
-        if (tab !== "all" && tab !== "expenses" && tab !== "income") {
-            return [];
-        }
-        const listed = list.upcoming(listParamsOf(query, filters.accounts, filters.categories));
-        const matched =
-            query.loggedBy.length === 0
-                ? listed
-                : listed.filter((row) => {
-                      const author = authors.authorOf(row);
-                      return author !== null && query.loggedBy.includes(author);
-                  });
-        return matched.filter((row) => inTab(tab, row, list.review));
-    }, [authors, filters.accounts, filters.categories, list, query]);
-    const viewCounts = useMemo(
-        () =>
-            new Map(
-                saved.views.map((each) => {
-                    const scoped = pageQueryOf(patched({}, appliedPatch(each)));
-                    const accounts = each.params.accounts?.split(",") ?? [];
-                    const categories = each.params.category?.split(",") ?? [];
-                    const matched = list
-                        .rows(listParamsOf(scoped, accounts, categories))
-                        .filter((row) => inTab(scoped.tab, row, list.review))
-                        .filter((row) => {
-                            if (scoped.loggedBy.length === 0) {
-                                return true;
-                            }
-                            const author = authors.authorOf(row);
-                            return author !== null && scoped.loggedBy.includes(author);
-                        });
-                    return [each.id, matched.length];
-                })
-            ),
-        [authors, list, saved.views]
+    const queried = list.rows(listParamsOf(query, filters.accounts, filters.categories));
+    const all =
+        query.loggedBy.length === 0
+            ? queried
+            : queried.filter((row) => {
+                  const author = authors.authorOf(row);
+                  return author !== null && query.loggedBy.includes(author);
+              });
+    const counts = tabCounts(all, list.review);
+    const rows = all.filter((row) => inTab(query.tab, row, list.review));
+    const upcomingRows = upcomingRowsOf(list, query, filters, authors);
+    const viewCounts = new Map(
+        saved.views.map((each) => {
+            const scoped = pageQueryOf(patched({}, appliedPatch(each)));
+            const accounts = each.params.accounts?.split(",") ?? [];
+            const categories = each.params.category?.split(",") ?? [];
+            const matched = list
+                .rows(listParamsOf(scoped, accounts, categories))
+                .filter((row) => inTab(scoped.tab, row, list.review))
+                .filter((row) => {
+                    if (scoped.loggedBy.length === 0) {
+                        return true;
+                    }
+                    const author = authors.authorOf(row);
+                    return author !== null && scoped.loggedBy.includes(author);
+                });
+            return [each.id, matched.length];
+        })
     );
 
     const filterKey = JSON.stringify([query, filters.accounts, filters.categories]);
@@ -222,13 +413,7 @@ export function TransactionsScreen({ search, setSearch }: TransactionsScreenProp
     const [tagFocus, setTagFocus] = useState<string | null>(null);
     const holding = pinned?.key === pinKey;
     const editing = holding ? editingAt : null;
-    const shown = useMemo(() => {
-        if (!holding) {
-            return rows.slice(page.first, page.last);
-        }
-        const byId = new Map(rows.map((row) => [row.id, row]));
-        return pinned.ids.flatMap((id) => byId.get(id) ?? []);
-    }, [holding, page.first, page.last, pinned, rows]);
+    const shown = holding && pinned !== null ? pinnedRowsOf(rows, pinned.ids) : rows.slice(page.first, page.last);
     const goTo = (next: number) => {
         // A pin is for the page being edited; coming back to it later should show the live order.
         setPinned(null);
@@ -244,44 +429,17 @@ export function TransactionsScreen({ search, setSearch }: TransactionsScreenProp
     const rowsEnter = useRowsEnter();
 
     const [pickedIds, setPickedIds] = useState<ReadonlySet<string>>(new Set());
-    const picked = useMemo(() => rows.filter((row) => pickedIds.has(row.id)), [pickedIds, rows]);
+    const picked = rows.filter((row) => pickedIds.has(row.id));
     const clearPicked = () => setPickedIds(new Set());
     const [dialog, setDialog] = useState<ViewDialog | null>(null);
 
-    const browsed = useMemo(() => [...upcomingRows, ...rows], [rows, upcomingRows]);
+    const browsed = [...upcomingRows, ...rows];
     const selectedIndex = search.entry === undefined ? -1 : browsed.findIndex((row) => row.id === search.entry);
     const position =
         selectedIndex === -1
             ? undefined
             : legacy.detail.position({ at: String(selectedIndex + 1), total: String(browsed.length) });
-    const selected = useMemo((): FoldedRow | null => {
-        if (search.entry === undefined) {
-            return null;
-        }
-        const found = browsed[selectedIndex];
-        if (found) {
-            return found;
-        }
-        // A link from home can name an entry outside these filters; it still opens.
-        const listed = queryRows(
-            ledger,
-            {
-                accounts: [],
-                categories: [],
-                max: null,
-                min: null,
-                q: "",
-                range: null,
-                sort: "newest",
-                type: undefined,
-            },
-            list.text
-        ).find((row) => row.id === search.entry);
-        if (listed) {
-            return listed;
-        }
-        return rowOf({ rows: ledger.upcoming, transfers: [] }, search.entry);
-    }, [browsed, ledger, list.text, search.entry, selectedIndex]);
+    const selected = selectedRowOf(browsed, selectedIndex, search.entry, ledger, list.text);
     const step = (by: 1 | -1) => {
         // Nothing open: J starts at the first row the table shows, K at its first overall row.
         let index = selectedIndex + by;
@@ -349,93 +507,25 @@ export function TransactionsScreen({ search, setSearch }: TransactionsScreenProp
         setSearch(appliedPatch(each));
     };
 
-    const tagOptions = useMemo((): PickOption[] => {
-        const uses = new Map<string, number>();
-        let untagged = 0;
-        for (const row of all) {
-            const tags = list.tagsOf(row.id);
-            untagged += tags.length === 0 ? 1 : 0;
-            for (const tag of tags) {
-                uses.set(tag.localId, (uses.get(tag.localId) ?? 0) + 1);
-            }
-        }
-        return [
-            ...list.tags.map((tag) => ({ count: uses.get(tag.localId) ?? 0, id: tag.localId, name: tag.name })),
-            { count: untagged, id: NO_TAG, name: words.filters.noTag.value },
-        ];
-    }, [all, list, words.filters.noTag.value]);
-    const merchantOptions = useMemo((): PickOption[] => {
-        const seen = new Map<string, PickOption>();
-        for (const row of [...all, ...upcomingRows]) {
-            if (!("fromId" in row) && row.feeFor === null) {
-                const name = list.names.merchant(row);
-                const known = seen.get(name);
-                seen.set(name, {
-                    count: (known?.count ?? 0) + 1,
-                    id: name,
-                    imageUrl: known?.imageUrl ?? photoSrc(list.catalog.transaction(row.id)?.imageKey),
-                    name,
-                });
-            }
-        }
-        return [...seen.values()].toSorted((left, right) => right.count - left.count);
-    }, [all, list, upcomingRows]);
-    const personOptions = useMemo((): PickOption[] => {
-        const byPerson = new Map<string, number>();
-        for (const row of queried) {
-            const author = authors.authorOf(row);
-            if (author !== null) {
-                byPerson.set(author, (byPerson.get(author) ?? 0) + 1);
-            }
-        }
-        return authors.people.map((person) => ({
-            count: byPerson.get(person.id) ?? 0,
-            id: person.id,
-            name: person.id === authors.viewerId ? sharing.you.value : (person.name ?? sharing.memberUnknown.value),
-        }));
-    }, [authors, queried, sharing.memberUnknown.value, sharing.you.value]);
+    const tagOptions = tagOptionsOf(all, list, words.filters.noTag.value);
+    const merchantOptions = merchantOptionsOf(all, upcomingRows, list);
+    const personOptions = personOptionsOf(queried, authors, {
+        memberUnknown: sharing.memberUnknown.value,
+        you: sharing.you.value,
+    });
 
-    const applied = useMemo(() => {
-        const chips: { key: string; label: string; patch: SearchPatch }[] = [];
-        for (const id of filters.accounts) {
-            const rest = filters.accounts.filter((each) => each !== id);
-            chips.push({ key: `a${id}`, label: list.names.account(id), patch: { accounts: rest.join(",") || null } });
-        }
-        for (const id of filters.categories) {
-            const rest = filters.categories.filter((each) => each !== id);
-            chips.push({ key: `c${id}`, label: list.names.category(id), patch: { category: rest.join(",") || null } });
-        }
-        for (const id of query.tags) {
-            const name =
-                id === NO_TAG
-                    ? words.filters.noTag.value
-                    : `#${list.tags.find((tag) => tag.localId === id)?.name ?? ""}`;
-            chips.push({
-                key: `t${id}`,
-                label: name,
-                patch: { tags: query.tags.filter((each) => each !== id).join(",") || null },
-            });
-        }
-        for (const name of query.merchants) {
-            chips.push({
-                key: `m${name}`,
-                label: name,
-                patch: { merchant: merchantParam(query.merchants.filter((each) => each !== name)) },
-            });
-        }
-        for (const id of query.loggedBy) {
-            const person = authors.people.find((each) => each.id === id);
-            chips.push({
-                key: `p${id}`,
-                label: id === authors.viewerId ? sharing.you.value : (person?.name ?? sharing.memberUnknown.value),
-                patch: { by: query.loggedBy.filter((each) => each !== id).join(",") || null },
-            });
-        }
-        if (query.min !== null || query.max !== null) {
-            chips.push({ key: "amount", label: amountLabel(query), patch: { max: null, min: null } });
-        }
-        return chips;
-    }, [amountLabel, authors, filters.accounts, filters.categories, list, query, sharing, words.filters.noTag.value]);
+    const applied = appliedChipsOf(
+        list,
+        query,
+        filters,
+        authors,
+        {
+            memberUnknown: sharing.memberUnknown.value,
+            noTag: words.filters.noTag.value,
+            you: sharing.you.value,
+        },
+        amountLabel
+    );
 
     const exportCsv = (listed: readonly FoldedRow[], { tagsAndNotes }: ExportOptions) => {
         const header = [
@@ -482,48 +572,7 @@ export function TransactionsScreen({ search, setSearch }: TransactionsScreenProp
     const fresh = ledger.rows.length === 0 && ledger.transfers.length === 0 && ledger.upcoming.length === 0;
     const narrowedByFilter = applied.length > 0 || query.q.trim() !== "";
     const totals = tally(ledger, rows);
-    const splits = useMemo(() => {
-        if (!authors.shared || transfers) {
-            return [];
-        }
-        const memberIds = new Set(authors.people.map((person) => person.id));
-        const splitTotals = new Map<string, { count: number; total: number }>();
-        for (const row of rows) {
-            if ("fromId" in row) {
-                continue;
-            }
-            const id = authorBucket(authors.authorOf(row), memberIds);
-            if (id === null) {
-                continue;
-            }
-            const figure = figureOf(ledger, row);
-            const known = splitTotals.get(id) ?? { count: 0, total: 0 };
-            splitTotals.set(id, {
-                count: known.count + 1,
-                total: known.total + (row.income ? figure.amount : -figure.amount),
-            });
-        }
-        const people = authors.people.flatMap((person) => {
-            const known = splitTotals.get(person.id);
-            if (known === undefined || known.count === 0) {
-                return [];
-            }
-            return [
-                {
-                    id: person.id,
-                    label:
-                        person.id === authors.viewerId
-                            ? sharing.you.value
-                            : (person.name ?? sharing.memberUnknown.value),
-                    total: known.total,
-                },
-            ];
-        });
-        const former = splitTotals.get(FORMER_AUTHORS);
-        return former
-            ? [...people, { id: FORMER_AUTHORS, label: sharing.formerMembers.value, total: former.total }]
-            : people;
-    }, [authors, ledger, rows, sharing.formerMembers.value, sharing.memberUnknown.value, sharing.you.value, transfers]);
+    const splits = splitsOf(authors, rows, ledger, transfers, sharing);
     const perPerson = splits.length > 0;
     const cash = (value: number, sign: "always" | "auto" = "auto") => money(value, ledger.currency, sign);
     const roll = (value: number, sign: "always" | "auto" = "auto") => (

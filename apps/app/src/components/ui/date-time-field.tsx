@@ -44,7 +44,8 @@ export function DateTimeField({
     useMirror([value], ([next]) => {
         committed.current = next;
     });
-    const [day = ledger.today, time] = value.split("T");
+    const [typedDay, time] = value.split("T");
+    const day = typedDay ?? ledger.today;
     const minute = minuteOf(time);
     const missing = missingWallTime(day, minute, ledger.offsetAt);
     const change = (next: string) => {

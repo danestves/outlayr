@@ -10,7 +10,6 @@ import {
     shiftMonthKey,
 } from "@outlayr/money/year-plan";
 import type { MonthKey, PlanFlow, PlanGoal, YearPlanInput, YearProjection } from "@outlayr/money/year-plan";
-import { useMemo } from "react";
 
 import { accountRows } from "@/components/dashboard/accounts/model";
 import { goalViews } from "@/components/dashboard/goals/model";
@@ -235,10 +234,7 @@ export function yearPlanOf(
 export function useYearPlan(year: number): YearPlan {
     const { ledger, overview } = useDashboard();
     const { model } = useRecurringData();
-    return useMemo(
-        () => yearPlanOf(ledger, model.schedules, goalViews(ledger, accountRows(ledger, overview)), year),
-        [ledger, model.schedules, overview, year]
-    );
+    return yearPlanOf(ledger, model.schedules, goalViews(ledger, accountRows(ledger, overview)), year);
 }
 
 /** The snap a dragged or suggested amount lands on, coarser as the axis grows. */

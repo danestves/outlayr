@@ -13,7 +13,7 @@ import { Dialog } from "panelui-web/dialog";
 import { Field } from "panelui-web/field";
 import { Select } from "panelui-web/select";
 import { useToast } from "panelui-web/toast";
-import { useId, useMemo, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -246,12 +246,10 @@ type PayProblem = "amount" | "date" | "over" | "rateMissing" | null;
 
 function useSources(view: PlanView): Source[] {
     const { ledger, overview } = useDashboard();
-    return useMemo(() => {
-        const open = new Set(transferAccounts(ledger.books).map((row) => row.localId));
-        return accountRows(ledger, overview)
-            .filter((row) => open.has(row.id) && row.id !== view.account.id)
-            .map(({ balance, currency, id, look, name }) => ({ balance, currency, id, look, name }));
-    }, [ledger, overview, view.account.id]);
+    const open = new Set(transferAccounts(ledger.books).map((row) => row.localId));
+    return accountRows(ledger, overview)
+        .filter((row) => open.has(row.id) && row.id !== view.account.id)
+        .map(({ balance, currency, id, look, name }) => ({ balance, currency, id, look, name }));
 }
 
 type Ledger = ReturnType<typeof useDashboard>["ledger"];
@@ -631,7 +629,7 @@ function PayDialog({
     const feeDelta = roundMoney(fee - targetFee, decimals);
     const owed = roundMoney(view.left + feeDelta, decimals);
     const suggested = all ? owed : roundMoney((target?.remaining ?? 0) + feeDelta, decimals);
-    const payments = useMemo(() => freePayments(ledger.books, view.id, ledger.now), [ledger, view.id]);
+    const payments = freePayments(ledger.books, view.id, ledger.now);
     const payment = paidId === null ? null : (payments.find((each) => each.transferId === paidId) ?? null);
     const paidGone = paidGoneOf(paidId, payment);
     const shownAmount = shownAmountOf(payment, typed, suggested);

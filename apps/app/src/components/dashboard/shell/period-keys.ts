@@ -1,5 +1,3 @@
-import { useMemo } from "react";
-
 import { startOfDay } from "@/lib/dashboard-series-ledger";
 import { periodKeyOf, periodOf, shiftPeriodKey } from "@/lib/dashboard-series-period";
 
@@ -24,5 +22,5 @@ export function periodKeysOf(ledger: Dashboard["ledger"], currentKey: string) {
 }
 
 export function usePeriodKeys({ filters, ledger }: Pick<Dashboard, "filters" | "ledger">) {
-    return useMemo(() => periodKeysOf(ledger, filters.currentKey), [filters.currentKey, ledger]);
+    return periodKeysOf(ledger, filters.currentKey);
 }

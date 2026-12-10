@@ -10,7 +10,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
 import { Menu } from "panelui-web/menu";
 import { Table } from "panelui-web/table";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
@@ -42,30 +42,28 @@ export function useRecordDay() {
     const { locale } = useLocale();
     const { ledger } = useDashboard();
     const { offsetAt } = ledger;
-    return useMemo(() => {
-        const options = {
-            day: "numeric",
-            month: "short",
-            timeZone: "UTC",
-        } as const;
-        const short = new Intl.DateTimeFormat(locale === "en" ? "en-US" : locale, options);
-        const long = new Intl.DateTimeFormat(locale === "en" ? "en-US" : locale, {
-            ...options,
-            hour: "numeric",
-            minute: "2-digit",
-        });
-        const time = new Intl.DateTimeFormat(locale === "en" ? "en-US" : locale, {
-            hour: "2-digit",
-            minute: "2-digit",
-            timeZone: "UTC",
-        });
-        const at = (instant: number) => wall(instant, offsetAt(instant));
-        return {
-            long: (instant: number) => long.format(at(instant)),
-            short: (instant: number) => short.format(at(instant)),
-            time: (instant: number) => time.format(at(instant)),
-        };
-    }, [locale, offsetAt]);
+    const options = {
+        day: "numeric",
+        month: "short",
+        timeZone: "UTC",
+    } as const;
+    const short = new Intl.DateTimeFormat(locale === "en" ? "en-US" : locale, options);
+    const long = new Intl.DateTimeFormat(locale === "en" ? "en-US" : locale, {
+        ...options,
+        hour: "numeric",
+        minute: "2-digit",
+    });
+    const time = new Intl.DateTimeFormat(locale === "en" ? "en-US" : locale, {
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: "UTC",
+    });
+    const at = (instant: number) => wall(instant, offsetAt(instant));
+    return {
+        long: (instant: number) => long.format(at(instant)),
+        short: (instant: number) => short.format(at(instant)),
+        time: (instant: number) => time.format(at(instant)),
+    };
 }
 
 function useAccountNamed() {
