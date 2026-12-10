@@ -8,7 +8,6 @@ import { afterEach, describe, expect, it, test, vi } from "vite-plus/test";
 
 import { api, components } from "../convex/_generated/api";
 import schema from "../convex/schema";
-import { PLAN_ANALYTICS_AT_MS } from "./legal";
 import { runEdge } from "./lib/runEdge";
 import { isPro } from "./revenuecat";
 import { authenticatedAs, grantPro, seedAuthUser } from "./test.helpers";
@@ -107,8 +106,8 @@ describe("the plan in PostHog", () => {
         return captures;
     };
 
-    const stripePurchaseFromSharingUser = async (now: number) => {
-        vi.useFakeTimers({ now });
+    const stripePurchaseFromSharingUser = async () => {
+        vi.useFakeTimers();
         const t = planTest();
         const identity = await seedAuthUser(t);
         await authenticatedAs(t, identity).mutation(api.analyticsChoices.set, {
@@ -130,7 +129,7 @@ describe("the plan in PostHog", () => {
     };
 
     it("carries a Stripe purchase to the person once a device shares analytics", async () => {
-        const { captures, userId } = await stripePurchaseFromSharingUser(PLAN_ANALYTICS_AT_MS);
+        const { captures, userId } = await stripePurchaseFromSharingUser();
 
         expect(captures).toHaveLength(1);
         expect(captures[0]?.body).toMatchObject({
@@ -141,7 +140,7 @@ describe("the plan in PostHog", () => {
     });
 
     it("unsets the old plan once the subscription expires", async () => {
-        const { captures, t, userId } = await stripePurchaseFromSharingUser(PLAN_ANALYTICS_AT_MS);
+        const { captures, t, userId } = await stripePurchaseFromSharingUser();
         const purchase = initialPurchase(userId, { environment: "PRODUCTION", store: "STRIPE" });
         const now = Date.now();
 
@@ -167,14 +166,8 @@ describe("the plan in PostHog", () => {
         });
     });
 
-    it("sends nothing before the privacy notice that announces it takes effect", async () => {
-        const { captures } = await stripePurchaseFromSharingUser(PLAN_ANALYTICS_AT_MS - 86_400_000);
-
-        expect(captures).toStrictEqual([]);
-    });
-
     it("sends nothing while a second device withholds analytics", async () => {
-        vi.useFakeTimers({ now: PLAN_ANALYTICS_AT_MS });
+        vi.useFakeTimers();
         const t = planTest();
         const identity = await seedAuthUser(t);
         const asUser = authenticatedAs(t, identity);

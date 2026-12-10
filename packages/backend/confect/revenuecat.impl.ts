@@ -1,7 +1,6 @@
 import { PRO_ENTITLEMENT_ID } from "@outlayr/money/contract";
 import { Entitlement } from "@outlayr/money/pro-catalog";
 import type { RevenueCatSubscriber } from "convex-revenuecat";
-import * as Clock from "effect/Clock";
 import * as Console from "effect/Console";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
@@ -23,7 +22,6 @@ import {
     Scheduler,
 } from "./_generated/services";
 import analyticsChoicesTable from "./_generated/tables/analyticsChoices";
-import { PLAN_ANALYTICS_AT_MS } from "./legal";
 import { sharesAnalytics } from "./lib/analyticsSharing";
 import { optionalBillingId } from "./lib/auth";
 import { revenueCatSecretKey } from "./lib/config";
@@ -121,9 +119,6 @@ const reportPlan = FunctionImpl.make(
     spec,
     "reportPlan",
     Effect.fn("RevenueCat.reportPlan")(function* reportPlan({ appUserId }) {
-        if ((yield* Clock.currentTimeMillis) < PLAN_ANALYTICS_AT_MS) {
-            return false;
-        }
         const { runQuery } = yield* QueryRunner;
         const report = yield* runQuery(refs.internal.revenuecat.planReport, { appUserId });
         if (report === null) {
