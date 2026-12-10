@@ -2,7 +2,7 @@ import { ConvexError } from "convex/values";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { createLedgerSync } from "./ledger-sync";
-import type { PulledPage, PulledRow, Watch } from "./ledger-sync";
+import type { PulledPage, PulledRow, Seeded, Watch } from "./ledger-sync";
 import { pulled } from "./test-convex";
 
 const TABLES = ["accounts", "transactions"] as const;
@@ -58,8 +58,12 @@ const turn = async () => {
     await Promise.resolve();
 };
 
-function openTab({ held = false, restored }: { held?: boolean; restored?: readonly (number | undefined)[] } = {}) {
-    const pulls: (ReturnType<typeof asked<PulledPage | null>> & { cursor: number })[] = [];
+function openTab({
+    held = false,
+    restored,
+    seeded,
+}: { held?: boolean; restored?: readonly (number | undefined)[]; seeded?: Seeded } = {}) {
+    const pulls: (ReturnType<typeof asked<PulledPage | null>> & { cursor: number; seeded?: Seeded })[] = [];
     const head = asked<number>();
     const taken: number[] = [];
     const failures: unknown[] = [];
@@ -71,9 +75,9 @@ function openTab({ held = false, restored }: { held?: boolean; restored?: readon
         onStale,
         source: {
             head: () => head.watch,
-            pull: (cursor) => {
+            pull: (cursor, sent) => {
                 const before = pulls.findLast((each) => each.cursor === cursor);
-                const pull = { ...asked<PulledPage | null>(before?.kept()), cursor };
+                const pull = { ...asked<PulledPage | null>(before?.kept()), cursor, seeded: sent };
                 pulls.push(pull);
                 return pull.watch;
             },
@@ -84,11 +88,7 @@ function openTab({ held = false, restored }: { held?: boolean; restored?: readon
                 waited.push(resolve);
             }),
     });
-    for (const [index, table] of TABLES.entries()) {
-        const cursor = restored?.[index];
-        if (cursor !== undefined) {
-            sync.restore(table, { cursor });
-        }
+    const attach = (table: (typeof TABLES)[number]) =>
         sync.attach(table, {
             apply: (rows) => {
                 taken.push(...rows.map((row) => row.seq));
@@ -101,9 +101,25 @@ function openTab({ held = false, restored }: { held?: boolean; restored?: readon
             fail: (error) => failures.push(error),
             ready,
         });
+    const closers: (() => void)[] = [];
+    for (const [index, table] of TABLES.entries()) {
+        const cursor = restored?.[index];
+        if (cursor !== undefined) {
+            sync.restore(table, { cursor, ...(seeded && { seeded }) });
+        }
+        closers.push(attach(table));
     }
     return {
+        close: () => {
+            for (const each of closers.splice(0)) {
+                each();
+            }
+        },
+        reopen: () => {
+            closers.push(...TABLES.map(attach));
+        },
         cursors: () => pulls.map((pull) => pull.cursor),
+        seededPulls: () => pulls.map((pull) => pull.seeded !== undefined),
         failures,
         head,
         onStale,
@@ -145,6 +161,23 @@ describe("ledger sync", () => {
         expect(tab.cursors()).toStrictEqual([0, 2, 3]);
         expect(tab.ready).toHaveBeenCalledTimes(TABLES.length);
         await expect(tab.sync.synced()).resolves.toBeUndefined();
+    });
+
+    it("hands the seed back only while the first run is below its seq, never to a reopened run", async () => {
+        const seeded = { since: 0, tables: [...TABLES], through: 5 };
+        const tab = openTab({ restored: [0, 0], seeded });
+        tab.pull().answer(page(3, [entry("a", 3)], true));
+        await turn();
+        tab.pull().answer(page(6, [entry("b", 6)], true));
+        await turn();
+        expect(tab.seededPulls()).toEqual([true, true, false]);
+
+        const reopened = openTab({ restored: [0, 0], seeded });
+        reopened.pull().answer(page(3, [entry("a", 3)], true));
+        await turn();
+        reopened.close();
+        reopened.reopen();
+        expect(reopened.seededPulls()).toEqual([true, true, false]);
     });
 
     it("starts at the cursor saved with the copy", () => {

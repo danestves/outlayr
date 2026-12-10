@@ -19,8 +19,8 @@ import transactionsTable from "./_generated/tables/transactions";
 import { optionalUserId, requireUserId } from "./lib/auth";
 import { scheduleBudgetAlertCheck } from "./lib/budgetAlerts";
 import { dieAsConvexError } from "./lib/convexError";
-import { liveRows, MONEY_TABLES, openingBefore, scheduleCellRefresh } from "./lib/ledgerCells";
-import type { MoneyTable } from "./lib/ledgerCells";
+import { heldBySeed, liveRows, MONEY_TABLES, openingBefore, scheduleCellRefresh } from "./lib/ledgerCells";
+import type { MoneyTable, SeedHold } from "./lib/ledgerCells";
 import { ownsPhotoKey, photoNameFromKey } from "./lib/photoKeys";
 import { dieNotProfileMember, endSharing, isReferenced, resolveLedger } from "./lib/profileLedger";
 import { refuseWhileDeleting, seqCounter } from "./lib/syncGuards";
@@ -446,7 +446,8 @@ const PULL_SEQ_SPANS = 6;
 const readSeqRange = Effect.fn("Sync.readSeqRange")(function* readSeqRange(
     table: SyncedTable,
     userId: string,
-    range: { after: number; through: number | null; take: number }
+    range: { after: number; through: number | null; take: number },
+    seeded: SeedHold | undefined
 ) {
     const docs = yield* (yield* readUnion(SYNCED_TABLE_HANDLES[table]))
         .index("by_user_and_seq", (q) => {
@@ -454,13 +455,18 @@ const readSeqRange = Effect.fn("Sync.readSeqRange")(function* readSeqRange(
             return range.through === null ? from : from.lte("seq", range.through);
         })
         .take(range.take);
-    return docs.map((doc) => toWire(table, doc));
+    // The predicate needs the stored doc's date, so it is decided here rather than on the wire row.
+    return docs.map((doc) => ({
+        held: seeded !== undefined && heldBySeed(seeded, table, doc),
+        row: toWire(table, doc),
+    }));
 });
 
 interface PullSinceArgs {
     readonly cursor: number;
     readonly limit?: number;
     readonly profileId?: string;
+    readonly seeded?: SeedHold;
     readonly tables?: readonly SyncedTable[];
 }
 
@@ -478,7 +484,7 @@ const pullSinceFor = Effect.fn("Sync.pullSinceFor")(function* pullSinceFor(
     // One counter stamps every table, so a range `need` wide costs about `need` reads; capping each table at `need`
     // keeps truncation safe. Pages are in seq order, not foreign-key order, so the applier runs with foreign keys off.
     // A `tables` walk's cursor cannot vouch for the tables it omits.
-    const rows: ReturnType<typeof toWire>[] = [];
+    const rows: { held: boolean; row: ReturnType<typeof toWire> }[] = [];
     let after = args.cursor;
     let span = limit;
     let bounded = tables.length > 1;
@@ -487,14 +493,20 @@ const pullSinceFor = Effect.fn("Sync.pullSinceFor")(function* pullSinceFor(
         const through = bounded && step < PULL_SEQ_SPANS ? after + span : null;
         const range = { after, take: need, through };
         const pages = yield* Effect.all(
-            tables.map((table) => readSeqRange(table, userId, range)),
+            tables.map((table) => readSeqRange(table, userId, range, args.seeded)),
             { concurrency: "unbounded" }
         );
-        const merged = pages.flat().sort((a, b) => a.seq - b.seq);
+        const merged = pages.flat().sort((a, b) => a.row.seq - b.row.seq);
         rows.push(...merged.slice(0, need));
         if (through === null || merged.length >= need) {
-            const last = rows.at(-1);
-            return { cursor: last ? last.seq : args.cursor, hasMore: merged.length >= need, rows };
+            const last = rows.at(-1)?.row;
+            return {
+                // The cursor is the last scanned row's seq even when every scanned row was dropped; otherwise a
+                // page that skips everything never advances and the client loops.
+                cursor: last ? last.seq : args.cursor,
+                hasMore: merged.length >= need,
+                rows: rows.flatMap((entry) => (entry.held ? [] : [entry.row])),
+            };
         }
         // An empty range is the head of the log or a wide gap; the unbounded read answers either.
         bounded = merged.length > 0;
@@ -560,6 +572,11 @@ const pullRecent = FunctionImpl.make(
                 return null;
             }
             const recent = yield* liveRows(userId, since, Number.POSITIVE_INFINITY);
+            // Same snapshot as the rows below, so every seq up to `through` is already in this answer.
+            const state = yield* reader
+                .table(syncStateTable)
+                .get("by_user", userId)
+                .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
             const [whole, outsideMoves, outsidePayments, transactions, transfers, recurring] = yield* Effect.all(
                 [
                     Effect.all(
@@ -599,6 +616,7 @@ const pullRecent = FunctionImpl.make(
                     ...transfers.map((doc) => toWire("transfers", doc)),
                 ].sort((a, b) => a.seq - b.seq),
                 since,
+                through: (state?.nextSeq ?? 1) - 1,
             };
         },
         Effect.catchTags({

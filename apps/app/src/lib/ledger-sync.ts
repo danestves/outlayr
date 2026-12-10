@@ -15,7 +15,7 @@ export interface Watch<Value> {
 
 export interface SyncSource {
     head: () => Watch<number>;
-    pull: (cursor: number) => Watch<PulledPage | null>;
+    pull: (cursor: number, seeded?: Seeded) => Watch<PulledPage | null>;
 }
 
 export interface SyncSink {
@@ -46,7 +46,15 @@ interface Pulling extends Watching<PulledPage | null> {
 const RETRY_WAITS_MS = [500, 1500, 4000, 8000];
 const LAST_WAIT_MS = 8000;
 
-const SavedCursor = Schema.Struct({ cursor: Schema.Number });
+const Seeded = Schema.Struct({
+    since: Schema.Number,
+    tables: Schema.Array(Schema.String),
+    through: Schema.Number,
+});
+
+export type Seeded = typeof Seeded.Type;
+
+const SavedCursor = Schema.Struct({ cursor: Schema.Number, seeded: Schema.optional(Seeded) });
 export const isSavedCursor = Schema.is(SavedCursor);
 
 const sleep = (ms: number) =>
@@ -64,7 +72,7 @@ export function createLedgerSync<Table extends string>({
     wait = sleep,
 }: SyncOptions<Table>) {
     const sinks = new Map<string, SyncSink>();
-    const restored = new Map<string, number>();
+    const restored = new Map<string, typeof SavedCursor.Type>();
     const reaching = new Set<{ resolve: () => void; seq: number }>();
     const awaiting = new Set<{ reject: (error: Error) => void; resolve: () => void }>();
     const listeners = new Set<() => void>();
@@ -82,6 +90,11 @@ export function createLedgerSync<Table extends string>({
     let refusal: Error | undefined;
     let pull: Pulling | undefined;
     let head: Watching<number> | undefined;
+    // Only the first run can vouch for the seed, and only until it has answered.
+    let seeded: Seeded | undefined;
+    let measuring = false;
+    let bytes = 0;
+    let pages = 0;
 
     const release = () => {
         for (const each of reaching) {
@@ -161,6 +174,10 @@ export function createLedgerSync<Table extends string>({
     };
 
     const take = (page: PulledPage) => {
+        if (measuring) {
+            bytes += JSON.stringify(page.rows).length;
+            pages += 1;
+        }
         const receipts: Promise<void>[] = [];
         const fresh = page.rows.filter((row) => row.seq > cursor);
         for (const [table, rows] of Map.groupBy(fresh, (row) => row.table)) {
@@ -178,7 +195,8 @@ export function createLedgerSync<Table extends string>({
 
     const follow = () => {
         pull?.stop?.();
-        const watch = source.pull(cursor);
+        // While the cursor is below the seed's counter, what the seed held is still exactly what this copy holds.
+        const watch = source.pull(cursor, seeded !== undefined && cursor < seeded.through ? seeded : undefined);
         const next: Pulling = { from: cursor, heard: false, seen: undefined, watch };
         pull = next;
         // Convex keeps an unsubscribed query's last result until its next message, so a watch is read only once heard.
@@ -223,6 +241,7 @@ export function createLedgerSync<Table extends string>({
             return;
         }
         ready = true;
+        measuring = false;
         for (const sink of sinks.values()) {
             sink.ready();
         }
@@ -285,17 +304,22 @@ export function createLedgerSync<Table extends string>({
         ready = false;
         attempt = 0;
         run += 1;
+        measuring = !begun;
         if (begun) {
             cursor = applied;
+            // A restarted run cannot vouch that the tables still hold the seed.
+            seeded = undefined;
         } else {
             begun = true;
-            const cursors = new Set(tables.map((table) => restored.get(table)));
+            const saved = tables.map((table) => restored.get(table));
+            const cursors = new Set(saved.map((each) => each?.cursor));
             if (cursors.size > 1) {
                 startOver();
                 return;
             }
-            const [saved] = cursors;
-            cursor = saved ?? 0;
+            const [only] = saved;
+            cursor = only?.cursor ?? 0;
+            seeded = only?.seeded;
             applied = cursor;
         }
         vouched = cursor;
@@ -357,15 +381,18 @@ export function createLedgerSync<Table extends string>({
                   }),
         restore: (table: Table, saved: typeof SavedCursor.Type) => {
             if (!begun) {
-                restored.set(table, saved.cursor);
+                restored.set(table, saved);
             }
         },
         // Before the first pull, the tables hold only the rows they were seeded with.
         saved: (): typeof SavedCursor.Type => ({
-            cursor: begun || restored.size === 0 ? applied : Math.min(...restored.values()),
+            cursor:
+                begun || restored.size === 0 ? applied : Math.min(...[...restored.values()].map((each) => each.cursor)),
         }),
         // The seq the tables show: applied moves only once every receipt for the rows up to it has landed.
-        syncedThrough: () => (begun || restored.size === 0 ? applied : Math.min(...restored.values())),
+        syncedThrough: () =>
+            begun || restored.size === 0 ? applied : Math.min(...[...restored.values()].map((each) => each.cursor)),
+        stats: () => ({ bytes, pages }),
         subscribe: (listener: () => void) => {
             listeners.add(listener);
             return () => {

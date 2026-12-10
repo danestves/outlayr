@@ -2,6 +2,7 @@ import { utcDateString } from "@outlayr/money/dates";
 import { compareLedgerCells, LEDGER_CELLS_VERSION, ledgerCellsOf, openingCells } from "@outlayr/money/ledger-cells";
 import type { LedgerCell } from "@outlayr/money/ledger-cells";
 import { DAY_MS, utcDayStart } from "@outlayr/money/ledger-zone";
+import { RECURRING_TYPE } from "@outlayr/money/recurrence";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
@@ -17,10 +18,13 @@ import outsidePaymentsTable from "../_generated/tables/outsidePayments";
 import syncStateTable from "../_generated/tables/syncState";
 import transactionsTable from "../_generated/tables/transactions";
 import transfersTable from "../_generated/tables/transfers";
+import type { SyncedTable } from "./syncTables";
 
 export const MONEY_TABLES = ["transactions", "transfers", "outsidePayments", "outsideMoves"] as const;
 
 export type MoneyTable = (typeof MONEY_TABLES)[number];
+
+const moneyTables = new Set<string>(MONEY_TABLES);
 
 const REFRESH_DAYS = 64;
 
@@ -80,6 +84,35 @@ export const liveRows = Effect.fn("LedgerCells.liveRows")(function* liveRows(use
             ),
     };
 });
+
+export interface SeedHold {
+    readonly since: number;
+    readonly tables: readonly SyncedTable[];
+    readonly through: number;
+}
+
+// Mirrors what `pullRecent` reads, at the snapshot its `through` came from; ledgerCells.test.ts holds them equal.
+export function heldBySeed(
+    seeded: SeedHold,
+    table: SyncedTable,
+    doc: { seq: number; deletedAt?: number | null; date?: number; recurringType?: number }
+): boolean {
+    // A row stamped after the seed's counter is not what the seed read, so it is never skipped.
+    if (doc.seq > seeded.through || !seeded.tables.includes(table)) {
+        return false;
+    }
+    // Every row of a non-money table, tombstones included, is in the seed.
+    if (!moneyTables.has(table)) {
+        return true;
+    }
+    if (doc.deletedAt !== null) {
+        return false;
+    }
+    return (
+        (doc.date !== undefined && doc.date >= seeded.since) ||
+        (table === "transactions" && doc.recurringType !== undefined && doc.recurringType > RECURRING_TYPE.none)
+    );
+}
 
 const liveCells = Effect.fn("LedgerCells.liveCells")(function* liveCells(userId: string, from: number, to: number) {
     const rows = yield* liveRows(userId, from, to);

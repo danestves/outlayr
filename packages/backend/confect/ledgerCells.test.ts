@@ -6,11 +6,13 @@ import { fixedOffset } from "@outlayr/money/ledger-zone";
 import revenuecatTest from "convex-revenuecat/test";
 import { convexTest } from "convex-test";
 import type { TestConvex } from "convex-test";
-import type { FunctionArgs } from "convex/server";
+import type { FunctionArgs, FunctionReturnType } from "convex/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { api, internal } from "../convex/_generated/api";
 import schema from "../convex/schema";
+import type { AccountsDoc, TransactionsDoc } from "./_generated/docs";
+import { SYNCED_TABLES } from "./lib/syncTables";
 import { authenticatedAs, seedProUser } from "./test.helpers";
 import type { SeededIdentity } from "./test.helpers";
 
@@ -24,6 +26,9 @@ const modules = import.meta.glob("../convex/**/*.ts");
 
 type TestClient = TestConvex<typeof schema>;
 type PushRow = FunctionArgs<typeof api.sync.push>["rows"][number];
+type PulledRow = NonNullable<FunctionReturnType<typeof api.sync.pullSinceV2>>["rows"][number];
+type TransactionArm = Extract<PushRow, { table: "transactions" }>;
+type AccountArm = Extract<PushRow, { table: "accounts" }>;
 
 const DAY_MS = 86_400_000;
 const FIRST_DAY = Date.UTC(2026, 0, 25);
@@ -75,6 +80,60 @@ const order = (localId: string, accountId: string): PushRow => ({
     table: "installmentPlans",
     updatedAt: 1,
 });
+
+// A push rebuilds a stored row as the wire sees it: no system fields, no storage-only columns.
+function transactionPush(
+    doc: TransactionsDoc,
+    updatedAt: number,
+    changes: Partial<TransactionArm["fields"]> = {},
+    deletedAt: number | null = null,
+    localId = doc.localId
+): TransactionArm {
+    const {
+        _creationTime,
+        _id,
+        deletedAt: _storedDeletedAt,
+        deviceId: _deviceId,
+        imageUri: _imageUri,
+        localId: _storedLocalId,
+        restoredAt,
+        seq: _seq,
+        updatedAt: _storedUpdatedAt,
+        userId: _userId,
+        ...fields
+    } = doc;
+    return {
+        deletedAt,
+        fields: { ...fields, accountId: fields.accountId ?? null, ...changes },
+        localId,
+        ...(restoredAt != null && { restoredAt }),
+        table: "transactions",
+        updatedAt,
+    };
+}
+
+function accountPush(doc: AccountsDoc, updatedAt: number, changes: Partial<AccountArm["fields"]> = {}): AccountArm {
+    const {
+        _creationTime,
+        _id,
+        deletedAt,
+        deviceId: _deviceId,
+        localId,
+        restoredAt,
+        seq: _seq,
+        updatedAt: _storedUpdatedAt,
+        userId: _userId,
+        ...fields
+    } = doc;
+    return {
+        deletedAt,
+        fields: { ...fields, ...changes },
+        localId,
+        ...(restoredAt != null && { restoredAt }),
+        table: "accounts",
+        updatedAt,
+    };
+}
 
 function seededRandom(seed: number) {
     let state = seed;
@@ -337,5 +396,161 @@ describe("ledger cells", () => {
         expect(
             accountBalances(recent, "USD", rates, clock, { cells: page?.opening ?? [], cutoff: since })
         ).toStrictEqual(accountBalances(all, "USD", rates, clock));
+    });
+
+    it("a light seed plus the pulls it skips equals the full pull through writes and deletes in between", async () => {
+        const t = harness();
+        const owner = await seedProUser(t);
+        const asOwner = authenticatedAs(t, owner);
+        const since = FIRST_DAY + 30 * DAY_MS;
+        const written = ledgerWriter(23, MANY_IDS)(260);
+        const seedEntry = written.find((row) => row.table === "transactions");
+        const rent: PushRow[] = seedEntry
+            ? [
+                  {
+                      ...seedEntry,
+                      deletedAt: null,
+                      fields: { ...seedEntry.fields, accountId: "bank", date: FIRST_DAY, recurringType: 1 },
+                      localId: "rent",
+                      restoredAt: undefined,
+                      updatedAt: 1,
+                  },
+              ]
+            : [];
+        // A contiguous run of rows the seed holds, so some pages scan nothing but held rows.
+        const packed: PushRow[] = seedEntry
+            ? Array.from({ length: 24 }, (_, index) => ({
+                  ...seedEntry,
+                  deletedAt: null,
+                  fields: { ...seedEntry.fields, accountId: "bank", date: since + DAY_MS, recurringType: 0 },
+                  localId: `packed-${index}`,
+                  restoredAt: undefined,
+                  updatedAt: 1,
+              }))
+            : [];
+        const tag: PushRow = {
+            deletedAt: null,
+            fields: { color: null, name: "festival", sortOrder: 0 },
+            localId: "tag-1",
+            table: "tags",
+            updatedAt: 1,
+        };
+        const link: PushRow = {
+            deletedAt: null,
+            fields: { tagId: "tag-1", transactionId: "entry-0" },
+            localId: "link-1",
+            table: "transactionTags",
+            updatedAt: 1,
+        };
+        await push(t, owner, [
+            holder("cash", "USD"),
+            holder("bank", "VES"),
+            order("plan-1", "cash"),
+            order("plan-2", "bank"),
+            tag,
+            link,
+            ...written,
+            ...rent,
+            ...packed,
+        ]);
+        await asOwner.mutation(api.ledgerCells.build, {});
+        await settle(t);
+        await asOwner.mutation(api.ledgerCells.build, {});
+        await settle(t);
+
+        const seedTables = [...SYNCED_TABLES].filter((table) => table !== "transactionTags");
+        const allTables = [...SYNCED_TABLES];
+        const page = await asOwner.query(api.sync.pullRecent, { since, tables: seedTables });
+        if (page === null) {
+            throw new Error("the seed was refused");
+        }
+        expect(page.since).toBe(since);
+        expect(page.through).toBeGreaterThan(0);
+        const through = page.through ?? 0;
+
+        const stored = await t.run(async (ctx) => ({
+            accounts: await ctx.db.query("accounts").collect(),
+            transactions: await ctx.db.query("transactions").collect(),
+        }));
+        const recent = stored.transactions.filter(
+            (doc) => doc.deletedAt === null && doc.seq <= through && doc.date >= since
+        );
+        const old = stored.transactions.filter(
+            (doc) => doc.deletedAt === null && doc.date < since && doc.localId !== "rent"
+        );
+        const [editMe, moveBack, deleteMe] = recent;
+        const [moveForward, deleteOld] = old;
+        const recurring = stored.transactions.find((doc) => doc.localId === "rent");
+        const account = stored.accounts.find((doc) => doc.localId === "cash");
+        if (!editMe || !moveBack || !deleteMe || !moveForward || !deleteOld || !recurring || !account) {
+            throw new Error("the random ledger left the test without a row to move");
+        }
+
+        await push(t, owner, [
+            transactionPush(editMe, 900, { amount: 1234, note: "edited" }),
+            transactionPush(moveBack, 901, { date: FIRST_DAY - DAY_MS }),
+            transactionPush(moveForward, 902, { date: since + DAY_MS }),
+            transactionPush(deleteMe, 903, {}, 903),
+            transactionPush(deleteOld, 904, {}, 904),
+            transactionPush(recurring, 905, {}, 905),
+            accountPush(account, 906, { name: "renamed" }),
+            transactionPush(editMe, 907, { amount: 5, date: since + 2 * DAY_MS }, null, "new-recent"),
+            transactionPush(editMe, 908, { amount: 6, date: FIRST_DAY }, null, "new-old"),
+        ]);
+        await settle(t);
+
+        const keyOf = (row: PulledRow) => `${row.table}:${row.localId}`;
+        const seedCopy = new Map<string, PulledRow>();
+        for (const row of page.rows) {
+            seedCopy.set(keyOf(row), row);
+        }
+
+        const PULL_LIMIT = 7;
+        const MAX_PAGES = 500;
+        const pullAll = async (
+            start: Map<string, PulledRow>,
+            seeded?: { since: number; tables: typeof seedTables; through: number }
+        ) => {
+            const held = new Map(start);
+            let cursor = 0;
+            let returned = 0;
+            let pages = 0;
+            let empty = 0;
+            for (; pages < MAX_PAGES; pages += 1) {
+                const answer = await asOwner.query(api.sync.pullSinceV2, {
+                    cursor,
+                    limit: PULL_LIMIT,
+                    ...(seeded && { seeded }),
+                    tables: allTables,
+                });
+                if (answer === null) {
+                    throw new Error("the pull was refused");
+                }
+                returned += answer.rows.length;
+                if (answer.rows.length === 0 && answer.hasMore) {
+                    empty += 1;
+                }
+                for (const row of answer.rows) {
+                    if (row.seq > cursor) {
+                        held.set(keyOf(row), row);
+                    }
+                }
+                ({ cursor } = answer);
+                if (!answer.hasMore) {
+                    break;
+                }
+            }
+            expect(pages).toBeLessThan(MAX_PAGES);
+            return { empty, held, returned };
+        };
+
+        const seeded = await pullAll(seedCopy, { since, tables: seedTables, through });
+        const full = await pullAll(new Map());
+        const sorted = (rows: Map<string, PulledRow>) =>
+            [...rows.entries()].sort(([left], [right]) => left.localeCompare(right));
+
+        expect(sorted(seeded.held)).toStrictEqual(sorted(full.held));
+        expect(seeded.returned).toBeLessThan(full.returned);
+        expect(seeded.empty).toBeGreaterThan(0);
     });
 });

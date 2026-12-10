@@ -27,6 +27,7 @@ The refresh runs in a scheduled mutation after the write, not inside it. The cel
 `sync.pullRecent({ since, tables })` gives a page the rows it draws and one figure for everything older (`opening`). It floors `since` to a UTC day and returns:
 
 - `rows` include every live repeating transaction whatever its date, because upcoming charges are worked out from the schedule.
+- `through` is the last seq at the same snapshot. The browser's first pull hands it back with `since` and the tables, so `pullSinceV2` skips the rows this answer already sent.
 - `null` when the cells are absent, stale or building. The caller then pulls the whole ledger and calls `ledgerCells.build`.
 
 The fold has one rule. A cell in the account's own currency, or any cell of a USD account, is read as stored, so those collapse to one row per currency and direction. A foreign cell in a non-USD account is converted at its day's rate and rounded, so it keeps its day and leg: merging two of them changes the cents.

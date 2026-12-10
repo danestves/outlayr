@@ -55,6 +55,14 @@ export default GroupSpec.make()
                 cursor: Schema.Number,
                 limit: Schema.optional(Schema.Number),
                 profileId: Schema.optional(ProfileId),
+                // The first pull of a web seed says what the seed holds, so the server leaves those rows out.
+                seeded: Schema.optional(
+                    Schema.Struct({
+                        since: Schema.Number,
+                        tables: Schema.Array(SyncedTableName),
+                        through: Schema.Number,
+                    })
+                ),
                 tables: Schema.optional(Schema.Array(SyncedTableName)),
             }),
             returns: () => Schema.NullOr(PullSinceResult),
@@ -74,6 +82,8 @@ export default GroupSpec.make()
                         opening: Schema.Array(OpeningCell),
                         rows: Schema.Array(PulledRow),
                         since: Schema.Number,
+                        // Optional because a web build deployed ahead of Convex must see none.
+                        through: Schema.optional(Schema.Number),
                     })
                 ),
         })
