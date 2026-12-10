@@ -92,7 +92,6 @@ patchedDependencies:
   '@expo/ui@58.1.0': e455cdaa6779eb83763cbf17fe77efceccbb8813719d2abf1a31a4327c2da0b4
   '@intlayer/engine@9.11.0': c2c41860f46b1b690a81c1f199120c3cbf08f27eea8a99af1cb3da6986630235
   '@tanstack/ai-mcp@1.0.0': e5fa7bd1f3aa01b044a3bf9e6201d44bd03017dbd27760ea872acee006d3c5cc
-  '@tanstack/redact@0.2.0': ce9515b3b4aca6140c7e5c29233cecd073d982af87ff9bc837601c75fea373f0
   convex@1.51.1: 59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c
   expo-router@58.0.34: f800049d8b393f24d729a6644c92d03194cf809fe208596a8114d1c24925d2fb
   expo-widgets@58.0.31: 1871ab86894cf0f1dc1af187e65a44e3098351da8993903727f323e09e374a30
@@ -268,9 +267,6 @@ importers:
       '@outlayr/config':
         specifier: workspace:*
         version: link:../../packages/config
-      '@tanstack/redact':
-        specifier: 0.2.0
-        version: 0.2.0(patch_hash=ce9515b3b4aca6140c7e5c29233cecd073d982af87ff9bc837601c75fea373f0)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.5)(@volar/typescript@2.4.33(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(next@16.4.6(@babel/core@7.29.7(supports-color@8.1.1))(@opentelemetry/api@1.9.1)(@types/node@26.6.5)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@types/react':
         specifier: ^19.2.18
         version: 19.3.0
@@ -6353,23 +6349,6 @@ packages:
     peerDependencies:
       react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
       react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
-
-  '@tanstack/redact@0.2.0':
-    resolution: {integrity: sha512-shm9huNXu9mtNqPyXeF6PJDSTm7cI4RgjB7K5k6LJzx2U5xfAPOjEA5EtE+RLSwY2nAq2OeaaIoHT6nSPEawJg==}
-    peerDependencies:
-      '@cloudflare/vite-plugin': 1.65.0
-      next: ~15.5.0 || ~16.0.0 || ~16.1.0 || ~16.2.0 || ~16.3.0 || ~16.4.0
-      vinext: ~1.3.0
-      vite: '>=5'
-    peerDependenciesMeta:
-      '@cloudflare/vite-plugin':
-        optional: true
-      next:
-        optional: true
-      vinext:
-        optional: true
-      vite:
-        optional: true
 
   '@tanstack/router-core@1.171.39':
     resolution: {integrity: sha512-qUhoJ0meuSUqGYQbHbcJYdASr06YtK+bulbj6vtrhKYFkLgkSsZ6tXmMyym7sFxiSJSPYgasgozrL01LyyR/6A==}
@@ -20683,11 +20662,6 @@ snapshots:
       '@tanstack/virtual-core': 3.17.7
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-
-  '@tanstack/redact@0.2.0(patch_hash=ce9515b3b4aca6140c7e5c29233cecd073d982af87ff9bc837601c75fea373f0)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.5)(@volar/typescript@2.4.33(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(next@16.4.6(@babel/core@7.29.7(supports-color@8.1.1))(@opentelemetry/api@1.9.1)(@types/node@26.6.5)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
-    optionalDependencies:
-      next: 16.4.6(@babel/core@7.29.7(supports-color@8.1.1))(@opentelemetry/api@1.9.1)(@types/node@26.6.5)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      vite: '@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.5)(@volar/typescript@2.4.33(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)'
 
   '@tanstack/router-core@1.171.39':
     dependencies:

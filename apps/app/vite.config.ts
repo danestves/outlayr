@@ -1,6 +1,5 @@
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
-import { redact } from "@tanstack/redact/vite";
 import { varlockVitePlugin } from "@varlock/vite-integration";
 import viteReact from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
@@ -76,18 +75,11 @@ export default defineConfig({
             ),
         }),
         viteReact(),
-        redact(),
     ],
     resolve: {
         tsconfigPaths: true,
     },
     server: {
         port: 3002,
-    },
-    ssr: {
-        // Redact can only swap the React imports of server dependencies Vite bundles.
-        noExternal: true,
-        // CommonJS without React, which the dev SSR module runner cannot evaluate inline.
-        external: ["@opentelemetry/semantic-conventions"],
     },
 });

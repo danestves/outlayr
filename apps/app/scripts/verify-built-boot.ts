@@ -16,8 +16,8 @@ const PAGES = [
 const TIMEOUT_MS = 20_000;
 // A hung Chrome or server would otherwise hold the job until its CI timeout.
 const WATCHDOG_MS = 120_000;
-// Redact keeps an element's handlers in `__h`; react-dom tags adopted nodes with `__reactFiber$…`.
-const HYDRATED = `[...document.body.querySelectorAll("*")].some((node) => "__h" in node || Object.keys(node).some((key) => key.startsWith("__reactFiber$")))`;
+// react-dom tags each node it adopts with `__reactFiber$…`.
+const HYDRATED = `[...document.body.querySelectorAll("*")].some((node) => Object.keys(node).some((key) => key.startsWith("__reactFiber$")))`;
 // Route error boundaries render the crash page silently in production; it is the only alert a fresh page shows.
 const ALERT = `document.querySelector('[role="alert"]')?.textContent ?? null`;
 

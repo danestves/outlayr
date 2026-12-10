@@ -55,7 +55,6 @@
     },
     "devDependencies": {
         "@outlayr/config": "workspace:*",
-        "@tanstack/redact": "0.2.0",
         "@types/react": "^19.2.18",
         "@types/react-dom": "^19.2.7",
         "@varlock/vite-integration": "1.5.4",

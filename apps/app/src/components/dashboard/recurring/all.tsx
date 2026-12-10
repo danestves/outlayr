@@ -17,6 +17,7 @@ import { useIntlayer, useLocale } from "react-intlayer";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { MenuContent } from "@/components/ui/menu-content";
 import type { RecurringModel, Schedule, ScheduleState } from "@/lib/recurring";
+import { useUrlText } from "@/lib/url-text";
 
 import { Glyph } from "../accounts/glyph";
 import { Empty } from "../home/empty";
@@ -210,6 +211,7 @@ export function AllTable({
     const accountName = useAccountName();
     const categoryLook = useCategoryLook();
     const cash = useChargeMoney();
+    const [text, setText] = useUrlText(search.q ?? "", (q) => setSearch({ q }, { replace: true }));
     const rows = allSchedules({ locale, model, search, sort, today: ledger.today });
     const accounts = unique(
         model.schedules.flatMap((schedule) =>
@@ -247,10 +249,10 @@ export function AllTable({
                     </Input.Addon>
                     <Input
                         aria-label={copy.all.search.value}
-                        onChange={(event) => setSearch({ q: event.target.value }, { replace: true })}
+                        onChange={(event) => setText(event.target.value)}
                         placeholder={copy.all.search.value}
                         type="search"
-                        value={search.q ?? ""}
+                        value={text}
                     />
                 </Input.Group>
                 <FilterMenu
