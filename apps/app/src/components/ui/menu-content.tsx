@@ -25,6 +25,7 @@ export function MenuContent({
     children,
     side = "bottom",
     sideOffset = 6,
+    onKeyDownCapture,
     ...props
 }: ComponentProps<typeof Menu.Content> & { header?: MenuHeader }) {
     return (
@@ -44,6 +45,12 @@ export function MenuContent({
                         className
                     )}
                     data-slot="menu-content"
+                    onKeyDownCapture={(event) => {
+                        // Redact hands handlers the native event, and base-ui's menu calls this on every key
+                        // when its trigger sits in a Toolbar or Tabs.List.
+                        event.isPropagationStopped = () => event.nativeEvent.cancelBubble;
+                        onKeyDownCapture?.(event);
+                    }}
                     {...props}
                 >
                     {header ? (
