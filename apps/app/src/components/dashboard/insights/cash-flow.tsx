@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { useContext, useMemo } from "react";
+import { useContext } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
@@ -140,7 +140,7 @@ export function CashFlowCard({ model }: { model: InsightsModel }) {
     const copy = useIntlayer("dashboard-insights");
     const fmt = useInsightsFormat(ledger);
     const { incomeTracking } = useContext(LedgerSettingsContext);
-    const { rows, sources, targets } = useMemo(() => flowOf(model.flow), [model.flow]);
+    const { rows, sources, targets } = flowOf(model.flow);
     const { income, kept, spent } = model.flow;
     if (!incomeTracking) {
         return (

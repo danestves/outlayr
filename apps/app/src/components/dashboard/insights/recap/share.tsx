@@ -5,7 +5,7 @@ import { useMirror, useTimers } from "@outlayr/shared/lifecycle";
 import { Button } from "panelui-web/button";
 import { Dialog } from "panelui-web/dialog";
 import { Tabs } from "panelui-web/tabs";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { useIntlayer } from "react-intlayer";
 
@@ -15,7 +15,7 @@ import { DialogContent } from "@/components/ui/dialog-content";
 import { Switch } from "@/components/ui/switch";
 
 import { CARD_SIZES, SIZE_NAMES, renderCard } from "./card";
-import type { CardInput, CardSize } from "./card";
+import type { CardSize } from "./card";
 import type { RecapFormat } from "./cards";
 import type { Recap } from "./model";
 
@@ -52,27 +52,25 @@ function useCardInput(
     amounts: boolean
 ) {
     const { card } = useIntlayer("dashboard-insights-recap");
-    return useMemo((): CardInput => {
-        const change = recap.spentChange === null ? null : Math.round(recap.spentChange * PERCENT);
-        const headline = headlineOf(card, change, { monthLabel, priorName });
-        return {
-            categories: recap.rows.map((row) => ({
-                amount: amounts ? format.amount(row.amount) : null,
-                color: row.color === "" ? null : row.color,
-                fraction: row.share,
-                name: format.categoryName(row),
-                percent: `${Math.round(row.share * PERCENT)}%`,
-            })),
-            daysLine: card.days({
-                logged: String(recap.days.filter((day) => day.logged).length),
-                total: String(recap.days.length),
-            }).value,
-            headline,
-            monthLabel,
-            total: amounts ? whole(recap.spent) : null,
-            url: card.url.value,
-        };
-    }, [amounts, card, format, monthLabel, priorName, recap, whole]);
+    const change = recap.spentChange === null ? null : Math.round(recap.spentChange * PERCENT);
+    const headline = headlineOf(card, change, { monthLabel, priorName });
+    return {
+        categories: recap.rows.map((row) => ({
+            amount: amounts ? format.amount(row.amount) : null,
+            color: row.color === "" ? null : row.color,
+            fraction: row.share,
+            name: format.categoryName(row),
+            percent: `${Math.round(row.share * PERCENT)}%`,
+        })),
+        daysLine: card.days({
+            logged: String(recap.days.filter((day) => day.logged).length),
+            total: String(recap.days.length),
+        }).value,
+        headline,
+        monthLabel,
+        total: amounts ? whole(recap.spent) : null,
+        url: card.url.value,
+    };
 }
 
 export function ShareDialog({ onClose, open, ...rest }: ShareDialogProps) {
@@ -84,7 +82,7 @@ export function ShareDialog({ onClose, open, ...rest }: ShareDialogProps) {
     const [failed, setFailed] = useState(false);
     const [copied, setCopied] = useState(false);
     const input = useCardInput(rest, amounts);
-    const drawn = useMemo(() => [input, size] as const, [input, size]);
+    const drawn = [input, size] as const;
     const canCopy = "ClipboardItem" in globalThis && "clipboard" in navigator && "write" in navigator.clipboard;
 
     useMirror([drawn, open], () => {

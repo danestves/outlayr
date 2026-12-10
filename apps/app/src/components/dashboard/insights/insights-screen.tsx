@@ -6,7 +6,7 @@ import { LedgerSettingsContext } from "@/lib/ledger-settings";
 
 import { CashFlowCard } from "./cash-flow";
 import { useInsightsFormat } from "./format";
-import { useInsightsModel } from "./model";
+import { insightsModel } from "./model";
 import type { InsightsModel } from "./model";
 import { AccountsChip, PeriodChip } from "./phone/chips";
 import { StandoutsCard } from "./standouts";
@@ -103,6 +103,7 @@ export function InsightsScreen({ model }: { model: InsightsModel }) {
 
 /** The one screen a phone gets in place of the six tabs. */
 export function PhoneInsights() {
-    const model = useInsightsModel(useDashboard());
+    const dashboard = useDashboard();
+    const model = insightsModel(dashboard);
     return <InsightsScreen model={model} />;
 }

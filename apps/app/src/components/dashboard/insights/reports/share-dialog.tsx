@@ -9,6 +9,7 @@ import { useLocale } from "react-intlayer";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { DialogContent } from "@/components/ui/dialog-content";
 import { Switch } from "@/components/ui/switch";
+import { settleJob } from "@/lib/settle";
 
 import { lifetimeOf, sharedUrl } from "./links";
 import type { Lifetime, SharedLink } from "./links";
@@ -64,17 +65,16 @@ export function ShareDialog({
     const lifetime = picked.lifetime ?? (link ? lifetimeOf(link, now) : "month");
     const url = link ? sharedUrl(link.slug, locale) : null;
 
-    const run = async (job: () => Promise<void>, undo?: () => void) => {
+    const run = (job: () => Promise<void>, undo?: () => void) => {
         setBusy(true);
         setFailed(false);
-        try {
-            await job();
-        } catch {
-            undo?.();
-            setFailed(true);
-        } finally {
-            setBusy(false);
-        }
+        return settleJob(job, {
+            done: () => setBusy(false),
+            failed: () => {
+                undo?.();
+                setFailed(true);
+            },
+        });
     };
     const toggleLink = (next: boolean) => (next ? run(() => onPublish({ amounts, expires: lifetime })) : onRemove());
     const toggleAmounts = (next: boolean) => {

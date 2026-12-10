@@ -1,5 +1,5 @@
 import { useEventListener } from "@outlayr/shared/lifecycle";
-import { useContext, useMemo, useState } from "react";
+import { useContext, useState } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
@@ -33,42 +33,38 @@ function useOverviewModel() {
     const { filters, ledger, overview } = useDashboard();
     const { incomeTracking } = useContext(LedgerSettingsContext);
     const { accounts, span } = filters;
-    return useMemo(() => {
-        const scope = { accounts };
-        const kind = periodKindOf(span.key) ?? "month";
-        const pace = paceOf(ledger, span, scope);
-        const usual = usualSpend(ledger, span, scope);
-        const budgets =
-            accounts.length === 0 && kind === "month"
-                ? categoryBudgets(ledger, span)
-                : new Map<string, CategoryBudget>();
-        const subscriptions = subscriptionsOf(ledger, overview.upcoming);
-        const report = findingsOf({
-            budgets,
-            incomeTracking,
-            ledger,
-            pace,
-            period: span,
-            scope,
-            subscriptions,
-            usual,
-        });
-        return {
-            budgets,
-            closed: span.to < ledger.today,
-            days: daysBetween(span.from, pace.through) + 1,
-            entries: rowsBetween(ledger, scope, span.from, pace.through, false).length,
-            figures: kpis(ledger, span, scope),
-            first: ledger.rows.reduce((day, row) => (row.day < day ? row.day : day), ledger.today),
-            kind,
-            pace,
-            prior: periodOf(shiftPeriodKey(span.key, -1), ledger.firstDayOfMonth),
-            report,
-            spend: categorySpend(ledger, span, scope),
-            subscriptions,
-            usual,
-        };
-    }, [accounts, incomeTracking, ledger, overview.upcoming, span]);
+    const scope = { accounts };
+    const kind = periodKindOf(span.key) ?? "month";
+    const pace = paceOf(ledger, span, scope);
+    const usual = usualSpend(ledger, span, scope);
+    const budgets =
+        accounts.length === 0 && kind === "month" ? categoryBudgets(ledger, span) : new Map<string, CategoryBudget>();
+    const subscriptions = subscriptionsOf(ledger, overview.upcoming);
+    const report = findingsOf({
+        budgets,
+        incomeTracking,
+        ledger,
+        pace,
+        period: span,
+        scope,
+        subscriptions,
+        usual,
+    });
+    return {
+        budgets,
+        closed: span.to < ledger.today,
+        days: daysBetween(span.from, pace.through) + 1,
+        entries: rowsBetween(ledger, scope, span.from, pace.through, false).length,
+        figures: kpis(ledger, span, scope),
+        first: ledger.rows.reduce((day, row) => (row.day < day ? row.day : day), ledger.today),
+        kind,
+        pace,
+        prior: periodOf(shiftPeriodKey(span.key, -1), ledger.firstDayOfMonth),
+        report,
+        spend: categorySpend(ledger, span, scope),
+        subscriptions,
+        usual,
+    };
 }
 
 type OverviewModel = ReturnType<typeof useOverviewModel>;

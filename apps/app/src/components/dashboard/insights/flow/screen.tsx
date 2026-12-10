@@ -1,7 +1,7 @@
 import Add01Icon from "@hugeicons/core-free-icons/Add01Icon";
 import { useNavigate } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
-import { useContext, useMemo, useState } from "react";
+import { useContext, useState } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { useAccountFlows } from "@/components/dashboard/accounts/flows";
@@ -34,25 +34,25 @@ const PERCENT = 100;
 const percent = (share: number) => `${Math.round(share * PERCENT)}%`;
 const HUB_COLOR = "var(--color-muted-foreground)";
 const CHART_ROW = "xl:h-188";
+const shareRow = (edge: FlowEdge, label: string) =>
+    edge.share === null ? [] : [{ label, value: percent(edge.share) }];
 
 type Fmt = ReturnType<typeof useInsightsFormat>;
 
 function useFlow() {
     const { filters, ledger } = useDashboard();
     const { accounts, span } = filters;
-    return useMemo(() => {
-        const budgets =
-            accounts.length === 0 && (periodKindOf(span.key) ?? "month") === "month"
-                ? categoryBudgets(ledger, span)
-                : new Map<string, CategoryBudget>();
-        return { budgets, map: flowMap(ledger, span, { accounts }) };
-    }, [accounts, ledger, span]);
+    const budgets =
+        accounts.length === 0 && (periodKindOf(span.key) ?? "month") === "month"
+            ? categoryBudgets(ledger, span)
+            : new Map<string, CategoryBudget>();
+    return { budgets, map: flowMap(ledger, span, { accounts }) };
 }
 
 function useNodes(map: FlowMap, budgets: ReadonlyMap<string, CategoryBudget>, fmt: Fmt) {
     const copy = useIntlayer("dashboard-insights-flow");
     const categoryName = useCategoryName();
-    return useMemo(() => {
+    return (() => {
         const hubName = map.deficit ? copy.hub.spent.value : copy.hub.income.value;
         const nameOf = (edge: FlowEdge) => {
             if (edge.tone === "kept") {
@@ -63,8 +63,6 @@ function useNodes(map: FlowMap, budgets: ReadonlyMap<string, CategoryBudget>, fm
             }
             return categoryName({ id: edge.categoryId ?? "", name: edge.label });
         };
-        const shareRow = (edge: FlowEdge, label: string) =>
-            edge.share === null ? [] : [{ label, value: percent(edge.share) }];
         const budgetRow = (edge: FlowEdge) => {
             const budget = edge.categoryId === null ? undefined : budgets.get(edge.categoryId);
             if (!budget) {
@@ -135,7 +133,7 @@ function useNodes(map: FlowMap, budgets: ReadonlyMap<string, CategoryBudget>, fm
                 tone: "other",
             })),
         };
-    }, [budgets, categoryName, copy, fmt, map]);
+    })();
 }
 
 function useSentence(map: FlowMap, fmt: Fmt) {
