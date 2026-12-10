@@ -39,9 +39,14 @@ export function startAffiliateTag() {
 }
 
 export function reportAffiliateSignup(email: string) {
+    const report = () => {
+        if (readConsent() === "granted") {
+            window.Klibon?.signup(email);
+        }
+    };
     if (window.Klibon) {
-        window.Klibon.signup(email);
+        report();
         return;
     }
-    findTag()?.addEventListener("load", () => window.Klibon?.signup(email), { once: true });
+    findTag()?.addEventListener("load", report, { once: true });
 }
