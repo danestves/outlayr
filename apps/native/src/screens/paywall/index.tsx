@@ -18,7 +18,7 @@ import { BandChrome } from "./band-chrome";
 import { FeatureRow, KeepRow } from "./feature-rows";
 import { LegalRow } from "./legal-row";
 import { PaywallCta } from "./paywall-cta";
-import { BoltMark, StickerCard, StickerSync } from "./paywall-icons";
+import { BoltMark, StickerCard } from "./paywall-icons";
 import { PAYWALL } from "./paywall-palette";
 import type { BandCopy, PaywallPersonal } from "./paywall-parts";
 import {
@@ -47,7 +47,6 @@ const TILE_TOP = BAND_HEIGHT - TILE_OVERLAP;
 const HERO_HEIGHT = TILE_TOP + TILE_HEIGHT;
 const ORI_SIZE = 230;
 const MODE_ENTERING = FadeIn.duration(220).reduceMotion(ReduceMotion.System);
-const SYNC_STICKER_SIZE = 58;
 
 function Band({
     copy,
@@ -58,7 +57,7 @@ function Band({
     copy: BandCopy;
     height?: number;
     minHeight?: number;
-    sticker: "card" | "sync" | null;
+    sticker: "card" | null;
 }) {
     const insets = useSafeAreaInsets();
     return (
@@ -98,11 +97,6 @@ function Band({
                 source={oriWave}
                 style={{ height: ORI_SIZE, position: "absolute", right: -6, top: 18, width: ORI_SIZE }}
             />
-            {sticker === "sync" ? (
-                <View style={{ position: "absolute", right: 12, top: 166 }}>
-                    <StickerSync size={SYNC_STICKER_SIZE} />
-                </View>
-            ) : null}
             {sticker === "card" ? (
                 <View style={{ position: "absolute", right: 0, top: 160 }}>
                     <StickerCard />
@@ -215,12 +209,7 @@ export function PaywallView({ flow, personal }: { flow: PaywallFlow; personal?: 
 
     const copy = bandCopyOf(flow, offer, t);
 
-    let sticker: "card" | "sync" | null = null;
-    if (flow.tier === "pro_banking") {
-        sticker = "card";
-    } else if (buys) {
-        sticker = "sync";
-    }
+    const sticker = flow.tier === "pro_banking" ? "card" : null;
     // Personal copy runs longer in some languages, so its band grows to fit and the tiles stack below it.
     const fixed = buys && !largeText && offer === undefined;
     // Short personal copy still clears Ori and the sticker, which sit at fixed offsets.

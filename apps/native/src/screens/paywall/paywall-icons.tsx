@@ -221,28 +221,6 @@ export function TileCheck({ size }: { size: number }) {
     );
 }
 
-/** The red sync arrows riding Ori's shoulder on the Pro tier. */
-export function StickerSync({ size }: { size: number }) {
-    const id = useGradientIds();
-    return (
-        <Svg height={size} viewBox="0 0 70 70" width={size}>
-            <Gradients id={id} />
-            <Circle cx={35} cy={36} fill={PAYWALL.ink} opacity={0.25} r={31} />
-            <Circle cx={35} cy={34} fill={PAYWALL.redDeep} r={31} />
-            <Circle cx={34.2} cy={33} fill={`url(#${id}-red)`} r={31} />
-            <Path
-                d="M20 30h28m-8-9 8 9-8 9M50 41H22"
-                fill="none"
-                stroke={PAYWALL.cream}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={4}
-                transform="translate(-1 -1.5)"
-            />
-        </Svg>
-    );
-}
-
 /** The red bank card riding Ori's shoulder on the Pro + Banking tier. */
 export function StickerCard() {
     const id = useGradientIds();
