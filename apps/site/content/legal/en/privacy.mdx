@@ -7,7 +7,7 @@ intro: "This policy explains what Outlayr collects, where it goes, how long it s
 ## The short version
 
 - Your ledger is stored on your device. You can use Outlayr without an account, and then your entries, amounts, and notes never leave the phone, unless you buy Outlayr Pro and use the features below.
-- An account (Sign in with Apple, Google, or an email and password) turns on merchant suggestions, notification reading, voice entry, receipt scans, and installment plan imports. With Outlayr Pro it also turns on sync, which keeps a copy of your ledger and photos on our servers until you delete your account. Outlayr Pro bought without an account turns on the same features apart from sync.
+- An account (Sign in with Apple, Google, or an email and password) turns on sync on every plan, which keeps a copy of your ledger and photos on our servers until you delete your account. On the free plan in the EEA and UK, sync waits until you turn it on. It also turns on merchant suggestions, notification reading, voice entry, receipt scans, and installment plan imports. Outlayr Pro bought without an account turns on the same features apart from sync.
 - With an account, we email you a welcome note, a note when Pro starts, and notice before a material change to this policy or our Terms. No newsletters or marketing.
 - Voice entries, receipt scans, installment plan imports, PDF bank statements you choose to import, merchant suggestions, and bank notifications that show an amount are processed by Anthropic, and ElevenLabs turns voice recordings into text. We don’t store your recordings, scanned photos, screenshots, or notifications, and, apart from whatever a statement you import shows, we never send either company your name, email, or account ID.
 - Nothing goes to Anthropic or ElevenLabs until you allow it. The app asks for it in these places: Speak an entry before it records, Scan a receipt after you take or choose the photo and before it is sent, and the ledger under an expense with no category. Speak an entry and Scan a receipt ask again until you allow it. Import from a screenshot, for installment plans, asks the first time you use it, unless you already allowed it. Withdraw it any time in **Settings › Send data to AI providers**. Once allowed, merchant suggestions, notification reading, and web lookups are on, and all three can be turned off in **Settings › Smart fill**. Turning Smart fill on also allows sending data to AI providers.
@@ -36,7 +36,7 @@ Every kind of data Outlayr handles, in one place. The sections below explain eac
 | --- | --- | --- | --- |
 | Your ledger and its photos | Always | Your device | Until you erase it |
 | Notification titles and text | Logging from notifications | Your device | On Android, the latest per app, or per sender for text messages, for up to 20 in all. The last 5 read, any waiting past the free monthly auto-log limit, and any read as a debt until you save or dismiss it |
-| Synced ledger, deleted entries, photos | Sync on (Pro) | Our servers | Until account deletion |
+| Synced ledger, deleted entries, photos | Sync on | Our servers | Until account deletion |
 | Email, name, provider ID, password hash | Sign-in | Our servers | Until account deletion |
 | Email address, 6-digit code | Email sign-in | Our servers, Cloudflare | Code: 10 minutes. Email: Cloudflare’s policy |
 | Email address, app language, which of our emails you got | Account emails | Our servers, Cloudflare | Until account deletion. Email: Cloudflare’s policy |
@@ -144,7 +144,7 @@ They come with your account, so there’s no unsubscribe link, and they stop whe
 
 ## Sync and photos
 
-Sync is part of Outlayr Pro. When you’re signed in with Pro, Outlayr copies your ledger to our servers and sends it to your other signed-in devices. You can stop a device from syncing in **Settings › Sync**.
+Sync is free on every plan. When you’re signed in, Outlayr copies your ledger to our servers and sends it to your other signed-in devices. On the free plan, if your device’s region is in the EEA or UK, sync stays off until you turn it on. You can stop a device from syncing in **Settings › Sync**.
 
 ### What syncs
 
@@ -152,7 +152,7 @@ Sync is part of Outlayr Pro. When you’re signed in with Pro, Outlayr copies yo
 - Profiles you create with Outlayr Pro: each one’s name, icon, and color, and its own ledger, which syncs like the rest of this list. The web app can open every profile. A connected AI assistant and Notion imports use only your Personal profile.
 - Rules you create on the web to file entries: their names, the merchant, description, or amount they look for, and the category and tags they set.
 - Recurring charges you pause on the web, until when, and the repeating merchants you mark as not recurring.
-- Photos attached to entries and images set on accounts, uploaded to our file storage on Cloudflare R2. Each account has a 2 GB photo limit.
+- Photos attached to entries and images set on accounts, uploaded to our file storage on Cloudflare R2. Each account has a photo limit: 500 MB on the free plan and 2 GB with Outlayr Pro.
 - Settings that describe you rather than the phone, such as your currency, display preferences, and whether suggestions and web lookups are on.
 - Your phone’s time zone, so a connected AI assistant dates your entries the way the app does.
 - A random ID for each device, used to order edits made on different devices.

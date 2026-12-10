@@ -57,7 +57,7 @@ rows:
       outlayr: No se conecta a ningún banco español ni a Bizum. El vínculo bancario solo existe en EE. UU. y Canadá
       rival: Una lista de 23 entidades, entre ellas Santander, BBVA, CaixaBank, ING y Sabadell. Si tu banco no sale, no puedes vincularlo
     - label: Cómo se conecta
-      outlayr: No se conecta. Tu registro está en tu móvil; con Pro puedes sincronizarlo entre dispositivos
+      outlayr: No se conecta. Tu registro está en tu móvil; con una cuenta puedes sincronizarlo entre dispositivos
       rival: Su ayuda dice que las claves que pide son las mismas que usas en la web de tu banco (artículo de 2023). Su ficha habla de open banking y del registro 6935 en el Banco de España
     - label: Sigue
       outlayr: "{{fintonicRows.3.outlayr}}"

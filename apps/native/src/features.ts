@@ -594,6 +594,12 @@ export const features = {
         says: ["remind me before a payment", "payment alerts", "when are my bills due"],
         steps: [{ see: "Remind me before I pay" }],
     },
+    "free-sync-sheet": {
+        link: "/dev/sheets?sheet=free-sync",
+        proves: "The free-plan sync sheet explains the copy kept on the servers and offers turning sync on or leaving it off.",
+        says: ["sync is free now", "turn on sync on the free plan", "the free sync sheet"],
+        steps: [{ see: "Sync is free now" }, { see: "Turn on sync" }, { press: 'label="Not now"' }],
+    },
     "terms-notice-sheet": {
         link: "/dev/sheets?sheet=terms",
         proves: "The last button of the terms notice sits above the navigation bar even with long content.",

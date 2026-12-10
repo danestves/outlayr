@@ -287,6 +287,39 @@ const settingsAccount = {
             "pt-PT":
                 "Desativar a sincronização mantém cada registo, orçamento e categoria neste telemóvel; só deixa de os enviar para a sua conta. Ao voltar a ativar, tudo o que registou entretanto é enviado.",
         }),
+        "settings.sync.freeSheet.body": t({
+            en: "Your ledger can follow you to your other devices on the free plan. Outlayr keeps a copy on our servers until you delete your account. Turn it off anytime in Settings › Sync.",
+            de: "Dein Haushaltsbuch kann dir auch mit dem Gratis-Plan auf deine anderen Geräte folgen. Outlayr behält eine Kopie auf unseren Servern, bis du dein Konto löschst. Du kannst das jederzeit in Einstellungen › Synchronisierung ausschalten.",
+            es: "Tu registro puede seguirte a tus otros dispositivos con el plan gratis. Outlayr guarda una copia en nuestros servidores hasta que elimines tu cuenta. Puedes desactivarla cuando quieras en Configuración › Sincronización.",
+            fr: "Votre journal peut vous suivre sur vos autres appareils avec la formule gratuite. Outlayr garde une copie sur nos serveurs jusqu'à la suppression de votre compte. Vous pouvez la désactiver à tout moment dans Réglages › Synchronisation.",
+            pt: "Seus lançamentos podem acompanhar você nos seus outros dispositivos no plano grátis. O Outlayr guarda uma cópia nos nossos servidores até você excluir sua conta. Desative quando quiser em Ajustes › Sincronização.",
+            "pt-PT":
+                "Os seus registos podem acompanhá-lo nos seus outros dispositivos no plano gratuito. A Outlayr guarda uma cópia nos nossos servidores até eliminar a sua conta. Pode desativá-la quando quiser em Definições › Sincronização.",
+        }),
+        "settings.sync.freeSheet.notNow": t({
+            en: "Not now",
+            de: "Jetzt nicht",
+            es: "Ahora no",
+            fr: "Plus tard",
+            pt: "Agora não",
+            "pt-PT": "Agora não",
+        }),
+        "settings.sync.freeSheet.title": t({
+            en: "Sync is free now",
+            de: "Sync ist jetzt gratis",
+            es: "La sincronización ahora es gratis",
+            fr: "La synchro est gratuite",
+            pt: "A sincronização agora é grátis",
+            "pt-PT": "A sincronização agora é gratuita",
+        }),
+        "settings.sync.freeSheet.turnOn": t({
+            en: "Turn on sync",
+            de: "Sync einschalten",
+            es: "Activar sincronización",
+            fr: "Activer la synchro",
+            pt: "Ativar sincronização",
+            "pt-PT": "Ativar sincronização",
+        }),
         "settings.sync.lastSynced": t({
             en: "Last synced",
             de: "Zuletzt synchronisiert",
@@ -357,23 +390,65 @@ const settingsAccount = {
             pt: "Cada mudança que você faz aqui entra na fila da sua conta e chega aos seus outros dispositivos.",
             "pt-PT": "Cada alteração que faz aqui entra na fila da sua conta e chega aos seus outros dispositivos.",
         }),
-        "settings.sync.paused": t({
-            en: "Paused",
-            de: "Pausiert",
-            es: "En pausa",
-            fr: "En pause",
-            pt: "Em pausa",
+        "settings.sync.overLimit": t({
+            en: "Over the free plan",
+            de: "Über dem Gratis-Plan",
+            es: "Por encima del plan gratis",
+            fr: "Au-delà de la formule gratuite",
+            pt: "Acima do plano grátis",
+            "pt-PT": "Acima do plano gratuito",
         }),
-        "settings.sync.pausedDetail": t({
-            en: "Syncing needs Outlayr Pro. Your ledger is complete on this phone and keeps working; changes wait here until Pro is active again.",
-            de: "Die Synchronisierung braucht Outlayr Pro. Dein Haushaltsbuch ist auf diesem Handy vollständig und funktioniert weiter; Änderungen warten hier, bis Pro wieder aktiv ist.",
-            es: "Sincronizar requiere Outlayr Pro. Tu registro está completo en este celular y sigue funcionando; los cambios esperan aquí hasta que Pro esté activo otra vez.",
-            "es-ES":
-                "Sincronizar requiere Outlayr Pro. Tu registro está completo en este móvil y sigue funcionando; los cambios esperan aquí hasta que Pro esté activo otra vez.",
-            fr: "La synchronisation nécessite Outlayr Pro. Votre journal est complet sur ce téléphone et continue de fonctionner ; les modifications attendent ici que Pro soit de nouveau actif.",
-            pt: "Sincronizar requer o Outlayr Pro. Seus lançamentos estão completos neste celular e continuam funcionando; as mudanças esperam aqui até o Pro estar ativo de novo.",
+        "settings.sync.overLimit.accounts": t({
+            en: "Free syncs {count} accounts and people, and this phone has more. Remove one or get Pro to sync again. Nothing here is lost.",
+            de: "Gratis synchronisiert {count} Konten und Personen, und auf diesem Handy sind es mehr. Entferne eines oder hol dir Pro, um wieder zu synchronisieren. Hier geht nichts verloren.",
+            es: "El plan gratis sincroniza {count} cuentas y personas, y este teléfono tiene más. Elimina una o hazte Pro para volver a sincronizar. Aquí no se pierde nada.",
+            fr: "La formule gratuite synchronise {count} comptes et personnes, et ce téléphone en a plus. Supprimez-en un ou passez à Pro pour synchroniser à nouveau. Rien n'est perdu ici.",
+            pt: "O plano grátis sincroniza {count} contas e pessoas, e este celular tem mais. Remova uma ou assine o Pro para sincronizar de novo. Nada aqui é perdido.",
             "pt-PT":
-                "Sincronizar requer o Outlayr Pro. Os seus registos estão completos neste telemóvel e continuam a funcionar; as alterações esperam aqui até o Pro voltar a estar ativo.",
+                "O plano gratuito sincroniza {count} contas e pessoas, e este telemóvel tem mais. Remova uma ou passe para o Pro para voltar a sincronizar. Aqui nada se perde.",
+        }),
+        "settings.sync.overLimit.budgets": t({
+            en: "Free syncs {count} budgets, and this phone has more. Remove one or get Pro to sync again. Nothing here is lost.",
+            de: "Gratis synchronisiert {count} Budgets, und auf diesem Handy sind es mehr. Entferne eines oder hol dir Pro, um wieder zu synchronisieren. Hier geht nichts verloren.",
+            es: "El plan gratis sincroniza {count} presupuestos, y este teléfono tiene más. Elimina uno o hazte Pro para volver a sincronizar. Aquí no se pierde nada.",
+            fr: "La formule gratuite synchronise {count} budgets, et ce téléphone en a plus. Supprimez-en un ou passez à Pro pour synchroniser à nouveau. Rien n'est perdu ici.",
+            pt: "O plano grátis sincroniza {count} orçamentos, e este celular tem mais. Remova um ou assine o Pro para sincronizar de novo. Nada aqui é perdido.",
+            "pt-PT":
+                "O plano gratuito sincroniza {count} orçamentos, e este telemóvel tem mais. Remova um ou passe para o Pro para voltar a sincronizar. Aqui nada se perde.",
+        }),
+        "settings.sync.overLimit.cta": t({
+            en: "Get Pro",
+            de: "Pro holen",
+            es: "Hazte Pro",
+            fr: "Passer à Pro",
+            pt: "Assinar o Pro",
+            "pt-PT": "Passar para o Pro",
+        }),
+        "settings.sync.overLimit.currencies": t({
+            en: "Free syncs accounts in {count} currencies, and this phone has more. Remove one or get Pro to sync again. Nothing here is lost.",
+            de: "Gratis synchronisiert Konten in {count} Währungen, und auf diesem Handy sind es mehr. Entferne eines oder hol dir Pro, um wieder zu synchronisieren. Hier geht nichts verloren.",
+            es: "El plan gratis sincroniza cuentas en {count} monedas, y este teléfono tiene más. Elimina una o hazte Pro para volver a sincronizar. Aquí no se pierde nada.",
+            fr: "La formule gratuite synchronise des comptes dans {count} devises, et ce téléphone en a plus. Supprimez-en un ou passez à Pro pour synchroniser à nouveau. Rien n'est perdu ici.",
+            pt: "O plano grátis sincroniza contas em {count} moedas, e este celular tem mais. Remova uma ou assine o Pro para sincronizar de novo. Nada aqui é perdido.",
+            "pt-PT":
+                "O plano gratuito sincroniza contas em {count} moedas, e este telemóvel tem mais. Remova uma ou passe para o Pro para voltar a sincronizar. Aqui nada se perde.",
+        }),
+        "settings.sync.overLimit.installmentApps": t({
+            en: "Free syncs {count} installment apps, and this phone has more. Remove one or get Pro to sync again. Nothing here is lost.",
+            de: "Gratis synchronisiert {count} Ratenzahlungs-Apps, und auf diesem Handy sind es mehr. Entferne eine oder hol dir Pro, um wieder zu synchronisieren. Hier geht nichts verloren.",
+            es: "El plan gratis sincroniza {count} apps de cuotas, y este teléfono tiene más. Elimina una o hazte Pro para volver a sincronizar. Aquí no se pierde nada.",
+            fr: "La formule gratuite synchronise {count} apps de paiement fractionné, et ce téléphone en a plus. Supprimez-en une ou passez à Pro pour synchroniser à nouveau. Rien n'est perdu ici.",
+            pt: "O plano grátis sincroniza {count} apps de parcelamento, e este celular tem mais. Remova uma ou assine o Pro para sincronizar de novo. Nada aqui é perdido.",
+            "pt-PT":
+                "O plano gratuito sincroniza {count} apps de pagamento a prestações, e este telemóvel tem mais. Remova uma ou passe para o Pro para voltar a sincronizar. Aqui nada se perde.",
+        }),
+        "settings.sync.overLimit.profiles": t({
+            en: "Profiles come with Pro. Get Pro to sync them again. Nothing here is lost.",
+            de: "Profile gibt es mit Pro. Hol dir Pro, um sie wieder zu synchronisieren. Hier geht nichts verloren.",
+            es: "Los perfiles vienen con Pro. Hazte Pro para volver a sincronizarlos. Aquí no se pierde nada.",
+            fr: "Les profils font partie de Pro. Passez à Pro pour les synchroniser à nouveau. Rien n'est perdu ici.",
+            pt: "Os perfis vêm com o Pro. Assine o Pro para sincronizá-los de novo. Nada aqui é perdido.",
+            "pt-PT": "Os perfis vêm com o Pro. Passe para o Pro para os voltar a sincronizar. Aqui nada se perde.",
         }),
         "settings.sync.pending": t({
             en: "{count} waiting to sync",

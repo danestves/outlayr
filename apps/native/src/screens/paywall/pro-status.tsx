@@ -31,7 +31,7 @@ const PERIOD_NAME = {
 } as const satisfies Record<Period, TranslationKey>;
 
 // Currencies read from the phone's own ledger; these wait for the account.
-const NEEDS_SERVER: ReadonlySet<FeatureIconName> = new Set(["autolog", "bank", "captures", "sync"]);
+const NEEDS_SERVER: ReadonlySet<FeatureIconName> = new Set(["autolog", "bank", "captures"]);
 
 /** The period reads as an adjective inside "Pro anual", so it drops the catalog's capital. */
 const lowerFirst = (text: string) => `${text.charAt(0).toLowerCase()}${text.slice(1)}`;

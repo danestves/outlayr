@@ -26,7 +26,7 @@ faq:
       question: ¿Y si pagué a otra tasa?
     - answer: "Sí. Outlayr lleva las compras en cuotas de apps como Cashea: la inicial, cada cuota y los recargos por atraso, con un aviso el día antes de cada pago. Outlayr no está afiliada a Cashea, y el pago se sigue haciendo en la app de Cashea."
       question: ¿Puedo llevar mis cuotas de Cashea?
-    - answer: No. Outlayr no se conecta a bancos venezolanos, y funciona sin cuenta. Dictar registros, escanear recibos y las sugerencias de comercios necesitan una cuenta o Pro, y sincronizar entre dispositivos necesita las dos cosas.
+    - answer: No. Outlayr no se conecta a bancos venezolanos, y funciona sin cuenta. Dictar registros, escanear recibos y las sugerencias de comercios necesitan una cuenta o Pro, y sincronizar entre dispositivos necesita solo una cuenta.
       question: ¿Tengo que conectar mi banco o crear una cuenta?
     - answer: Escribir un registro funciona sin señal, porque los registros se guardan primero en tu celular. La voz y el escaneo de recibos necesitan conexión. Si todavía no hay tasa para el día de un registro, Outlayr te lo dice, y el registro suma en dólares cuando tenga una.
       question: ¿Funciona sin internet?

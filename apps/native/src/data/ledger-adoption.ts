@@ -5,6 +5,7 @@ import * as Schema from "effect/Schema";
 import type { Database } from "@/db/client";
 import { accounts, budgets, categories, mainBudget, transactions, transfers } from "@/db/schema";
 import type { AdoptionActions } from "@/domain/ledger-adoption";
+import { RESUME_ADOPTION } from "@/domain/ledger-adoption";
 
 import type { accountLedgerState, discardAccountLedger, replaceLocalFromAccount } from "./adoption-engine-core";
 import { Meta } from "./app-meta-core";
@@ -158,4 +159,22 @@ export const completeAdoption = Effect.fn("LedgerAdoption.completeAdoption")(fun
     yield* persistMarker(db, accountId).pipe(
         Effect.tapError(() => (enabledForAttempt ? resetSyncForAccountSwitch(db) : Effect.void))
     );
+});
+
+/**
+ * A yes to syncing. Reading the marker first keeps the resume from racing the gate, which only runs for an account
+ * that is not settled; there the flag alone lets reconciliation proceed, while a settled account (a lapsed Pro who
+ * turned sync off, a region that changed after adopting) would otherwise wait forever.
+ */
+export const optInFreeSync = Effect.fn("LedgerAdoption.optInFreeSync")(function* optInFreeSync(
+    db: Database,
+    engine: AdoptionEngine | null,
+    accountId: string | null
+) {
+    const settled = accountId !== null && (yield* adoptedAccount(db)) === accountId;
+    yield* Meta.set(db, "freeSyncOptIn", true);
+    if (!settled || accountId === null) {
+        return;
+    }
+    yield* runAdoption(db, engine, RESUME_ADOPTION, accountId);
 });

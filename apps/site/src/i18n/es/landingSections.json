@@ -194,7 +194,7 @@
       },
       "offline": {
         "name": "Sincronía y sin conexión",
-        "desc": "Los gastos se guardan primero en el celular. Pro los sincroniza con tus otros dispositivos."
+        "desc": "Los gastos se guardan primero en el celular. La sincronización los envía a tus otros dispositivos."
       },
       "profiles": {
         "name": "Perfiles y compartir",

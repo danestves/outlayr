@@ -9,7 +9,7 @@ facts:
     - label: How entries get in
       text: One sentence, voice, receipt scan, or CSV import
     - label: Account
-      text: Not needed to log and budget. Voice entry, receipt scans, and merchant suggestions need an account or Pro, and sync needs both
+      text: Not needed to log and budget. Voice entry, receipt scans, and merchant suggestions need an account or Pro, and sync needs only an account
     - label: Where your data lives
       text: On your phone. Without an account or Pro, entries, amounts, and notes never leave it
     - label: Budgets
@@ -21,7 +21,7 @@ faq:
       question: Can I budget without linking my bank account?
     - answer: Only if you choose to, with Pro + Banking and a bank in the US or Canada. Otherwise you keep your accounts, cards, and cash as accounts you name yourself, and you fill them in.
       question: Does Outlayr connect to my bank?
-    - answer: No. Outlayr works without an account. Voice entry, receipt scans, and merchant suggestions need one or Pro, and sync across devices needs both.
+    - answer: No. Outlayr works without an account. Voice entry, receipt scans, and merchant suggestions need one or Pro, and sync across devices needs only an account.
       question: Do I need to sign up to use it?
     - answer: It takes one sentence, your voice, or a photo of the receipt, and the amount, merchant, category, account, date, and currency are filled in for you. Typing works with no signal. Voice entry and receipt scanning need a connection.
       question: Isn't logging every expense by hand slow?
@@ -43,7 +43,7 @@ more:
       id: by-hand
       title: How budgeting works without a link
     - body:
-          - Your ledger is stored on your phone. Without an account or Pro, your entries, amounts, and notes never leave it. With Pro, sync keeps a copy on our servers until you delete your account.
+          - Your ledger is stored on your phone. Without an account or Pro, your entries, amounts, and notes never leave it. Signed in, sync keeps a copy on our servers until you delete your account.
           - Voice entries, receipt scans, and merchant suggestions are processed by Anthropic and ElevenLabs, and recordings and scanned photos are not stored.
           - On iPhone there is an optional Shortcuts automation that reads the purchase notifications your bank's app sends. It does not connect to your bank account.
       id: privacy

@@ -13,7 +13,7 @@ facts:
     - label: Free plan
       text: 30 payment notifications, voice entries and receipt scans a month
     - label: Pro
-      text: Unlimited captures, and receipt photo backup
+      text: Unlimited captures, and 2 GB of receipt photo backup
     - label: Needs
       text: An account or Pro, and a connection
 faq:
@@ -23,7 +23,7 @@ faq:
       question: Is receipt scanning free?
     - answer: No. Scanning a receipt needs a connection. Typing an entry works with no signal.
       question: Does receipt scanning work offline?
-    - answer: The photo you scan is read by Anthropic's Claude and isn't stored after the scan. With Outlayr Pro, receipt photo backup keeps the photo with its entry through sync.
+    - answer: "The photo you scan is read by Anthropic's Claude and isn't stored after the scan. With sync on, receipt photo backup keeps the photo with its entry: 500 MB on the free plan and 2 GB with Outlayr Pro."
       question: Does Outlayr keep my receipt photos?
     - answer: Yes. It keeps store and item names as printed, without translating them, and reads the currency from the printed code, or from the symbol and your region. The entry converts at the rate from the receipt's date.
       question: Can it read receipts in other languages and currencies?
@@ -39,7 +39,7 @@ more:
       id: review
       title: Check it before you save
     - body:
-          - "Scanning needs an account or Pro, a connection, and your OK to send the photo to an AI provider. The photo is read by Anthropic's Claude, and it isn't stored after the scan. Each scan counts as one capture: 30 every 30 days on the free plan, shared with voice entry, and no monthly limit with Outlayr Pro, which also backs up the receipt photo once you sign in and turn on sync."
+          - "Scanning needs an account or Pro, a connection, and your OK to send the photo to an AI provider. The photo is read by Anthropic's Claude, and it isn't stored after the scan. Each scan counts as one capture: 30 every 30 days on the free plan, shared with voice entry, and no monthly limit with Outlayr Pro. Once you sign in and turn on sync, receipt photo backup keeps the photo with its entry: 500 MB on the free plan and 2 GB with Pro."
           - Typing works with no signal, so when you're offline you can type the purchase as one sentence and scan the next receipt later.
       id: needs
       title: What a scan needs
@@ -64,4 +64,4 @@ takeaways:
     - Take a photo of a receipt and Outlayr reads the store, the date, the total, and every line, then fills in the entry for you to save.
     - It reads up to 60 lines with their quantity and price, and keeps store and item names as printed.
     - The free plan includes 30 payment notifications, voice entries and receipt scans a month. Outlayr Pro has no monthly limit.
-    - Scanning needs an account or Pro, and a connection. Anthropic's Claude reads the photo and doesn't keep it. With Outlayr Pro and sync on, receipt photo backup keeps it with the entry.
+    - "Scanning needs an account or Pro, and a connection. Anthropic's Claude reads the photo and doesn't keep it. With sync on, receipt photo backup keeps it with the entry: 500 MB on the free plan and 2 GB with Pro."

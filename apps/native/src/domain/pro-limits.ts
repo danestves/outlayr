@@ -1,5 +1,5 @@
 import { isPerson } from "@outlayr/money/account-kind";
-import { FREE_ACCOUNTS, FREE_CURRENCIES, FREE_INSTALLMENT_APPS } from "@outlayr/money/free-limits";
+import { FREE_ACCOUNTS, FREE_CURRENCIES, FREE_INSTALLMENT_APPS, freeLimitUsage } from "@outlayr/money/free-limits";
 import { isInstallmentAppAccount } from "@outlayr/money/institution-map";
 
 export * from "@outlayr/money/free-limits";
@@ -22,22 +22,22 @@ export function blocksNewBudget(
 }
 
 export function fullAccountCaps(accounts: readonly Omit<CappedAccount, "currency">[], locked: boolean) {
-    const apps = accounts.filter(isInstallmentAppAccount).length;
+    const usage = freeLimitUsage(accounts);
     return {
-        accounts: locked && accounts.length - apps >= FREE_ACCOUNTS,
-        installmentApps: locked && apps >= FREE_INSTALLMENT_APPS,
+        accounts: locked && usage.accounts >= FREE_ACCOUNTS,
+        installmentApps: locked && usage.installmentApps >= FREE_INSTALLMENT_APPS,
     };
 }
 
 // People and plain accounts share the cap; installment apps never take a slot.
 export function freeAccountsUsed(accounts: readonly Omit<CappedAccount, "currency">[], locked: boolean): number | null {
-    return locked ? accounts.filter((account) => !isInstallmentAppAccount(account)).length : null;
+    return locked ? freeLimitUsage(accounts).accounts : null;
 }
 
 const outsideCaps = (account: CappedAccount) => isPerson(account) || isInstallmentAppAccount(account);
 
 export function countedCurrenciesUsed(accounts: readonly CappedAccount[]): number {
-    return new Set(accounts.filter((account) => !outsideCaps(account)).map((account) => account.currency)).size;
+    return freeLimitUsage(accounts).currencies;
 }
 
 export function blocksNewCurrency(account: CappedAccount, others: readonly CappedAccount[], locked: boolean): boolean {

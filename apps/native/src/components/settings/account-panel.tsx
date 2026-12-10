@@ -19,9 +19,8 @@ import { accountLabel } from "@/domain/account";
 import type { AccountState } from "@/domain/account";
 import { accountInitials } from "@/domain/account-initials";
 import { paywallHref } from "@/domain/paywall-trigger";
-import { syncedAgo, syncPaused, syncStatusLabel } from "@/domain/sync-status";
+import { syncedAgo, syncStatusLabel } from "@/domain/sync-status";
 import { useAccessibilityTextSize } from "@/hooks/use-accessibility-text-size";
-import { useProEntitled } from "@/hooks/use-pro-locked";
 import { useTickingNow } from "@/hooks/use-usage-limits";
 import type { TranslationKey } from "@/i18n/catalog";
 import { useTranslation } from "@/i18n/context";
@@ -249,10 +248,9 @@ function SyncCell({ stacked }: { stacked: boolean }) {
     const router = useRouter();
     const t = useTranslation();
     const sync = useSyncStatus(useDatabase());
-    const proEntitled = useProEntitled();
     const syncLabel = syncStatusLabel({
         enabled: sync.enabled,
-        paused: syncPaused(sync.enabled, proEntitled),
+        heldByLimit: sync.heldByLimit !== null,
         pending: sync.pending,
         signedOut: sync.signedOut,
         syncedAt: sync.syncedAt,

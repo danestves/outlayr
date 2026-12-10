@@ -51,7 +51,7 @@
       "question": "¿Outlayr necesita el usuario de mi banco?"
     },
     {
-      "answer": "Sí. Registrar gastos es gratis, igual que los presupuestos, las metas, las estadísticas, las suscripciones y los widgets. El plan gratis incluye 30 notificaciones de pago, notas de voz y recibos al mes, 4 cuentas y personas y 2 presupuestos por categoría. Outlayr Pro sube esos límites y agrega la sincronización entre dispositivos y el respaldo de las fotos de tus recibos.",
+      "answer": "Sí. Registrar gastos es gratis, igual que los presupuestos, las metas, las estadísticas, las suscripciones y los widgets. El plan gratis incluye 30 notificaciones de pago, notas de voz y escaneos de recibos al mes, 4 cuentas y personas y 2 presupuestos por categoría. Outlayr Pro sube esos límites. La sincronización entre dispositivos es gratis con una cuenta de usuario.",
       "question": "¿Outlayr es gratis?"
     },
     {
@@ -71,7 +71,7 @@
       "question": "¿Outlayr admite varias monedas?"
     },
     {
-      "answer": "Sí. Los registros se guardan primero en tu celular, así que puedes escribir uno sin señal. Para dictar y escanear recibos necesitas conexión. Con Pro, la sincronización envía tus registros a tus otros dispositivos cuando vuelves a tener conexión.",
+      "answer": "Sí. Los registros se guardan primero en tu celular, así que puedes escribir uno sin señal. Para usar la nota de voz y el escaneo de recibos necesitas conexión. Con una cuenta de usuario, la sincronización envía tus registros a tus otros dispositivos cuando vuelves a tener conexión.",
       "question": "¿Outlayr funciona sin conexión?"
     },
     {
@@ -123,16 +123,14 @@
   },
   "plansCopy": {
     "footnote": "Las notificaciones de pago, las notas de voz, los recibos y las importaciones de planes de cuotas comparten 30 al mes en el plan gratis, y requieren una cuenta o Pro. Pro se cobra al mes o al año, al precio que muestra tu tienda de apps en tu país. Vincular bancos viene con Pro + Banking, para bancos de EE. UU. y Canadá.",
-    "lead": "La app es gratis. Pro quita los límites y agrega la sincronización."
+    "lead": "La app es gratis, con sincronización incluida. Pro quita los límites."
   },
   "proOnly": [
-    "Sincronizar dispositivos",
-    "Respaldo de fotos",
     "Coincidencia con IA al importar",
-    "Importar estados de cuenta en PDF",
+    "Importación de estados de cuenta bancarios en PDF",
     "Conexión con Notion",
     "Perfiles además de Personal",
-    "Compartir un perfil adicional con hasta 5 personas",
-    "Búsqueda web de comercios"
+    "Comparte un perfil adicional con hasta 5 personas",
+    "Búsqueda de comercios en la web"
   ]
 }

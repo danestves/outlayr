@@ -24,7 +24,7 @@ faq:
       question: ¿Puedo llevar mis cuotas de Addi o Sistecrédito?
     - answer: Registra la transferencia en la cuenta de Nequi o Daviplata de donde salió. Pasar plata de Bancolombia a Nequi es una transferencia entre tus propias cuentas, así que no cuenta como gasto.
       question: ¿Cómo registro los pagos de Nequi y Daviplata?
-    - answer: No. Outlayr no se conecta a bancos colombianos, y funciona sin cuenta. Dictar registros, escanear recibos y las sugerencias de comercios necesitan una cuenta o Pro, y sincronizar entre dispositivos necesita las dos cosas.
+    - answer: No. Outlayr no se conecta a bancos colombianos, y funciona sin cuenta. Dictar registros, escanear recibos y las sugerencias de comercios necesitan una cuenta o Pro, y sincronizar entre dispositivos necesita solo una cuenta.
       question: ¿Tengo que conectar mi banco o crear una cuenta?
     - answer: Sí. Registrar en cualquier moneda, los presupuestos, las metas, las estadísticas y las suscripciones son gratis. El plan gratis permite 2 apps de cuotas, y Outlayr Pro permite las que quieras.
       question: ¿Es gratis?

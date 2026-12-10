@@ -15,6 +15,9 @@ export interface AdoptionActions {
     wipeLocal: boolean;
 }
 
+/** Turns sync on and queues this phone's ledger: the path the Settings switch and a free-sync opt-in share. */
+export const RESUME_ADOPTION: AdoptionActions = { pushLocal: true, wipeAccount: false, wipeLocal: false };
+
 // `docs/internals/convex-sync.md` §1: only both-populated asks, since merging double-counts and wiping destroys.
 export function adoptionPlan(local: LocalLedger, remote: RemoteLedger): AdoptionPlan {
     if (remote === "unknown") {

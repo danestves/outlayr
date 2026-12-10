@@ -39,6 +39,11 @@ const OPT_IN_REGIONS = new Set([
     "YT",
 ]);
 
+/** EEA and UK devices opt in to analytics and to free-plan sync instead of getting either by default. */
+export function inOptInRegion(regionCode: string | null | undefined): boolean {
+    return OPT_IN_REGIONS.has(regionCode?.toUpperCase() ?? "");
+}
+
 export function analyticsOnByDefault(regionCode: string | null | undefined): boolean {
-    return !OPT_IN_REGIONS.has(regionCode?.toUpperCase() ?? "");
+    return !inOptInRegion(regionCode);
 }

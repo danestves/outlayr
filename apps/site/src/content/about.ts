@@ -7,7 +7,7 @@ export default {
     },
     data: {
         label: "Your data",
-        text: "Your ledger is stored on your phone. Without an account or Pro, your entries, amounts, and notes never leave it. With Pro, sync keeps a copy on our servers until you delete your account. Voice entries, receipt scans, merchant suggestions, and the payment notifications Outlayr logs are processed by Anthropic and ElevenLabs, and recordings, scanned photos, and notifications are not stored. If you link a bank, Stripe connects it, and our server files its transactions into your synced ledger as entries. Your data is never sold.",
+        text: "Your ledger is stored on your phone. Without an account or Pro, your entries, amounts, and notes never leave it. Signed in, sync keeps a copy on our servers until you delete your account. Voice entries, receipt scans, merchant suggestions, and the payment notifications Outlayr logs are processed by Anthropic and ElevenLabs, and recordings, scanned photos, and notifications are not stored. If you link a bank, Stripe connects it, and our server files its transactions into your synced ledger as entries. Your data is never sold.",
     },
     entity: "Outlayr is an open source expense tracker, budget app, and subscription tracker for iPhone, Android and the web, made by danestves LLC.",
     facts: [
@@ -49,7 +49,7 @@ export default {
         },
         {
             label: "Outlayr Pro",
-            text: "Unlimited captures, unlimited auto-logged entries, accounts, installment apps, people, payoff plans, category budgets, and account currencies, sync across devices, receipt photo backup, AI matching on CSV import, bank statement PDF import, a Notion connection, profiles besides Personal, each with its own ledger and shareable with up to 5 people, web merchant lookup, and 5 app icons. Bank linking in the US and Canada comes with Pro + Banking.",
+            text: "Unlimited captures, unlimited auto-logged entries, accounts, installment apps, people, payoff plans, category budgets, and account currencies, 2 GB of receipt photo backup, AI matching on CSV import, bank statement PDF import, a Notion connection, profiles besides Personal, each with its own ledger and shareable with up to 5 people, web merchant lookup, and 5 app icons. Bank linking in the US and Canada comes with Pro + Banking.",
         },
         {
             label: "Does not",

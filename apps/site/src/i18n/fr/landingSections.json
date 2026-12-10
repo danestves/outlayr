@@ -194,7 +194,7 @@
       },
       "offline": {
         "name": "Synchronisation et hors ligne",
-        "desc": "Les entrées sont d'abord enregistrées sur le téléphone. Pro les synchronise avec vos autres appareils."
+        "desc": "Les entrées sont d'abord enregistrées sur le téléphone. La synchronisation les envoie sur vos autres appareils."
       },
       "profiles": {
         "name": "Profils et partage",

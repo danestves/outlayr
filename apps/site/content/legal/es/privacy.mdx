@@ -7,7 +7,7 @@ intro: "Esta política explica qué recopila Outlayr, adónde va, cuánto tiempo
 ## En resumen
 
 - Tu registro se guarda en tu dispositivo. Puedes usar Outlayr sin una cuenta y, en ese caso, tus entradas, montos y notas nunca salen de tu celular, a menos que compres Outlayr Pro y uses las funciones de abajo.
-- Una cuenta (Iniciar sesión con Apple, Acceder con Google, o un correo y una contraseña) activa las sugerencias de comercios, la lectura de notificaciones, la entrada por voz, el escaneo de recibos y la importación de planes de cuotas. Con Outlayr Pro también activa la sincronización, que guarda una copia de tu registro y tus fotos en nuestros servidores hasta que elimines tu cuenta. Outlayr Pro comprado sin cuenta activa las mismas funciones, salvo la sincronización.
+- Una cuenta (Iniciar sesión con Apple, Acceder con Google, o un correo y una contraseña) activa la sincronización en todos los planes, que guarda una copia de tu registro y tus fotos en nuestros servidores hasta que elimines tu cuenta. En el plan gratis, si estás en el EEE o el Reino Unido, la sincronización espera hasta que la actives. También activa las sugerencias de comercios, la lectura de notificaciones, la entrada por voz, el escaneo de recibos y la importación de planes de cuotas. Outlayr Pro comprado sin cuenta activa las mismas funciones, salvo la sincronización.
 - Con una cuenta, te enviamos por correo una nota de bienvenida, otra cuando empieza Pro y un aviso antes de un cambio importante en esta política o nuestros Términos. Nada de boletines ni publicidad.
 - Las entradas por voz, los escaneos de recibos, las importaciones de planes de cuotas, los estados de cuenta en PDF que elijas importar, las sugerencias de comercios y las notificaciones del banco que muestran un monto los procesa Anthropic, y ElevenLabs convierte las grabaciones de voz en texto. No guardamos tus grabaciones, las fotos escaneadas, las capturas ni las notificaciones, y, salvo lo que muestre un estado de cuenta que importes, nunca le enviamos a ninguna de las dos empresas tu nombre, tu correo electrónico ni tu ID de cuenta.
 - Nada va a Anthropic ni a ElevenLabs hasta que lo permitas. La app lo pregunta en estos lugares: Dictar un registro antes de grabar, Escanear un recibo después de tomar o elegir la foto y antes de enviarla, y el registro debajo de un gasto sin categoría. Dictar un registro y Escanear un recibo vuelven a preguntar hasta que lo permitas. Importar desde una captura, para planes de cuotas, pregunta la primera vez que lo usas, salvo que ya lo hayas permitido. Retira tu permiso cuando quieras en **Configuración › Enviar datos a proveedores de IA**. Una vez permitido, las sugerencias de comercios, la lectura de notificaciones y las búsquedas web quedan activadas, y las tres se pueden desactivar en **Configuración › Autocompletado**. Activar Autocompletado también permite enviar datos a proveedores de IA.
@@ -36,7 +36,7 @@ Todos los tipos de datos que maneja Outlayr, en un solo lugar. Las secciones sig
 | --- | --- | --- | --- |
 | Tu registro y sus fotos | Siempre | Tu dispositivo | Hasta que los borres |
 | Títulos y texto de notificaciones | Registro desde notificaciones | Tu dispositivo | En Android, la última de cada app, o de cada remitente en los mensajes de texto, hasta 20 en total. Las últimas 5 leídas, las que esperan por pasar el límite mensual gratis de registro automático y las que se leyeron como deuda, hasta que las guardes o descartes |
-| Registro sincronizado, entradas eliminadas, fotos | Sincronización activada (Pro) | Nuestros servidores | Hasta la eliminación de la cuenta |
+| Registro sincronizado, entradas eliminadas, fotos | Sincronización activada | Nuestros servidores | Hasta la eliminación de la cuenta |
 | Correo electrónico, nombre, ID del proveedor, hash de la contraseña | Inicio de sesión | Nuestros servidores | Hasta la eliminación de la cuenta |
 | Correo electrónico, código de 6 dígitos | Inicio de sesión con correo | Nuestros servidores, Cloudflare | Código: 10 minutos. Correo: política de Cloudflare |
 | Correo electrónico, idioma de la app, cuáles de nuestros correos recibiste | Correos de la cuenta | Nuestros servidores, Cloudflare | Hasta la eliminación de la cuenta. Correo: política de Cloudflare |
@@ -144,7 +144,7 @@ Vienen con tu cuenta, así que no tienen enlace para darte de baja, y dejan de l
 
 ## Sincronización y fotos
 
-La sincronización es parte de Outlayr Pro. Si iniciaste sesión y tienes Pro, Outlayr copia tu registro a nuestros servidores y lo envía a tus otros dispositivos con sesión iniciada. Puedes impedir que un dispositivo se sincronice en **Configuración › Sincronización**.
+La sincronización es gratis en todos los planes. Si iniciaste sesión, Outlayr copia tu registro a nuestros servidores y lo envía a tus otros dispositivos con sesión iniciada. En el plan gratis, si la región de tu dispositivo está en el EEE o el Reino Unido, la sincronización queda desactivada hasta que la actives. Puedes impedir que un dispositivo se sincronice en **Configuración › Sincronización**.
 
 ### Qué se sincroniza
 
@@ -152,7 +152,7 @@ La sincronización es parte de Outlayr Pro. Si iniciaste sesión y tienes Pro, O
 - Los perfiles que creas con Outlayr Pro: el nombre, el ícono y el color de cada uno, y su propio registro, que se sincroniza como el resto de esta lista. La app web puede abrir todos los perfiles. Un asistente de IA conectado y las importaciones de Notion usan solo tu perfil Personal.
 - Las reglas que creas en la web para clasificar entradas: su nombre, el comercio, la descripción o el monto que buscan, y la categoría y las etiquetas que asignan.
 - Los cargos recurrentes que pausas en la web, hasta cuándo, y los comercios repetidos que marcas como no recurrentes.
-- Las fotos adjuntas a entradas y las imágenes asignadas a cuentas, que se suben a nuestro almacenamiento de archivos en Cloudflare R2. Cada cuenta tiene un límite de 2 GB para fotos.
+- Las fotos adjuntas a entradas y las imágenes asignadas a cuentas, que se suben a nuestro almacenamiento de archivos en Cloudflare R2. Cada cuenta tiene un límite de fotos: 500 MB en el plan gratis y 2 GB con Outlayr Pro.
 - La configuración que te describe a ti y no al celular, como tu moneda, tus preferencias de visualización y si las sugerencias y las búsquedas web están activadas.
 - La zona horaria de tu celular, para que un asistente de IA conectado vea las fechas de tus entradas igual que la app.
 - Un ID aleatorio para cada dispositivo, que se usa para ordenar las ediciones hechas en distintos dispositivos.

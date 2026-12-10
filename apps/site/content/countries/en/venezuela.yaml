@@ -26,7 +26,7 @@ faq:
       question: What if I paid at a different rate?
     - answer: "Yes. Outlayr tracks purchases in installments from apps such as Cashea: the upfront payment, each installment, and any late fees, with a reminder the day before each one is due. Outlayr is not affiliated with Cashea, and paying still happens in the Cashea app."
       question: Can I track my Cashea installments?
-    - answer: No. Outlayr doesn't connect to Venezuelan banks, and it works without an account. Voice entry, receipt scans, and merchant suggestions need one or Pro, and sync across devices needs both.
+    - answer: No. Outlayr doesn't connect to Venezuelan banks, and it works without an account. Voice entry, receipt scans, and merchant suggestions need one or Pro, and sync across devices needs only an account.
       question: Do I need to link my bank or sign up?
     - answer: Typing an entry works with no signal, because entries save on your phone first. Voice entry and receipt scanning need a connection. If there is no rate yet for the day of an entry, Outlayr says so, and the entry counts in dollars once it has one.
       question: Does it work without internet?

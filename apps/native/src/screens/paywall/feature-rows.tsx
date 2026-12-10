@@ -16,7 +16,6 @@ interface FeatureRowCopy {
 }
 
 export const PRO_ROWS = [
-    { detail: "pro.v2.row.everyPhone.detail", icon: "sync", title: "pro.v2.row.everyPhone" },
     { detail: "pro.v2.row.autolog.detail", icon: "autolog", title: "pro.v2.row.autolog" },
     { detail: "pro.v2.row.captures.detail", icon: "captures", title: "pro.v2.row.captures" },
     { detail: "pro.v2.row.accounts.detail", icon: "currencies", title: "pro.v2.row.accounts" },
@@ -24,7 +23,6 @@ export const PRO_ROWS = [
 
 export const BANKING_ROWS = [
     { detail: "pro.v2.row.bank.detail", icon: "bank", title: "pro.v2.row.bank" },
-    { detail: "pro.v2.row.everyPhone.detail", icon: "sync", title: "pro.v2.row.everyPhone" },
     { detail: "pro.v2.row.bankAll.detail", icon: "autolog", title: "pro.v2.row.bankAll" },
     { detail: "pro.v2.row.accounts.detail", icon: "currencies", title: "pro.v2.row.accounts" },
 ] as const satisfies readonly FeatureRowCopy[];

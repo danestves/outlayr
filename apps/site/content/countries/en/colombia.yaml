@@ -24,7 +24,7 @@ faq:
       question: Can I track Addi or Sistecrédito installments?
     - answer: Log the transfer in the Nequi or Daviplata account it came from. Moving money from Bancolombia to Nequi is a transfer between your own accounts, so it doesn't count as spending.
       question: How do I log Nequi and Daviplata payments?
-    - answer: No. Outlayr doesn't connect to Colombian banks, and it works without an account. Voice entry, receipt scans, and merchant suggestions need one or Pro, and sync across devices needs both.
+    - answer: No. Outlayr doesn't connect to Colombian banks, and it works without an account. Voice entry, receipt scans, and merchant suggestions need one or Pro, and sync across devices needs only an account.
       question: Do I need to link my bank or sign up?
     - answer: Yes. Logging in any currency, budgets, goals, insights, and subscriptions are free. The free plan holds 2 installment apps, and Outlayr Pro allows any number.
       question: Is it free?

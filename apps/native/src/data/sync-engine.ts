@@ -7,9 +7,10 @@ import * as Stream from "effect/Stream";
 
 import type { Database } from "@/db/client";
 import { isBehindWatermark } from "@/domain/sync-wakeup";
-import { listen, WatchAppState } from "@/lib/app-events";
-import type { Watch } from "@/lib/app-events";
+import { listen, signals, WatchAppState } from "@/lib/app-events";
+import type { Signal, Watch } from "@/lib/app-events";
 import { watchSyncWatermark } from "@/lib/cloud-sync";
+import { subscribeSyncNudge } from "@/lib/sync-nudge";
 
 import { subscribeToTableChanges } from "./database-changes";
 import { SyncStore } from "./sync-store";
@@ -20,6 +21,11 @@ const SYNC_DEBOUNCE = Duration.seconds(2);
 
 export const WatchWatermark = Context.Reference<Watch<number>>("outlayr/data/SyncEngine/WatchWatermark", {
     defaultValue: () => watchSyncWatermark,
+});
+
+/** A caller outside the store asks for a pass now, e.g. a Pro purchase that lifts the free cap. */
+export const WatchSyncNudge = Context.Reference<Signal>("outlayr/data/SyncEngine/WatchSyncNudge", {
+    defaultValue: () => subscribeSyncNudge,
 });
 
 /**
@@ -46,12 +52,14 @@ export const make = Effect.gen(function* make() {
     const store = yield* SyncStore;
     const watchWatermark = yield* WatchWatermark;
     const watchAppState = yield* WatchAppState;
+    const watchSyncNudge = yield* WatchSyncNudge;
     const inFlight = yield* Semaphore.make(1);
 
     const run = Effect.fn("SyncEngine.run")(function* run(db: Database) {
         const pass = store.sync(db).pipe(
-            // Only on a clean pass: a pass that threw may never have reached the server.
-            Effect.andThen(store.stamp(db)),
+            // A batch the free plan refused keeps its rows queued; stamping would rewrite appMeta and wake this engine
+            // every debounce, which is faster than any retry the server could accept.
+            Effect.tap(({ heldByLimit }) => (heldByLimit === null ? store.stamp(db) : Effect.void)),
             Effect.catchTags({ SyncError: warn }),
             Effect.uninterruptible,
             // Each pass drains the outbox the previous one left behind, so a second push must not start until the
@@ -97,6 +105,7 @@ export const make = Effect.gen(function* make() {
             settledWrites,
             behindWatermark,
             gate.pipe(Stream.drop(1), Stream.filter(Boolean)),
+            signals(watchSyncNudge),
         ];
         yield* Stream.mergeAll(triggers, { concurrency: "unbounded" }).pipe(
             Stream.buffer({ capacity: 1, strategy: "sliding" }),

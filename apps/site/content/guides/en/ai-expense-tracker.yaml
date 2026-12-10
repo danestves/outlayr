@@ -38,11 +38,11 @@ more:
       title: Four examples
     - body:
           - Typed entries save on your phone first, so a purchase logged on a plane is on the Log right away. A purchase in another currency converts at the newest rate already saved on your phone for that day or before, and you can type the rate you got instead.
-          - Voice entry and receipt scanning need a connection. With none, they say you are offline and nothing is sent. With Pro, sync sends your entries to your other devices once you are back online.
+          - Voice entry and receipt scanning need a connection. With none, they say you are offline and nothing is sent. With an account, sync sends your entries to your other devices once you are back online.
       id: offline
       title: What happens offline
     - body:
-          - Without an account you can type entries, set budgets and subscriptions, import a CSV matched by category name, and export your data. Voice entry and receipt scanning need an account or Pro, AI matching on import needs Pro, and sync needs Pro and an account.
+          - Without an account you can type entries, set budgets and subscriptions, import a CSV matched by category name, and export your data. Voice entry and receipt scanning need an account or Pro, AI matching on import needs Pro, and sync needs only an account.
           - Before the first clip or receipt, Outlayr asks whether it may send data to its AI providers. A voice clip sends the recording, your account and category names, your currency, your language, and today's date, and no balances or past entries.
       id: account
       title: What needs an account

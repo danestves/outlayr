@@ -50,7 +50,7 @@ export default {
             question: "Does Outlayr need my bank login?",
         },
         {
-            answer: "Yes. Logging, budgets, goals, insights, subscriptions, and widgets are free. The free plan includes 30 payment notifications, voice entries and receipt scans a month, 4 accounts and people, and 2 category budgets. Outlayr Pro raises those limits and adds sync across devices and receipt photo backup.",
+            answer: "Yes. Logging, budgets, goals, insights, subscriptions, and widgets are free. The free plan includes 30 payment notifications, voice entries and receipt scans a month, 4 accounts and people, and 2 category budgets. Outlayr Pro raises those limits. Sync across devices is free with an account.",
             question: "Is Outlayr free?",
         },
         {
@@ -70,7 +70,7 @@ export default {
             question: "Does Outlayr support multiple currencies?",
         },
         {
-            answer: "Yes. Entries save on your phone first, so typing an entry works with no signal. Voice entry and receipt scanning need a connection. With Pro, sync sends your entries to your other devices once you are back online.",
+            answer: "Yes. Entries save on your phone first, so typing an entry works with no signal. Voice entry and receipt scanning need a connection. With an account, sync sends your entries to your other devices once you are back online.",
             question: "Does Outlayr work offline?",
         },
         {
@@ -121,11 +121,9 @@ export default {
     plansCopy: {
         footnote:
             "Payment notifications, voice entries, receipt scans and installment plan imports share 30 a month on the free plan, and need an account or Pro. Pro is billed monthly or yearly, at the price your app store shows in your country. Bank linking comes with Pro + Banking, for banks in the US and Canada.",
-        lead: "The tracker is free. Pro lifts the limits and adds sync.",
+        lead: "The tracker is free, sync included. Pro lifts the limits.",
     },
     proOnly: [
-        "Sync across devices",
-        "Receipt photo backup",
         "AI matching on import",
         "Bank statement PDF import",
         "Notion connection",

@@ -24,7 +24,7 @@ faq:
       question: Can I track purchases at months without interest?
     - answer: "Yes. Outlayr tracks purchases in installments from Kueski Pay, Aplazo, and Coppel: each payment on its own date and what is already paid. For an order already in progress, a screenshot of its payment plan fills it in. Outlayr is not affiliated with any of them, and paying still happens in their apps."
       question: Does it work with Kueski Pay or Aplazo?
-    - answer: No. Outlayr doesn't connect to Mexican banks, and it works without an account. Voice entry, receipt scans, and merchant suggestions need one or Pro, and sync across devices needs both.
+    - answer: No. Outlayr doesn't connect to Mexican banks, and it works without an account. Voice entry, receipt scans, and merchant suggestions need one or Pro, and sync across devices needs only an account.
       question: Do I need to link my bank or sign up?
     - answer: Yes. Logging in any currency, budgets, goals, insights, and subscriptions are free. The free plan holds accounts in 2 currencies, and Outlayr Pro allows any number.
       question: Is it free?

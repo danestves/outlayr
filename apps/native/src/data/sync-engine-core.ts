@@ -34,6 +34,8 @@ import {
 } from "@/db/schema";
 import { transaction } from "@/db/transaction";
 import { usdAtEntryRate } from "@/domain/fee-purchase";
+import { freeLimitOf } from "@/domain/sync-limit";
+import type { SyncLimit } from "@/domain/sync-limit";
 import { chunkRows } from "@/lib/chunk";
 import type { CloudError } from "@/lib/cloud-error";
 
@@ -239,6 +241,26 @@ const outboxPending = Effect.fn("SyncCore.outboxPending")(function* outboxPendin
     return new Set(batches.flat());
 });
 
+interface PushAttempt {
+    readonly accepted: boolean;
+    readonly held: SyncLimit | null;
+}
+
+/**
+ * A free plan over its cap refuses the whole batch server side, so its rows stay queued and the pass must not look
+ * like a transient failure that a retry loop can spin on.
+ */
+const pushAttempt = (push: PushFn, args: { deviceId: string; rows: WireRow[] }) =>
+    push(args).pipe(
+        Effect.map((answer): PushAttempt => ({ accepted: answer !== null, held: null })),
+        Effect.catchTags({
+            CloudError: (error): Effect.Effect<PushAttempt, CloudError> => {
+                const limit = freeLimitOf(error.cause);
+                return limit === null ? Effect.fail(error) : Effect.succeed({ accepted: false, held: limit });
+            },
+        })
+    );
+
 /**
  * Clears queue entries by `seq`, never by `(table, localId)`: an edit that lands mid-push re-queues the row
  * under a new seq, and deleting by identity would drop it.
@@ -248,6 +270,7 @@ export const drainOutbox = Effect.fn("SyncCore.drainOutbox")(function* drainOutb
         return 0;
     }
     const deviceId = yield* getOrCreateDeviceId(db);
+    let held = yield* Meta.get(db, "syncHeldByLimit").pipe(Effect.mapError(failedAt("read")));
     let pushed = 0;
 
     // Each pass reads the outbox left behind by the previous pass's push and delete, so the batches cannot overlap.
@@ -294,10 +317,26 @@ export const drainOutbox = Effect.fn("SyncCore.drainOutbox")(function* drainOutb
         }
 
         if (rows.length > 0) {
-            const answer = yield* push({ deviceId, rows }).pipe(Effect.mapError(failedAt("push")));
+            const attempt = yield* pushAttempt(push, { deviceId, rows }).pipe(Effect.mapError(failedAt("push")));
+            // The server rolled the batch back, so every queued row stays where it is until the next accepted push.
+            if (attempt.held !== null) {
+                // An appMeta write wakes the engine while rows wait, so rewriting the same limit would retry forever.
+                if (held !== attempt.held) {
+                    yield* Meta.set(db, "syncHeldByLimit", attempt.held).pipe(Effect.mapError(failedAt("write")));
+                }
+                // The refusal proves the session is alive, so a stale sign-out flag must not mask the limit.
+                if (yield* Meta.get(db, "syncSignedOut").pipe(Effect.mapError(failedAt("read")))) {
+                    yield* Meta.set(db, "syncSignedOut", false).pipe(Effect.mapError(failedAt("write")));
+                }
+                return pushed;
+            }
             // Before the delete loop: a dead session must leave every queued row where it is.
-            if (answer === null) {
+            if (!attempt.accepted) {
                 return yield* new SyncSignedOut();
+            }
+            if (held !== null) {
+                yield* Meta.remove(db, ["syncHeldByLimit"]).pipe(Effect.mapError(failedAt("write")));
+                held = null;
             }
             pushed += rows.length;
         }
@@ -1029,6 +1068,8 @@ export const runSync = Effect.fn("SyncCore.runSync")(function* runSync(
     now: Date = new Date()
 ) {
     const pushed = yield* drainOutbox(db, transport.push);
+    // Read after the drain: a refused batch records the cap here, and a landed push clears it.
+    const heldByLimit = yield* Meta.get(db, "syncHeldByLimit").pipe(Effect.mapError(failedAt("read")));
     const { applied, tables } = yield* pullAndApply(db, transport.pull, now);
-    return { applied, pushed, tables };
+    return { applied, heldByLimit, pushed, tables };
 });

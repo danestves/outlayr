@@ -28,6 +28,7 @@ import { componentProvider, storageSetup } from "./lib/storageSetup";
 import {
     NotAPhotoName,
     PHOTO_QUOTA_BYTES,
+    PHOTO_QUOTA_FREE_BYTES,
     PHOTO_URL_BATCH_LIMIT,
     PHOTO_URL_TTL_SECONDS,
     PhotoNotOwned,
@@ -38,7 +39,7 @@ import {
     UploadBoundElsewhere,
 } from "./photos";
 import spec from "./photos.spec";
-import { requirePro } from "./revenuecat";
+import { isPro, requirePro } from "./revenuecat";
 import { syncOwner } from "./sync";
 
 const storageIdFor = Effect.fn("Photos.storageIdFor")(function* storageIdFor(key: string) {
@@ -76,15 +77,15 @@ const legacyUrls = Effect.fn("Photos.legacyUrls")(function* legacyUrls(keys: rea
 
 // Refused before a url is minted: once a client holds a signed upload url the bytes are the store's problem. It
 // bounds what is already stored, because this upload's size is unknown until the bytes exist.
-const checkPhotoQuota = Effect.fn("Photos.checkPhotoQuota")(function* checkPhotoQuota(userId: string) {
+const checkPhotoQuota = Effect.fn("Photos.checkPhotoQuota")(function* checkPhotoQuota(userId: string, limit: number) {
     const reader = yield* DatabaseReader;
     const stored = yield* reader
         .table(photoSizesTable)
         .index("by_user", (q) => q.eq("userId", userId))
         .collect();
     const used = stored.reduce((total, row) => total + row.bytes, 0);
-    if (used >= PHOTO_QUOTA_BYTES) {
-        return yield* new PhotoQuotaExceeded({ limit: PHOTO_QUOTA_BYTES, used });
+    if (used >= limit) {
+        return yield* new PhotoQuotaExceeded({ limit, used });
     }
 });
 
@@ -120,7 +121,10 @@ const requestUpload = FunctionImpl.make(
             const ctx = yield* MutationCtx;
             const userId = yield* requireUserId(ctx);
             const ledger = yield* resolveLedger(userId, args.profileId);
-            yield* requirePro(ctx, ledger.ownerId);
+            // Profiles stay Pro; a receipt photo on the personal ledger is free, within a smaller ceiling.
+            if (args.profileId !== undefined) {
+                yield* requirePro(ctx, ledger.ownerId);
+            }
             if (!isPhotoName(args.name)) {
                 return yield* new NotAPhotoName({ name: args.name });
             }
@@ -129,7 +133,8 @@ const requestUpload = FunctionImpl.make(
             if (setup.kind === "unconfigured") {
                 return yield* Effect.die(new ConvexError({ code: "STORAGE_UNCONFIGURED" }));
             }
-            yield* checkPhotoQuota(userId);
+            const quota = (yield* isPro(ctx, ledger.ownerId)) ? PHOTO_QUOTA_BYTES : PHOTO_QUOTA_FREE_BYTES;
+            yield* checkPhotoQuota(userId, quota);
             const key = photoKeyFor(userId, args.name);
             yield* reserveUploadKey(userId, key);
             const { method, url } = yield* Effect.promise(() =>

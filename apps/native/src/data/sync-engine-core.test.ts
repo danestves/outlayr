@@ -1,4 +1,5 @@
 import { occurrenceId } from "@outlayr/money/occurrence";
+import { ConvexError } from "convex/values";
 import { eq, sql } from "drizzle-orm";
 import * as Effect from "effect/Effect";
 import { beforeEach, describe, expect, it } from "vite-plus/test";
@@ -489,6 +490,38 @@ describe("drainOutbox", () => {
         }
         expect(onlySeen.fields.value).toBe("EUR");
         expect(onlySeen.deletedAt).toBeNull();
+    });
+});
+
+describe("a batch the free plan refuses", () => {
+    it("keeps every queued row and records the cap until a push lands", async () => {
+        const db = makeDb();
+        await Effect.runPromise(setSyncEnabled(db, true));
+        await addTransaction(db, "t1");
+        await addTransaction(db, "t2");
+        // A session that ended before signing in again; the refusal below proves it is alive.
+        await Effect.runPromise(Meta.set(db, "syncSignedOut", true));
+        const refusal: PushFn = asCloudCall(async () => {
+            throw new ConvexError({ code: "FREE_LIMIT_REACHED", limit: "accounts" });
+        });
+        const pull: PullFn = asCloudCall(async ({ cursor }: Parameters<PullFn>[0]) => ({
+            cursor,
+            hasMore: false,
+            rows: [],
+        }));
+
+        const held = await Effect.runPromise(runSync(db, { pull, push: refusal }));
+
+        expect(held).toMatchObject({ heldByLimit: "accounts", pushed: 0 });
+        await expect(Effect.runPromise(outboxPendingCount(db))).resolves.toBe(2);
+        await expect(Effect.runPromise(Meta.get(db, "syncHeldByLimit"))).resolves.toBe("accounts");
+        await expect(Effect.runPromise(Meta.get(db, "syncSignedOut"))).resolves.toBe(false);
+
+        const cleared = await Effect.runPromise(runSync(db, { pull, push: makeServer().pushFn }));
+
+        expect(cleared.heldByLimit).toBeNull();
+        await expect(Effect.runPromise(outboxPendingCount(db))).resolves.toBe(0);
+        await expect(Effect.runPromise(Meta.get(db, "syncHeldByLimit"))).resolves.toBeNull();
     });
 });
 

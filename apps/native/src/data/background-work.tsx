@@ -1,15 +1,21 @@
 import { useAtomValue } from "@effect/atom-react/Hooks";
+import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 
 import { useDatabase } from "@/contexts/local-data-context";
+import { useMeta } from "@/data/app-meta";
 import { SyncEngineMount } from "@/data/sync-engine-mount";
+import type { Database } from "@/db/client";
 import { useBankBalanceRefresh } from "@/hooks/use-bank-balance-refresh";
 import { useProEntitled } from "@/hooks/use-pro-locked";
 import { useAuthSession } from "@/lib/auth-session";
 import { useCloudAuthenticated } from "@/lib/convex";
-import { activeLedgerIsJoined } from "@/lib/joined-profiles";
+import { useMirror } from "@/lib/lifecycle";
+import { SILENT } from "@/state/atom-command";
+import { releaseSyncLimitCommand } from "@/state/sync-commands";
+import { useAtomAction } from "@/state/use-atom-action";
 
 import {
     BackgroundProgramMount,
@@ -40,6 +46,27 @@ function BankBalanceRefreshMount() {
     return null;
 }
 
+// The rows stay queued while the free cap holds them, so a Pro purchase asks for a pass instead of waiting for the
+// next foreground.
+function SyncLimitReleaseMount({ db }: { db: Database }) {
+    const entitled = useProEntitled();
+    const heldByLimit = useMeta(db, "syncHeldByLimit");
+    const release = useAtomAction(
+        releaseSyncLimitCommand,
+        {
+            onFailure: (cause) => console.warn("[outlayr] releasing the free sync cap failed", Cause.squash(cause)),
+        },
+        SILENT
+    );
+    // One release per entitlement change; watching the hold too would clear and re-nudge every refusal it re-stamps.
+    useMirror([entitled], () => {
+        if (entitled && heldByLimit !== null) {
+            release({ db });
+        }
+    });
+    return null;
+}
+
 export function BackgroundWork() {
     const db = useDatabase();
     const started = AsyncResult.isSuccess(useAtomValue(idleStartAtom));
@@ -50,11 +77,9 @@ export function BackgroundWork() {
     if (!started) {
         return null;
     }
-    // Held down without a confirmed entitlement and session: the server refuses a lapsed customer and a missing token.
-    // A guest's purchase opens AI but not sync, which needs an account to restore the ledger to. A joined profile rides
-    // the owner's Pro, which the server checks.
-    const joinedProfile = activeLedgerIsJoined();
-    const cloudPaused = (!proEntitled && !joinedProfile) || !cloudAuthenticated || accountId === null;
+    // Held down without a session: the server refuses a request with no token. A guest's purchase opens enrichment,
+    // but sync needs an account to restore the ledger to, and a free account syncs like any other.
+    const cloudPaused = !cloudAuthenticated || accountId === null;
     const enrichmentOn = cloudAuthenticated && (accountId !== null || proEntitled);
 
     return (
@@ -65,6 +90,7 @@ export function BackgroundWork() {
             {cloudAuthenticated && accountId !== null ? <BankBalanceRefreshMount /> : null}
             {cloudPaused ? null : <PhotoSyncMount db={db} />}
             {cloudPaused ? null : <SyncEngineMount db={db} />}
+            {cloudPaused ? null : <SyncLimitReleaseMount db={db} />}
         </>
     );
 }

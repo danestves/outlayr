@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 
+import { FREE_ACCOUNTS } from "@outlayr/money/free-limits";
 import revenuecatTest from "convex-revenuecat/test";
 import { convexTest } from "convex-test";
 import type { TestConvex } from "convex-test";
@@ -12,7 +13,7 @@ import schema from "../convex/schema";
 import { DELETION_JOBS_PER_USER } from "./accountDeletion";
 import { SYNCED_TABLES } from "./lib/syncTables";
 import { PUSH_BATCH_LIMIT } from "./sync";
-import { authenticatedAs, grantPro, seedAuthUser, seedProUser } from "./test.helpers";
+import { authenticatedAs, grantPro, revokePro, seedAuthUser, seedProUser } from "./test.helpers";
 import type { SeededIdentity } from "./test.helpers";
 
 function harness() {
@@ -115,6 +116,20 @@ function categoryRow(localId: string, updatedAt: number): Arm<"categories"> {
         fields: categoryFields(),
         localId,
         table: "categories",
+        updatedAt,
+    };
+}
+
+function accountRow(
+    localId: string,
+    fields: Partial<Arm<"accounts">["fields"]> = {},
+    updatedAt = 100
+): Arm<"accounts"> {
+    return {
+        deletedAt: null,
+        fields: accountFields(fields),
+        localId,
+        table: "accounts",
         updatedAt,
     };
 }
@@ -1163,38 +1178,111 @@ describe("currentSeq", () => {
 });
 
 describe("the Pro gate", () => {
-    it("refuses a push from an account without Pro, and writes nothing", async () => {
+    it("refuses a profile push from an account without Pro, and writes nothing", async () => {
         const t = harness();
         const free = await seedAuthUser(t);
 
         await expect(
-            authenticatedAs(t, free).mutation(api.sync.push, { deviceId: DEVICE_A, rows: [transactionRow("a", 1)] })
+            authenticatedAs(t, free).mutation(api.sync.push, {
+                deviceId: DEVICE_A,
+                profileId: PROFILE_WORK,
+                rows: [transactionRow("a", 1)],
+            })
         ).rejects.toThrow("Pro");
 
         const rows = await t.run((ctx) => ctx.db.query("transactions").collect());
         expect(rows).toStrictEqual([]);
     });
 
-    it("refuses a pull from an account without Pro", async () => {
+    it("refuses a profile pull from an account without Pro", async () => {
         const t = harness();
         const free = await seedAuthUser(t);
 
-        await expect(authenticatedAs(t, free).query(api.sync.pullSince, { cursor: 0 })).rejects.toThrow("Pro");
+        await expect(
+            authenticatedAs(t, free).query(api.sync.pullSince, { cursor: 0, profileId: PROFILE_WORK })
+        ).rejects.toThrow("Pro");
     });
 
-    it("lets the same account through the moment the entitlement lands", async () => {
+    it("lets the same account into its profile the moment the entitlement lands", async () => {
         const t = harness();
         const owner = await seedAuthUser(t);
         await expect(
-            authenticatedAs(t, owner).mutation(api.sync.push, { deviceId: DEVICE_A, rows: [transactionRow("a", 1)] })
+            authenticatedAs(t, owner).mutation(api.sync.push, {
+                deviceId: DEVICE_A,
+                profileId: PROFILE_WORK,
+                rows: [transactionRow("a", 1)],
+            })
         ).rejects.toThrow("Pro");
 
         await grantPro(t, owner);
 
         await expect(
-            authenticatedAs(t, owner).mutation(api.sync.push, { deviceId: DEVICE_A, rows: [transactionRow("a", 1)] })
+            authenticatedAs(t, owner).mutation(api.sync.push, {
+                deviceId: DEVICE_A,
+                profileId: PROFILE_WORK,
+                rows: [transactionRow("a", 1)],
+            })
         ).resolves.toMatchObject({ accepted: 1, skipped: 0 });
         await expect(t.run((ctx) => ctx.db.query("transactions").collect())).resolves.toHaveLength(1);
+    });
+});
+
+describe("free plan limits", () => {
+    it("syncs a free account's personal ledger without Pro", async () => {
+        const t = harness();
+        const free = await seedAuthUser(t);
+
+        await expect(pushAs(t, free, DEVICE_A, [transactionRow("t1", 100)])).resolves.toMatchObject({ accepted: 1 });
+        const page = await pullAs(t, free, 0);
+        expect(page.rows.map((row) => row.localId)).toStrictEqual(["t1"]);
+    });
+
+    it("refuses one plain account past the free cap and stores nothing from the batch", async () => {
+        const t = harness();
+        const free = await seedAuthUser(t);
+        const accounts = Array.from({ length: FREE_ACCOUNTS + 1 }, (_, index) =>
+            accountRow(`acct-${index}`, { name: `Bank ${index}`, sortOrder: index })
+        );
+
+        await expect(pushAs(t, free, DEVICE_A, accounts)).rejects.toMatchObject({
+            data: { code: "FREE_LIMIT_REACHED", limit: "accounts" },
+        });
+
+        await expect(pullAs(t, free, 0)).resolves.toMatchObject({ rows: [] });
+    });
+
+    it("lets a lapsed Pro account edit over the cap but never add to it", async () => {
+        const t = harness();
+        const owner = await seedProUser(t);
+        const accounts = Array.from({ length: FREE_ACCOUNTS + 1 }, (_, index) =>
+            accountRow(`acct-${index}`, { name: `Bank ${index}`, sortOrder: index })
+        );
+        await pushAs(t, owner, DEVICE_A, accounts);
+
+        await revokePro(t, owner);
+
+        await expect(
+            pushAs(t, owner, DEVICE_B, [accountRow("acct-0", { name: "Renamed", sortOrder: 0 })])
+        ).resolves.toMatchObject({ accepted: 1 });
+        await expect(pushAs(t, owner, DEVICE_B, [accountRow("acct-new")])).rejects.toMatchObject({
+            data: { code: "FREE_LIMIT_REACHED", limit: "accounts" },
+        });
+    });
+
+    it("refuses a third currency among plain accounts, while a person in it is free", async () => {
+        const t = harness();
+        const free = await seedAuthUser(t);
+        await pushAs(t, free, DEVICE_A, [
+            accountRow("acct-usd", { currency: "USD" }),
+            accountRow("acct-ves", { currency: "VES" }),
+        ]);
+
+        await expect(pushAs(t, free, DEVICE_A, [accountRow("acct-eur", { currency: "EUR" })])).rejects.toMatchObject({
+            data: { code: "FREE_LIMIT_REACHED", limit: "currencies" },
+        });
+
+        const person = accountRow("person-eur", { currency: "EUR", kind: "person", name: "Pedro" });
+        await expect(pushAs(t, free, DEVICE_A, [person])).resolves.toMatchObject({ accepted: 1 });
     });
 });
 

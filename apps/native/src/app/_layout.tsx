@@ -23,6 +23,7 @@ import { Uniwind, useCSSVariable } from "uniwind";
 import { AppLockGate, useAppLockOpen } from "@/components/app-lock-gate";
 import { AuthCover, useAuthCovered } from "@/components/auth-cover";
 import { CelebrationConfetti } from "@/components/confetti";
+import { FreeSyncSheet } from "@/components/free-sync-sheet";
 import { HeardFromOpener } from "@/components/heard-from-opener";
 import { LocalDataError } from "@/components/local-data-error";
 import { PaymentAlertsSheet } from "@/components/payment-alerts-sheet";
@@ -231,6 +232,7 @@ function RootNavigator({ fontsLoaded }: { fontsLoaded: boolean }) {
                                 <Analytics />
                                 <UpdateSheet />
                                 <PolicyNoticeSheet />
+                                <FreeSyncSheet />
                                 <PaymentAlertsSheet />
                                 <CelebrationConfetti />
                             </AppLockGate>

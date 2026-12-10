@@ -7,9 +7,11 @@ import { useDatabase } from "@/contexts/local-data-context";
 import { createAdoptionSlot } from "@/data/adoption-retry";
 import type { AdoptionSlot } from "@/data/adoption-retry";
 import { useMeta } from "@/data/app-meta";
+import { inOptInRegion } from "@/domain/analytics-consent";
 import { choiceActions } from "@/domain/ledger-adoption";
 import type { AdoptionChoice } from "@/domain/ledger-adoption";
 import { useProLocked, useProPending } from "@/hooks/use-pro-locked";
+import { useRegionCode } from "@/hooks/use-region-code";
 import { subscribeAppState } from "@/lib/app-state";
 import { useAuthSession } from "@/lib/auth-session";
 import { useMirror } from "@/lib/lifecycle";
@@ -51,8 +53,8 @@ function shownStatus(holding: boolean, skipping: boolean, reconciled: AdoptionSt
 }
 
 /**
- * Must sit below the splash gate. An undecidable plan or a failure settles without writing the marker, so the
- * reconciliation stays due for the next launch or a build that can run it.
+ * Must sit below the splash gate. A failure settles without writing the marker, so the reconciliation stays due for
+ * the next launch or a build that can run it.
  */
 export function LedgerAdoptionProvider({ children }: { children: ReactNode }) {
     const db = useDatabase();
@@ -66,12 +68,17 @@ export function LedgerAdoptionProvider({ children }: { children: ReactNode }) {
     const [failed, setFailed] = useState(false);
     const confirmedFree = useProLocked();
     const entitlementPending = useProPending();
-    // Held while the entitlement resolves: settling hands the local ledger to `RootStack`, and a Pro customer
-    // editing it before reconciliation would turn an automatic adoption into a merge.
-    const holding = accountId != null && !settled && entitlementPending;
-    // Skipped only for a CONFIRMED Free customer: any other answer (including a failed store lookup) reconciles,
-    // because settling would claim a check that never ran.
-    const skipping = !holding && (accountId == null || settled || confirmedFree);
+    const regionCode = useRegionCode();
+    const freeSyncOptIn = useMeta(db, "freeSyncOptIn");
+    // A free account reconciles like a Pro one, except on an EEA/UK device until the person opts in with the sheet
+    // or the Settings switch.
+    const optInGate = inOptInRegion(regionCode) && !freeSyncOptIn;
+    // Held while the entitlement resolves on a device that asks first: settling hands the local ledger to
+    // `RootStack`, and a Pro customer editing it before reconciliation would turn an automatic adoption into a merge.
+    const holding = accountId != null && !settled && optInGate && entitlementPending;
+    // Skipped for a CONFIRMED free customer on that device; any other answer (including a failed store lookup)
+    // reconciles, because settling would claim a check that never ran.
+    const skipping = !holding && (accountId == null || settled || (optInGate && confirmedFree));
     const reconcilingFor = holding || skipping ? null : accountId;
     const status = shownStatus(holding, skipping, reconciled);
 

@@ -7,7 +7,7 @@
   },
   "data": {
     "label": "Deine Daten",
-    "text": "Dein Haushaltsbuch liegt auf deinem Handy. Ohne Konto und ohne Pro verlassen deine Einträge, Beträge und Notizen es nie. Mit Pro hält die Synchronisierung eine Kopie auf unseren Servern, bis du dein Konto löschst. Spracheingaben, Belegscans, Händlervorschläge und die Zahlungsbenachrichtigungen, die Outlayr erfasst, werden von Anthropic und ElevenLabs verarbeitet, und Aufnahmen, gescannte Fotos und Benachrichtigungen werden nicht gespeichert. Wenn du eine Bank verknüpfst, verbindet Stripe sie, und unser Server legt ihre Umsätze als Einträge in deinem synchronisierten Haushaltsbuch ab. Deine Daten werden nie verkauft."
+    "text": "Dein Haushaltsbuch liegt auf deinem Handy. Ohne Konto und ohne Pro verlassen deine Einträge, Beträge und Notizen es nie. Wenn du angemeldet bist, hält die Synchronisierung eine Kopie auf unseren Servern, bis du dein Konto löschst. Spracheingaben, Belegscans, Händlervorschläge und die Zahlungsbenachrichtigungen, die Outlayr erfasst, werden von Anthropic und ElevenLabs verarbeitet, und Aufnahmen, gescannte Fotos und Benachrichtigungen werden nicht gespeichert. Wenn du eine Bank verknüpfst, verbindet Stripe sie, und unser Server legt ihre Umsätze als Einträge in deinem synchronisierten Haushaltsbuch ab. Deine Daten werden nie verkauft."
   },
   "entity": "Outlayr ist ein Open-Source-Ausgaben-Tracker, eine Budget-App und ein Abo-Tracker für iPhone, Android und das Web, gemacht von danestves LLC.",
   "facts": [
@@ -49,7 +49,7 @@
     },
     {
       "label": "Outlayr Pro",
-      "text": "Unbegrenzte Erfassungen, unbegrenzt automatisch erfasste Einträge, Konten, Raten-Apps, Personen, Tilgungspläne, Kategorie-Budgets und Kontowährungen, Synchronisierung zwischen Geräten, Sicherung deiner Belegfotos, KI-Zuordnung beim CSV-Import, Import von Kontoauszügen als PDF, eine Notion-Verbindung, weitere Profile neben Privat, jedes mit eigenem Haushaltsbuch und mit bis zu 5 Personen teilbar, Händlersuche im Web und 5 App-Icons. Bankverknüpfung in den USA und Kanada gibt es mit Pro + Banking."
+      "text": "Unbegrenzte Erfassungen, unbegrenzt automatisch erfasste Einträge, Konten, Raten-Apps, Personen, Tilgungspläne, Kategorie-Budgets und Kontowährungen, 2 GB zur Sicherung deiner Belegfotos, KI-Zuordnung beim CSV-Import, Import von Kontoauszügen als PDF, eine Notion-Verbindung, weitere Profile neben Privat, jedes mit eigenem Haushaltsbuch und mit bis zu 5 Personen teilbar, Händlersuche im Web und 5 App-Icons. Bankverknüpfung in den USA und Kanada gibt es mit Pro + Banking."
     },
     {
       "label": "Das macht sie nicht",

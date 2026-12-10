@@ -15,6 +15,7 @@ import {
     completeAdoption,
     localLedgerState,
     markAdopted,
+    optInFreeSync,
     prepareAccountAdoption,
     runAdoption,
 } from "./ledger-adoption";
@@ -141,6 +142,8 @@ describe("adoption marker", () => {
         await Effect.runPromise(runAdoption(db, null, { pushLocal: false, wipeAccount: false, wipeLocal: false }));
         await Effect.runPromise(setSyncCursor(db, 23));
         await Effect.runPromise(setSyncedAt(db, new Date(1_700_000_000_000)));
+        await Effect.runPromise(Meta.set(db, "freeSyncOptIn", true));
+        await Effect.runPromise(Meta.set(db, "freeSyncSheetSeen", true));
         await addTransaction(db, "queued-for-account-a");
 
         await Effect.runPromise(prepareAccountAdoption(db, "account-b"));
@@ -150,6 +153,8 @@ describe("adoption marker", () => {
         await expect(Effect.runPromise(Meta.get(db, "syncedAt"))).resolves.toBeNull();
         await expect(Effect.runPromise(outboxPendingCount(db))).resolves.toBe(0);
         await expect(Effect.runPromise(adoptedAccount(db))).resolves.toBe("account-a");
+        await expect(Effect.runPromise(Meta.get(db, "freeSyncOptIn"))).resolves.toBe(false);
+        await expect(Effect.runPromise(Meta.get(db, "freeSyncSheetSeen"))).resolves.toBe(false);
     });
 
     it("account-switch-forgets-photo-keys-so-held-photos-upload-again", async () => {
@@ -405,6 +410,29 @@ describe("running an adoption", () => {
                 Effect.flip(runAdoption(db, engine, { pushLocal: true, wipeAccount: true, wipeLocal: false }))
             )
         ).resolves.toBe(offline);
+        await expect(Effect.runPromise(isSyncEnabled(db))).resolves.toBe(false);
+        await expect(Effect.runPromise(outboxPendingCount(db))).resolves.toBe(0);
+    });
+});
+
+describe("opting into free sync", () => {
+    it("turns a settled device's sync back on and queues what it holds", async () => {
+        await Effect.runPromise(markAdopted(db, "account-a"));
+        await addTransaction(db, "t1");
+
+        await Effect.runPromise(optInFreeSync(db, null, "account-a"));
+
+        await expect(Effect.runPromise(Meta.get(db, "freeSyncOptIn"))).resolves.toBe(true);
+        await expect(Effect.runPromise(isSyncEnabled(db))).resolves.toBe(true);
+        await expect(queuedIds(db, "transactions")).resolves.toStrictEqual(["t1"]);
+    });
+
+    it("leaves the reconciliation to the gate while the account is unsettled", async () => {
+        await addTransaction(db, "t1");
+
+        await Effect.runPromise(optInFreeSync(db, null, "account-a"));
+
+        await expect(Effect.runPromise(Meta.get(db, "freeSyncOptIn"))).resolves.toBe(true);
         await expect(Effect.runPromise(isSyncEnabled(db))).resolves.toBe(false);
         await expect(Effect.runPromise(outboxPendingCount(db))).resolves.toBe(0);
     });

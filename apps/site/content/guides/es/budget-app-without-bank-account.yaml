@@ -9,7 +9,7 @@ facts:
     - label: Cómo entran los registros
       text: Una frase, voz, escaneo de recibos o importación de CSV
     - label: Cuenta
-      text: No hace falta para registrar y presupuestar. La voz, los recibos y las sugerencias de comercios piden una cuenta o Pro, y la sincronización pide las dos cosas
+      text: No hace falta para registrar y presupuestar. La voz, los recibos y las sugerencias de comercios piden una cuenta o Pro, y la sincronización pide solo una cuenta
     - label: Dónde están tus datos
       text: En tu celular. Sin una cuenta ni Pro, los registros, montos y notas nunca salen de él
     - label: Presupuestos
@@ -21,7 +21,7 @@ faq:
       question: ¿Puedo hacer un presupuesto sin vincular mi cuenta bancaria?
     - answer: Solo si tú quieres, con Pro + Banking y un banco de EE. UU. o Canadá. Si no, tus cuentas, tarjetas y efectivo son cuentas con el nombre que tú les pongas, y las llenas tú.
       question: ¿Outlayr se conecta a mi banco?
-    - answer: No. Outlayr funciona sin cuenta. Dictar registros, escanear recibos y las sugerencias de comercios necesitan una cuenta o Pro, y sincronizar entre dispositivos necesita las dos cosas.
+    - answer: No. Outlayr funciona sin cuenta. Dictar registros, escanear recibos y las sugerencias de comercios necesitan una cuenta o Pro, y sincronizar entre dispositivos necesita solo una cuenta.
       question: ¿Necesito crear una cuenta para usarla?
     - answer: Basta una frase, tu voz o una foto del recibo, y el monto, el comercio, la categoría, la cuenta, la fecha y la moneda se llenan solos. Escribir funciona sin señal. La voz y el escaneo de recibos necesitan conexión.
       question: ¿Registrar cada gasto a mano no es lento?
@@ -43,7 +43,7 @@ more:
       id: by-hand
       title: Cómo funciona el presupuesto sin vínculo
     - body:
-          - Tu registro se guarda en tu celular. Sin una cuenta ni Pro, tus registros, montos y notas nunca salen de él. Con Pro, la sincronización guarda una copia en nuestros servidores hasta que elimines tu cuenta.
+          - Tu registro se guarda en tu celular. Sin una cuenta ni Pro, tus registros, montos y notas nunca salen de él. Con la sesión iniciada, la sincronización guarda una copia en nuestros servidores hasta que elimines tu cuenta.
           - Las entradas por voz, los escaneos de recibos y las sugerencias de comercios los procesan Anthropic y ElevenLabs, y no guardamos las grabaciones ni las fotos escaneadas.
           - En iPhone hay una automatización opcional de Atajos que lee las notificaciones de compra que envía la app de tu banco. No se conecta a tu cuenta bancaria.
       id: privacy
