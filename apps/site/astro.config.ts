@@ -109,7 +109,7 @@ export default defineConfig({
         csp: {
             directives: [
                 "default-src 'self'",
-                "img-src 'self' data:",
+                `img-src 'self' data: ${AFFILIATE_ORIGIN}`,
                 "font-src 'self'",
                 `connect-src 'self' ${ANALYTICS_ORIGIN} ${AFFILIATE_ORIGIN}`,
                 "frame-ancestors 'self'",
