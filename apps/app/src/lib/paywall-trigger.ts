@@ -20,7 +20,17 @@ export const PaywallTrigger = Schema.Literals([
 
 export type PaywallTrigger = typeof PaywallTrigger.Type;
 
-let open: PaywallTrigger | null = null;
+/** How the paywall arrived: the plan page, or the dialog over the page a refused write came from. */
+export const PaywallVia = Schema.Literals(["plan", "refused"]);
+
+export type PaywallVia = typeof PaywallVia.Type;
+
+export interface PaywallOpen {
+    readonly trigger: PaywallTrigger;
+    readonly via: PaywallVia;
+}
+
+let open: PaywallOpen | null = null;
 const listeners = new Set<() => void>();
 
 const emit = () => {
@@ -37,9 +47,9 @@ const subscribe = (listener: () => void) => {
 };
 
 /** One entry point for every cap: the trigger picks the paywall's words, and analytics sees the same name. */
-export function openPaywall(trigger: PaywallTrigger) {
-    track({ event: "limit_hit", properties: { limit: trigger } });
-    open = trigger;
+export function openPaywall(trigger: PaywallTrigger, via: PaywallVia = "plan") {
+    track({ event: "limit_hit", properties: { limit: trigger, via } });
+    open = { trigger, via };
     emit();
 }
 
@@ -57,6 +67,8 @@ export const usePaywallTrigger = () =>
         () => open,
         () => null
     );
+
+export const currentPaywall = () => open;
 
 const TRIGGER_OF_LIMIT = {
     accounts: "accounts",

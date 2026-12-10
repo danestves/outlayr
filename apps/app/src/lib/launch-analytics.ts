@@ -2,7 +2,7 @@ import { WEB_ANALYTICS_AT_MS } from "@outlayr/backend/confect/legal";
 import { analyticsStarted, captureConsented, identify, resetIdentity } from "@outlayr/shared/analytics";
 
 import type { LinkResult } from "./linked-banks";
-import type { PaywallTrigger } from "./paywall-trigger";
+import type { PaywallTrigger, PaywallVia } from "./paywall-trigger";
 
 export type SignInMethod = "apple" | "email" | "google";
 
@@ -11,7 +11,7 @@ type LaunchEvent =
           event: "bank_link_finished";
           properties: LinkResult & { relink: boolean };
       }
-    | { event: "limit_hit"; properties: { limit: PaywallTrigger } }
+    | { event: "limit_hit"; properties: { limit: PaywallTrigger; via: PaywallVia } }
     | { event: "paywall_viewed" }
     | { event: "purchase_started"; properties: { plan: string; tier: string } }
     | { event: "signed_in"; properties: { method: string } }

@@ -8,7 +8,6 @@ import TransactionHistoryIcon from "@hugeicons/core-free-icons/TransactionHistor
 import { BUDGET_TYPE } from "@outlayr/money/budget-window";
 import { decimalsFor } from "@outlayr/money/currency";
 import { blocksNewBudget, FREE_BUDGETS } from "@outlayr/money/free-limits";
-import { useOnMount } from "@outlayr/shared/lifecycle";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
 import { Dialog } from "panelui-web/dialog";
@@ -25,6 +24,7 @@ import { useLedgerDb } from "@/components/dashboard/accounts/flows";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { DayField, FOOTER_PILL, LABEL } from "@/components/dashboard/debts/fields";
 import { useCategoryName, useDateFormat, useWholeMoney } from "@/components/dashboard/home/format";
+import { CapStatus } from "@/components/dashboard/paywall/cap-copy";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import { focusAmount } from "@/components/dashboard/transactions/entry-form";
@@ -491,21 +491,26 @@ function limitRow(
 }
 
 function LimitFooter({
+    blocked,
     dirty,
     formId,
     onClose,
     onDelete,
+    onGetPro,
     ready,
     submitLabel,
 }: {
+    blocked: boolean;
     dirty: boolean;
     formId: string;
     onClose: () => void;
     onDelete: (() => void) | null;
+    onGetPro: () => void;
     ready: boolean;
     submitLabel: ReactNode;
 }) {
     const { form } = useIntlayer("dashboard-budgets");
+    const { getPro } = useIntlayer("paywall");
     return (
         <Dialog.Footer>
             {onDelete ? (
@@ -517,14 +522,20 @@ function LimitFooter({
             <Button className={FOOTER_PILL} onClick={onClose} variant="secondary">
                 {form.cancel}
             </Button>
-            <Button
-                className={`${ready ? "" : "opacity-50"} ${FOOTER_PILL}`}
-                disabled={onDelete !== null && !dirty}
-                form={formId}
-                type="submit"
-            >
-                {submitLabel}
-            </Button>
+            {blocked ? (
+                <Button className={FOOTER_PILL} onClick={onGetPro}>
+                    {getPro}
+                </Button>
+            ) : (
+                <Button
+                    className={`${ready ? "" : "opacity-50"} ${FOOTER_PILL}`}
+                    disabled={onDelete !== null && !dirty}
+                    form={formId}
+                    type="submit"
+                >
+                    {submitLabel}
+                </Button>
+            )}
         </Dialog.Footer>
     );
 }
@@ -668,13 +679,6 @@ function LimitDialog({
     const budgetsFull = locked && budgetedCategoryIds.length >= FREE_BUDGETS;
     const newLimitBlocked = (id: string | null) =>
         mode.kind === "new" && blocksNewBudget(id, budgetedCategoryIds, budgetsFull);
-    // Opening a new limit past the cap must not leave a form that can never save.
-    useOnMount(() => {
-        if (newLimitBlocked(mode.kind === "new" ? mode.categoryId : null)) {
-            onClose();
-            openPaywall("budgets");
-        }
-    });
     const { form } = copy;
     const { whole } = useWholeMoney(ledger.currency);
     const categoryName = useCategoryName();
@@ -713,6 +717,7 @@ function LimitDialog({
     const missingCategory = tried && !chosen;
     const missingAmount = tried && (amount <= 0 || amountDraft.pending);
     const ready = chosen && amount > 0;
+    const blocked = !stored && newLimitBlocked(subject);
     const submit = (at: number) => {
         if (amountDraft.held.current) {
             setTried(true);
@@ -809,12 +814,18 @@ function LimitDialog({
                         storedDay={storedDay}
                     />
                 ) : null}
+                {blocked ? <CapStatus count={budgetedCategoryIds.length} trigger="budgets" /> : null}
             </Dialog.Body>
             <LimitFooter
+                blocked={blocked}
                 dirty={dirty}
                 formId={formId}
                 onClose={onClose}
                 onDelete={stored ? () => onSwitch({ budgetId: stored.row.localId, kind: "delete" }) : null}
+                onGetPro={() => {
+                    onClose();
+                    openPaywall("budgets");
+                }}
                 ready={ready && !startShownInvalid}
                 submitLabel={submitLabel}
             />

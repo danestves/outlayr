@@ -4,6 +4,11 @@ import type { LedgerBooks } from "@/lib/ledger-books";
 
 type UsageBooks = Pick<LedgerBooks, "accounts" | "budgets" | "savingsGoals">;
 
+export interface CaptureBucket {
+    readonly capacity: number;
+    readonly value: number;
+}
+
 export function planUsage({ accounts, budgets, savingsGoals }: UsageBooks) {
     const live = accounts.filter((account) => account.deletedAt === null);
     // Archived accounts still hold a slot, so the plan page counts the same rows the server refuses.
@@ -21,3 +26,14 @@ export function planUsage({ accounts, budgets, savingsGoals }: UsageBooks) {
         ).length,
     };
 }
+
+export type PlanUsage = ReturnType<typeof planUsage>;
+
+/** The table's counts plus whether the visit was refused a capture, which only the limits answer knows. */
+export function planCounts(books: UsageBooks, limits: { captures: CaptureBucket; pro: boolean } | null | undefined) {
+    const captures =
+        limits && !limits.pro ? Math.max(0, Math.round(limits.captures.capacity - limits.captures.value)) : null;
+    return { ...planUsage(books), captures };
+}
+
+export type PlanCounts = ReturnType<typeof planCounts>;

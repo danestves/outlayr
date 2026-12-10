@@ -7,7 +7,8 @@ import Wallet01Icon from "@hugeicons/core-free-icons/Wallet01Icon";
 import { toAccountKind } from "@outlayr/money/account-kind";
 import { PICKABLE_CURRENCY_CODES } from "@outlayr/money/catalog";
 import { decimalsFor } from "@outlayr/money/currency";
-import { blocksSavedCurrency, fillsFullCap, fullAccountCaps } from "@outlayr/money/free-limits";
+import { blocksSavedCurrency, fillsFullCap, freeLimitUsage, fullAccountCaps } from "@outlayr/money/free-limits";
+import type { FreeLimitUsage } from "@outlayr/money/free-limits";
 import { isInstallmentAppAccount, resolveInstitutionDomain } from "@outlayr/money/institution-map";
 import { merchantKey } from "@outlayr/money/merchant-key";
 import { roundMoney } from "@outlayr/money/round";
@@ -23,6 +24,7 @@ import { useId, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
+import { CapStatus } from "@/components/dashboard/paywall/cap-copy";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import { useAmountDraft } from "@/components/ui/amount-draft";
@@ -77,6 +79,94 @@ const logoFor = (name: string) => {
     const domain = resolveInstitutionDomain(merchantKey(name));
     return domain === null ? null : logoIdentity(domain);
 };
+
+type FormCap = "accounts" | "installment_apps" | null;
+
+const formCapOf = (
+    caps: ReturnType<typeof fullAccountCaps>,
+    draft: { kind: string; name: string },
+    before: { kind: string; name: string } | null
+): FormCap => {
+    if (!fillsFullCap(caps, draft, before)) {
+        return null;
+    }
+    return isInstallmentAppAccount(draft) ? "installment_apps" : "accounts";
+};
+
+/** Its own component so the cap check stays out of the form's render, which the compiler already leaves alone. */
+function AccountCapStatus({
+    before,
+    caps,
+    counts,
+    currencyBlocked,
+    draft,
+    onGetPro,
+}: {
+    before: { kind: string; name: string } | null;
+    caps: ReturnType<typeof fullAccountCaps>;
+    counts: FreeLimitUsage;
+    currencyBlocked: boolean;
+    draft: { kind: string; name: string };
+    onGetPro: () => void;
+}) {
+    const cap = formCapOf(caps, draft, before);
+    if (cap === "installment_apps") {
+        return <CapStatus count={counts.installmentApps} trigger="installment_apps" />;
+    }
+    if (cap === "accounts") {
+        return <CapStatus count={counts.accounts} trigger="accounts" />;
+    }
+    if (!currencyBlocked) {
+        return null;
+    }
+    return <CapStatus count={counts.currencies} onGetPro={onGetPro} trigger="currencies" />;
+}
+
+function AccountSaveAction({
+    before,
+    caps,
+    dim,
+    draft,
+    formId,
+    onClose,
+    recasting,
+    saveLabel,
+}: {
+    before: { kind: string; name: string } | null;
+    caps: ReturnType<typeof fullAccountCaps>;
+    dim: boolean;
+    draft: { kind: string; name: string };
+    formId: string;
+    onClose: () => void;
+    recasting: boolean;
+    saveLabel: ReactNode;
+}) {
+    const { getPro } = useIntlayer("paywall");
+    const cap = formCapOf(caps, draft, before);
+    if (cap === null) {
+        return (
+            <Button
+                className={dim ? `opacity-50 ${FOOTER_PILL}` : FOOTER_PILL}
+                disabled={recasting}
+                form={formId}
+                type="submit"
+            >
+                {saveLabel}
+            </Button>
+        );
+    }
+    return (
+        <Button
+            className={FOOTER_PILL}
+            onClick={() => {
+                onClose();
+                openPaywall(cap);
+            }}
+        >
+            {getPro}
+        </Button>
+    );
+}
 
 function DayField({ label, onChange, value }: { label: ReactNode; onChange: (day: number) => void; value: number }) {
     const { flows } = useIntlayer("dashboard-accounts");
@@ -236,6 +326,7 @@ export function AccountForm({
         .map((row) => ({ currency: row.currency, kind: row.kind ?? "asset", name: row.name, localId: row.localId }));
     const before = account ? { currency: account.currency, kind: account.kind ?? "asset", name: account.name } : null;
     const others = live.filter((row) => row.localId !== account?.localId);
+    const usage = freeLimitUsage(live);
     const caps = fullAccountCaps(live, locked);
     const currencyBlocked = (next: { currency: string; kind: string; name: string }) =>
         blocksSavedCurrency(next, before, others, locked);
@@ -248,6 +339,7 @@ export function AccountForm({
     const balanceDraft = useAmountDraft();
     const limitDraft = useAmountDraft();
     const [amountTried, setAmountTried] = useState(false);
+    const [currencyNotice, setCurrencyNotice] = useState(false);
 
     const form = useForm({
         defaultValues: kept ?? start,
@@ -265,6 +357,11 @@ export function AccountForm({
             }
             const limit = saveLimitOf(draft);
             if (limit !== null) {
+                if (limit === "currencies") {
+                    setCurrencyNotice(true);
+                    return;
+                }
+                onClose();
                 openPaywall(limit);
                 return;
             }
@@ -320,9 +417,10 @@ export function AccountForm({
     // Either pill can change the currency, so both amounts are rounded here, not only the one whose pill was used.
     const pickCurrency = (code: string) => {
         if (currencyBlocked({ currency: code, kind: liability ? "liability" : "asset", name })) {
-            openPaywall("currencies");
+            setCurrencyNotice(true);
             return;
         }
+        setCurrencyNotice(false);
         const rounded = (amount: number | null) => (amount === null ? null : roundMoney(amount, decimalsFor(code)));
         form.setFieldValue("currency", code);
         form.setFieldValue("balance", rounded(form.state.values.balance));
@@ -338,6 +436,7 @@ export function AccountForm({
     const createTitle = card ? flows.newCardTitle : flows.newTitle;
     const dim = name.trim() === "" && !attempted;
     const recasting = account !== null && ledger.opening !== null && currency !== account.currency;
+    const draftNow = { currency, kind: liability ? "liability" : "asset", name };
     return (
         <FlowDialog label={editing ? flows.editTitle : createTitle}>
             <Dialog.Body>
@@ -469,20 +568,33 @@ export function AccountForm({
                         </>
                     ) : null}
                 </form>
+                <AccountCapStatus
+                    before={before}
+                    caps={caps}
+                    counts={usage}
+                    currencyBlocked={currencyNotice}
+                    draft={draftNow}
+                    onGetPro={() => {
+                        onClose();
+                        openPaywall("currencies");
+                    }}
+                />
             </Dialog.Body>
             <Dialog.Footer>
                 {account ? <EditActions accountId={account.localId} onSwitch={onSwitch} /> : null}
                 <Button className={FOOTER_PILL} onClick={onClose} variant="secondary">
                     {flows.cancel}
                 </Button>
-                <Button
-                    className={dim ? `opacity-50 ${FOOTER_PILL}` : FOOTER_PILL}
-                    disabled={recasting}
-                    form={id}
-                    type="submit"
-                >
-                    {card ? flows.saveCard : flows.saveAccount}
-                </Button>
+                <AccountSaveAction
+                    before={before}
+                    caps={caps}
+                    dim={dim}
+                    draft={draftNow}
+                    formId={id}
+                    onClose={onClose}
+                    recasting={recasting}
+                    saveLabel={card ? flows.saveCard : flows.saveAccount}
+                />
             </Dialog.Footer>
         </FlowDialog>
     );

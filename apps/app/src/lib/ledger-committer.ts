@@ -239,7 +239,7 @@ function createCommitter(db: DbClient, userId: string | undefined): LedgerCommit
         const failure = (error: Error): CommitOutcome => {
             const limit = limitTriggerOf(error);
             if (limit !== null) {
-                openPaywall(limit);
+                openPaywall(limit, "refused");
             }
             let retried: Promise<CommitOutcome> | undefined;
             return {
