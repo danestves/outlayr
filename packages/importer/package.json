@@ -9,6 +9,7 @@
         "./import-app": "./src/import-app.ts",
         "./matching": "./src/matching.ts",
         "./plan": "./src/plan.ts",
+        "./pro-caps": "./src/pro-caps.ts",
         "./sources/money-manager/archive": "./src/sources/money-manager/archive.ts",
         "./sources/money-manager/snapshot": "./src/sources/money-manager/snapshot.ts",
         "./sources/bluecoins": "./src/sources/bluecoins.ts",

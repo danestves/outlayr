@@ -1,6 +1,7 @@
 import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon";
 import ImageAdd01Icon from "@hugeicons/core-free-icons/ImageAdd01Icon";
 import { decimalsFor } from "@outlayr/money/currency";
+import { fullAccountCaps } from "@outlayr/money/free-limits";
 import { EVERY_ORDER, MAX_INSTALLMENT_COUNT, newInstallmentDraft } from "@outlayr/money/installment-draft";
 import type { EveryOption } from "@outlayr/money/installment-draft";
 import { installmentAppsIn, installmentRegion } from "@outlayr/money/institution-map";
@@ -25,6 +26,7 @@ import { AccountTile } from "@/components/ledger/tiles";
 import { anyPendingDraft, useAmountDraft } from "@/components/ui/amount-draft";
 import { MoneyField } from "@/components/ui/money-field";
 import { SelectContent } from "@/components/ui/select-content";
+import { useProLocked } from "@/lib/account-state";
 import { createdAccount } from "@/lib/account-writes";
 import { openAccounts, startOfDay } from "@/lib/dashboard-series-ledger";
 import type { Ledger } from "@/lib/dashboard-series-ledger";
@@ -32,6 +34,7 @@ import type { PurchaseSeed } from "@/lib/installment-scan";
 import { feeRows, outsidePayment } from "@/lib/installment-writes";
 import type { CommitRow } from "@/lib/ledger-committer";
 import { useDisplayFormat } from "@/lib/ledger-settings";
+import { openPaywall } from "@/lib/paywall-trigger";
 import { planPurchase, purchaseInInstallments } from "@/lib/plan-writes";
 import type { PurchaseDraft } from "@/lib/plan-writes";
 
@@ -432,6 +435,13 @@ export function PurchaseForm({
     const { fee } = useIntlayer("dashboard-installments");
     const committer = useLedgerCommitter();
     const { reopen } = useAccountFlows();
+    const locked = useProLocked();
+    const caps = fullAccountCaps(
+        ledger.books.accounts
+            .filter((row) => row.deletedAt === null)
+            .map((row) => ({ kind: row.kind ?? "asset", name: row.name })),
+        locked
+    );
     const id = useId();
     const priceId = useId();
     const cards = openAccounts(ledger.books).filter((row) => row.kind === "liability");
@@ -502,6 +512,10 @@ export function PurchaseForm({
     const nameMissing = name.trim() === "";
 
     const addApp = (app: InstallmentApp) => {
+        if (caps.installmentApps) {
+            openPaywall("installment_apps");
+            return;
+        }
         const row = createdAccount(
             ledger.books,
             {
@@ -527,6 +541,14 @@ export function PurchaseForm({
                 setPicked((now) => (now === row.localId ? null : now));
             }
         });
+    };
+
+    const createCard = () => {
+        if (caps.accounts) {
+            openPaywall("accounts");
+            return;
+        }
+        onSwitch({ kind: "create", type: "card" });
     };
 
     const save = () => {
@@ -606,7 +628,7 @@ export function PurchaseForm({
                         <AccountField
                             error={attempted && !account}
                             onAdd={addApp}
-                            onOther={() => onSwitch({ kind: "create", type: "card" })}
+                            onOther={createCard}
                             onPick={setPicked}
                             value={picked}
                         />

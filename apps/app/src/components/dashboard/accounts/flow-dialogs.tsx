@@ -7,6 +7,7 @@ import { transferAccounts } from "@/lib/transfer-create";
 import { AccountForm } from "./account-form";
 import { CheckDialog } from "./check-dialog";
 import { ArchiveDialog, DeleteDialog } from "./confirm-dialogs";
+import { useAccountFlows } from "./flows";
 import type { AccountFlow } from "./flows";
 import { PurchaseForm } from "./purchase-form";
 import { ScanDialog } from "./scan-dialog";
@@ -22,6 +23,7 @@ export default function FlowDialogs({
     onSwitch: (flow: AccountFlow) => void;
 }) {
     const { ledger } = useDashboard();
+    const { open } = useAccountFlows();
     if (flow.kind === "entry") {
         return <EntryDialog flow={flow} onClose={onClose} onSwitch={onSwitch} />;
     }
@@ -38,7 +40,7 @@ export default function FlowDialogs({
             return (
                 <TransferNoAccounts
                     onClose={onClose}
-                    onCreate={() => onSwitch({ kind: "create", type: "bank" })}
+                    onCreate={() => open({ kind: "create", type: "bank" })}
                     onKind={onKind}
                 />
             );

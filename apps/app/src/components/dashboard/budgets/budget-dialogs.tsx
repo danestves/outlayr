@@ -7,6 +7,8 @@ import SquareLock02Icon from "@hugeicons/core-free-icons/SquareLock02Icon";
 import TransactionHistoryIcon from "@hugeicons/core-free-icons/TransactionHistoryIcon";
 import { BUDGET_TYPE } from "@outlayr/money/budget-window";
 import { decimalsFor } from "@outlayr/money/currency";
+import { blocksNewBudget, FREE_BUDGETS } from "@outlayr/money/free-limits";
+import { useOnMount } from "@outlayr/shared/lifecycle";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
 import { Dialog } from "panelui-web/dialog";
@@ -30,6 +32,7 @@ import { useAmountDraft } from "@/components/ui/amount-draft";
 import { MoneyField } from "@/components/ui/money-field";
 import { SelectContent } from "@/components/ui/select-content";
 import { Switch } from "@/components/ui/switch";
+import { useProLocked } from "@/lib/account-state";
 import { createdBudget, deletedBudget, editedBudget } from "@/lib/budget-writes";
 import type { Budget, BudgetDraft, MainBudget } from "@/lib/budget-writes";
 import { standingAt } from "@/lib/dashboard-series";
@@ -38,6 +41,7 @@ import type { Ledger } from "@/lib/dashboard-series-ledger";
 import { periodKeyOf, periodOf } from "@/lib/dashboard-series-period";
 import { ledgerBooks } from "@/lib/ledger-db";
 import { viewTransition } from "@/lib/motion";
+import { openPaywall } from "@/lib/paywall-trigger";
 
 import { cadenceOf, useWindowNames } from "./cadence";
 import type { Cadence } from "./cadence";
@@ -657,6 +661,20 @@ function LimitDialog({
     const db = useLedgerDb();
     const committer = useLedgerCommitter();
     const copy = useIntlayer("dashboard-budgets");
+    const locked = useProLocked();
+    const budgetedCategoryIds = ledger.books.budgets.flatMap((budget) =>
+        budget.deletedAt === null && budget.categoryId !== null ? [budget.categoryId] : []
+    );
+    const budgetsFull = locked && budgetedCategoryIds.length >= FREE_BUDGETS;
+    const newLimitBlocked = (id: string | null) =>
+        mode.kind === "new" && blocksNewBudget(id, budgetedCategoryIds, budgetsFull);
+    // Opening a new limit past the cap must not leave a form that can never save.
+    useOnMount(() => {
+        if (newLimitBlocked(mode.kind === "new" ? mode.categoryId : null)) {
+            onClose();
+            openPaywall("budgets");
+        }
+    });
     const { form } = copy;
     const { whole } = useWholeMoney(ledger.currency);
     const categoryName = useCategoryName();
@@ -706,6 +724,11 @@ function LimitDialog({
         }
         if (stored && !dirty) {
             onClose();
+            return;
+        }
+        if (!stored && newLimitBlocked(subject)) {
+            onClose();
+            openPaywall("budgets");
             return;
         }
         const row = limitRow({ ...ledger, books: ledgerBooks(db) }, stored, subject, draft, at);

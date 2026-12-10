@@ -1,4 +1,5 @@
 import { decimalsFor, isUsdValued } from "@outlayr/money/currency";
+import { FREE_PAYOFF_PLANS, fullAccountCaps } from "@outlayr/money/free-limits";
 import { accountBalances } from "@outlayr/money/ledger-view";
 import { roundMoney } from "@outlayr/money/round";
 import { useOnChange, useOnMount } from "@outlayr/shared/lifecycle";
@@ -23,6 +24,7 @@ import { focusAmount, SUB_OPTION, useCategoryOptions } from "@/components/dashbo
 import { useAmountDraft } from "@/components/ui/amount-draft";
 import { MoneyField } from "@/components/ui/money-field";
 import { SelectContent } from "@/components/ui/select-content";
+import { useProLocked } from "@/lib/account-state";
 import { deletedAccount, frozenUsd } from "@/lib/account-writes";
 import type { Ledger } from "@/lib/dashboard-series-ledger";
 import { wallInstant, wallText } from "@/lib/entry-writes";
@@ -31,6 +33,7 @@ import type { CommitRow } from "@/lib/ledger-committer";
 import { ledgerBooks } from "@/lib/ledger-db";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { viewTransition } from "@/lib/motion";
+import { openPaywall } from "@/lib/paywall-trigger";
 import { createdTransfer, marketRate } from "@/lib/transfer-create";
 
 import { targetInstant } from "../goals/model";
@@ -94,6 +97,37 @@ function useWrite() {
             return;
         }
         void committer.commit(rows, { failed: form.saveFailed.value, saved: text });
+    };
+}
+
+/** Accounts the free cap counts: archived ones still hold a slot, deleted ones do not. */
+function useAccountCaps() {
+    const { ledger } = useDashboard();
+    return fullAccountCaps(
+        ledger.books.accounts
+            .filter((row) => row.deletedAt === null)
+            .map((row) => ({ kind: row.kind ?? "asset", name: row.name })),
+        useProLocked()
+    );
+}
+
+/** Plans on the account being edited never count, so changing one is never capped. */
+function usePayoffPlanGate() {
+    const { model } = useDebts();
+    const locked = useProLocked();
+    const full = (accountId: string | null) =>
+        locked &&
+        [...peopleOf(model), ...model.cards].filter((row) => row.account.id !== accountId && liveLine(row) !== null)
+            .length >= FREE_PAYOFF_PLANS;
+    return {
+        full,
+        gate: (accountId: string | null, open: () => void) => {
+            if (full(accountId)) {
+                openPaywall("payoff_plans");
+                return;
+            }
+            open();
+        },
     };
 }
 
@@ -820,6 +854,8 @@ function NewDebt({
     const write = useWrite();
     const settledText = useSettledToast();
     const formId = useId();
+    const caps = useAccountCaps();
+    const payoff = usePayoffPlanGate();
     const { accounts, askCurrency, draft, nameText, people, preset, set, typed } = useNewDebtDraft(personId, startVerb);
     const { amount, currency, move, person, verb } = draft;
     const [planDay, setPlanDay] = useState<string | null>(null);
@@ -840,6 +876,14 @@ function NewDebt({
         setTried(true);
         setProblem(null);
         if ((!onCredit && move.dateInvalid.current) || Object.values(problems).some(Boolean)) {
+            return;
+        }
+        if (person === null && caps.accounts) {
+            openPaywall("people");
+            return;
+        }
+        if (planDay !== null && !onCredit && after !== 0 && payoff.full(person?.account.id ?? null)) {
+            openPaywall("payoff_plans");
             return;
         }
         const current = { ...ledger, books: ledgerBooks(db) };
@@ -940,7 +984,13 @@ function NewDebt({
                                 currency={currency}
                                 day={planDay}
                                 invalid={shown?.plan ?? false}
-                                onDay={setPlanDay}
+                                onDay={(day) => {
+                                    if (day === null) {
+                                        setPlanDay(null);
+                                        return;
+                                    }
+                                    payoff.gate(person?.account.id ?? null, () => setPlanDay(day));
+                                }}
                                 verb={verb}
                             />
                         </>
@@ -1001,6 +1051,8 @@ function SomethingIOwe({ onClose }: { onClose: () => void }) {
     const db = useLedgerDb();
     const { form, kinds, owe } = useIntlayer("dashboard-debts");
     const write = useWrite();
+    const caps = useAccountCaps();
+    const payoff = usePayoffPlanGate();
     const { money } = useDisplayFormat();
     const weekdayDay = useWeekdayDay();
     const formId = useId();
@@ -1039,6 +1091,10 @@ function SomethingIOwe({ onClose }: { onClose: () => void }) {
         setTried(true);
         setProblem(null);
         if (Object.values(problems).some(Boolean)) {
+            return;
+        }
+        if (person === null && caps.accounts) {
+            openPaywall("people");
             return;
         }
         const current = { ...ledger, books: ledgerBooks(db) };
@@ -1139,7 +1195,17 @@ function SomethingIOwe({ onClose }: { onClose: () => void }) {
                         <Field.Label className={LABEL}>{owe.illPay}</Field.Label>
                         <Chips>
                             {payChoices.map(({ label, value }) => (
-                                <Pick key={value ?? "none"} onPress={() => setPayDay(value)} pressed={payDay === value}>
+                                <Pick
+                                    key={value ?? "none"}
+                                    onPress={() => {
+                                        if (value === null) {
+                                            setPayDay(null);
+                                            return;
+                                        }
+                                        payoff.gate(person?.account.id ?? null, () => setPayDay(value));
+                                    }}
+                                    pressed={payDay === value}
+                                >
                                     {label}
                                 </Pick>
                             ))}
@@ -1431,6 +1497,7 @@ function PlanDialog({ onClose, row }: { onClose: () => void; row: DebtRow }) {
     const write = useWrite();
     const removePlan = useRemovePlan();
     const ask = usePlanAsk();
+    const payoff = usePayoffPlanGate();
     const { money } = useDisplayFormat();
     const formId = useId();
     const { account } = row;
@@ -1438,6 +1505,13 @@ function PlanDialog({ onClose, row }: { onClose: () => void; row: DebtRow }) {
     const [day, setDay] = useState(live?.targetDay ?? addMonths(ledger.today, DEFAULT_PLAN_MONTHS));
     const [tried, setTried] = useState(false);
     const [problem, setProblem] = useState<"noRate" | null>(null);
+    // A live plan is an edit and never capped; a new one is checked on open against the plans of the other accounts.
+    useOnMount(() => {
+        if (live === null && payoff.full(account.id)) {
+            onClose();
+            openPaywall("payoff_plans");
+        }
+    });
     const late = day <= ledger.today;
     const invalid = tried && late;
     let label: string = form.payBackBy.value;
@@ -1449,6 +1523,10 @@ function PlanDialog({ onClose, row }: { onClose: () => void; row: DebtRow }) {
     const submit = (at: number) => {
         setTried(true);
         if (late) {
+            return;
+        }
+        if (live === null && payoff.full(account.id)) {
+            openPaywall("payoff_plans");
             return;
         }
         const current = { ...ledger, books: ledgerBooks(db) };

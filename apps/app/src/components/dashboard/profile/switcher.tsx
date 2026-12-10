@@ -14,8 +14,8 @@ import { useIntlayer } from "react-intlayer";
 import { LogoMark } from "@/components/logo-mark";
 import { MenuContent } from "@/components/ui/menu-content";
 import { useSidebar } from "@/components/ui/sidebar";
-import { planQuery } from "@/lib/account-state";
-import { HELD_STATES } from "@/lib/billing";
+import { useProLocked } from "@/lib/account-state";
+import { openPaywall } from "@/lib/paywall-trigger";
 import { activeProfileOf, profileLook, profilesOf, profilesQuery } from "@/lib/profile-registry";
 import type { LedgerProfile, ProfileLook } from "@/lib/profile-registry";
 import { joinedLook, joinedProfileOf, useJoinedProfiles, useProfileSharingEnabled } from "@/lib/profile-sharing";
@@ -25,8 +25,6 @@ import { cn } from "@/lib/utils";
 
 import { ProfileEditor } from "./editor";
 import { PERSONAL_LOOK, ProfileTile } from "./tile";
-
-const proState = (state: string) => HELD_STATES.has(state) || state === "granted";
 
 const lookOf = (active: LedgerProfile | null, joined: JoinedProfile | null): ProfileLook => {
     if (active !== null) {
@@ -46,7 +44,7 @@ export function ProfileSwitcher() {
     const registry = useQuery(profilesQuery);
     const profiles = useMemo(() => profilesOf(registry.data), [registry.data]);
     const active = activeProfileOf(profiles, profileId);
-    const plan = useQuery(planQuery);
+    const locked = useProLocked();
     const navigate = useNavigate();
     const toast = useToast();
     const { collapsed } = useSidebar();
@@ -61,6 +59,11 @@ export function ProfileSwitcher() {
         if (next === profileId) {
             return;
         }
+        // Shared profiles ride on their owner's plan; an own profile is Pro only.
+        if (next !== null && profiles.some((profile) => profile.id === next) && locked) {
+            openPaywall("profiles");
+            return;
+        }
         try {
             await switchToProfile(next);
         } catch {
@@ -69,8 +72,8 @@ export function ProfileSwitcher() {
     };
 
     const newProfile = () => {
-        if (plan.data != null && !proState(plan.data.state)) {
-            navigate({ search: { reason: "profiles" }, to: "/settings/plan" }).catch(() => undefined);
+        if (locked) {
+            openPaywall("profiles");
             return;
         }
         setCreating(true);

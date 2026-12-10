@@ -5,6 +5,7 @@ import ImageAdd01Icon from "@hugeicons/core-free-icons/ImageAdd01Icon";
 import type { ScanStatus } from "@outlayr/backend/confect/receiptScan.spec";
 import { api } from "@outlayr/backend/convex/_generated/api";
 import { AI_CONSENT_VERSION } from "@outlayr/money/contract";
+import { fullAccountCaps } from "@outlayr/money/free-limits";
 import { accountLook } from "@outlayr/money/ledger-log";
 import { useEventListener, useOnUnmount } from "@outlayr/shared/lifecycle";
 import { Alert } from "panelui-web/alert";
@@ -20,10 +21,12 @@ import { AiConsentActions, AiConsentPrompt } from "@/components/dashboard/ai-con
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { AccountTile } from "@/components/ledger/tiles";
 import { SelectContent } from "@/components/ui/select-content";
+import { useProLocked } from "@/lib/account-state";
 import { allowPlanScan, hasPlanScanConsent } from "@/lib/ai-consent";
 import { convexClient } from "@/lib/convex";
 import { openAccounts } from "@/lib/dashboard-series-ledger";
 import { scanImage, scannedSeed } from "@/lib/installment-scan";
+import { openPaywall } from "@/lib/paywall-trigger";
 
 import { FlowDialog } from "./fields";
 import type { AccountFlow } from "./flows";
@@ -32,7 +35,7 @@ import { Glyph } from "./glyph";
 type Phase =
     | { kind: "consent" | "pick" }
     | { file: File; kind: "reading"; run: number }
-    | { file: File; kind: "failed"; message: ReactNode };
+    | { file: File; kind: "failed"; message: ReactNode; reason: typeof ScanStatus.Type };
 
 function browserRegion() {
     try {
@@ -151,7 +154,15 @@ export function ScanDialog({
     const { ledger } = useDashboard();
     const { locale } = useLocale();
     const { cancel, consent, scan } = useIntlayer("dashboard-installments");
+    const { action } = useIntlayer("dashboard-voice");
     const { flows } = useIntlayer("dashboard-accounts");
+    const locked = useProLocked();
+    const accountsFull = fullAccountCaps(
+        ledger.books.accounts
+            .filter((row) => row.deletedAt === null)
+            .map((row) => ({ kind: row.kind ?? "asset", name: row.name })),
+        locked
+    ).accounts;
     const cards = openAccounts(ledger.books).filter((row) => row.kind === "liability");
     const [picked, setPicked] = useState(
         cards.find((row) => row.localId === accountId)?.localId ?? cards[0]?.localId ?? null
@@ -184,10 +195,11 @@ export function ScanDialog({
         latest.current += 1;
         const run = latest.current;
         setPhase({ file, kind: "reading", run });
-        const fail = (message: ReactNode) => latest.current === run && setPhase({ file, kind: "failed", message });
+        const fail = (message: ReactNode, reason: typeof ScanStatus.Type) =>
+            latest.current === run && setPhase({ file, kind: "failed", message, reason });
         const image = await scanImage(file);
         if (image === null) {
-            fail(scan.failed.notImage);
+            fail(scan.failed.notImage, "invalid");
             return;
         }
         const result = await convexClient()
@@ -205,23 +217,24 @@ export function ScanDialog({
             return;
         }
         if (result === null) {
-            fail(navigator.onLine ? scan.failed.provider : scan.failed.offline);
+            fail(navigator.onLine ? scan.failed.provider : scan.failed.offline, "providerError");
             return;
         }
         if (result.status !== "ok" || result.plan === null) {
-            fail(failures[result.status]);
+            fail(failures[result.status], result.status);
             return;
         }
         const foreign = result.plan.currency !== null && result.plan.currency !== account.currency;
         if (foreign) {
             fail(
-                scan.currency({ account: account.name, currency: account.currency, plan: result.plan.currency ?? "" })
+                scan.currency({ account: account.name, currency: account.currency, plan: result.plan.currency ?? "" }),
+                "unclear"
             );
             return;
         }
         const seed = scannedSeed(result.plan, { currency: account.currency, id: account.localId });
         if (seed === null) {
-            fail(scan.failed.unclear);
+            fail(scan.failed.unclear, "unclear");
             return;
         }
         onSwitch({ accountId: account.localId, kind: "purchase", seed });
@@ -251,6 +264,13 @@ export function ScanDialog({
     );
 
     const choose = () => input.current?.click();
+    const createCard = () => {
+        if (accountsFull) {
+            openPaywall("accounts");
+            return;
+        }
+        onSwitch({ kind: "create", type: "card" });
+    };
     const back = () => {
         latest.current += 1;
         setPhase({ kind: "pick" });
@@ -308,7 +328,7 @@ export function ScanDialog({
                 <Button onClick={onClose} variant="secondary">
                     {cancel}
                 </Button>
-                <Button onClick={() => onSwitch({ kind: "create", type: "card" })}>
+                <Button onClick={createCard}>
                     <Glyph icon={Add01Icon} size={16} />
                     {flows.cardOrLoan}
                 </Button>
@@ -320,6 +340,17 @@ export function ScanDialog({
                 <Button className="sm:me-auto" onClick={back} variant="secondary">
                     {scan.chooseAccount}
                 </Button>
+                {phase.reason === "notEntitled" ? (
+                    <Button
+                        onClick={() => {
+                            onClose();
+                            openPaywall("captures");
+                        }}
+                        variant="outline"
+                    >
+                        {action.plan}
+                    </Button>
+                ) : null}
                 <Button onClick={onClose} variant="secondary">
                     {cancel}
                 </Button>

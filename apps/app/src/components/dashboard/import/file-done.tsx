@@ -1,6 +1,7 @@
 import AlertCircleIcon from "@hugeicons/core-free-icons/AlertCircleIcon";
 import CheckmarkCircle02Icon from "@hugeicons/core-free-icons/CheckmarkCircle02Icon";
 import UndoIcon from "@hugeicons/core-free-icons/UndoIcon";
+import { importCapsPassed } from "@outlayr/importer/pro-caps";
 import { countBucket } from "@outlayr/money/count-bucket";
 import { capture } from "@outlayr/shared/analytics";
 import { Button } from "panelui-web/button";
@@ -15,16 +16,20 @@ import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { heldBalance } from "@/components/dashboard/accounts/model";
 import { KpiBand } from "@/components/dashboard/accounts/parts";
 import { useCategoryLook } from "@/components/dashboard/rules/parts";
+import { usePresetLabel } from "@/components/dashboard/settings/categories/preset-label";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import { DateField } from "@/components/ui/date-field";
 import { FormError } from "@/components/ui/form-error";
+import { useProLocked } from "@/lib/account-state";
+import { outlayrLedgerState } from "@/lib/app-import/ledger-state";
 import { balanceCheckable, groupKey, repairRow } from "@/lib/import-file";
 import type { FaultyRow, FileRow, StatementCheck } from "@/lib/import-file";
 import { planOf } from "@/lib/import-plan";
 import type { AccountChoice, PlanRow } from "@/lib/import-plan";
 import { importRows } from "@/lib/import-writes";
 import { useDisplayFormat } from "@/lib/ledger-settings";
+import { openPaywall } from "@/lib/paywall-trigger";
 
 import { balanceCheckOf, totalsByCurrency } from "./done-totals";
 import type { CurrencyTotals, SavedRow } from "./done-totals";
@@ -79,6 +84,8 @@ export function useRunImport() {
     const drafts = useDraftStore();
     const currencyOf = useAccountCurrency();
     const notionAllowed = useNotionAllowed();
+    const locked = useProLocked();
+    const presetLabel = usePresetLabel();
     return (
         draft: Draft,
         model: FileModel,
@@ -106,6 +113,10 @@ export function useRunImport() {
                   rows,
               });
         const { entryOf, plan } = made;
+        if (!pending && locked && importCapsPassed(plan, outlayrLedgerState(ledger, presetLabel)).length > 0) {
+            openPaywall("import");
+            return;
+        }
         // A replay trusts the attempt's own context: the ledger now holds batch 1, so recomputing would read
         // landed rows as duplicates and leave a repair with no category.
         let accountOf: ReadonlyMap<string, string | null>;

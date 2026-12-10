@@ -2,14 +2,12 @@ import type { ImportPlan, OutlayrLedgerState, PlannedAccount } from "@outlayr/im
 import { deviceOffset } from "@outlayr/money/ledger-zone";
 import { describe, expect, it } from "vite-plus/test";
 
-import { presetLabel } from "@/data/categories-core";
-
 import { importCapsPassed } from "./pro-caps";
 
 const EMPTY: OutlayrLedgerState = {
     accounts: [],
     budgetCategoryIds: [],
-    presetLabel: (preset) => presetLabel(preset),
+    presetLabel: (preset) => preset,
     categories: [],
     currency: "USD",
     currencyChosen: false,

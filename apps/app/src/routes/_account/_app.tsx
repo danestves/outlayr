@@ -33,7 +33,7 @@ import { paletteListening, setPaletteOpen } from "@/components/dashboard/shell/p
 import { DashboardShell } from "@/components/dashboard/shell/shell";
 import { StatusBarsProvider, SyncCard, leaveSession } from "@/components/dashboard/shell/status";
 import { LoadError, StaleLine } from "@/components/ui/load-error";
-import { offerProfile, joinedProfilesQuery, profileMembersQuery } from "@/lib/account-state";
+import { offerProfile, joinedProfilesQuery, limitsQuery, profileMembersQuery } from "@/lib/account-state";
 import { useBankBalanceRefresh } from "@/lib/bank-balance-refresh";
 import { CHECKOUT_CONFIRMED, HELD_STATES } from "@/lib/billing";
 import { convexClient } from "@/lib/convex";
@@ -46,6 +46,7 @@ import { serverLedger } from "@/lib/ledger-server";
 import { lightPathOf, viewCovered } from "@/lib/light-views";
 import { viewTransition } from "@/lib/motion";
 import { onboardingGate, readProgress, subscribeProgress } from "@/lib/onboarding";
+import { closePaywall, usePaywallTrigger } from "@/lib/paywall-trigger";
 import { currentProfileId, profileScript } from "@/lib/profile";
 import { joinedProfileLost } from "@/lib/profile-access";
 import { forgetProfileCookie } from "@/lib/profile-cookie";
@@ -92,7 +93,11 @@ export const Route = createFileRoute("/_account/_app")({
         try {
             if (import.meta.env.SSR) {
                 const path = lightPathOf(location.pathname, location.searchStr);
-                const seed = await serverLedger(token, path ? { asOf, path } : null, requestedProfileId);
+                // The caps read Pro before the first click, so it loads beside the ledger, not after it.
+                const [seed] = await Promise.all([
+                    serverLedger(token, path ? { asOf, path } : null, requestedProfileId),
+                    context.queryClient.prefetchQuery(limitsQuery),
+                ]);
                 ({ opening, profileId: activeProfileId, lostProfileId, ratesPublic } = seed);
                 if (seed.paywalled) {
                     return {
@@ -471,6 +476,7 @@ function LiveDashboard({ bare, books, children }: { bare: boolean; books: Ledger
                                 ) : null}
                                 {content}
                                 <EarlyPaletteHotkey />
+                                <LimitPaywallHost />
                                 <Suspense fallback={null}>
                                     <CommandPalette />
                                 </Suspense>
@@ -490,6 +496,20 @@ const proRequired = (error: Error) =>
     (error instanceof ConvexError ? String(error.data) : error.message).includes("Pro is required");
 
 const startOver = () => window.location.reload();
+
+/** The paywall's surface lands later; until then every cap only sends the plan page the reason it opened. */
+function LimitPaywallHost() {
+    const trigger = usePaywallTrigger();
+    const navigate = useNavigate();
+    useMirror([trigger], () => {
+        if (trigger === null) {
+            return;
+        }
+        closePaywall();
+        void navigate({ search: { reason: trigger }, to: "/settings/plan" });
+    });
+    return null;
+}
 
 /** The first load that could not cover the view: the real page bar, then the table's message row and Retry. */
 function FirstLoadFailed({ error }: { error: Error }) {

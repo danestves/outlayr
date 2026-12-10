@@ -7,7 +7,8 @@ import Wallet01Icon from "@hugeicons/core-free-icons/Wallet01Icon";
 import { toAccountKind } from "@outlayr/money/account-kind";
 import { PICKABLE_CURRENCY_CODES } from "@outlayr/money/catalog";
 import { decimalsFor } from "@outlayr/money/currency";
-import { resolveInstitutionDomain } from "@outlayr/money/institution-map";
+import { blocksSavedCurrency, fillsFullCap, fullAccountCaps } from "@outlayr/money/free-limits";
+import { isInstallmentAppAccount, resolveInstitutionDomain } from "@outlayr/money/institution-map";
 import { merchantKey } from "@outlayr/money/merchant-key";
 import { roundMoney } from "@outlayr/money/round";
 import { useForm, useStore } from "@tanstack/react-form";
@@ -27,8 +28,10 @@ import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committe
 import { useAmountDraft } from "@/components/ui/amount-draft";
 import { SelectContent } from "@/components/ui/select-content";
 import { Switch } from "@/components/ui/switch";
+import { useProLocked } from "@/lib/account-state";
 import { createdAccount, editedAccount } from "@/lib/account-writes";
 import type { LedgerBooks } from "@/lib/ledger-books";
+import { openPaywall } from "@/lib/paywall-trigger";
 import { photoSrc } from "@/lib/photo-src";
 
 import { CurrencyAmountField, FlowDialog, focusNode } from "./fields";
@@ -227,6 +230,21 @@ export function AccountForm({
     const id = useId();
     const startBalance = account ? heldBalance(ledger, account.localId) : 0;
     const start = startValues(account, startType, startBalance, ledger.currency);
+    const locked = useProLocked();
+    const live = ledger.books.accounts
+        .filter((row) => row.deletedAt === null)
+        .map((row) => ({ currency: row.currency, kind: row.kind ?? "asset", name: row.name, localId: row.localId }));
+    const before = account ? { currency: account.currency, kind: account.kind ?? "asset", name: account.name } : null;
+    const others = live.filter((row) => row.localId !== account?.localId);
+    const caps = fullAccountCaps(live, locked);
+    const currencyBlocked = (next: { currency: string; kind: string; name: string }) =>
+        blocksSavedCurrency(next, before, others, locked);
+    const saveLimitOf = (draft: { currency: string; kind: string; name: string }) => {
+        if (fillsFullCap(caps, draft, before)) {
+            return isInstallmentAppAccount(draft) ? ("installment_apps" as const) : ("accounts" as const);
+        }
+        return currencyBlocked(draft) ? ("currencies" as const) : null;
+    };
     const balanceDraft = useAmountDraft();
     const limitDraft = useAmountDraft();
     const [amountTried, setAmountTried] = useState(false);
@@ -243,6 +261,11 @@ export function AccountForm({
             const draft = accountDraft(value, value.limit ?? 0);
             const { books, opening } = committer.current();
             if (account && opening !== null && value.currency !== account.currency) {
+                return;
+            }
+            const limit = saveLimitOf(draft);
+            if (limit !== null) {
+                openPaywall(limit);
                 return;
             }
             const at = Date.now();
@@ -296,6 +319,10 @@ export function AccountForm({
     };
     // Either pill can change the currency, so both amounts are rounded here, not only the one whose pill was used.
     const pickCurrency = (code: string) => {
+        if (currencyBlocked({ currency: code, kind: liability ? "liability" : "asset", name })) {
+            openPaywall("currencies");
+            return;
+        }
         const rounded = (amount: number | null) => (amount === null ? null : roundMoney(amount, decimalsFor(code)));
         form.setFieldValue("currency", code);
         form.setFieldValue("balance", rounded(form.state.values.balance));

@@ -1,6 +1,7 @@
 import { analyzeSnapshot } from "@outlayr/importer/analysis";
 import { defaultChoices } from "@outlayr/importer/defaults";
 import { skipMatchCount } from "@outlayr/importer/plan";
+import { importCapsPassed } from "@outlayr/importer/pro-caps";
 import type { AccountTarget, ImportChoices } from "@outlayr/importer/types";
 import { countBucket } from "@outlayr/money/count-bucket";
 import { capture } from "@outlayr/shared/analytics";
@@ -11,6 +12,7 @@ import { useRef, useState } from "react";
 import { usePresetLabel } from "@/components/dashboard/settings/categories/preset-label";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
+import { useProLocked } from "@/lib/account-state";
 import { keepImported } from "@/lib/app-import/extras";
 import { outlayrLedgerState } from "@/lib/app-import/ledger-state";
 import { readBackupFile } from "@/lib/app-import/read-backup";
@@ -18,6 +20,7 @@ import type { AppImportReadError } from "@/lib/app-import/read-backup";
 import { appImportRows, undoAppImportRows } from "@/lib/app-import/writes";
 import type { AppImportResult } from "@/lib/app-import/writes";
 import { viewTransition } from "@/lib/motion";
+import { openPaywall } from "@/lib/paywall-trigger";
 
 import { takeHandOff } from "../hand-off";
 import { importStore, undoable } from "../store";
@@ -62,6 +65,7 @@ export function AppImport({ app }: { app: WebImportApp }) {
     const committer = useLedgerCommitter();
     const presetLabel = usePresetLabel();
     const userId = useMatch({ from: "/_account/_app", select: (match) => match.loaderData?.userId });
+    const locked = useProLocked();
     const [phase, setPhase] = useState<Phase>({ kind: "intro" });
     const record = useRef<string | null>(null);
 
@@ -105,8 +109,12 @@ export function AppImport({ app }: { app: WebImportApp }) {
     });
 
     const run = async (draft: Draft) => {
-        setPhase({ draft, kind: "importing" });
         const plan = planOf(draft);
+        if (locked && importCapsPassed(plan, draft.ledger).length > 0) {
+            openPaywall("import");
+            return;
+        }
+        setPhase({ draft, kind: "importing" });
         const at = nowMs();
         const { imported, rows } = appImportRows(dashboard.ledger, plan, at);
         await land(draft, plan, at, imported, rows);

@@ -92,6 +92,9 @@ export const planQuery = queryOptions({
     staleTime: PLAN_FRESH_MS,
 });
 
+/** The push guard's own Pro check. Pending or errored reads as unlocked: the server still refuses past a cap. */
+export const useProLocked = () => useQuery(limitsQuery).data?.pro === false;
+
 type AuthSession = typeof authClient.$Infer.Session;
 
 export interface Profile {
