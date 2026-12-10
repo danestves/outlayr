@@ -77,8 +77,20 @@ const PLAIN_NAME = "flex min-w-0 items-center gap-2.25 text-app-body font-medium
 
 const FIGURE = "dash-figure text-app-label!";
 
+const tabsMemo = new WeakMap<BudgetsOverview, Record<BudgetTab, readonly BudgetRow[]>>();
+
 /** The rows each tab draws, so the table and the panel step through the same order. */
-function tabRows(model: BudgetsOverview): Record<BudgetTab, readonly BudgetRow[]> {
+function tabRows(model: BudgetsOverview) {
+    const kept = tabsMemo.get(model);
+    if (kept) {
+        return kept;
+    }
+    const rows = buildTabRows(model);
+    tabsMemo.set(model, rows);
+    return rows;
+}
+
+function buildTabRows(model: BudgetsOverview): Record<BudgetTab, readonly BudgetRow[]> {
     const limited = model.lines.map(rowOf);
     let head: readonly BudgetRow[] = [];
     if (model.overall) {
