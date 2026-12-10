@@ -8,7 +8,7 @@ import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import { useNavigate } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
 import { Sheet } from "panelui-web/sheet";
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -225,7 +225,7 @@ function Body({
     const repeat = useRepeatText();
     const accountName = useAccountName();
     const cash = useChargeMoney();
-    const catalog = useMemo(() => catalogOf(ledger), [ledger]);
+    const catalog = catalogOf(ledger);
     const entries = candidate.entries.toSorted((a, b) => b.at - a.at);
     const oldest = entries.at(-1);
     const account = catalog.account(candidate.accountId);

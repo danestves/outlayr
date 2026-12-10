@@ -6,7 +6,7 @@ import PlayIcon from "@hugeicons/core-free-icons/PlayIcon";
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import { Button } from "panelui-web/button";
 import { Sheet } from "panelui-web/sheet";
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -111,7 +111,7 @@ function Body({
 }) {
     const copy = useIntlayer("dashboard-recurring");
     const { ledger } = useDashboard();
-    const catalog = useMemo(() => catalogOf(ledger), [ledger]);
+    const catalog = catalogOf(ledger);
     const days = useDay();
     const repeat = useRepeatText();
     const cash = useChargeMoney();

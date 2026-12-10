@@ -51,7 +51,7 @@ Overrides live in `vite.config.ts`; these are the ones whose reason is not visib
 
 ## React Compiler
 
-`apps/native` runs the compiler; `apps/app` and `apps/site` do not. oxlint's compiler rules are a port and miss bailouts: `??=`, `||=` and value blocks (`?.`, `??`) inside `try`/`catch` pass lint and still make the real compiler skip the component. `vp run --filter @outlayr/native test:compiler` compiles every `src` file with the app's own babel config and fails on any bailout. It is slow, so it runs in CI on native changes, not in `vp run test`.
+`apps/native` runs the compiler. `apps/app` runs it on the dashboard folders listed in `apps/app/react-compiler.ts`, one screen at a time; `no-manual-memo` is an error there and `src/react-compiler.test.ts` fails on any skipped component or hook. `apps/site` does not. oxlint's compiler rules are a port and miss bailouts: `??=`, `||=` and value blocks (`?.`, `??`) inside `try`/`catch` pass lint and still make the real compiler skip the component. `vp run --filter @outlayr/native test:compiler` compiles every `src` file with the app's own babel config and fails on any bailout. It is slow, so it runs in CI on native changes, not in `vp run test`.
 
 ## outlayr
 

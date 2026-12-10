@@ -97,7 +97,7 @@ function MessageRow({
 }
 
 function OutlineRows({ columns, count }: { columns: readonly EmptyColumn[]; count: number }) {
-    // A function that returns no JSX of its own is not a component to the compiler, which skips it silently.
+    // The compiler skips a function with no JSX of its own; react-compiler.test.ts catches it.
     return (
         <>
             {Array.from({ length: 4 }, (_, row) => (
