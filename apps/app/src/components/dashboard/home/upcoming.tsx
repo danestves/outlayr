@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
@@ -18,16 +17,14 @@ export function Upcoming() {
     const { panel: copy } = useIntlayer("dashboard-home");
     const date = useDateFormat();
     const { money } = useDisplayFormat();
-    const charges = useMemo(() => {
-        const horizon = addDays(ledger.today, UPCOMING_DAYS);
-        return overview.upcoming.charges
-            .filter(
-                (charge) =>
-                    charge.nextCharge <= horizon &&
-                    (filters.accounts.length === 0 || filters.accounts.includes(charge.accountId ?? ""))
-            )
-            .slice(0, UPCOMING_ROWS);
-    }, [filters.accounts, ledger.today, overview.upcoming.charges]);
+    const horizon = addDays(ledger.today, UPCOMING_DAYS);
+    const charges = overview.upcoming.charges
+        .filter(
+            (charge) =>
+                charge.nextCharge <= horizon &&
+                (filters.accounts.length === 0 || filters.accounts.includes(charge.accountId ?? ""))
+        )
+        .slice(0, UPCOMING_ROWS);
     if (charges.length === 0) {
         return null;
     }

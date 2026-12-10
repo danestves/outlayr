@@ -97,13 +97,23 @@ function MessageRow({
 }
 
 function OutlineRows({ columns, count }: { columns: readonly EmptyColumn[]; count: number }) {
-    return Array.from({ length: 4 }, (_, row) => (
-        <Table.Row aria-hidden className="app-empty-row hover:bg-transparent" key={row} style={rowStyle(row + 1)}>
-            {Array.from({ length: count }, (_cell, cellIndex) => (
-                <OutlineCell column={columns[cellIndex] ?? {}} key={cellIndex} />
+    // A function that returns no JSX of its own is not a component to the compiler, which skips it silently.
+    return (
+        <>
+            {Array.from({ length: 4 }, (_, row) => (
+                <Table.Row
+                    aria-hidden
+                    className="app-empty-row hover:bg-transparent"
+                    key={row}
+                    style={rowStyle(row + 1)}
+                >
+                    {Array.from({ length: count }, (_cell, cellIndex) => (
+                        <OutlineCell column={columns[cellIndex] ?? {}} key={cellIndex} />
+                    ))}
+                </Table.Row>
             ))}
-        </Table.Row>
-    ));
+        </>
+    );
 }
 
 function ListEmpty({ action, body, children, columns, head, messageClassName, messageLive, title }: EmptyProps) {

@@ -6,7 +6,7 @@ import PlayIcon from "@hugeicons/core-free-icons/PlayIcon";
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import { Button } from "panelui-web/button";
 import { Sheet } from "panelui-web/sheet";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -18,7 +18,7 @@ import { lastPriceChange, nextCharges, perYearOf } from "@/lib/recurring";
 import type { HistoryEntry, RecurringModel, Schedule } from "@/lib/recurring";
 
 import { Glyph } from "../accounts/glyph";
-import { useCatalog } from "../home/catalog";
+import { catalogOf } from "../home/catalog";
 import { useWide } from "../insights/use-wide";
 import { HeldBadge, nextDayOf } from "./all";
 import { PanelAside, PanelBar, useDockOpening, useDockedKeys } from "./dock";
@@ -111,7 +111,7 @@ function Body({
 }) {
     const copy = useIntlayer("dashboard-recurring");
     const { ledger } = useDashboard();
-    const catalog = useCatalog(ledger);
+    const catalog = useMemo(() => catalogOf(ledger), [ledger]);
     const days = useDay();
     const repeat = useRepeatText();
     const cash = useChargeMoney();

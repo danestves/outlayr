@@ -1,5 +1,4 @@
 import { accountLook } from "@outlayr/money/ledger-log";
-import { useMemo } from "react";
 
 import type { TileLook } from "@/components/ledger/tiles";
 import { NEUTRAL_COLOR } from "@/lib/dashboard-series-ledger";
@@ -29,7 +28,3 @@ export function catalogOf(ledger: Pick<Ledger, "books" | "budgetTargets" | "cate
 }
 
 export type Catalog = ReturnType<typeof catalogOf>;
-
-export function useCatalog(ledger: Pick<Ledger, "books" | "budgetTargets" | "categories">) {
-    return useMemo(() => catalogOf(ledger), [ledger]);
-}

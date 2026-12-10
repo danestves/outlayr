@@ -1,5 +1,5 @@
 import { Kpi } from "panelui-web/kpi";
-import { useContext, useId, useMemo } from "react";
+import { useContext, useId } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -129,13 +129,11 @@ export function KpiGroup({ quiet }: { quiet: boolean }) {
     const { incomeTracking } = useContext(LedgerSettingsContext);
     const copy = useIntlayer("dashboard-home").kpi;
     const { money } = useDisplayFormat();
-    const scope = useMemo(() => ({ accounts: filters.accounts }), [filters.accounts]);
-    const figures = useMemo(() => kpis(ledger, filters.range, scope), [filters.range, ledger, scope]);
-    const lines = useMemo(() => sparks(ledger, filters.range, scope), [filters.range, ledger, scope]);
-    const picked = useMemo(
-        () => (filters.categories.length > 0 ? categorySpend(ledger, filters.range, scope, filters.categories) : null),
-        [filters.categories, filters.range, ledger, scope]
-    );
+    const scope = { accounts: filters.accounts };
+    const figures = kpis(ledger, filters.range, scope);
+    const lines = sparks(ledger, filters.range, scope);
+    const picked =
+        filters.categories.length > 0 ? categorySpend(ledger, filters.range, scope, filters.categories) : null;
     const spentNow = picked
         ? { ...figures.spent, delta: picked.delta, prior: picked.prior, value: picked.value }
         : figures.spent;
@@ -152,10 +150,7 @@ export function KpiGroup({ quiet }: { quiet: boolean }) {
     const versus = (prior: number) => copy.versus({ range: `${shown(prior)} ${priorWord}` });
     const priorShare = picked ? picked.share - picked.shareChange : 0;
     // A period with nothing in it has no history worth drawing, and its closing balance says nothing either.
-    const now = useMemo(
-        () => (quiet ? (netWorthPoints(ledger, scope, [ledger.now])[0]?.net ?? 0) : null),
-        [ledger, quiet, scope]
-    );
+    const now = quiet ? (netWorthPoints(ledger, scope, [ledger.now])[0]?.net ?? 0) : null;
     const values = {
         income: shown(figures.income.value),
         kept: shown(figures.kept.value),

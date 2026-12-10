@@ -349,7 +349,7 @@ export default defineConfig({
             },
             {
                 // The compiler memoizes these files, so a manual memo would only add a second cache.
-                files: ["apps/app/src/components/dashboard/transactions/**"],
+                files: ["apps/app/src/components/dashboard/{home,transactions}/**"],
                 rules: {
                     "outlayr/no-manual-memo": "error",
                 },
