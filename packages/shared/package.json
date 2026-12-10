@@ -4,6 +4,7 @@
     "private": true,
     "type": "module",
     "exports": {
+        "./affiliate": "./src/affiliate.ts",
         "./analytics": "./src/analytics.ts",
         "./consent-banner": "./src/consent-banner.tsx",
         "./exception-noise": "./src/exception-noise.ts",

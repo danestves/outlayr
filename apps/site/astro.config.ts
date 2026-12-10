@@ -15,6 +15,7 @@ import type { Plugin } from "vite";
 import { buildOutput } from "./scripts/build-output";
 
 const ANALYTICS_ORIGIN = "https://relay.tryoutlayr.com";
+const AFFILIATE_ORIGIN = "https://go.klibon.com";
 const NATIVE_PACKAGES = ["@resvg/resvg-js", "sharp"];
 
 function siteServer(): AstroIntegration {
@@ -108,9 +109,9 @@ export default defineConfig({
         csp: {
             directives: [
                 "default-src 'self'",
-                "img-src 'self' data:",
+                `img-src 'self' data: ${AFFILIATE_ORIGIN}`,
                 "font-src 'self'",
-                `connect-src 'self' ${ANALYTICS_ORIGIN}`,
+                `connect-src 'self' ${ANALYTICS_ORIGIN} ${AFFILIATE_ORIGIN}`,
                 "frame-ancestors 'self'",
                 "base-uri 'self'",
                 "form-action 'self'",
@@ -118,7 +119,7 @@ export default defineConfig({
             ],
             scriptDirective: {
                 hashes: [`sha256-${createHash("sha256").update(THEME_SCRIPT).digest("base64")}`],
-                resources: ["'self'", ANALYTICS_ORIGIN],
+                resources: ["'self'", ANALYTICS_ORIGIN, AFFILIATE_ORIGIN],
             },
             styleDirective: { resources: ["'self'", { kind: "attribute", resource: "'unsafe-inline'" }] },
         },

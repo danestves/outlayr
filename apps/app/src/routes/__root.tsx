@@ -1,5 +1,6 @@
 import type { ConvexQueryClient } from "@convex-dev/react-query";
 import geist from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
+import { startAffiliateTag } from "@outlayr/shared/affiliate";
 import { startAnalytics } from "@outlayr/shared/analytics";
 import { LANGUAGES } from "@outlayr/shared/i18n";
 import { useLayoutMirror, useMirror, useOnMount } from "@outlayr/shared/lifecycle";
@@ -113,7 +114,7 @@ function RootDocument({ children }: { children: ReactNode }) {
     useOnMount(() => {
         migrateDashboardLocale();
         reportPageLoad(router.state.matches.at(-1)?.fullPath ?? "/");
-        return () => undefined;
+        return startAffiliateTag();
     });
     useMirror([country], () => {
         Effect.runFork(

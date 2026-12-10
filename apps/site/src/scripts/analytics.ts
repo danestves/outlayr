@@ -1,3 +1,4 @@
+import { startAffiliateTag } from "@outlayr/shared/affiliate";
 import { chooseConsent, readConsent, startAnalytics, subscribeConsent } from "@outlayr/shared/analytics";
 import * as Effect from "effect/Effect";
 
@@ -35,4 +36,5 @@ banner?.addEventListener("click", ({ target }) => {
 });
 select?.addEventListener("change", () => chooseConsent(select.value === "granted"));
 subscribeConsent(showConsent);
+startAffiliateTag();
 Effect.runFork(startAnalytics(TOKEN, visitorCountry()).pipe(Effect.ignoreCause));

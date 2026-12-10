@@ -345,6 +345,8 @@ If you buy or restore Pro without an account, the app first creates an anonymous
 
 Our server asks RevenueCat about your account ID to confirm Pro, and RevenueCat tells our server when your subscription changes. We keep a copy of your subscription records, such as the product, dates, price, and store country, and delete it with your account.
 
+Our affiliate program runs on Klibon, so RevenueCat also tells Klibon about each app store purchase, renewal, and refund: the product, the price and currency, the tax, your RevenueCat ID, and the details RevenueCat holds about you, such as your email. Klibon keeps the product, price, currency, and your RevenueCat ID for as long as our affiliate program runs, so commissions can be checked. It keeps your email only as a salted hash, drops the other details except a referral code, and uses this to pay the person who referred you, if anyone did.
+
 While **Settings › Share analytics** is on for every phone signed in to your account, our server also tells PostHog your plan, linked to your account ID: free or Pro, where Pro came from (App Store, Google Play, Stripe, an invite or other promotion, or a test purchase), the product and its period, whether it is a free trial, and when it renews or ends. It sends this when your plan changes and when the app opens, never the price or your payment details. Turning Share analytics off on any of those phones stops it.
 
 ## Invites
@@ -377,6 +379,7 @@ These companies help run Outlayr. Each receives only what its job needs.
 - **[Anthropic](https://www.anthropic.com/legal/privacy)** provides the Claude AI models behind suggestions, notification reading, voice entry, receipt scans, installment plan imports, CSV import, bank statement PDF import, and web lookups. It receives the content described in [Suggestions, voice, and receipts](#suggestions-voice-and-receipts).
 - **[ElevenLabs](https://elevenlabs.io/privacy-policy)** turns voice recordings into text. It receives the recording, your language, and your account and category names.
 - **[RevenueCat](https://www.revenuecat.com/privacy)** tracks subscription status. It receives an anonymous ID, or your account ID, name, and email once you sign in, and your purchase records.
+- **[Klibon](https://klibon.com/legal/privacy)**, run by Uneed Platform, runs our affiliate program. It receives the purchase records described in [Outlayr Pro](#outlayr-pro), and the referral code and email described in [This website](#this-website).
 - **[Apple](https://www.apple.com/legal/privacy/)** provides Sign in with Apple, App Store payments, and iOS features such as Siri and Shortcuts, under its own policy. Its push service delivers the Apple Pay suggestions above, receiving your iPhone’s push address and an encrypted message it can’t read, and the count of bank entries to review and budget alerts, which it can read.
 - **[Google](https://policies.google.com/privacy)** provides Sign in with Google and Google Play payments, under its own policy.
 - **[Stripe](https://stripe.com/privacy)** processes purchases on the web, and its Link service sells them. It receives your name, email, account ID, the plan you chose, and the payment details and billing address you enter at checkout. If you link a bank, Stripe Financial Connections connects to it: it receives your bank login and the data your bank shares, and sends us the account details and transactions described in [Linking a bank](#linking-a-bank).
@@ -389,7 +392,7 @@ Open Exchange Rates, CotizaVE, and Binance publish the exchange rates our server
 
 ## No ads or tracking
 
-Outlayr contains no advertising software. Its only analytics are the PostHog events described [above](#what-the-app-sends-even-without-an-account), the [records of AI requests](#records-of-ai-requests), the [AI assistant tool calls](#ai-assistants), and the [Pro offers](#outlayr-pro) the app reports to RevenueCat, which we use to fix crashes, learn which features to improve, follow up on feature requests and bug reports, compare offers, and keep AI costs in check. Outlayr doesn’t use your device’s advertising identifier and doesn’t track you across other companies’ apps or websites.
+Outlayr contains no advertising software. Its only analytics are the PostHog events described [above](#what-the-app-sends-even-without-an-account), the [records of AI requests](#records-of-ai-requests), the [AI assistant tool calls](#ai-assistants), and the [Pro offers](#outlayr-pro) the app reports to RevenueCat, which we use to fix crashes, learn which features to improve, follow up on feature requests and bug reports, compare offers, and keep AI costs in check. Outlayr doesn’t use your device’s advertising identifier and doesn’t track you across other companies’ apps or websites. The one link to another site is an affiliate’s link you follow to ours, which tells Klibon who sent you, as described in [This website](#this-website).
 
 We publish totals from these events, our servers, RevenueCat, and GitHub on [tryoutlayr.com/open](https://tryoutlayr.com/open), such as how many installs opened the app this week, how many entries were saved, and from how many countries. They are counts across everyone, never anything about one person.
 
@@ -409,6 +412,8 @@ To recognize you on later visits, PostHog keeps a random ID in a cookie and your
 
 If you decline, the site still counts your visit without a cookie. PostHog turns your IP address and browser into a code that changes every day, so it can’t recognize you on a later day, and the visit isn’t recorded. Tools an AI agent uses on the site are still sent, with that code.
 
+If you arrived through an affiliate’s link and allow that cookie, this site and the web app also load Klibon’s tag for our affiliate program. It keeps the affiliate’s code in a `_klb` cookie for 60 days, and Klibon records the visit with the page that sent you, your country, and a salted hash of your IP address and browser. If you then create an account on the web with your email, your browser sends that email to Klibon, which keeps it as a salted hash, so a purchase made later under that email is credited to the affiliate. If no affiliate sent you, the tag doesn’t load. Declining the cookie keeps the tag from loading and deletes the `_klb` cookie.
+
 The site’s fonts, images, and video are served from the site itself. The company that hosts it may keep standard request logs, such as your IP address, browser user agent, the page requested, and the time, to deliver and protect the site. Links to other sites, such as the App Store, lead to services with their own policies.
 
 ## Legal bases
@@ -424,6 +429,8 @@ If you’re in the European Economic Area or the United Kingdom, we rely on thes
 | Sessions, usage limits, error logs, crash reports, update checks, and AI assistant tool calls and records of AI requests not linked to you | Legitimate interests: keeping Outlayr secure, working, and free of abuse. Crash reports are never linked to you, and turning off **Settings › Crash reports** is how you object. |
 | Usage analytics and AI assistant tool calls and records of AI requests linked to your account | Your consent. Share analytics starts off when your device’s region is in the EEA or UK. Turning it on gives consent, and turning it off withdraws it. |
 | Website analytics | Your consent for the cookie and visit recordings, asked on your first visit. Declining withdraws it. A declined visit is still counted without a cookie, under our legitimate interest in knowing how many people visit. |
+| The affiliate cookie and the email sent to Klibon when you sign up on the web | Your consent, the same one asked for website analytics. Declining withdraws it. |
+| Telling Klibon about app store purchases, renewals, and refunds | Legitimate interests: paying the people who refer customers to Outlayr. |
 | Camera, microphone, photos, biometric lock, notifications, and notification access | Your permission, given when your device asks and withdrawn in its settings. |
 | Answering lawful requests and keeping records the law requires | Legal obligation. |
 
@@ -450,7 +457,8 @@ The [table above](#data-at-a-glance) lists how long each kind of data is kept. A
 - Analytics events linked to your account are deleted with it. PostHog erases them in a later batch, so they can remain for a while after the app reports the deletion finished. Events from an install that never signed in carry only a random install ID and are kept under PostHog’s retention policy. Records of AI requests sent while Share analytics was off carry a random ID instead of your account ID, plus the conversation ID for voice entry, and are kept the same way, as are AI assistant tool calls not linked to your account, which carry a connection ID instead. Crash reports are never linked to your account, so they can’t be found to delete with it, and are kept under PostHog’s retention policy.
 - Website events carry a random browser ID, or a code that changes daily if you declined cookies, and are kept under PostHog’s retention policy.
 - The copy of a report you share is deleted when you turn its link off, within a day of the link expiring, when you delete the report on this site, or when you delete your account.
-- Our providers, including Anthropic, ElevenLabs, Apple, Google, and Expo, and Notion, Stripe, or Plaid if you connect them, keep the data they receive under their own retention policies.
+- The `_klb` cookie expires 60 days after you follow an affiliate’s link. Klibon keeps its record of that visit for 24 months, and the purchase events it receives for as long as our affiliate program runs.
+- Our providers, including Anthropic, ElevenLabs, Apple, Google, Expo, and Klibon, and Notion, Stripe, or Plaid if you connect them, keep the data they receive under their own retention policies.
 
 ## Deleting and exporting
 

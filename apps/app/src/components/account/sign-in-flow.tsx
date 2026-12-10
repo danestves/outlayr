@@ -1,3 +1,4 @@
+import { reportAffiliateSignup } from "@outlayr/shared/affiliate";
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
@@ -101,6 +102,7 @@ export function SignInFlow({ onDone, target }: { onDone: (method: SignInMethod) 
             Effect.gen(function* verifyProgram() {
                 yield* authRequest(() => authClient.emailOtp.verifyEmail({ email, otp }));
                 onDone("email");
+                reportAffiliateSignup(email);
             }),
             "verify"
         );
