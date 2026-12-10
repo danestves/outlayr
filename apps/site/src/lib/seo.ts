@@ -13,7 +13,6 @@ import type {
     ListItem,
     MobileApplication,
     Offer,
-    Product,
     Question,
     Thing,
     UnitPriceSpecification,
@@ -168,20 +167,6 @@ function offers(locale: SiteLocale): Offer[] {
         { "@type": "Offer", availability: IN_STOCK, name: "Outlayr", price: "0", priceCurrency: "USD" },
         ...proOffers(locale),
     ];
-}
-
-export function proProduct(locale: SiteLocale, description: string): WithContext<Product> {
-    return {
-        "@context": "https://schema.org",
-        "@id": `${SITE_URL}/pricing#pro`,
-        "@type": "Product",
-        brand: { "@id": ORGANIZATION_ID, "@type": "Organization", name: "Outlayr" },
-        description,
-        image: `${SITE_URL}${LANGUAGES[locale].image}`,
-        isRelatedTo: { "@id": APP_ID },
-        name: "Outlayr Pro",
-        offers: proOffers(locale),
-    };
 }
 
 export function mobileApp(

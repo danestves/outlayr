@@ -3,7 +3,7 @@ import { PricingPage } from "@/components/pricing-page";
 import Base from "@/layouts/base.astro";
 import { useCopy, useLocale } from "@/lib/copy";
 import { usPrices } from "@/lib/pro-prices";
-import { APP_ID, ldJson, pageMeta, proProduct, webPage } from "@/lib/seo";
+import { APP_ID, ldJson, pageMeta, webPage } from "@/lib/seo";
 import { localeParams } from "@/lib/static-paths";
 
 export const getStaticPaths = () => localeParams("/pricing").map((params) => ({ params }));
@@ -23,7 +23,6 @@ const description = meta.description(prices);
     })}
     scripts={[
         ldJson(webPage(locale, "/pricing", { mainEntity: { "@id": APP_ID }, name: meta.title })),
-        ldJson(proProduct(locale, description)),
     ]}
 >
     <PricingPage />
