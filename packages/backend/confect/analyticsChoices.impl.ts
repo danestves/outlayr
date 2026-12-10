@@ -9,6 +9,7 @@ import { DatabaseReader, DatabaseWriter, MutationCtx, QueryCtx } from "./_genera
 import analyticsChoicesTable from "./_generated/tables/analyticsChoices";
 import spec, { SharedBy } from "./analyticsChoices.spec";
 import { MAX_ID_LENGTH } from "./captureLookup.spec";
+import { sharesAnalytics } from "./lib/analyticsSharing";
 import { requireUserId } from "./lib/auth";
 import { dieAsConvexError } from "./lib/convexError";
 import { refuseWhileDeleting } from "./lib/syncGuards";
@@ -87,12 +88,7 @@ const sharedBy = FunctionImpl.make(
     spec,
     "sharedBy",
     Effect.fn("AnalyticsChoices.sharedBy")(function* sharedBy({ userId }) {
-        const reader = yield* DatabaseReader;
-        const rows = yield* reader
-            .table(analyticsChoicesTable)
-            .index("by_userId", (q) => q.eq("userId", userId))
-            .collect();
-        if (rows.length === 0 || rows.some((row) => !row.share)) {
+        if (!(yield* sharesAnalytics(userId))) {
             return null;
         }
         const ctx = yield* QueryCtx;

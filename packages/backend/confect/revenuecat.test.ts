@@ -1,12 +1,14 @@
 /// <reference types="vite/client" />
 
 import rateLimiterTest from "@convex-dev/rate-limiter/test";
+import workpoolTest from "@convex-dev/workpool/test";
 import revenuecatTest from "convex-revenuecat/test";
 import { convexTest } from "convex-test";
 import { afterEach, describe, expect, it, test, vi } from "vite-plus/test";
 
 import { api, components } from "../convex/_generated/api";
 import schema from "../convex/schema";
+import { PLAN_ANALYTICS_AT_MS } from "./legal";
 import { runEdge } from "./lib/runEdge";
 import { isPro } from "./revenuecat";
 import { authenticatedAs, grantPro, seedAuthUser } from "./test.helpers";
@@ -15,14 +17,14 @@ const modules = import.meta.glob("../convex/**/*.ts");
 
 const WEBHOOK_PATH = "/webhooks/revenuecat";
 
-function initialPurchase(appUserId: string) {
+function initialPurchase(appUserId: string, overrides?: { environment?: string; store?: string }) {
     const now = Date.now();
     return {
         api_version: "1.0",
         event: {
             app_user_id: appUserId,
             entitlement_ids: ["pro"],
-            environment: "SANDBOX",
+            environment: overrides?.environment ?? "SANDBOX",
             event_timestamp_ms: now,
             expiration_at_ms: now + 86_400_000,
             id: `evt-${appUserId}`,
@@ -30,7 +32,7 @@ function initialPurchase(appUserId: string) {
             period_type: "NORMAL",
             product_id: "com.tryoutlayr.app.pro.monthly",
             purchased_at_ms: now,
-            store: "APP_STORE",
+            store: overrides?.store ?? "APP_STORE",
             transaction_id: `tx-${appUserId}`,
             type: "INITIAL_PURCHASE",
         },
@@ -70,6 +72,133 @@ describe("webhook route", () => {
         expect(response.status).toBe(200);
         await expect(t.run((ctx) => runEdge(isPro(ctx, identity.userId)))).resolves.toBeTruthy();
         await expect(t.run((ctx) => runEdge(isPro(ctx, other.userId)))).resolves.toBeFalsy();
+    });
+});
+
+describe("the plan in PostHog", () => {
+    afterEach(() => {
+        vi.useRealTimers();
+        vi.unstubAllEnvs();
+        vi.unstubAllGlobals();
+    });
+
+    // A purchase in production also mails the receipt, so the pools the app mounts have to exist here.
+    const planTest = () => {
+        const t = convexTest(schema, modules);
+        rateLimiterTest.register(t);
+        revenuecatTest.register(t);
+        workpoolTest.register(t, "emailPool");
+        workpoolTest.register(t, "noticePool");
+        return t;
+    };
+
+    const stubPostHog = () => {
+        const captures: { body: unknown; url: string }[] = [];
+        vi.stubGlobal(
+            "fetch",
+            vi.fn(async (input: URL, init?: RequestInit) => {
+                if (!String(input).includes("/i/v0/e/")) {
+                    return Response.json({ errors: [], success: true });
+                }
+                captures.push({ body: JSON.parse(String(init?.body)), url: String(input) });
+                return Response.json({ status: 1 });
+            })
+        );
+        return captures;
+    };
+
+    const stripePurchaseFromSharingUser = async (now: number) => {
+        vi.useFakeTimers({ now });
+        const t = planTest();
+        const identity = await seedAuthUser(t);
+        await authenticatedAs(t, identity).mutation(api.analyticsChoices.set, {
+            deviceId: "device-1",
+            profileId: "profile-1",
+            share: true,
+        });
+        vi.stubEnv("POSTHOG_PROJECT_TOKEN", "phc_test");
+        const captures = stubPostHog();
+
+        const response = await t.fetch(WEBHOOK_PATH, {
+            body: JSON.stringify(initialPurchase(identity.userId, { environment: "PRODUCTION", store: "STRIPE" })),
+            headers: { Authorization: `Bearer ${process.env.REVENUECAT_WEBHOOK_AUTH}` },
+            method: "POST",
+        });
+        await t.finishAllScheduledFunctions(vi.runAllTimers);
+        expect(response.status).toBe(200);
+        return { captures, t, userId: identity.userId };
+    };
+
+    it("carries a Stripe purchase to the person once a device shares analytics", async () => {
+        const { captures, userId } = await stripePurchaseFromSharingUser(PLAN_ANALYTICS_AT_MS);
+
+        expect(captures).toHaveLength(1);
+        expect(captures[0]?.body).toMatchObject({
+            distinct_id: userId,
+            event: "$set",
+            properties: { $set: { plan: "pro", pro_source: "stripe" } },
+        });
+    });
+
+    it("unsets the old plan once the subscription expires", async () => {
+        const { captures, t, userId } = await stripePurchaseFromSharingUser(PLAN_ANALYTICS_AT_MS);
+        const purchase = initialPurchase(userId, { environment: "PRODUCTION", store: "STRIPE" });
+        const now = Date.now();
+
+        await t.fetch(WEBHOOK_PATH, {
+            body: JSON.stringify({
+                ...purchase,
+                event: {
+                    ...purchase.event,
+                    event_timestamp_ms: now,
+                    expiration_at_ms: now - 1000,
+                    expiration_reason: "UNSUBSCRIBE",
+                    id: `evt-expired-${userId}`,
+                    type: "EXPIRATION",
+                },
+            }),
+            headers: { Authorization: `Bearer ${process.env.REVENUECAT_WEBHOOK_AUTH}` },
+            method: "POST",
+        });
+        await t.finishAllScheduledFunctions(vi.runAllTimers);
+
+        expect(captures.at(-1)?.body).toMatchObject({
+            properties: { $set: { plan: "free" }, $unset: expect.arrayContaining(["pro_source", "pro_expires_at"]) },
+        });
+    });
+
+    it("sends nothing before the privacy notice that announces it takes effect", async () => {
+        const { captures } = await stripePurchaseFromSharingUser(PLAN_ANALYTICS_AT_MS - 86_400_000);
+
+        expect(captures).toStrictEqual([]);
+    });
+
+    it("sends nothing while a second device withholds analytics", async () => {
+        vi.useFakeTimers({ now: PLAN_ANALYTICS_AT_MS });
+        const t = planTest();
+        const identity = await seedAuthUser(t);
+        const asUser = authenticatedAs(t, identity);
+        await asUser.mutation(api.analyticsChoices.set, {
+            deviceId: "device-1",
+            profileId: "profile-1",
+            share: true,
+        });
+        await asUser.mutation(api.analyticsChoices.set, {
+            deviceId: "device-2",
+            profileId: "profile-2",
+            share: false,
+        });
+        vi.stubEnv("POSTHOG_PROJECT_TOKEN", "phc_test");
+        const captures = stubPostHog();
+
+        await t.fetch(WEBHOOK_PATH, {
+            body: JSON.stringify(initialPurchase(identity.userId, { environment: "PRODUCTION", store: "STRIPE" })),
+            headers: { Authorization: `Bearer ${process.env.REVENUECAT_WEBHOOK_AUTH}` },
+            method: "POST",
+        });
+        await t.finishAllScheduledFunctions(vi.runAllTimers);
+
+        expect(captures).toStrictEqual([]);
     });
 });
 
