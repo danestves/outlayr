@@ -6,6 +6,7 @@ import { HomeHeader } from "./header";
 import { SpentHero } from "./hero";
 import { KpiGroup } from "./kpi-group";
 import { setupState } from "./model";
+import { RecapOfferRow } from "./recap-offer";
 import { viewRows } from "./rows";
 import { SetupHero } from "./setup";
 import { Transactions } from "./transactions";
@@ -22,6 +23,7 @@ export function DashboardHome() {
         <BudgetFlowsProvider>
             <main className="@container min-w-0 px-4 pb-5 sm:px-6">
                 <HomeHeader quiet={quiet} setup={setup} />
+                <RecapOfferRow />
                 {setup ? <SetupHero setup={setup} /> : <KpiGroup quiet={quiet} />}
                 <SpentHero quiet={quiet} setup={setup} />
                 <div className="mt-4 grid grid-cols-1 items-start gap-4 @4xl:grid-cols-3">

@@ -12,6 +12,12 @@ type LaunchEvent =
           properties: LinkResult & { relink: boolean };
       }
     | { event: "limit_hit"; properties: { limit: PaywallTrigger; via: PaywallVia } }
+    | { event: "monthly_recap_dismissed"; properties: { month: string; via: "close" | "not_now" } }
+    | {
+          event: "monthly_recap_offer_tapped";
+          properties: { month: string; offering_id: string | null; period: "annual"; product_id: string | null };
+      }
+    | { event: "monthly_recap_viewed"; properties: { month: string } }
     | { event: "paywall_viewed" }
     | { event: "purchase_started"; properties: { plan: string; tier: string } }
     | { event: "signed_in"; properties: { method: string } }

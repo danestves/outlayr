@@ -23,6 +23,7 @@ import { Card, Pill, toneOf } from "../parts";
 import { BudgetsButton, CAUGHT_ICONS, Caught, DaysLogged, Movers, WhereItWent } from "./cards";
 import type { CaughtLine, RecapFormat } from "./cards";
 import { proCostIfWorth, recapOf } from "./model";
+import { RecapOfferFooter } from "./offer-footer";
 import { ShareDialog } from "./share";
 
 const MONTHS_PER_YEAR = 12;
@@ -110,7 +111,7 @@ function MonthControls({ month, onShare, empty }: { empty: boolean; month: Perio
     );
 }
 
-export function RecapScreen() {
+export function RecapScreen({ offer = false }: { offer?: boolean }) {
     const { filters, ledger } = useDashboard();
     const copy = useIntlayer("dashboard-insights-recap");
     const { open } = useAccountFlows();
@@ -257,6 +258,7 @@ export function RecapScreen() {
                     </>
                 )}
             </div>
+            {offer ? <RecapOfferFooter month={month} /> : null}
             <ShareDialog
                 format={format}
                 monthLabel={fmt.spanName(month)}

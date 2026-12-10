@@ -53,6 +53,7 @@
         "./match-card-account": "./src/match-card-account.ts",
         "./merchant-key": "./src/merchant-key.ts",
         "./merchant-names": "./src/merchant-names.ts",
+        "./monthly-recap-offer": "./src/monthly-recap-offer.ts",
         "./occurrence": "./src/occurrence.ts",
         "./page-ranges": "./src/page-ranges.ts",
         "./pattern-index": "./src/pattern-index.ts",
