@@ -1,6 +1,7 @@
 // The compiler rolls out one folder of src/components at a time, each measured against main before it ships.
 export const COMPILED_FOLDERS = [
     "dashboard/accounts",
+    "dashboard/budgets",
     "dashboard/home",
     "dashboard/shell",
     "dashboard/transactions",

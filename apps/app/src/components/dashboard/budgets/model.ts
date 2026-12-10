@@ -287,8 +287,27 @@ function paceOf(ledger: Ledger, period: Period, phase: Phase, shares: readonly S
     } satisfies Pace;
 }
 
-/** Every limit read against one month; an ahead month reads each limit on its first day, before anything is spent. */
+const overviewMemo = new WeakMap<Ledger, Map<string, BudgetsOverview>>();
+
+/**
+ * The compiled screen keys this on its search params too, so a ledger keeps its months:
+ * opening a row or switching tabs must not reread every limit.
+ */
 export function budgetsOverview(ledger: Ledger, period: Period): BudgetsOverview {
+    const memo = overviewMemo.get(ledger) ?? new Map<string, BudgetsOverview>();
+    overviewMemo.set(ledger, memo);
+    const key = `${period.from}|${period.to}`;
+    const kept = memo.get(key);
+    if (kept) {
+        return kept;
+    }
+    const overview = readOverview(ledger, period);
+    memo.set(key, overview);
+    return overview;
+}
+
+/** Every limit read against one month; an ahead month reads each limit on its first day, before anything is spent. */
+function readOverview(ledger: Ledger, period: Period): BudgetsOverview {
     const phase = phaseOf(ledger, period.from, period.to);
     const asOf = periodInstant(ledger, period);
     const sparkMonths = phase === "ahead" ? [] : sparkMonthsOf(ledger, period);

@@ -14,7 +14,7 @@ import { Field } from "panelui-web/field";
 import { Input } from "panelui-web/input";
 import { Select } from "panelui-web/select";
 import { Tabs } from "panelui-web/tabs";
-import { useId, useMemo, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -168,22 +168,24 @@ interface Choice {
     taken: boolean;
 }
 
+/** Every target a new limit could take, with what the running month already booked against it. */
+function scannedChoices(ledger: Ledger) {
+    const overview = budgetsOverview(ledger, monthNow(ledger));
+    const spent = new Map(overview.open.map((line) => [line.categoryId, line.spent]));
+    const spentOn = new Set(ledger.parts.filter((row) => !row.income).map((row) => row.topId));
+    const targets = new Map([...[...ledger.categories].filter(([id]) => spentOn.has(id)), ...ledger.budgetTargets]);
+    targets.delete(UNCATEGORIZED_ID);
+    return [...targets.values()].map((target) => ({
+        spent: spent.get(target.id) ?? 0,
+        taken: budgetOf(ledger, target.id) !== null,
+        target,
+    }));
+}
+
 function useChoices(): readonly Choice[] {
     const { ledger } = useDashboard();
     const categoryName = useCategoryName();
-    const scanned = useMemo(() => {
-        const overview = budgetsOverview(ledger, monthNow(ledger));
-        const spent = new Map(overview.open.map((line) => [line.categoryId, line.spent]));
-        const spentOn = new Set(ledger.parts.filter((row) => !row.income).map((row) => row.topId));
-        const targets = new Map([...[...ledger.categories].filter(([id]) => spentOn.has(id)), ...ledger.budgetTargets]);
-        targets.delete(UNCATEGORIZED_ID);
-        return [...targets.values()].map((target) => ({
-            spent: spent.get(target.id) ?? 0,
-            taken: budgetOf(ledger, target.id) !== null,
-            target,
-        }));
-    }, [ledger]);
-    return scanned
+    return scannedChoices(ledger)
         .map(({ spent, taken, target }) => ({
             color: target.color,
             id: target.id,
@@ -604,10 +606,7 @@ function useLimitForm(mode: LimitMode) {
     const overall = mode.kind === "overall" || stored?.table === "mainBudget";
     const subject = overall ? null : categoryId;
     const chosen = overall || categoryId !== null;
-    const preview = useMemo(
-        () => (chosen ? limitPreview(ledger, subject, { amount, startDay: stored ? startDay : null, type }) : null),
-        [amount, chosen, ledger, startDay, stored, subject, type]
-    );
+    const preview = chosen ? limitPreview(ledger, subject, { amount, startDay: stored ? startDay : null, type }) : null;
     const target =
         categoryId === null ? undefined : (ledger.budgetTargets.get(categoryId) ?? ledger.categories.get(categoryId));
     const color = target?.color ?? "var(--color-app-muted)";

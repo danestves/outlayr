@@ -16,7 +16,7 @@ import { Frame } from "panelui-web/frame";
 import { Menu } from "panelui-web/menu";
 import { Table } from "panelui-web/table";
 import { Tabs } from "panelui-web/tabs";
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -77,8 +77,20 @@ const PLAIN_NAME = "flex min-w-0 items-center gap-2.25 text-app-body font-medium
 
 const FIGURE = "dash-figure text-app-label!";
 
+const tabsMemo = new WeakMap<BudgetsOverview, Record<BudgetTab, readonly BudgetRow[]>>();
+
 /** The rows each tab draws, so the table and the panel step through the same order. */
-function tabRows(model: BudgetsOverview): Record<BudgetTab, readonly BudgetRow[]> {
+function tabRows(model: BudgetsOverview) {
+    const kept = tabsMemo.get(model);
+    if (kept) {
+        return kept;
+    }
+    const rows = buildTabRows(model);
+    tabsMemo.set(model, rows);
+    return rows;
+}
+
+function buildTabRows(model: BudgetsOverview): Record<BudgetTab, readonly BudgetRow[]> {
     const limited = model.lines.map(rowOf);
     let head: readonly BudgetRow[] = [];
     if (model.overall) {
@@ -816,8 +828,8 @@ function BudgetsBody({ search, setSearch }: { search: BudgetsSearch; setSearch: 
     const { period } = useBudgetMonth();
     const docked = useDocked();
     const [step, setStep] = useState<{ dir: "next" | "prev"; id: string } | undefined>(undefined);
-    const model = useMemo(() => budgetsOverview(ledger, period), [ledger, period]);
-    const byTab = useMemo(() => tabRows(model), [model]);
+    const model = budgetsOverview(ledger, period);
+    const byTab = tabRows(model);
     const hasBudgets = model.lines.length > 0 || model.overall !== null;
     const tab = tabOf(search);
     const rows = byTab[tab];
