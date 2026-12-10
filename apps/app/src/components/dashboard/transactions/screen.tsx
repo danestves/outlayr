@@ -7,15 +7,14 @@ import { useEventListener, useOnMount } from "@outlayr/shared/lifecycle";
 import { useMatch } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
 import { Chip } from "panelui-web/chip";
-import { useMemo, useRef, useState } from "react";
-import type { ReactNode } from "react";
+import { useRef, useState } from "react";
+import type { ReactNode, RefObject } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
 import { useAccountFlows } from "@/components/dashboard/accounts/flows";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { IconButton } from "@/components/ui/icon-button";
-import { editableDoc } from "@/lib/bulk-writes";
-import { useNumberLocale } from "@/lib/exchange-locale";
+import type { Ledger } from "@/lib/dashboard-series-ledger";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { photoSrc } from "@/lib/photo-src";
 import { authorBucket, FORMER_AUTHORS } from "@/lib/profile-authors";
@@ -33,7 +32,7 @@ import { ExportDialog } from "./export-dialog";
 import type { ExportOptions } from "./export-dialog";
 import { FilterRow, useAmountLabel } from "./filter-row";
 import type { PickOption } from "./filter-row";
-import { CellButton, InlineCell, amountDraft, useInlineWrites } from "./inline-edit";
+import { useInlineWrites } from "./inline-edit";
 import type { Editing, InlineField } from "./inline-edit";
 import { LedgerTable } from "./ledger-table";
 import { MerchantDialog } from "./merchant-dialog";
@@ -43,16 +42,17 @@ import type { Sort, Tab } from "./options";
 import { TransactionsBar } from "./page-bar";
 import { usePeriodChoice } from "./period-chip";
 import { RollingMoney } from "./rolling-money";
-import { CategoryPicker, RowMenu, useRowWrites } from "./row-actions";
+import { useRowWrites } from "./row-actions";
 import { appliedPatch, useSavedViews, viewParams } from "./saved-views";
 import type { SavedView } from "./saved-views";
 import { merchantParam, pageQueryOf, patched } from "./search";
 import type { PageQuery, PageSearch, SearchPatch } from "./search";
-import { TagPicker } from "./tag-picker";
 import { useDeleteEntries } from "./use-delete";
 import { useEntryAuthors } from "./use-entry-authors";
+import type { EntryAuthors } from "./use-entry-authors";
+import { useHandler } from "./use-handler";
 import { useLedgerList } from "./use-ledger-list";
-import type { ListParams } from "./use-ledger-list";
+import type { LedgerList, ListParams } from "./use-ledger-list";
 import { ViewDialogs } from "./view-dialogs";
 import type { ViewDialog } from "./view-dialogs";
 import { ViewTabs, useTabNames } from "./view-tabs";
@@ -61,6 +61,7 @@ const PAGE_SIZE = 15;
 const TYPING =
     "input, textarea, select, [contenteditable=true], [role=listbox], [role=menu], [role=dialog], [role=alertdialog]";
 const DAY_MS = 86_400_000;
+const NO_ROWS: readonly FoldedRow[] = [];
 
 const CLEARED: SearchPatch = {
     accounts: null,
@@ -103,6 +104,233 @@ const listParamsOf = (query: PageQuery, accounts: readonly string[], categories:
     tags: query.tags,
 });
 
+const pinnedRows = (pinned: { ids: readonly string[] } | null, rows: readonly FoldedRow[]) => {
+    if (pinned === null) {
+        return null;
+    }
+    const byId = new Map(rows.map((row) => [row.id, row]));
+    return pinned.ids.flatMap((id) => byId.get(id) ?? []);
+};
+
+/** A link from home can name an entry outside these filters; it still opens. */
+const selectedOf = (
+    entry: string | undefined,
+    browsed: readonly FoldedRow[],
+    at: number,
+    ledger: Ledger,
+    text: (row: FoldedRow) => string
+): FoldedRow | null => {
+    if (entry === undefined) {
+        return null;
+    }
+    const found = browsed[at];
+    if (found) {
+        return found;
+    }
+    const listed = queryRows(
+        ledger,
+        {
+            accounts: [],
+            categories: [],
+            max: null,
+            min: null,
+            q: "",
+            range: null,
+            sort: "newest",
+            type: undefined,
+        },
+        text
+    ).find((row) => row.id === entry);
+    return listed ?? rowOf({ rows: ledger.upcoming, transfers: [] }, entry);
+};
+
+const upcomingRowsOf = (query: PageQuery, params: ListParams, list: LedgerList, authors: EntryAuthors) => {
+    const { tab } = query;
+    if (tab !== "all" && tab !== "expenses" && tab !== "income") {
+        return [];
+    }
+    const listed = list.upcoming(params);
+    const matched =
+        query.loggedBy.length === 0
+            ? listed
+            : listed.filter((row) => {
+                  const author = authors.authorOf(row);
+                  return author !== null && query.loggedBy.includes(author);
+              });
+    return matched.filter((row) => inTab(tab, row, list.review));
+};
+
+const tagOptionsOf = (rows: readonly FoldedRow[], list: LedgerList, noTag: string): PickOption[] => {
+    const uses = new Map<string, number>();
+    let untagged = 0;
+    for (const row of rows) {
+        const tags = list.tagsOf(row.id);
+        untagged += tags.length === 0 ? 1 : 0;
+        for (const tag of tags) {
+            uses.set(tag.localId, (uses.get(tag.localId) ?? 0) + 1);
+        }
+    }
+    return [
+        ...list.tags.map((tag) => ({ count: uses.get(tag.localId) ?? 0, id: tag.localId, name: tag.name })),
+        { count: untagged, id: NO_TAG, name: noTag },
+    ];
+};
+
+const merchantOptionsOf = (rows: readonly FoldedRow[], list: LedgerList): PickOption[] => {
+    const seen = new Map<string, PickOption>();
+    for (const row of rows) {
+        if (!("fromId" in row) && row.feeFor === null) {
+            const name = list.names.merchant(row);
+            const known = seen.get(name);
+            seen.set(name, {
+                count: (known?.count ?? 0) + 1,
+                id: name,
+                imageUrl: known?.imageUrl ?? photoSrc(list.catalog.transaction(row.id)?.imageKey),
+                name,
+            });
+        }
+    }
+    return [...seen.values()].toSorted((left, right) => right.count - left.count);
+};
+
+const personOptionsOf = (
+    rows: readonly FoldedRow[],
+    authors: EntryAuthors,
+    you: string,
+    unknown: string
+): PickOption[] => {
+    const byPerson = new Map<string, number>();
+    for (const row of rows) {
+        const author = authors.authorOf(row);
+        if (author !== null) {
+            byPerson.set(author, (byPerson.get(author) ?? 0) + 1);
+        }
+    }
+    return authors.people.map((person) => ({
+        count: byPerson.get(person.id) ?? 0,
+        id: person.id,
+        name: person.id === authors.viewerId ? you : (person.name ?? unknown),
+    }));
+};
+
+const viewCountsOf = (views: readonly SavedView[], list: LedgerList, authors: EntryAuthors) =>
+    new Map(
+        views.map((each) => {
+            const scoped = pageQueryOf(patched({}, appliedPatch(each)));
+            const accounts = each.params.accounts?.split(",") ?? [];
+            const categories = each.params.category?.split(",") ?? [];
+            const matched = list
+                .rows(listParamsOf(scoped, accounts, categories))
+                .filter((row) => inTab(scoped.tab, row, list.review))
+                .filter((row) => {
+                    if (scoped.loggedBy.length === 0) {
+                        return true;
+                    }
+                    const author = authors.authorOf(row);
+                    return author !== null && scoped.loggedBy.includes(author);
+                });
+            return [each.id, matched.length];
+        })
+    );
+
+interface AppliedInput {
+    amountLabel: (query: PageQuery) => string;
+    authors: EntryAuthors;
+    filters: { accounts: readonly string[]; categories: readonly string[] };
+    list: LedgerList;
+    query: PageQuery;
+    sharing: ReturnType<typeof useIntlayer<"profile-sharing">>;
+    words: ReturnType<typeof useIntlayer<"dashboard-ledger">>;
+}
+
+const appliedOf = ({ amountLabel, authors, filters, list, query, sharing, words }: AppliedInput) => {
+    const chips: { key: string; label: string; patch: SearchPatch }[] = [];
+    for (const id of filters.accounts) {
+        const rest = filters.accounts.filter((each) => each !== id);
+        chips.push({ key: `a${id}`, label: list.names.account(id), patch: { accounts: rest.join(",") || null } });
+    }
+    for (const id of filters.categories) {
+        const rest = filters.categories.filter((each) => each !== id);
+        chips.push({ key: `c${id}`, label: list.names.category(id), patch: { category: rest.join(",") || null } });
+    }
+    for (const id of query.tags) {
+        const name =
+            id === NO_TAG ? words.filters.noTag.value : `#${list.tags.find((tag) => tag.localId === id)?.name ?? ""}`;
+        chips.push({
+            key: `t${id}`,
+            label: name,
+            patch: { tags: query.tags.filter((each) => each !== id).join(",") || null },
+        });
+    }
+    for (const name of query.merchants) {
+        chips.push({
+            key: `m${name}`,
+            label: name,
+            patch: { merchant: merchantParam(query.merchants.filter((each) => each !== name)) },
+        });
+    }
+    for (const id of query.loggedBy) {
+        const person = authors.people.find((each) => each.id === id);
+        chips.push({
+            key: `p${id}`,
+            label: id === authors.viewerId ? sharing.you.value : (person?.name ?? sharing.memberUnknown.value),
+            patch: { by: query.loggedBy.filter((each) => each !== id).join(",") || null },
+        });
+    }
+    if (query.min !== null || query.max !== null) {
+        chips.push({ key: "amount", label: amountLabel(query), patch: { max: null, min: null } });
+    }
+    return chips;
+};
+
+interface SplitsInput {
+    authors: EntryAuthors;
+    formerMembers: string;
+    ledger: Ledger;
+    rows: readonly FoldedRow[];
+    transfers: boolean;
+    unknown: string;
+    you: string;
+}
+
+const splitsOf = ({ authors, formerMembers, ledger, rows, transfers, unknown, you }: SplitsInput) => {
+    if (!authors.shared || transfers) {
+        return [];
+    }
+    const memberIds = new Set(authors.people.map((person) => person.id));
+    const totals = new Map<string, { count: number; total: number }>();
+    for (const row of rows) {
+        if ("fromId" in row) {
+            continue;
+        }
+        const id = authorBucket(authors.authorOf(row), memberIds);
+        if (id === null) {
+            continue;
+        }
+        const figure = figureOf(ledger, row);
+        const known = totals.get(id) ?? { count: 0, total: 0 };
+        totals.set(id, {
+            count: known.count + 1,
+            total: known.total + (row.income ? figure.amount : -figure.amount),
+        });
+    }
+    const people = authors.people.flatMap((person) => {
+        const known = totals.get(person.id);
+        if (known === undefined || known.count === 0) {
+            return [];
+        }
+        return [
+            {
+                id: person.id,
+                label: person.id === authors.viewerId ? you : (person.name ?? unknown),
+                total: known.total,
+            },
+        ];
+    });
+    const former = totals.get(FORMER_AUTHORS);
+    return former ? [...people, { id: FORMER_AUTHORS, label: formerMembers, total: former.total }] : people;
+};
+
 function Figure({ children, label, tone = "" }: { children: ReactNode; label: ReactNode; tone?: string }) {
     return (
         <span className="whitespace-nowrap">
@@ -126,6 +354,49 @@ function useRowsEnter() {
     return entered ? { "data-rows-enter": "" } : {};
 }
 
+/** The page's keys live here so the screen itself holds no hook after its rows. */
+function Keys({
+    onClear,
+    onStep,
+    open,
+    searchField,
+}: {
+    onClear: () => void;
+    onStep: (by: 1 | -1) => void;
+    open: boolean;
+    searchField: RefObject<HTMLInputElement | null>;
+}) {
+    useEventListener(
+        (listener) => {
+            document.addEventListener("keydown", listener);
+            return () => document.removeEventListener("keydown", listener);
+        },
+        (event: KeyboardEvent) => {
+            if (
+                event.metaKey ||
+                event.ctrlKey ||
+                event.altKey ||
+                (event.target instanceof Element && event.target.closest(TYPING))
+            ) {
+                return;
+            }
+            if (event.key === "/") {
+                event.preventDefault();
+                searchField.current?.focus();
+            } else if ((event.key === "j" || event.key === "k") && !open) {
+                onStep(event.key === "j" ? 1 : -1);
+            } else if (event.key === "Escape" && !open) {
+                onClear();
+            }
+        }
+    );
+    return null;
+}
+
+function positionOf<Label>(index: number, total: number, label: (values: { at: string; total: string }) => Label) {
+    return index === -1 ? undefined : label({ at: String(index + 1), total: String(total) });
+}
+
 export function TransactionsScreen({ search, setSearch }: TransactionsScreenProps) {
     const { filters, ledger } = useDashboard();
     const words = useIntlayer("dashboard-ledger");
@@ -135,11 +406,9 @@ export function TransactionsScreen({ search, setSearch }: TransactionsScreenProp
     const { open } = useAccountFlows();
     const { locale } = useLocale();
     const { money } = useDisplayFormat();
-    const numberLocale = useNumberLocale();
     const date = useDateFormat();
     const amountLabel = useAmountLabel();
     const searchField = useRef<HTMLInputElement>(null);
-    const query = useMemo(() => pageQueryOf(search), [search]);
     const list = useLedgerList();
     const loaded = useMatch({ from: "/_account/_app", select: (match) => match.loaderData, shouldThrow: false });
     const members = useProfileMembers(loaded?.profileId ?? null);
@@ -151,137 +420,94 @@ export function TransactionsScreen({ search, setSearch }: TransactionsScreenProp
     const inline = useInlineWrites();
     const tabNames = useTabNames();
     const deleteEntries = useDeleteEntries();
+    const period = usePeriodChoice(search);
+    const rowsEnter = useRowsEnter();
     const [merchantFor, setMerchantFor] = useState<string | null>(null);
     const [merchantSaves, setMerchantSaves] = useState(0);
-    const view = saved.views.find((each) => each.id === search.view) ?? null;
-    const transfers = query.tab === "transfers";
-    const grouped = groupsByDay(query.sort, transfers);
+    // Nothing is paged or pinned until the reader asks; a mismatch with the current filters is page one.
+    const [paging, setPaging] = useState<{ key: string | null; page: number }>({ key: null, page: 0 });
+    const [pinned, setPinned] = useState<{ ids: readonly string[]; key: string } | null>(null);
+    const [editingAt, setEditing] = useState<(Editing & { pin?: true }) | null>(null);
+    const [stepDir, setStepDir] = useState<"next" | "prev" | undefined>(undefined);
+    const [tagFocus, setTagFocus] = useState<string | null>(null);
+    const [exporting, setExporting] = useState(false);
+    const [pickedIds, setPickedIds] = useState<ReadonlySet<string>>(new Set());
+    const [dialog, setDialog] = useState<ViewDialog | null>(null);
 
-    const queried = useMemo(
-        () => list.rows(listParamsOf(query, filters.accounts, filters.categories)),
-        [filters.accounts, filters.categories, list, query]
+    const endEdit = useHandler(() => setEditing(null));
+    const startEdit = useHandler((field: InlineField, id: string) => setEditing({ field, id, pin: true }));
+    const tagEscape = useHandler((id: string) => {
+        setTagFocus(id);
+        setEditing(null);
+    });
+    const clearTagFocus = useHandler((id: string) => setTagFocus((current) => (current === id ? null : current)));
+    const clearPicked = useHandler(() => setPickedIds(new Set()));
+    const openRow = useHandler((row: FoldedRow) => {
+        setStepDir(undefined);
+        setSearch({ entry: row.id });
+    });
+    const pick = useHandler((id: string) =>
+        setPickedIds((current) => {
+            const next = new Set(current);
+            if (!next.delete(id)) {
+                next.add(id);
+            }
+            return next;
+        })
     );
-    const all = useMemo(
-        () =>
-            query.loggedBy.length === 0
-                ? queried
-                : queried.filter((row) => {
-                      const author = authors.authorOf(row);
-                      return author !== null && query.loggedBy.includes(author);
-                  }),
-        [authors, queried, query.loggedBy]
-    );
-    const counts = useMemo(() => tabCounts(all, list.review), [all, list.review]);
-    const rows = useMemo(() => all.filter((row) => inTab(query.tab, row, list.review)), [all, list.review, query.tab]);
-    const upcomingRows = useMemo(() => {
-        const { tab } = query;
-        if (tab !== "all" && tab !== "expenses" && tab !== "income") {
-            return [];
-        }
-        const listed = list.upcoming(listParamsOf(query, filters.accounts, filters.categories));
-        const matched =
-            query.loggedBy.length === 0
-                ? listed
-                : listed.filter((row) => {
-                      const author = authors.authorOf(row);
-                      return author !== null && query.loggedBy.includes(author);
-                  });
-        return matched.filter((row) => inTab(tab, row, list.review));
-    }, [authors, filters.accounts, filters.categories, list, query]);
-    const viewCounts = useMemo(
-        () =>
-            new Map(
-                saved.views.map((each) => {
-                    const scoped = pageQueryOf(patched({}, appliedPatch(each)));
-                    const accounts = each.params.accounts?.split(",") ?? [];
-                    const categories = each.params.category?.split(",") ?? [];
-                    const matched = list
-                        .rows(listParamsOf(scoped, accounts, categories))
-                        .filter((row) => inTab(scoped.tab, row, list.review))
-                        .filter((row) => {
-                            if (scoped.loggedBy.length === 0) {
-                                return true;
-                            }
-                            const author = authors.authorOf(row);
-                            return author !== null && scoped.loggedBy.includes(author);
-                        });
-                    return [each.id, matched.length];
-                })
-            ),
-        [authors, list, saved.views]
-    );
+    const removeRow = useHandler((id: string) => deleteEntries([id]));
+    const editMerchant = useHandler((id: string) => setMerchantFor(id));
 
+    // Every derivation waits until the last hook has run: one made between two hooks never gets a cache slot.
+    const { query } = period;
+    const params = listParamsOf(query, filters.accounts, filters.categories);
+    const queried = list.rows(params);
+    const all =
+        query.loggedBy.length === 0
+            ? queried
+            : queried.filter((row) => {
+                  const author = authors.authorOf(row);
+                  return author !== null && query.loggedBy.includes(author);
+              });
+    const rows = all.filter((row) => inTab(query.tab, row, list.review));
+    const upcomingRows = upcomingRowsOf(query, params, list, authors);
     const filterKey = JSON.stringify([query, filters.accounts, filters.categories]);
-    const [paging, setPaging] = useState({ key: filterKey, page: 0 });
     const page = pageOf(rows.length, paging.key === filterKey ? paging.page : 0, PAGE_SIZE);
     // An edit can move a row out of this page under the active sort, so the page keeps its rows until it changes.
     const pinKey = `${filterKey}#${page.page}#${ledger.rows.length + ledger.transfers.length}`;
-    const [pinned, setPinned] = useState<{ ids: readonly string[]; key: string } | null>(null);
-    const [editingAt, setEditing] = useState<Editing | null>(null);
-    const [stepDir, setStepDir] = useState<"next" | "prev" | undefined>(undefined);
-    const [tagFocus, setTagFocus] = useState<string | null>(null);
     const holding = pinned?.key === pinKey;
     const editing = holding ? editingAt : null;
-    const shown = useMemo(() => {
-        if (!holding) {
-            return rows.slice(page.first, page.last);
-        }
-        const byId = new Map(rows.map((row) => [row.id, row]));
-        return pinned.ids.flatMap((id) => byId.get(id) ?? []);
-    }, [holding, page.first, page.last, pinned, rows]);
+    const shown = (holding ? pinnedRows(pinned, rows) : null) ?? rows.slice(page.first, page.last);
+    // Pinned here, not in startEdit: a handler closing over `shown` changes on every keystroke,
+    // and every row would re-render with it.
+    if (editingAt?.pin) {
+        setPinned({ ids: shown.map((row) => row.id), key: pinKey });
+        setEditing({ field: editingAt.field, id: editingAt.id });
+    }
+    const pickAll = () => {
+        const ids = shown.map((row) => row.id);
+        const every = ids.every((id) => pickedIds.has(id));
+        setPickedIds((current) => {
+            const next = new Set(current);
+            for (const id of ids) {
+                if (every) {
+                    next.delete(id);
+                } else {
+                    next.add(id);
+                }
+            }
+            return next;
+        });
+    };
     const goTo = (next: number) => {
         // A pin is for the page being edited; coming back to it later should show the live order.
         setPinned(null);
         setPaging({ key: filterKey, page: next });
     };
-    const startEdit = (field: InlineField, id: string) => {
-        setPinned({ ids: shown.map((row) => row.id), key: pinKey });
-        setEditing({ field, id });
-    };
-    const isEditing = (field: InlineField, id: string) => editing?.field === field && editing.id === id;
-    const [exporting, setExporting] = useState(false);
-    const period = usePeriodChoice(query);
-    const rowsEnter = useRowsEnter();
-
-    const [pickedIds, setPickedIds] = useState<ReadonlySet<string>>(new Set());
-    const picked = useMemo(() => rows.filter((row) => pickedIds.has(row.id)), [pickedIds, rows]);
-    const clearPicked = () => setPickedIds(new Set());
-    const [dialog, setDialog] = useState<ViewDialog | null>(null);
-
-    const browsed = useMemo(() => [...upcomingRows, ...rows], [rows, upcomingRows]);
+    const browsed = [...upcomingRows, ...rows];
     const selectedIndex = search.entry === undefined ? -1 : browsed.findIndex((row) => row.id === search.entry);
-    const position =
-        selectedIndex === -1
-            ? undefined
-            : legacy.detail.position({ at: String(selectedIndex + 1), total: String(browsed.length) });
-    const selected = useMemo((): FoldedRow | null => {
-        if (search.entry === undefined) {
-            return null;
-        }
-        const found = browsed[selectedIndex];
-        if (found) {
-            return found;
-        }
-        // A link from home can name an entry outside these filters; it still opens.
-        const listed = queryRows(
-            ledger,
-            {
-                accounts: [],
-                categories: [],
-                max: null,
-                min: null,
-                q: "",
-                range: null,
-                sort: "newest",
-                type: undefined,
-            },
-            list.text
-        ).find((row) => row.id === search.entry);
-        if (listed) {
-            return listed;
-        }
-        return rowOf({ rows: ledger.upcoming, transfers: [] }, search.entry);
-    }, [browsed, ledger, list.text, search.entry, selectedIndex]);
+    const position = positionOf(selectedIndex, browsed.length, legacy.detail.position);
+    const selected = selectedOf(search.entry, browsed, selectedIndex, ledger, list.text);
     const step = (by: 1 | -1) => {
         // Nothing open: J starts at the first row the table shows, K at its first overall row.
         let index = selectedIndex + by;
@@ -310,34 +536,6 @@ export function TransactionsScreen({ search, setSearch }: TransactionsScreenProp
         setStepDir(by === 1 ? "next" : "prev");
         setSearch({ entry: next.id }, { replace: true });
     };
-    const openRow = (row: FoldedRow) => {
-        setStepDir(undefined);
-        setSearch({ entry: row.id });
-    };
-    useEventListener(
-        (listener) => {
-            document.addEventListener("keydown", listener);
-            return () => document.removeEventListener("keydown", listener);
-        },
-        (event: KeyboardEvent) => {
-            if (
-                event.metaKey ||
-                event.ctrlKey ||
-                event.altKey ||
-                (event.target instanceof Element && event.target.closest(TYPING))
-            ) {
-                return;
-            }
-            if (event.key === "/") {
-                event.preventDefault();
-                searchField.current?.focus();
-            } else if ((event.key === "j" || event.key === "k") && selected === null) {
-                step(event.key === "j" ? 1 : -1);
-            } else if (event.key === "Escape" && selected === null) {
-                clearPicked();
-            }
-        }
-    );
 
     const filtering = (patch: SearchPatch, options?: { replace?: boolean }) =>
         setSearch({ ...patch, view: null }, options);
@@ -349,95 +547,19 @@ export function TransactionsScreen({ search, setSearch }: TransactionsScreenProp
         setSearch(appliedPatch(each));
     };
 
-    const tagOptions = useMemo((): PickOption[] => {
-        const uses = new Map<string, number>();
-        let untagged = 0;
-        for (const row of all) {
-            const tags = list.tagsOf(row.id);
-            untagged += tags.length === 0 ? 1 : 0;
-            for (const tag of tags) {
-                uses.set(tag.localId, (uses.get(tag.localId) ?? 0) + 1);
-            }
-        }
-        return [
-            ...list.tags.map((tag) => ({ count: uses.get(tag.localId) ?? 0, id: tag.localId, name: tag.name })),
-            { count: untagged, id: NO_TAG, name: words.filters.noTag.value },
-        ];
-    }, [all, list, words.filters.noTag.value]);
-    const merchantOptions = useMemo((): PickOption[] => {
-        const seen = new Map<string, PickOption>();
-        for (const row of [...all, ...upcomingRows]) {
-            if (!("fromId" in row) && row.feeFor === null) {
-                const name = list.names.merchant(row);
-                const known = seen.get(name);
-                seen.set(name, {
-                    count: (known?.count ?? 0) + 1,
-                    id: name,
-                    imageUrl: known?.imageUrl ?? photoSrc(list.catalog.transaction(row.id)?.imageKey),
-                    name,
-                });
-            }
-        }
-        return [...seen.values()].toSorted((left, right) => right.count - left.count);
-    }, [all, list, upcomingRows]);
-    const personOptions = useMemo((): PickOption[] => {
-        const byPerson = new Map<string, number>();
-        for (const row of queried) {
-            const author = authors.authorOf(row);
-            if (author !== null) {
-                byPerson.set(author, (byPerson.get(author) ?? 0) + 1);
-            }
-        }
-        return authors.people.map((person) => ({
-            count: byPerson.get(person.id) ?? 0,
-            id: person.id,
-            name: person.id === authors.viewerId ? sharing.you.value : (person.name ?? sharing.memberUnknown.value),
-        }));
-    }, [authors, queried, sharing.memberUnknown.value, sharing.you.value]);
+    const view = saved.views.find((each) => each.id === search.view) ?? null;
+    const transfers = query.tab === "transfers";
+    const grouped = groupsByDay(query.sort, transfers);
+    const counts = tabCounts(all, list.review);
+    const viewCounts = viewCountsOf(saved.views, list, authors);
 
-    const applied = useMemo(() => {
-        const chips: { key: string; label: string; patch: SearchPatch }[] = [];
-        for (const id of filters.accounts) {
-            const rest = filters.accounts.filter((each) => each !== id);
-            chips.push({ key: `a${id}`, label: list.names.account(id), patch: { accounts: rest.join(",") || null } });
-        }
-        for (const id of filters.categories) {
-            const rest = filters.categories.filter((each) => each !== id);
-            chips.push({ key: `c${id}`, label: list.names.category(id), patch: { category: rest.join(",") || null } });
-        }
-        for (const id of query.tags) {
-            const name =
-                id === NO_TAG
-                    ? words.filters.noTag.value
-                    : `#${list.tags.find((tag) => tag.localId === id)?.name ?? ""}`;
-            chips.push({
-                key: `t${id}`,
-                label: name,
-                patch: { tags: query.tags.filter((each) => each !== id).join(",") || null },
-            });
-        }
-        for (const name of query.merchants) {
-            chips.push({
-                key: `m${name}`,
-                label: name,
-                patch: { merchant: merchantParam(query.merchants.filter((each) => each !== name)) },
-            });
-        }
-        for (const id of query.loggedBy) {
-            const person = authors.people.find((each) => each.id === id);
-            chips.push({
-                key: `p${id}`,
-                label: id === authors.viewerId ? sharing.you.value : (person?.name ?? sharing.memberUnknown.value),
-                patch: { by: query.loggedBy.filter((each) => each !== id).join(",") || null },
-            });
-        }
-        if (query.min !== null || query.max !== null) {
-            chips.push({ key: "amount", label: amountLabel(query), patch: { max: null, min: null } });
-        }
-        return chips;
-    }, [amountLabel, authors, filters.accounts, filters.categories, list, query, sharing, words.filters.noTag.value]);
+    const tagOptions = tagOptionsOf(all, list, words.filters.noTag.value);
+    const merchantOptions = merchantOptionsOf([...all, ...upcomingRows], list);
+    const personOptions = personOptionsOf(queried, authors, sharing.you.value, sharing.memberUnknown.value);
 
-    const exportCsv = (listed: readonly FoldedRow[], { tagsAndNotes }: ExportOptions) => {
+    const applied = appliedOf({ amountLabel, authors, filters, list, query, sharing, words });
+
+    const exportCsv = (exportRows: readonly FoldedRow[], { tagsAndNotes }: ExportOptions) => {
         const header = [
             legacy.csv.date.value,
             legacy.csv.merchant.value,
@@ -449,7 +571,7 @@ export function TransactionsScreen({ search, setSearch }: TransactionsScreenProp
             legacy.csv.inMain({ currency: ledger.currency }).value,
             ...(tagsAndNotes ? [legacy.csv.tags.value, legacy.csv.notes.value] : []),
         ];
-        const exported = exportLines(ledger, listed, {
+        const exported = exportLines(ledger, exportRows, {
             account: list.names.account,
             category: (row) => (row.feeFor === null ? list.names.category(row.topId) : ""),
             currency: (row) => {
@@ -482,48 +604,15 @@ export function TransactionsScreen({ search, setSearch }: TransactionsScreenProp
     const fresh = ledger.rows.length === 0 && ledger.transfers.length === 0 && ledger.upcoming.length === 0;
     const narrowedByFilter = applied.length > 0 || query.q.trim() !== "";
     const totals = tally(ledger, rows);
-    const splits = useMemo(() => {
-        if (!authors.shared || transfers) {
-            return [];
-        }
-        const memberIds = new Set(authors.people.map((person) => person.id));
-        const splitTotals = new Map<string, { count: number; total: number }>();
-        for (const row of rows) {
-            if ("fromId" in row) {
-                continue;
-            }
-            const id = authorBucket(authors.authorOf(row), memberIds);
-            if (id === null) {
-                continue;
-            }
-            const figure = figureOf(ledger, row);
-            const known = splitTotals.get(id) ?? { count: 0, total: 0 };
-            splitTotals.set(id, {
-                count: known.count + 1,
-                total: known.total + (row.income ? figure.amount : -figure.amount),
-            });
-        }
-        const people = authors.people.flatMap((person) => {
-            const known = splitTotals.get(person.id);
-            if (known === undefined || known.count === 0) {
-                return [];
-            }
-            return [
-                {
-                    id: person.id,
-                    label:
-                        person.id === authors.viewerId
-                            ? sharing.you.value
-                            : (person.name ?? sharing.memberUnknown.value),
-                    total: known.total,
-                },
-            ];
-        });
-        const former = splitTotals.get(FORMER_AUTHORS);
-        return former
-            ? [...people, { id: FORMER_AUTHORS, label: sharing.formerMembers.value, total: former.total }]
-            : people;
-    }, [authors, ledger, rows, sharing.formerMembers.value, sharing.memberUnknown.value, sharing.you.value, transfers]);
+    const splits = splitsOf({
+        authors,
+        formerMembers: sharing.formerMembers.value,
+        ledger,
+        rows,
+        transfers,
+        unknown: sharing.memberUnknown.value,
+        you: sharing.you.value,
+    });
     const perPerson = splits.length > 0;
     const cash = (value: number, sign: "always" | "auto" = "auto") => money(value, ledger.currency, sign);
     const roll = (value: number, sign: "always" | "auto" = "auto") => (
@@ -672,27 +761,20 @@ export function TransactionsScreen({ search, setSearch }: TransactionsScreenProp
         };
     };
 
-    const pickAll = () => {
-        const ids = shown.map((row) => row.id);
-        const every = ids.every((id) => pickedIds.has(id));
-        setPickedIds((current) => {
-            const next = new Set(current);
-            for (const id of ids) {
-                if (every) {
-                    next.delete(id);
-                } else {
-                    next.add(id);
-                }
-            }
-            return next;
-        });
-    };
+    const picked = rows.filter((row) => pickedIds.has(row.id));
     const pageAll = shown.length > 0 && shown.every((row) => pickedIds.has(row.id));
+    const picking = {
+        all: pageAll,
+        onPick: pick,
+        onPickAll: pickAll,
+        some: shown.some((row) => pickedIds.has(row.id)),
+    };
     const reviewIds = rows.flatMap((row) => (list.review.has(row.id) ? [row.id] : []));
     const count = (value: number) => value.toLocaleString(locale);
 
     return (
         <main className="flex min-h-dvh min-w-0 items-start gap-4 px-4 pb-6 sm:px-6">
+            <Keys onClear={clearPicked} onStep={step} open={selected !== null} searchField={searchField} />
             <div className="@container flex min-h-dvh min-w-0 flex-1 flex-col gap-4">
                 <TransactionsBar
                     count={rows.length}
@@ -731,6 +813,7 @@ export function TransactionsScreen({ search, setSearch }: TransactionsScreenProp
                         }
                         people={personOptions}
                         query={query}
+                        search={search}
                         searchField={searchField}
                         setSearch={filtering}
                         tags={tagOptions}
@@ -762,101 +845,29 @@ export function TransactionsScreen({ search, setSearch }: TransactionsScreenProp
                     >
                         <LedgerTable
                             authors={authors}
+                            editing={editing}
                             empty={empty()}
-                            renderAmount={(row, content) => {
-                                const draft = amountDraft(ledger, row, numberLocale);
-                                if (draft === null) {
-                                    return content;
-                                }
-                                return (
-                                    <InlineCell
-                                        addon={draft.currency === ledger.currency ? null : draft.currency}
-                                        align="end"
-                                        code={draft.currency}
-                                        editing={isEditing("amount", row.id)}
-                                        initial={draft.text}
-                                        label={words.inline.editAmount({ name: list.names.merchant(row) }).value}
-                                        numeric
-                                        onCommit={(text) => inline.amount(row, text)}
-                                        onEnd={() => setEditing(null)}
-                                        onStart={() => startEdit("amount", row.id)}
-                                    >
-                                        {content}
-                                    </InlineCell>
-                                );
-                            }}
-                            renderTags={(row, content) => {
-                                if (editableDoc(ledger.books, row.id) === undefined) {
-                                    return content;
-                                }
-                                return isEditing("tags", row.id) ? (
-                                    <TagPicker
-                                        defaultOpen
-                                        editable
-                                        entryId={row.id}
-                                        onDismiss={() => setEditing(null)}
-                                        onEscape={() => {
-                                            setTagFocus(row.id);
-                                            setEditing(null);
-                                        }}
-                                        triggerLabel={words.inline.editTags({ name: list.names.merchant(row) }).value}
-                                    />
-                                ) : (
-                                    <CellButton
-                                        align="start"
-                                        autoFocus={tagFocus === row.id}
-                                        label={words.inline.editTags({ name: list.names.merchant(row) }).value}
-                                        onFocus={() => setTagFocus((current) => (current === row.id ? null : current))}
-                                        onStart={() => startEdit("tags", row.id)}
-                                    >
-                                        {content}
-                                    </CellButton>
-                                );
-                            }}
-                            renderCategory={(row, content) => (
-                                <CategoryPicker row={row} writes={writes}>
-                                    {content}
-                                </CategoryPicker>
-                            )}
                             grouped={grouped}
+                            inline={inline}
                             label={words.page.title.value}
                             layout={layout}
                             list={list}
-                            onOpen={(row) => openRow(row)}
-                            picking={{
-                                all: pageAll,
-                                ids: pickedIds,
-                                onPick: (id) =>
-                                    setPickedIds((current) => {
-                                        const next = new Set(current);
-                                        if (!next.delete(id)) {
-                                            next.add(id);
-                                        }
-                                        return next;
-                                    }),
-                                onPickAll: pickAll,
-                                some: shown.some((row) => pickedIds.has(row.id)),
-                            }}
-                            renderMenu={(row) => (
-                                <RowMenu
-                                    name={list.names.merchant(row)}
-                                    onDelete={() => deleteEntries([row.id])}
-                                    onEditMerchant={
-                                        "fromId" in row || row.feeFor !== null
-                                            ? undefined
-                                            : () => setMerchantFor(row.id)
-                                    }
-                                    onOpen={() => openRow(row)}
-                                    reviewing={list.review.has(row.id)}
-                                    row={row}
-                                    writes={writes}
-                                />
-                            )}
                             listed={rows}
+                            onDelete={removeRow}
+                            onEditMerchant={editMerchant}
+                            onEndEdit={endEdit}
+                            onOpen={openRow}
+                            onStartEdit={startEdit}
+                            onTagEscape={tagEscape}
+                            onTagFocus={clearTagFocus}
+                            picked={pickedIds}
+                            picking={picking}
                             rows={shown}
                             selected={selected?.id ?? null}
+                            tagFocus={tagFocus}
                             transfers={transfers}
-                            upcoming={page.page === 0 ? upcomingRows : []}
+                            upcoming={page.page === 0 ? upcomingRows : NO_ROWS}
+                            writes={writes}
                         />
                     </div>
                     {rows.length === 0 ? null : (

@@ -44,6 +44,24 @@ export function viewRows(ledger: Pick<Ledger, "rows" | "parts" | "transfers">, v
 const foldsInto = (row: TableRow, listed: ReadonlySet<string>) =>
     "feeFor" in row && row.feeFor !== null && row.feeFor !== row.id && listed.has(row.feeFor) ? row.feeFor : null;
 
+const NO_FEES: readonly LedgerRow[] = [];
+const foldedRows = new WeakMap<TableRow, { fees: readonly LedgerRow[]; row: FoldedRow }>();
+
+const sameFees = (left: readonly LedgerRow[], right: readonly LedgerRow[]) =>
+    left.length === right.length && left.every((fee, index) => fee === right[index]);
+
+// A row keeps its identity while its own data does, so the compiled ledger table skips re-rendering it
+// when only the filter changed.
+function foldedRow(row: TableRow, fees: readonly LedgerRow[]): FoldedRow {
+    const known = foldedRows.get(row);
+    if (known !== undefined && sameFees(known.fees, fees)) {
+        return known.row;
+    }
+    const next = { ...row, fees };
+    foldedRows.set(row, { fees: next.fees, row: next });
+    return next;
+}
+
 export function foldFees(rows: readonly TableRow[]): FoldedRow[] {
     const listed = new Set(rows.map((row) => row.id));
     const fees = new Map<string, LedgerRow[]>();
@@ -53,7 +71,9 @@ export function foldFees(rows: readonly TableRow[]): FoldedRow[] {
             fees.set(parent, [...(fees.get(parent) ?? []), row]);
         }
     }
-    return rows.flatMap((row) => (foldsInto(row, listed) === null ? [{ ...row, fees: fees.get(row.id) ?? [] }] : []));
+    return rows.flatMap((row) =>
+        foldsInto(row, listed) === null ? [foldedRow(row, fees.get(row.id) ?? NO_FEES)] : []
+    );
 }
 
 const valueOf = (ledger: Pick<Ledger, "currency">, fees: readonly LedgerRow[]) =>

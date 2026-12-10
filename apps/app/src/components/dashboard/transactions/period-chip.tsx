@@ -5,7 +5,7 @@ import { useWhen } from "@outlayr/shared/lifecycle";
 import { Chip } from "panelui-web/chip";
 import { Menu } from "panelui-web/menu";
 import { Sheet } from "panelui-web/sheet";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { useWide } from "@/components/dashboard/insights/use-wide";
@@ -21,7 +21,8 @@ import type { RangeChoice } from "@/lib/dashboard-series-period";
 
 import { usePeriodTitle, useRangeTitle } from "../home/format";
 import { rangeOf } from "./model";
-import type { PageQuery, SearchPatch } from "./search";
+import { pageQueryOf } from "./search";
+import type { PageQuery, PageSearch, SearchPatch } from "./search";
 
 const DAY_PRESETS = ["today", "week", "30d"] as const;
 
@@ -52,22 +53,20 @@ function patchOf({ period, range }: FilterPatch, dashboard: Dashboard): SearchPa
 }
 
 interface PeriodChipProps {
-    query: PageQuery;
+    search: PageSearch;
     setSearch: (patch: SearchPatch) => void;
 }
 
 /** The page's period as the chip names it, with the range and preset behind the name. */
-export function usePeriodChoice(query: PageQuery) {
+export function usePeriodChoice(search: PageSearch) {
     const dashboard = useDashboard();
     const { filters, ledger } = dashboard;
     const { filters: copy } = useIntlayer("dashboard");
     const { filters: words } = useIntlayer("dashboard-ledger");
     const monthTitle = usePeriodTitle(ledger.firstDayOfMonth, filters.currentKey);
     const rangeTitle = useRangeTitle();
-    const range = useMemo(
-        () => rangeOf({ custom: query.custom, key: filters.period.key, span: query.span }, ledger.firstDayOfMonth),
-        [filters.period.key, ledger.firstDayOfMonth, query.custom, query.span]
-    );
+    const query = pageQueryOf(search);
+    const range = rangeOf({ custom: query.custom, key: filters.period.key, span: query.span }, ledger.firstDayOfMonth);
     const custom = query.custom.from !== undefined || query.custom.to !== undefined;
     const choice: RangeChoice | null = choiceOf(query, custom ? range : null, dashboard);
     const label = () => {
@@ -92,13 +91,13 @@ export function usePeriodChoice(query: PageQuery) {
             }
         }
     };
-    return { choice, label: label(), range };
+    return { choice, label: label(), query, range };
 }
 
-export function PeriodChip({ query, setSearch }: PeriodChipProps) {
+export function PeriodChip({ search, setSearch }: PeriodChipProps) {
     const dashboard = useDashboard();
     const { filters, ledger } = dashboard;
-    const { choice, label, range } = usePeriodChoice(query);
+    const { choice, label, range } = usePeriodChoice(search);
     const { filters: copy } = useIntlayer("dashboard");
     const wide = useWide();
     const [open, setOpen] = useState(false);
@@ -106,18 +105,16 @@ export function PeriodChip({ query, setSearch }: PeriodChipProps) {
     useWhen(!wide, () => {
         warmPeriodPicker();
     });
-    const scoped = useMemo<Dashboard>(() => {
-        const days = range ?? { from: ledger.today, to: ledger.today };
-        return {
-            ...dashboard,
-            filters: {
-                ...filters,
-                choice,
-                range: periodOf(customKeyOf(days.from, days.to), ledger.firstDayOfMonth),
-            },
-            setFilters: (patch) => setSearch(patchOf(patch, dashboard)),
-        };
-    }, [choice, dashboard, filters, ledger.firstDayOfMonth, ledger.today, range, setSearch]);
+    const days = range ?? { from: ledger.today, to: ledger.today };
+    const scoped: Dashboard = {
+        ...dashboard,
+        filters: {
+            ...filters,
+            choice,
+            range: periodOf(customKeyOf(days.from, days.to), ledger.firstDayOfMonth),
+        },
+        setFilters: (patch) => setSearch(patchOf(patch, dashboard)),
+    };
     const trigger = <Chip className={`${CHIP} shrink-0`} data-pressed="" pressed size="lg" />;
     const face = (
         <>

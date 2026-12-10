@@ -6,11 +6,11 @@ import SquareArrowUpRightIcon from "@hugeicons/core-free-icons/SquareArrowUpRigh
 import Store01Icon from "@hugeicons/core-free-icons/Store01Icon";
 import TickDouble02Icon from "@hugeicons/core-free-icons/TickDouble02Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
 import { Input } from "panelui-web/input";
 import { Menu } from "panelui-web/menu";
 import { useState } from "react";
-import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { useLedgerDb } from "@/components/dashboard/accounts/flows";
@@ -25,6 +25,7 @@ import { recordBooks } from "@/lib/ledger-db";
 import type { FoldedRow } from "../home/rows";
 import { merchantOf, SUB_OPTION, useCategoryOptions } from "./entry-form";
 import { entryNotices } from "./use-delete";
+import { useHandler } from "./use-handler";
 
 export function useRowWrites() {
     const { ledger } = useDashboard();
@@ -33,7 +34,7 @@ export function useRowWrites() {
     const { form } = useIntlayer("dashboard-transactions");
     const { review, row: words } = useIntlayer("dashboard-ledger");
     const docs = new Map(ledger.books.transactions.map((doc) => [doc.localId, doc]));
-    const reviewed = (ids: readonly string[]) => {
+    const reviewed = useHandler((ids: readonly string[]) => {
         const at = Date.now();
         const rows = ids.flatMap((id) => {
             const doc = docs.get(id);
@@ -45,8 +46,8 @@ export function useRowWrites() {
                 saved: review.marked({ count: String(rows.length) }).value,
             });
         }
-    };
-    const duplicate = (id: string) => {
+    });
+    const duplicate = useHandler((id: string) => {
         const doc = docs.get(id);
         if (doc) {
             const copy = nextRow("transactions", doc, { unreviewed: false }, Date.now());
@@ -55,8 +56,8 @@ export function useRowWrites() {
                 saved: words.duplicated.value,
             });
         }
-    };
-    const categorize = (row: LedgerRow, categoryId: string) => {
+    });
+    const categorize = useHandler((row: LedgerRow, categoryId: string) => {
         const current = committer.current();
         const edited = entryEdit(
             current,
@@ -68,24 +69,34 @@ export function useRowWrites() {
         if ("rows" in edited) {
             void committer.commit(edited.rows, { failed: form.saveFailed.value });
         }
-    };
+    });
     return { categorize, duplicate, reviewed };
 }
 
 export type RowWrites = ReturnType<typeof useRowWrites>;
 
 interface RowMenuProps {
+    /** Off for transfers and card fees, which take their name from what they belong to. */
+    canEditMerchant: boolean;
     name: string;
-    onDelete: () => void;
-    /** Absent for transfers and card fees, which take their name from what they belong to. */
-    onEditMerchant?: () => void;
-    onOpen: () => void;
+    onDelete: (id: string) => void;
+    onEditMerchant: (id: string) => void;
+    onOpen: (row: FoldedRow) => void;
     reviewing: boolean;
     row: FoldedRow;
     writes: RowWrites;
 }
 
-export function RowMenu({ name, onDelete, onEditMerchant, onOpen, reviewing, row, writes }: RowMenuProps) {
+export function RowMenu({
+    canEditMerchant,
+    name,
+    onDelete,
+    onEditMerchant,
+    onOpen,
+    reviewing,
+    row,
+    writes,
+}: RowMenuProps) {
     const { review, row: words } = useIntlayer("dashboard-ledger");
     const merchant = useIntlayer("dashboard-merchant");
     const entry = !("fromId" in row);
@@ -104,7 +115,7 @@ export function RowMenu({ name, onDelete, onEditMerchant, onOpen, reviewing, row
                 <HugeiconsIcon icon={MoreHorizontalIcon} strokeWidth={2} />
             </Menu.Trigger>
             <MenuContent align="end" className="w-52" sideOffset={4}>
-                <Menu.Item onClick={onOpen}>
+                <Menu.Item onClick={() => onOpen(row)}>
                     <HugeiconsIcon icon={SquareArrowUpRightIcon} strokeWidth={2} />
                     {words.open}
                 </Menu.Item>
@@ -120,14 +131,14 @@ export function RowMenu({ name, onDelete, onEditMerchant, onOpen, reviewing, row
                         {review.mark}
                     </Menu.Item>
                 ) : null}
-                {onEditMerchant ? (
-                    <Menu.Item onClick={onEditMerchant}>
+                {canEditMerchant ? (
+                    <Menu.Item onClick={() => onEditMerchant(row.id)}>
                         <HugeiconsIcon icon={Store01Icon} strokeWidth={2} />
                         {merchant.edit}
                     </Menu.Item>
                 ) : null}
                 <Menu.Separator />
-                <Menu.Item onClick={onDelete} variant="destructive">
+                <Menu.Item onClick={() => onDelete(row.id)} variant="destructive">
                     <HugeiconsIcon icon={Delete02Icon} strokeWidth={2} />
                     {words.delete}
                 </Menu.Item>
@@ -136,16 +147,32 @@ export function RowMenu({ name, onDelete, onEditMerchant, onOpen, reviewing, row
     );
 }
 
-export function CategoryPicker({ children, row, writes }: { children: ReactNode; row: LedgerRow; writes: RowWrites }) {
+interface CategoryPickerProps {
+    color?: string;
+    label: string;
+    row: LedgerRow;
+    /** Shows the pick-category hint instead of the badge a category draws. */
+    uncategorized: boolean;
+    writes: RowWrites;
+}
+
+export function CategoryPicker({ color, label, row, uncategorized, writes }: CategoryPickerProps) {
     const { ledger } = useDashboard();
-    const { filters } = useIntlayer("dashboard-ledger");
+    const { filters, pickCategory } = useIntlayer("dashboard-ledger");
     const options = useCategoryOptions(ledger, row.income);
     const [needle, setNeedle] = useState("");
     const query = needle.trim().toLocaleLowerCase();
     return (
         <Menu onOpenChange={(open) => (open ? null : setNeedle(""))}>
             <Menu.Trigger className="rounded-app-sm focus-visible:ring-ring/30 relative z-1 flex max-w-full min-w-0 outline-none focus-visible:ring-3">
-                {children}
+                {uncategorized ? (
+                    <span className="text-app-tint font-medium">{pickCategory}</span>
+                ) : (
+                    <Badge className="max-w-full" variant="outline">
+                        <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-current" style={{ color }} />
+                        <span className="truncate">{label}</span>
+                    </Badge>
+                )}
             </Menu.Trigger>
             <MenuContent align="start" className="w-64" sideOffset={4}>
                 <Input.Group className="mb-1.5">

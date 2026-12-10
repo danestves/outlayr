@@ -33,6 +33,7 @@ import { useDisplayFormat } from "@/lib/ledger-settings";
 import { photoSrc } from "@/lib/photo-src";
 import { useUploadPhoto } from "@/lib/photo-upload";
 import { attachedFile, removedFile, splitRows } from "@/lib/record-writes";
+import { settleJob } from "@/lib/settle";
 import { allocationsOf, partsFromAllocations, settleParts, withAllocations } from "@/lib/split-parts";
 import type { PartRow } from "@/lib/split-parts";
 
@@ -45,6 +46,8 @@ import { entryNotices } from "./use-delete";
 type Entry = Pick<Doc, "amount" | "categoryId" | "income" | "localId" | "receipt"> & { currency: string };
 
 const isFileType = (type: string): type is (typeof FILE_TYPES)[number] => FILE_TYPES.some((each) => each === type);
+
+const nowMs = () => Date.now();
 
 function Heading({ children, end }: { children: ReactNode; end?: ReactNode }) {
     return (
@@ -63,8 +66,8 @@ function Dot({ color }: { color: string | undefined }) {
 export function EntryRecord({ editable, entry: doc, merchant }: { editable: boolean; entry: Doc; merchant: string }) {
     const { ledger } = useDashboard();
     const { columns } = useIntlayer("dashboard-ledger");
-    const entry: Entry = { ...doc, currency: doc.currency ?? ledger.currency };
     const books = useRecordBooks();
+    const entry: Entry = { ...doc, currency: doc.currency ?? ledger.currency };
     const parts = liveSplits(books, entry.localId);
     const files = entryFiles(books, entry.localId, entry.receipt);
     const unattached = files.some((file) => file.receipt) ? null : parseReceipt(entry.receipt);
@@ -173,15 +176,15 @@ function SplitDialog({
     const warnBase = useId();
     const options = useCategoryOptions(ledger, entry.income);
     const categoryNoun = useCategoryNoun();
-    const decimals = decimalsFor(entry.currency);
     const [rows, setRows] = useState<PartRow[]>(() =>
         partsFromAllocations(
             saved.length > 1
                 ? saved.map(({ amount, categoryId }) => ({ amount, categoryId }))
-                : openDraft(entry.amount, entry.categoryId, decimals)
+                : openDraft(entry.amount, entry.categoryId, decimalsFor(entry.currency))
         )
     );
     const [problems, setProblems] = useState<ReadonlySet<number>>(() => new Set<number>());
+    const decimals = decimalsFor(entry.currency);
     const settled = settleParts(rows, entry.amount, entry.currency, decimals, locale);
     const allocations = allocationsOf(settled.rows);
     const left = unallocated(entry.amount, allocations, decimals);
@@ -203,13 +206,7 @@ function SplitDialog({
             return next;
         });
     const commit = (next: readonly Allocation[]) => {
-        const writes = splitRows(
-            recordBooks(db),
-            { amount: entry.amount, id: entry.localId },
-            next,
-            decimals,
-            Date.now()
-        );
+        const writes = splitRows(recordBooks(db), { amount: entry.amount, id: entry.localId }, next, decimals, nowMs());
         if (writes === null) {
             return;
         }
@@ -425,11 +422,12 @@ function FilesSection({
     if (!editable && files.length === 0 && receipt === null) {
         return null;
     }
-    const attach = async (file: File) => {
+    const attach = (file: File) => {
         if (files.length >= MAX_FILES) {
             return setProblem("full");
         }
-        if (!isFileType(file.type)) {
+        const { type } = file;
+        if (!isFileType(type)) {
             return setProblem("unreadable");
         }
         if (file.size > MAX_FILE_BYTES) {
@@ -437,15 +435,14 @@ function FilesSection({
         }
         setProblem(null);
         setUploading(true);
-        try {
-            const imageKey = await upload(file, file.type);
-            const row = attachedFile(recordBooks(db), entryId, { imageKey, name: file.name }, Date.now());
-            await committer.commit([row], { failed: record.uploadFailed.value });
-        } catch {
-            setProblem("uploadFailed");
-        } finally {
-            setUploading(false);
-        }
+        return settleJob(
+            async () => {
+                const imageKey = await upload(file, type);
+                const row = attachedFile(recordBooks(db), entryId, { imageKey, name: file.name }, nowMs());
+                await committer.commit([row], { failed: record.uploadFailed.value });
+            },
+            { done: () => setUploading(false), failed: () => setProblem("uploadFailed") }
+        );
     };
     return (
         <>
@@ -607,7 +604,7 @@ function FileViewer({
     const src = file.key === null ? undefined : `/photos/${file.key}`;
     const remove = () => {
         onClose();
-        committer.commitWithUndo([removedFile(file.attachment, Date.now())], {
+        committer.commitWithUndo([removedFile(file.attachment, nowMs())], {
             failed: record.removeFailed.value,
             text: record.fileRemoved.value,
         });

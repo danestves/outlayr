@@ -39,7 +39,7 @@ import { NO_TAG, SORTS } from "./options";
 import type { Sort } from "./options";
 import { PeriodChip } from "./period-chip";
 import { merchantParam } from "./search";
-import type { PageQuery, SearchPatch } from "./search";
+import type { PageQuery, PageSearch, SearchPatch } from "./search";
 
 const FIGURE = "font-mono tabular-nums text-muted-foreground text-app-label ms-auto ps-3";
 const NO_CHECK = "[&>[data-slot=chip-check]]:hidden";
@@ -378,6 +378,7 @@ interface FilterRowProps {
     onMarkAll: (() => void) | null;
     people: readonly PickOption[];
     query: PageQuery;
+    search: PageSearch;
     searchField: RefObject<HTMLInputElement | null>;
     setSearch: (patch: SearchPatch, options?: { replace?: boolean }) => void;
     tags: readonly PickOption[];
@@ -391,6 +392,7 @@ export function FilterRow({
     onMarkAll,
     people,
     query,
+    search,
     searchField,
     setSearch,
     tags,
@@ -421,7 +423,7 @@ export function FilterRow({
                     <kbd className="text-app-micro">/</kbd>
                 </Input.Addon>
             </Input.Group>
-            <PeriodChip query={query} setSearch={setSearch} />
+            <PeriodChip search={search} setSearch={setSearch} />
             <AccountMenu quiet={false} />
             {transfers ? null : (
                 <>

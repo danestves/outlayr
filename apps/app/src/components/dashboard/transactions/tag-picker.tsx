@@ -4,7 +4,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { Chip } from "panelui-web/chip";
 import { Input } from "panelui-web/input";
 import { Menu } from "panelui-web/menu";
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
@@ -61,9 +61,9 @@ export function TagPicker({
     const [cursor, setCursor] = useState(0);
     const list = useRef<HTMLDivElement>(null);
     const wrapper = useRef<HTMLDivElement>(null);
-    const tags = useMemo(() => liveTags(tagBooks), [tagBooks]);
-    const selected = useMemo(() => entryTags(tagBooks, entryId), [entryId, tagBooks]);
-    const counts = useMemo(() => tagUseCounts(tagBooks, books.transactions), [books.transactions, tagBooks]);
+    const tags = liveTags(tagBooks);
+    const selected = entryTags(tagBooks, entryId);
+    const counts = tagUseCounts(tagBooks, books.transactions);
     const selectedIds = new Set(selected.map((tag) => tag.localId));
     const typed = needle.replace(/^#+/u, "").trim().replaceAll(/\s+/gu, " ");
     const tooLong = typed.length > TAG_NAME_LIMIT;

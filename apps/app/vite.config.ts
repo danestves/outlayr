@@ -1,10 +1,13 @@
+import babel from "@rolldown/plugin-babel";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import { varlockVitePlugin } from "@varlock/vite-integration";
-import viteReact from "@vitejs/plugin-react";
+import viteReact, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
 import { intlayer } from "vite-intlayer";
 import { defineConfig } from "vite-plus";
+
+import { COMPILED } from "./react-compiler";
 
 const SECURITY_HEADERS = {
     // A signed-in page carries the visitor's whole ledger in its HTML, so no cache may keep one.
@@ -75,6 +78,9 @@ export default defineConfig({
             ),
         }),
         viteReact(),
+        // Babel, not the `compiler` option's Rust port, so this is the compiler apps/native runs. Client only:
+        // a server render runs each component once, so a memo cache there is pure cost.
+        babel({ include: [COMPILED], presets: [reactCompilerPreset()] }),
     ],
     resolve: {
         tsconfigPaths: true,

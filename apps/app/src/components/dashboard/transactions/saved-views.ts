@@ -1,7 +1,6 @@
 import { useDbClient } from "@tanstack/react-db";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import { useMemo } from "react";
 
 import { useMeta, writeSettings } from "@/lib/ledger-settings";
 
@@ -64,7 +63,7 @@ export function appliedPatch(view: SavedView): SearchPatch {
 export function useSavedViews() {
     const db = useDbClient();
     const raw = useMeta().get(KEY) ?? null;
-    const views = useMemo(() => (raw === null ? [] : Option.getOrElse(decode(raw), () => [])), [raw]);
+    const views = raw === null ? [] : Option.getOrElse(decode(raw), () => []);
     const store = (next: readonly SavedView[]) => writeSettings(db, { [KEY]: JSON.stringify(next) });
     const moved = (id: string, by: -1 | 1) => {
         const at = views.findIndex((view) => view.id === id);

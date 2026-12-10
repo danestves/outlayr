@@ -11,7 +11,7 @@ import { Dialog } from "panelui-web/dialog";
 import { Field } from "panelui-web/field";
 import { Input } from "panelui-web/input";
 import { Tabs } from "panelui-web/tabs";
-import { useId, useMemo, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
@@ -40,6 +40,9 @@ const LOGO_PREFIX = "merchants/";
 
 type Lookup = { domain: string; state: "checking" | "found" | "missing" } | null;
 type Tab = "logo" | "photo";
+
+const startDomainOf = (imageKey: string | undefined | null) =>
+    imageKey?.startsWith(LOGO_PREFIX) ? imageKey.slice(LOGO_PREFIX.length) : null;
 
 /** Renames go into the synced rename map too, so the next capture and import arrive under the new name. */
 function useMerchantWrite() {
@@ -134,23 +137,24 @@ function MerchantForm({ doc, onDone, onSaved }: MerchantFormProps) {
     const upload = useUploadSquare();
     const formId = useId();
     const fileInput = useRef<HTMLInputElement>(null);
-    const category = ledger.books.categories.find((each) => each.localId === doc.categoryId);
-    const current = doc.note.trim();
-    const shownName = current || (category ? categoryName({ id: category.localId, name: category.name ?? "" }) : "");
-    const entries = useMemo(
-        () => merchantEntries(ledger.books.transactions, doc.localId),
-        [doc.localId, ledger.books.transactions]
-    );
-    const startDomain = doc.imageKey?.startsWith(LOGO_PREFIX) ? doc.imageKey.slice(LOGO_PREFIX.length) : null;
-    const [name, setName] = useState(current);
+    const [name, setName] = useState(doc.note.trim());
     const [everywhere, setEverywhere] = useState(true);
-    const [tab, setTab] = useState<Tab>(doc.imageKey && !startDomain ? "photo" : "logo");
-    const [website, setWebsite] = useState(startDomain ?? "");
-    const [lookup, setLookup] = useState<Lookup>(startDomain ? { domain: startDomain, state: "found" } : null);
+    const [tab, setTab] = useState<Tab>(() => (doc.imageKey && !startDomainOf(doc.imageKey) ? "photo" : "logo"));
+    const [website, setWebsite] = useState(() => startDomainOf(doc.imageKey) ?? "");
+    const [lookup, setLookup] = useState<Lookup>(() => {
+        const domain = startDomainOf(doc.imageKey);
+        return domain ? { domain, state: "found" } : null;
+    });
     const [photo, setPhoto] = useState<{ key: string; preview: string } | null>(null);
     const [trouble, setTrouble] = useState<PhotoTrouble | null>(null);
     const [tried, setTried] = useState(false);
     const [confirming, setConfirming] = useState(false);
+
+    const category = ledger.books.categories.find((each) => each.localId === doc.categoryId);
+    const current = doc.note.trim();
+    const shownName = current || (category ? categoryName({ id: category.localId, name: category.name ?? "" }) : "");
+    const entries = merchantEntries(ledger.books.transactions, doc.localId);
+    const startDomain = startDomainOf(doc.imageKey);
 
     const shared = current !== "";
     const spreads = shared && everywhere;
