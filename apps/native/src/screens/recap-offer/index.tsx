@@ -58,11 +58,8 @@ export function RecapOffer({ month: monthKey }: { month: string | undefined }) {
     const via = useRef<"close" | "not_now">("close");
 
     useOnMount(() => {
-        posthog?.capture("monthly_recap_viewed", {
-            days_logged: recap.daysLogged,
-            entries: recap.entries,
-            month: recapMonthKey(month),
-        });
+        // Exact counts would be a kind of detail the privacy policy does not list, so the event carries only the month.
+        posthog?.capture("monthly_recap_viewed", { month: recapMonthKey(month) });
     });
 
     useOnUnmount(() => {
