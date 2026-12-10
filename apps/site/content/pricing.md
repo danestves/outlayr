@@ -32,7 +32,7 @@ A shared profile runs on its owner's Pro, so the people who join it don't need P
 
 ## Included in every plan
 
-Logging by sentence, voice, or receipt, budgets, savings goals, insights, subscriptions, debts, installments, CSV import and export, widgets, and sync across devices with an account.
+Logging by sentence, voice, or receipt, budgets, savings goals, insights, subscriptions, debts, installments, CSV import and export, widgets, sync across devices with an account, and reading your synced ledger from an AI assistant through the ledger MCP server.
 
 ## Only in Pro
 
@@ -41,7 +41,7 @@ Logging by sentence, voice, or receipt, budgets, savings goals, insights, subscr
 - Notion connection (the Notion export zip imports on any plan)
 - Web merchant lookup
 - 5 app icons on iPhone
-- The ledger MCP server for AI assistants, which reads what your devices have synced
+- Adding, changing, or deleting entries, categories, budgets, goals, and accounts from an AI assistant
 
 ## Pro + Banking
 

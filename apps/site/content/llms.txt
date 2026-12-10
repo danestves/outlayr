@@ -57,7 +57,7 @@ Outlayr, the app by danestves LLC, is not affiliated with Outlayr, Inc. (outlayr
 ## Connect Outlayr to your AI assistant
 
 - Outlayr has an MCP server for AI assistants. Once you sign in with the account you use in the app and approve the assistant, it can search your entries, sum up spending and trends, export a CSV, and add entries. With a separate permission it can also change or delete entries, log transfers, and manage accounts.
-- It needs Outlayr Pro, except for listing and removing merchant rules, and reads what your devices have synced.
+- Reading is free on every plan. Adding, changing, or deleting needs Outlayr Pro, except removing a merchant rule. It reads what your devices have synced.
 - Setup for MCP clients, with the server URL: https://tryoutlayr.com/auth.md
 
 ## Pages

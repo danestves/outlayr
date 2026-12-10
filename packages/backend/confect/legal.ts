@@ -1924,6 +1924,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "Die Synchronisierung braucht kein Pro mehr. Angemeldet in jedem Plan hält Outlayr eine Kopie deines Haushaltsbuchs und deiner Fotos auf unseren Servern und sendet sie an deine anderen Geräte, bis du dein Konto löschst. Sie schaltet sich von selbst ein, außer im Gratis-Plan im EWR und im Vereinigten Königreich, wo sie wartet, bis du sie einschaltest. Fotos bekommen 500 MB im Gratis-Plan und 2 GB mit Pro. Schalte die Synchronisierung für ein Gerät unter Einstellungen › Synchronisierung aus.",
                     label: "Synchronisierung in jedem Plan",
                 },
+                {
+                    detail: "Ein verbundener KI-Assistent braucht Outlayr Pro nicht mehr, um zu lesen, was deine Geräte synchronisiert haben. Zum Hinzufügen, Ändern oder Löschen braucht er weiterhin Pro, außer zum Entfernen einer Händlerregel.",
+                    label: "KI-Assistenten lesen in jedem Plan",
+                },
             ],
             en: [
                 {
@@ -1945,6 +1949,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                 {
                     detail: "Sync no longer needs Pro. Signed in on any plan, Outlayr keeps a copy of your ledger and its photos on our servers and sends it to your other devices, until you delete your account. It turns on by itself, except on the free plan in the EEA and UK, where it waits until you turn it on. Photos get 500 MB on the free plan and 2 GB with Pro. Turn sync off for a device in Settings › Sync.",
                     label: "Sync on every plan",
+                },
+                {
+                    detail: "A connected AI assistant no longer needs Outlayr Pro to read what your devices synced. Adding, changing, or deleting anything still needs Pro, except removing a merchant rule.",
+                    label: "AI assistants read on every plan",
                 },
             ],
             es: [
@@ -1968,6 +1976,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "La sincronización ya no necesita Pro. Con la sesión iniciada en cualquier plan, Outlayr guarda una copia de tu registro y sus fotos en nuestros servidores y la envía a tus otros dispositivos, hasta que elimines tu cuenta. Se activa sola, salvo en el plan gratis en el EEE y el Reino Unido, donde espera a que la actives. Las fotos tienen 500 MB en el plan gratis y 2 GB con Pro. Desactiva la sincronización de un dispositivo en Configuración › Sincronización.",
                     label: "Sincronización en todos los planes",
                 },
+                {
+                    detail: "Un asistente de IA conectado ya no necesita Outlayr Pro para leer lo que tus dispositivos sincronizaron. Para agregar, cambiar o eliminar algo todavía necesita Pro, salvo para eliminar una regla de comercio.",
+                    label: "Los asistentes de IA leen en todos los planes",
+                },
             ],
             fr: [
                 {
@@ -1990,6 +2002,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "La synchronisation n’a plus besoin de Pro. Une fois connecté, quelle que soit la formule, Outlayr conserve une copie de votre journal et de ses photos sur nos serveurs et l’envoie à vos autres appareils, jusqu’à ce que vous supprimiez votre compte. Elle s’active d’elle-même, sauf avec la formule gratuite dans l’EEE et au Royaume-Uni, où elle attend que vous l’activiez. Les photos disposent de 500 MB avec la formule gratuite et de 2 GB avec Pro. Désactivez la synchronisation d’un appareil dans Réglages › Synchronisation.",
                     label: "La synchronisation dans toutes les formules",
                 },
+                {
+                    detail: "Un assistant IA connecté n’a plus besoin d’Outlayr Pro pour lire ce que vos appareils ont synchronisé. Ajouter, modifier ou supprimer quoi que ce soit nécessite toujours Pro, sauf supprimer une règle de commerçant.",
+                    label: "Les assistants IA lisent avec toutes les formules",
+                },
             ],
             pt: [
                 {
@@ -2011,6 +2027,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                 {
                     detail: "A sincronização não precisa mais do Pro. Conectado em qualquer plano, o Outlayr mantém uma cópia dos seus lançamentos e das suas fotos nos nossos servidores e a envia para seus outros dispositivos, até você apagar sua conta. Ela se ativa sozinha, exceto no plano grátis no EEE e no Reino Unido, onde espera até você ativá-la. As fotos têm 500 MB no plano grátis e 2 GB com o Pro. Desative a sincronização de um dispositivo em Ajustes › Sincronização.",
                     label: "Sincronização em todos os planos",
+                },
+                {
+                    detail: "Um assistente de IA conectado não precisa mais do Outlayr Pro para ler o que seus dispositivos sincronizaram. Para adicionar, alterar ou excluir qualquer coisa ainda precisa do Pro, exceto para remover uma regra de estabelecimento.",
+                    label: "Assistentes de IA leem em todos os planos",
                 },
             ],
         },

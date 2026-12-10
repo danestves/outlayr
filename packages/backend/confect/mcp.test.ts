@@ -278,7 +278,7 @@ describe("the MCP server", () => {
         expect(theirs.body.result?.content[0]?.text).toBe("[]");
     });
 
-    it("refuses every tool after Pro lapses except listing and removing merchant rules", async () => {
+    it("keeps reads free after Pro lapses but refuses changes other than removing merchant rules", async () => {
         const t = setup();
         const owner = await seedProUser(t);
         const call = await connect(t, owner.userId);
@@ -299,13 +299,18 @@ describe("the MCP server", () => {
             arguments: { amount: 4.5, categoryId, kind: "expense", note: "Blue Bottle" },
             name: "log_entry",
         });
+        const manage = await call("tools/call", {
+            arguments: { idempotencyKey: "tea", kind: "expense", name: "Tea" },
+            name: "create_category",
+        });
         const listed = await call("tools/call", { arguments: {}, name: "list_merchant_rules" });
         const {
             rules: [{ id: ruleId } = { id: "" }],
         } = JSON.parse(listed.body.result?.content[0]?.text ?? "{}") as { rules: { id: string }[] };
         const removed = await call("tools/call", { arguments: { ruleId }, name: "remove_merchant_rule" });
 
-        for (const refused of [read, write]) {
+        expect(read.body.result?.isError).toBeUndefined();
+        for (const refused of [write, manage]) {
             expect(refused.body.result?.isError).toBeTruthy();
             expect(refused.body.result?.content[0]?.text).toContain("needs Outlayr Pro, a paid plan");
         }
