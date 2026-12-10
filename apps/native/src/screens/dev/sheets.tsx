@@ -114,8 +114,9 @@ function FreeAutologFixture({ state }: { state: "nudge" | "paused" }) {
     useOnMount(() => {
         const now = Date.now();
         const used = state === "nudge" ? FREE_FILLED_PER_MONTH - 5 : FREE_FILLED_PER_MONTH;
+        const month = autologMonthKey(now);
         void Effect.runPromise(
-            Meta.set(db, "autologUsage", { [autologMonthKey(now)]: { held: state === "paused", used } }).pipe(
+            Meta.set(db, "autologUsage", { [month]: { held: state === "paused", used } }).pipe(
                 Effect.andThen(Meta.remove(db, ["autologNudge"])),
                 Effect.andThen(writeAutologWaiting(db, state === "paused" ? heldCapturesFixture(now) : [])),
                 Effect.andThen(writeAutologAccess(db, "free")),
