@@ -32,6 +32,7 @@ const LISTINGS = [
     { href: "https://www.producthunt.com/products/outlayr", key: "productHunt", logo: "/listings/product-hunt.webp" },
     { href: "https://sellwithboost.com", key: "sellWithBoost", logo: "/listings/sell-with-boost.webp" },
     { href: "https://launched.tools/tools/outlayr", key: "launchedTools", logo: "/listings/launched-tools.svg" },
+    { href: "https://www.uneed.best/tool/outlayr", key: "uneed", logo: "/listings/uneed.webp" },
 ] as const;
 
 const SOCIALS = [
