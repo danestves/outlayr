@@ -1,7 +1,7 @@
 import PlusSignIcon from "@hugeicons/core-free-icons/PlusSignIcon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Link } from "@tanstack/react-router";
-import { useContext, useMemo } from "react";
+import { useContext } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { useOpenFlow } from "@/components/dashboard/accounts/flows";
@@ -29,15 +29,11 @@ export function SidebarAccounts() {
     // Plain links skip Sidebar.Item, which is what closes the mobile drawer on navigation.
     const close = () => setMobileOpen(false);
     const ledger = dashboard?.ledger;
-    const balances = useMemo(() => {
-        if (!ledger) {
-            return null;
-        }
-        // Quiet reads the balance now, so the sidebar never follows the period the page shows.
-        const now = periodOf(ledger.today.slice(0, 7), ledger.firstDayOfMonth);
-        return accountBalances(ledger, now, true, []);
-    }, [ledger]);
-    const catalog = useMemo(() => (ledger ? catalogOf(ledger) : null), [ledger]);
+    // Quiet reads the balance now, so the sidebar never follows the period the page shows.
+    const balances = ledger
+        ? accountBalances(ledger, periodOf(ledger.today.slice(0, 7), ledger.firstDayOfMonth), true, [])
+        : null;
+    const catalog = ledger ? catalogOf(ledger) : null;
     if (!dashboard || !ledger || !balances || !catalog) {
         return null;
     }
