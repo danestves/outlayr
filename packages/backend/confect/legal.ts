@@ -55,6 +55,9 @@ export const USAGE_ANALYTICS_AT_MS = END_OF_NOVEMBER_NOTICE_AT_MS;
 
 const PROFILES_AT_MS = LATE_NOVEMBER_NOTICE_AT_MS;
 
+// The server sends nobody's plan to PostHog before the privacy notice that announces it takes effect.
+export const PLAN_ANALYTICS_AT_MS = DECEMBER_14_NOTICE_AT_MS;
+
 export const POLICY_NOTICES: readonly PolicyNotice[] = [
     {
         changes: {
@@ -1908,11 +1911,19 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "Absturzberichte sind jetzt von den Nutzungsanalysen getrennt. Sie enthalten den Fehler und die Stelle im Code, eine zufällige ID, die sich bei jedem Öffnen der App ändert, und werden nie mit dir oder deinem Konto verknüpft. Sie sind in jeder Region eingeschaltet, auch im EWR und im Vereinigten Königreich, gestützt auf unser berechtigtes Interesse, die App funktionsfähig zu halten. Schalte sie unter Einstellungen › Absturzberichte aus.",
                     label: "Anonyme Absturzberichte, auch im EWR und im Vereinigten Königreich",
                 },
+                {
+                    detail: "Bei eingeschaltetem „Analysedaten teilen“ auf jedem Telefon, das bei deinem Konto angemeldet ist, teilt unser Server PostHog mit, ob du Pro hast und woher es kommt: der Store oder die Aktion, aus der es stammt, das Produkt und sein Zeitraum, ob es eine Testphase ist und wann es sich verlängert oder endet. Nie den Preis oder deine Zahlungsdetails. Wenn du das nicht möchtest, schalte „Analysedaten teilen“ in den Einstellungen der App aus.",
+                    label: "Dein Tarif wird mit deinen Analysedaten verknüpft",
+                },
             ],
             en: [
                 {
                     detail: "Crash reports are now separate from usage analytics. They carry the error and where in the code it happened, a random ID that changes every time the app opens, and are never linked to you or your account. They're on in every region, including the EEA and UK, under our legitimate interest in keeping the app working. Turn them off in Settings › Crash reports.",
                     label: "Anonymous crash reports, including in the EEA and UK",
+                },
+                {
+                    detail: "With Share analytics on for every phone signed in to your account, our server tells PostHog whether you have Pro and how you got it: the store or promotion it came from, the product and its period, whether it is a free trial, and when it renews or ends. Never the price or your payment details. If you don’t want this, turn off Share analytics in the app’s Settings.",
+                    label: "Your plan is linked to your analytics",
                 },
             ],
             es: [
@@ -1920,11 +1931,19 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "Los reportes de fallas ahora están separados de las analíticas de uso. Llevan el error y el lugar del código donde ocurrió, un ID aleatorio que cambia cada vez que abres la app, y nunca se vinculan contigo ni con tu cuenta. Están activados en todas las regiones, incluidos el EEE y el Reino Unido, por nuestro interés legítimo en que la app funcione. Desactívalos en Configuración › Reportes de fallas.",
                     label: "Reportes de fallas anónimos, también en el EEE y el Reino Unido",
                 },
+                {
+                    detail: "Con Compartir analíticas activado en todos los teléfonos con sesión iniciada en tu cuenta, nuestro servidor le informa a PostHog si tienes Pro y de dónde vino: la tienda o la promoción de la que salió, el producto y su período, si es una prueba gratis y cuándo se renueva o termina. Nunca el precio ni tus datos de pago. Si no quieres esto, desactiva Compartir analíticas en la Configuración de la app.",
+                    label: "Tu plan queda vinculado a tus analíticas",
+                },
             ],
             fr: [
                 {
                     detail: "Les rapports de plantage sont désormais séparés des statistiques d’utilisation. Ils contiennent l’erreur et l’endroit du code où elle s’est produite, un identifiant aléatoire qui change à chaque ouverture de l’app, et ne sont jamais liés à vous ni à votre compte. Ils sont activés dans toutes les régions, y compris l’EEE et le Royaume-Uni, au titre de notre intérêt légitime à faire fonctionner l’app. Désactivez-les dans Réglages › Rapports de plantage.",
                     label: "Rapports de plantage anonymes, y compris dans l’EEE et au Royaume-Uni",
+                },
+                {
+                    detail: "Avec Partager les données d’analyse activé sur chaque téléphone connecté à votre compte, notre serveur indique à PostHog si vous avez Pro et d’où il vient : la boutique ou la promotion dont il provient, le produit et sa période, s’il s’agit d’un essai gratuit et quand il se renouvelle ou se termine. Jamais le prix ni vos informations de paiement. Si vous ne le souhaitez pas, désactivez Partager les données d’analyse dans les Réglages de l’app.",
+                    label: "Votre formule est liée à vos données d’analyse",
                 },
             ],
             pt: [
@@ -1932,11 +1951,15 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "Os relatórios de falhas agora são separados das análises de uso. Eles levam o erro e o ponto do código em que aconteceu, um ID aleatório que muda cada vez que o app abre, e nunca são vinculados a você ou à sua conta. Ficam ativados em todas as regiões, incluindo o EEE e o Reino Unido, com base no nosso interesse legítimo em manter o app funcionando. Desative-os em Ajustes › Relatórios de falhas.",
                     label: "Relatórios de falhas anônimos, também no EEE e no Reino Unido",
                 },
+                {
+                    detail: "Com Compartilhar análises ativado em todos os celulares com sessão iniciada na sua conta, nosso servidor informa ao PostHog se você tem o Pro e de onde ele veio: a loja ou a promoção de onde veio, o produto e o período dele, se é um teste grátis e quando ele se renova ou termina. Nunca o preço ou seus dados de pagamento. Se não quiser isso, desative Compartilhar análises nos Ajustes do app.",
+                    label: "Seu plano fica vinculado às suas análises",
+                },
             ],
         },
         document: "privacy",
         effectiveAtMs: DECEMBER_14_NOTICE_AT_MS,
-        postedAtMs: Date.UTC(2026, 11, 10),
+        postedAtMs: Date.UTC(2026, 11, 11),
     },
 ];
 

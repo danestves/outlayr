@@ -21,7 +21,10 @@ const REVENUECAT_TIMEOUT = Duration.seconds(10);
 const SUBSCRIBERS_URL = "https://api.revenuecat.com/v1/subscribers";
 
 export const revenuecat: RevenueCat = new RevenueCat(components.revenuecat, {
-    hooks: { onEntitlementActivated: internal.mail.claimPro, onEntitlementDeactivated: internal.referrals.revoked },
+    hooks: {
+        onEntitlementActivated: internal.revenuecat.entitlementActivated,
+        onEntitlementDeactivated: internal.revenuecat.entitlementDeactivated,
+    },
 });
 
 export class ProRequired extends Schema.TaggedError<ProRequired>()("ProRequired", {
