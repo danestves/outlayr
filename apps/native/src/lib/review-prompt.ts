@@ -107,7 +107,7 @@ export const askForReviewIfPending = Effect.fn("ReviewPrompt.askIfPending")(func
     if (AppState.currentState !== "active" || !(yield* Meta.get(db, "reviewPending"))) {
         return;
     }
-    // Cleared only after the ask so the catch-up paywall never opens over the review sheet.
+    // Cleared only after the ask so the monthly recap offer never opens over the review sheet.
     const asked = yield* Effect.exit(ask(db));
     yield* Meta.set(db, "reviewPending", false);
     return yield* asked;

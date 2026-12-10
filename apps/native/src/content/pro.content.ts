@@ -342,9 +342,9 @@ const pro = {
             en: "Pro removes the free plan limits and syncs your devices.",
             de: "Pro hebt die Grenzen des Gratis-Plans auf und synchronisiert deine Geräte.",
             es: "Pro quita los límites del plan gratis y sincroniza tus dispositivos.",
-            fr: "Pro lève les limites du forfait gratuit et synchronise vos appareils.",
+            fr: "Pro lève les limites de la formule gratuite et synchronise vos appareils.",
             pt: "O Pro tira os limites do plano grátis e sincroniza seus aparelhos.",
-            "pt-PT": "O Pro retira os limites do plano gratuito e sincroniza os seus dispositivos.",
+            "pt-PT": "O Pro retira os limites do plano grátis e sincroniza os seus dispositivos.",
         }),
         "pro.recap.spent": t({
             en: "Spent",

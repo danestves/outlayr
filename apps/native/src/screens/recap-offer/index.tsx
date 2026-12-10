@@ -19,6 +19,7 @@ import { useMonthRecap } from "@/data/use-month-recap";
 import { useNow } from "@/data/use-now";
 import { monthLongTitle } from "@/domain/dates";
 import { formatAmount } from "@/domain/money";
+import { recapOfferMark } from "@/domain/monthly-recap-offer";
 import { paywallHref } from "@/domain/paywall-trigger";
 import { recapMonth, recapMonthKey } from "@/domain/recap-month";
 import { useLanguage, useTranslation } from "@/i18n/context";
@@ -26,6 +27,9 @@ import { useAuthSession } from "@/lib/auth-session";
 import { useOnMount, useOnUnmount } from "@/lib/lifecycle";
 import { paywallPlansAtom } from "@/lib/paywall-plans";
 import { posthog } from "@/lib/posthog";
+import { SILENT } from "@/state/atom-command";
+import { setNumberSettingCommand } from "@/state/settings-commands";
+import { useAtomAction } from "@/state/use-atom-action";
 
 const NARROW_FIGURE = 40;
 
@@ -50,16 +54,19 @@ export function RecapOffer({ month: monthKey }: { month: string | undefined }) {
     const recap = useMonthRecap(db, nowMs, month);
     const loaded = useAtomValue(paywallPlansAtom({ accountId: billingId, attempt: 0 }));
     const plans = AsyncResult.isSuccess(loaded) ? loaded.value : null;
+    const plansLoading = AsyncResult.isInitial(loaded);
     const plan = plans?.pro.find((candidate) => candidate.period === "annual") ?? null;
     const money = (amount: number) => formatAmount(Math.abs(amount), currency, showCents, language);
     const change = recap.spentChange;
     const [top] = recap.topCategories;
+    const markSeen = useAtomAction(setNumberSettingCommand, {}, SILENT);
     const tapped = useRef(false);
     const via = useRef<"close" | "not_now">("close");
 
     useOnMount(() => {
         // Exact counts would be a kind of detail the privacy policy does not list, so the event carries only the month.
         posthog?.capture("monthly_recap_viewed", { month: recapMonthKey(month) });
+        markSeen({ db, key: "recapOfferSeen", value: recapOfferMark(month) });
     });
 
     useOnUnmount(() => {
@@ -167,6 +174,9 @@ export function RecapOffer({ month: monthKey }: { month: string | undefined }) {
                                 )}
                             </>
                         )}
+                        {plan === null && plansLoading ? (
+                            <Text className="text-subtitle text-muted">{t("pro.plan.loading")}</Text>
+                        ) : null}
                         <Text className="text-footnote text-muted">{t("pro.recap.pitch")}</Text>
                     </View>
                 </ScrollView>
