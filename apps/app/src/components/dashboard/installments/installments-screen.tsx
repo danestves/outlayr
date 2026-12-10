@@ -16,7 +16,7 @@ import { Menu } from "panelui-web/menu";
 import { Select } from "panelui-web/select";
 import { Table } from "panelui-web/table";
 import { Tabs } from "panelui-web/tabs";
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -77,10 +77,8 @@ const rowStyle = (index: number): CSSProperties => ({ "--i": Math.min(index, 12)
 
 function useModel() {
     const { ledger } = useDashboard();
-    return useMemo(() => {
-        const views = planViews(ledger);
-        return { summary: installmentsSummary(ledger, views), views };
-    }, [ledger]);
+    const views = planViews(ledger);
+    return { summary: installmentsSummary(ledger, views), views };
 }
 
 function Kpis({ summary }: { summary: InstallmentsSummary }) {
@@ -849,12 +847,21 @@ function InstallmentsList({ search, setSearch }: { search: InstallmentsSearch; s
         summary.active.length === 0 && summary.paidOff.length > 0 ? "paidOff" : "coming"
     );
     const [enter, setEnter] = useState(true);
+    // Only the rows painted on first load animate in; sync can add more while the screen is open.
+    const [enterIds] = useState(() => new Set(comingRows(views).map((item) => item.row.id)));
+    // A plan deleted or gone from a stale link leaves its id in the URL; clear it for the next visit.
+    const clearStale = (): undefined => {
+        if (search.plan !== undefined && planById(views, search.plan) === null) {
+            setSearch({ plan: null }, { replace: true });
+        }
+        return undefined;
+    };
+    useOnMount(clearStale);
+    useOnChange([search.plan, views], clearStale);
     const accountId = search.account ?? ALL;
     const month = search.month !== undefined && MONTH_KEY.test(search.month) ? search.month : ledger.today.slice(0, 7);
     const empty = views.length === 0;
     const rows = comingRows(views);
-    // Only the rows painted on first load animate in; sync can add more while the screen is open.
-    const [enterIds] = useState(() => new Set(rows.map((item) => item.row.id)));
     // A filter that points at an account with no plans left reads as All accounts everywhere, not as an empty table.
     const accountsWithPlans = new Set(views.map((view) => view.account.id));
     const account = accountId === ALL || accountsWithPlans.has(accountId) ? accountId : ALL;
@@ -895,15 +902,6 @@ function InstallmentsList({ search, setSearch }: { search: InstallmentsSearch; s
                   }
               }
             : null;
-    // A plan deleted or gone from a stale link leaves its id in the URL; clear it for the next visit.
-    const clearStale = (): undefined => {
-        if (search.plan !== undefined && planById(views, search.plan) === null) {
-            setSearch({ plan: null }, { replace: true });
-        }
-        return undefined;
-    };
-    useOnMount(clearStale);
-    useOnChange([dock, search.plan], clearStale);
     let subline: string | undefined;
     if (free) {
         subline =

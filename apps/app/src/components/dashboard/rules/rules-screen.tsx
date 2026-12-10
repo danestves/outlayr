@@ -5,7 +5,7 @@ import { Button } from "panelui-web/button";
 import { Frame } from "panelui-web/frame";
 import { Kpi } from "panelui-web/kpi";
 import { Tabs } from "panelui-web/tabs";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -23,7 +23,7 @@ import {
     toggled,
     unresolved,
 } from "@/lib/rules";
-import type { ConflictChoice, Rule } from "@/lib/rules";
+import type { ConflictChoice, Rule, Suggestion } from "@/lib/rules";
 
 import { Glyph } from "../accounts/glyph";
 import { KpiBand } from "../accounts/parts";
@@ -62,6 +62,25 @@ interface ScreenProps {
     writes: RuleWrites;
 }
 
+function sheetTargetOf(
+    rules: readonly Rule[],
+    suggestions: readonly Suggestion[],
+    search: RulesSearch
+): SheetTarget | null {
+    if (search.rule === undefined) {
+        return null;
+    }
+    if (search.rule === NEW_RULE) {
+        return {
+            key: `${NEW_RULE}:${search.from ?? ""}`,
+            rule: null,
+            seed: suggestions.find((suggestion) => suggestion.key === search.from) ?? null,
+        };
+    }
+    const rule = rules.find((each) => each.id === search.rule);
+    return rule ? { key: rule.id, rule, seed: null } : null;
+}
+
 export function RulesScreen({ data, search, setSearch, writes }: ScreenProps) {
     const copy = useIntlayer("dashboard-rules");
     const { ledger } = useDashboard();
@@ -74,17 +93,7 @@ export function RulesScreen({ data, search, setSearch, writes }: ScreenProps) {
     const { book, conflicts, stats, suggestions } = data;
     const { rules } = book;
     const tab = tabOf(search);
-    const target = useMemo((): SheetTarget | null => {
-        if (search.rule === undefined) {
-            return null;
-        }
-        if (search.rule === NEW_RULE) {
-            const seed = suggestions.find((suggestion) => suggestion.key === search.from) ?? null;
-            return { key: `${NEW_RULE}:${search.from ?? ""}`, rule: null, seed };
-        }
-        const rule = rules.find((each) => each.id === search.rule);
-        return rule ? { key: rule.id, rule, seed: null } : null;
-    }, [rules, search.from, search.rule, suggestions]);
+    const target = sheetTargetOf(rules, suggestions, search);
     const categoryName = (id: string) => look(id)?.name ?? "";
     const closeSheet = () => setSearch({ from: null, rule: null, view: null });
     const create = () => setSearch({ from: null, rule: NEW_RULE, view: null });

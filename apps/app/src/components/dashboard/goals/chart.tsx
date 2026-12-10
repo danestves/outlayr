@@ -1,6 +1,5 @@
 import { Plot, usePlot, xOf, yOf } from "panelui-web/plot";
 import type { PlotDatum } from "panelui-web/plot";
-import { useMemo } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { MUTED } from "@/components/dashboard/accounts/accounts-ui";
@@ -120,14 +119,10 @@ export function GoalChartPlot({ chart, ratio, view }: { chart: GoalChart; ratio:
         }
         return parts.join(", ");
     };
-    const marked = useMemo(
-        () =>
-            chart.data.map((datum, index) => ({
-                ...datum,
-                mark: index === chart.todayIndex ? datum.balance : null,
-            })),
-        [chart]
-    );
+    const marked = chart.data.map((datum, index) => ({
+        ...datum,
+        mark: index === chart.todayIndex ? datum.balance : null,
+    }));
     const months = new Set(chart.data.map((datum) => String(datum.day).slice(0, 7))).size;
     const values = chart.data.flatMap((datum) => [datum.balance, datum.pace, datum.projected]);
     const known = values.filter((value): value is number => value !== null);
