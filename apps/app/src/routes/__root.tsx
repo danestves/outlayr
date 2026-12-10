@@ -17,7 +17,7 @@ import {
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/react-start/server";
 import * as Effect from "effect/Effect";
-import { useSyncExternalStore } from "react";
+import { Suspense, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { IntlayerProvider } from "react-intlayer";
 
@@ -85,10 +85,20 @@ export const Route = createRootRouteWithContext<{
         const { country, languages } = await visitorHints();
         return { country, languages, locale: requestDashboardLocale() };
     },
-    notFoundComponent: LostPage,
+    notFoundComponent: RootLostPage,
     shellComponent: RootDocument,
     staleTime: Number.POSITIVE_INFINITY,
 });
+
+// LostPage's dictionary loads with the entry chunk, which nothing awaits before hydration, so the
+// boundary keeps the server markup while it arrives.
+function RootLostPage() {
+    return (
+        <Suspense>
+            <LostPage />
+        </Suspense>
+    );
+}
 
 function RootDocument({ children }: { children: ReactNode }) {
     const router = useRouter();
@@ -120,7 +130,13 @@ function RootDocument({ children }: { children: ReactNode }) {
     return (
         <html lang={LANGUAGES[locale].lang} suppressHydrationWarning>
             <head>
-                <meta content="#131209" media="(prefers-color-scheme: dark)" name="theme-color" />
+                {/* THEME_SCRIPT rewrites the first theme-color meta before hydration, so this one stays first. */}
+                <meta
+                    content="#131209"
+                    media="(prefers-color-scheme: dark)"
+                    name="theme-color"
+                    suppressHydrationWarning
+                />
                 <HeadContent />
             </head>
             <body className="flex min-h-dvh flex-col">
