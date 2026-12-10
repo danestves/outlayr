@@ -20,6 +20,8 @@ export default {
 ["revokeInboundToken"]: RegisteredConvexFunction.register({ ...definitions["revokeInboundToken"], handler: forward(definitions["revokeInboundToken"].handler) }),
 ["addEndpoint"]: RegisteredConvexFunction.register({ ...definitions["addEndpoint"], handler: forward(definitions["addEndpoint"].handler) }),
 ["removeEndpoint"]: RegisteredConvexFunction.register({ ...definitions["removeEndpoint"], handler: forward(definitions["removeEndpoint"].handler) }),
+["addEndpointForUser"]: RegisteredConvexFunction.register({ ...definitions["addEndpointForUser"], handler: forward(definitions["addEndpointForUser"].handler) }),
+["removeEndpointForUser"]: RegisteredConvexFunction.register({ ...definitions["removeEndpointForUser"], handler: forward(definitions["removeEndpointForUser"].handler) }),
 ["setEndpointSecret"]: RegisteredConvexFunction.register({ ...definitions["setEndpointSecret"], handler: forward(definitions["setEndpointSecret"].handler) }),
 ["testEndpoint"]: RegisteredConvexFunction.register({ ...definitions["testEndpoint"], handler: forward(definitions["testEndpoint"].handler) }),
 ["inbox"]: RegisteredConvexFunction.register({ ...definitions["inbox"], handler: forward(definitions["inbox"].handler) }),

@@ -10,6 +10,7 @@ import * as Schema from "effect/Schema";
 
 import { receiveBankEvent } from "../confect/banking";
 import { captureEnrich } from "../confect/captureLookup";
+import { subscribe, unsubscribe } from "../confect/hookSubscriptions";
 import { authComponent, createAuth } from "../confect/lib/betterAuth";
 import { revenueCatWebhookAuth, siteUrl } from "../confect/lib/config";
 import { runEdge, runEdgeSync } from "../confect/lib/runEdge";
@@ -126,6 +127,18 @@ http.route({
     handler: httpAction((ctx, request) => runEdge(receiveInbound(ctx, request))),
     method: "POST",
     path: "/hooks/in",
+});
+
+http.route({
+    handler: httpAction((ctx, request) => runEdge(subscribe(ctx, request))),
+    method: "POST",
+    path: "/hooks/subscriptions",
+});
+
+http.route({
+    handler: httpAction((ctx, request) => runEdge(unsubscribe(ctx, request))),
+    method: "DELETE",
+    pathPrefix: "/hooks/subscriptions/",
 });
 
 http.route({

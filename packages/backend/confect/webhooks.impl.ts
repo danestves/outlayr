@@ -5,12 +5,14 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 
+import { components } from "../convex/_generated/api";
 import type { Id } from "./_generated/id";
 import refs from "./_generated/refs";
 import { FunctionImpl, GroupImpl } from "./_generated/server";
 import {
     DatabaseReader,
     DatabaseWriter,
+    DocumentIds,
     MutationCtx,
     MutationRunner,
     QueryCtx,
@@ -199,38 +201,85 @@ const revokeInboundToken = FunctionImpl.make(
     )
 );
 
+const addEndpointFor = Effect.fn("Webhooks.addEndpointFor")(function* addEndpointFor(
+    userId: string,
+    args: { readonly connectionId?: string; readonly secret: string; readonly url: string }
+) {
+    if (!(yield* opened())) {
+        return { kind: "unavailable" as const };
+    }
+    const url = endpointUrl(args.url);
+    if (Option.isNone(url)) {
+        return { kind: "invalidUrl" as const };
+    }
+    if (!validSecret(args.secret)) {
+        return { kind: "invalidSecret" as const };
+    }
+    const writer = yield* DatabaseWriter;
+    const endpoints = yield* userEndpoints(userId);
+    const existing = endpoints.find((endpoint) => endpoint.url === url.value);
+    if (existing !== undefined) {
+        const change = { disabledAt: undefined, failures: 0, secret: args.secret };
+        yield* writer
+            .table(webhookEndpointsTable)
+            .patch(
+                existing._id,
+                args.connectionId === undefined ? change : { ...change, connectionId: args.connectionId }
+            );
+        return { endpointId: existing._id, kind: "added" as const };
+    }
+    if (endpoints.length >= MAX_ENDPOINTS) {
+        return { kind: "tooMany" as const };
+    }
+    const endpoint = {
+        createdAt: yield* Clock.currentTimeMillis,
+        failures: 0,
+        secret: args.secret,
+        url: url.value,
+        userId,
+    };
+    const endpointId = yield* writer
+        .table(webhookEndpointsTable)
+        .insert(args.connectionId === undefined ? endpoint : { ...endpoint, connectionId: args.connectionId });
+    return { endpointId, kind: "added" as const };
+});
+
 const addEndpoint = FunctionImpl.make(
     spec,
     "addEndpoint",
     Effect.fn("Webhooks.addEndpoint")(
         function* addEndpoint(args) {
             const userId = yield* proUser();
-            if (!(yield* opened())) {
-                return { kind: "unavailable" as const };
-            }
-            const url = endpointUrl(args.url);
-            if (Option.isNone(url)) {
-                return { kind: "invalidUrl" as const };
-            }
-            if (!validSecret(args.secret)) {
-                return { kind: "invalidSecret" as const };
-            }
-            if ((yield* userEndpoints(userId)).length >= MAX_ENDPOINTS) {
-                return { kind: "tooMany" as const };
-            }
-            const endpointId = yield* (yield* DatabaseWriter).table(webhookEndpointsTable).insert({
-                createdAt: yield* Clock.currentTimeMillis,
-                failures: 0,
-                secret: args.secret,
-                url: url.value,
-                userId,
-            });
-            return { endpointId, kind: "added" as const };
+            return yield* addEndpointFor(userId, args);
         },
         Effect.catchTags(refusals),
         Effect.orDie
     )
 );
+
+const addEndpointForUser = FunctionImpl.make(
+    spec,
+    "addEndpointForUser",
+    Effect.fn("Webhooks.addEndpointForUser")(function* addEndpointForUser({ connectionId, secret, url, userId }) {
+        if (yield* accountDeleting(userId)) {
+            return { kind: "unavailable" as const };
+        }
+        if (!(yield* isPro(yield* MutationCtx, userId))) {
+            return { kind: "proRequired" as const };
+        }
+        return yield* addEndpointFor(userId, { connectionId, secret, url });
+    }, Effect.orDie)
+);
+
+const removeEndpointFor = Effect.fn("Webhooks.removeEndpointFor")(function* removeEndpointFor(
+    userId: string,
+    endpointId: Id<"webhookEndpoints">
+) {
+    const endpoint = yield* ownEndpoint(userId, endpointId);
+    if (endpoint !== null) {
+        yield* (yield* DatabaseWriter).table(webhookEndpointsTable).delete(endpointId);
+    }
+});
 
 const removeEndpoint = FunctionImpl.make(
     spec,
@@ -238,15 +287,25 @@ const removeEndpoint = FunctionImpl.make(
     Effect.fn("Webhooks.removeEndpoint")(
         function* removeEndpoint({ endpointId }) {
             const userId = yield* requireUserId(yield* MutationCtx);
-            const endpoint = yield* ownEndpoint(userId, endpointId);
-            if (endpoint !== null) {
-                yield* (yield* DatabaseWriter).table(webhookEndpointsTable).delete(endpointId);
-            }
+            yield* removeEndpointFor(userId, endpointId);
             return null;
         },
         Effect.catchTags({ Unauthenticated: dieAsConvexError }),
         Effect.orDie
     )
+);
+
+const removeEndpointForUser = FunctionImpl.make(
+    spec,
+    "removeEndpointForUser",
+    Effect.fn("Webhooks.removeEndpointForUser")(function* removeEndpointForUser({ endpointId, userId }) {
+        const ids = yield* DocumentIds;
+        const parsed = yield* ids.parse("webhookEndpoints", endpointId);
+        if (Option.isSome(parsed)) {
+            yield* removeEndpointFor(userId, parsed.value);
+        }
+        return null;
+    }, Effect.orDie)
 );
 
 const setEndpointSecret = FunctionImpl.make(
@@ -393,8 +452,28 @@ const pump = FunctionImpl.make(
             entitled.set(userId, pro);
             return pro;
         });
+        const granted = new Map<string, Set<string>>();
+        const grantsFor = Effect.fn("Webhooks.grantsFor")(function* grantsFor(userId: string) {
+            const known = granted.get(userId);
+            if (known !== undefined) {
+                return known;
+            }
+            const rows = yield* Effect.promise(() => ctx.runQuery(components.mcp.grants.list, { userId }));
+            const ids = new Set(rows.map((grant) => grant._id));
+            granted.set(userId, ids);
+            return ids;
+        });
         for (const row of due) {
             const endpoint = yield* endpointById(row.endpointId);
+            if (
+                endpoint !== null &&
+                endpoint.connectionId !== undefined &&
+                !(yield* grantsFor(row.userId)).has(endpoint.connectionId)
+            ) {
+                yield* writer.table(webhookEndpointsTable).delete(endpoint._id);
+                yield* dropDelivery(row);
+                continue;
+            }
             const spent = row.attempt > RETRY_DELAYS_MS.length;
             if (
                 endpoint === null ||
@@ -530,7 +609,9 @@ export default GroupImpl.make(spec).pipe(
     Layer.provide(setInboundToken),
     Layer.provide(revokeInboundToken),
     Layer.provide(addEndpoint),
+    Layer.provide(addEndpointForUser),
     Layer.provide(removeEndpoint),
+    Layer.provide(removeEndpointForUser),
     Layer.provide(setEndpointSecret),
     Layer.provide(testEndpoint),
     Layer.provide(inbox),
