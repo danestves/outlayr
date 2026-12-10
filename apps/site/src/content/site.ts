@@ -90,6 +90,7 @@ export default {
             peerPush: "Trending on PeerPush",
             productHunt: "On Product Hunt",
             sellWithBoost: "Listed on Sell With boost",
+            todaysTools: "Launched on todays.tools",
             uneed: "Featured on Uneed",
         },
         nav: "Footer",

@@ -33,6 +33,7 @@ const LISTINGS = [
     { href: "https://sellwithboost.com", key: "sellWithBoost", logo: "/listings/sell-with-boost.webp" },
     { href: "https://launched.tools/tools/outlayr", key: "launchedTools", logo: "/listings/launched-tools.svg" },
     { href: "https://www.uneed.best/tool/outlayr", key: "uneed", logo: "/listings/uneed.webp" },
+    { href: "https://todays.tools/p/outlayr", key: "todaysTools", logo: "/listings/todays-tools.svg" },
 ] as const;
 
 const SOCIALS = [
