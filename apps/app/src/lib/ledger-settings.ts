@@ -23,6 +23,11 @@ export function useMeta(): ReadonlyMap<string, string | null> {
     return useMemo(() => new Map(rows.map((row) => [row.key, row.value])), [rows]);
 }
 
+// One value as a string, so a compiled caller's cache keys on it rather than on the whole meta map.
+export function useMetaValue(key: string) {
+    return useMeta().get(key) ?? null;
+}
+
 export const metaFlag = (meta: ReadonlyMap<string, string | null>, key: string, fallback: boolean) => {
     const raw = meta.get(key);
     return raw === undefined || raw === null ? fallback : raw === "true";

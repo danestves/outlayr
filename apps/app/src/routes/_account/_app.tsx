@@ -417,7 +417,12 @@ function LiveDashboard({ bare, books, children }: { bare: boolean; books: Ledger
         setRetrying(true);
         void retryLanding().finally(() => setRetrying(false));
     };
-    const filters = useMemo(() => filtersOf(search, ledger), [ledger, search]);
+    // Only the params the filters read, so a param such as `checkout` keeps every filter object.
+    const { accounts, category, period, range } = search;
+    const filters = useMemo(
+        () => filtersOf({ accounts, category, period, range }, ledger),
+        [accounts, category, ledger, period, range]
+    );
     const pathname = useLocation({ select: (location) => location.pathname });
     const pageSearch = useLocation({ select: (location) => location.search });
     const [stranded, setStranded] = useState(false);

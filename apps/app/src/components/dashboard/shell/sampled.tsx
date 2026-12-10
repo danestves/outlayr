@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from "react";
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { Skeleton } from "skullet/react";
 
@@ -11,12 +11,6 @@ export function useSample() {
     return sample;
 }
 
-const SampledContext = createContext(false);
-
-/** True under a `Sampled` skeleton, for a card whose loading shape is not the shape of its sample. */
-// useContext, not use(): the compiler doesn't count use() as a hook call and skips a hook that only calls it.
-export const useSampled = () => useContext(SampledContext);
-
 interface SampledProps {
     children: ReactNode;
     label?: string;
@@ -26,9 +20,7 @@ interface SampledProps {
 export function Sampled({ children, label, sample }: SampledProps) {
     return (
         <Skeleton label={label} loading>
-            <SampledContext value>
-                <DashboardContext value={sample}>{children}</DashboardContext>
-            </SampledContext>
+            <DashboardContext value={sample}>{children}</DashboardContext>
         </Skeleton>
     );
 }

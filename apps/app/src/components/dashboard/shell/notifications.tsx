@@ -12,7 +12,7 @@ import { OrderTile } from "@/components/dashboard/installments/parts";
 import { useSeedName } from "@/components/dashboard/recurring/data";
 import { ScheduleTile, useAccountName, useChargeMoney, useDay } from "@/components/dashboard/recurring/parts";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
-import { useDisplayFormat, useMeta, writeSettings } from "@/lib/ledger-settings";
+import { useDisplayFormat, useMetaValue, writeSettings } from "@/lib/ledger-settings";
 import { RECURRING_KEY, recurringBookOf, recurringModel } from "@/lib/recurring";
 
 import { SEEN_KEY, feedOf, isUnread, noticesOf } from "./notices";
@@ -30,13 +30,12 @@ export const useNotices = () => useContext(NoticesContext);
 
 export function NoticesProvider({ children }: { children: ReactNode }) {
     const { ledger } = useDashboard();
-    const meta = useMeta();
+    const rawBook = useMetaValue(RECURRING_KEY);
+    const rawSeen = useMetaValue(SEEN_KEY);
     const nameOf = useSeedName();
     const db = useLedgerDb();
     const toast = useToast();
     const failed = useIntlayer("dashboard-shell").notifications.seenFailed.value;
-    const rawBook = meta.get(RECURRING_KEY);
-    const rawSeen = meta.get(SEEN_KEY);
     const book = recurringBookOf(rawBook);
     const feed: Feed | null =
         ledger.opening === null ? feedOf(noticesOf(ledger, recurringModel(ledger, book, nameOf)), rawSeen) : null;

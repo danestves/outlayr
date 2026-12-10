@@ -62,7 +62,10 @@ function rangeKeyIn(month: string, choice: RangeChoice | null, ledger: Ledger) {
     return isCustomKey(choice) ? choice : presetKeyOf(choice, ledger, earliestDay(ledger));
 }
 
-export function filtersOf(search: DashboardSearch, ledger: Ledger): DashboardFilters {
+export function filtersOf(
+    search: Pick<DashboardSearch, "accounts" | "category" | "period" | "range">,
+    ledger: Ledger
+): DashboardFilters {
     const { firstDayOfMonth, firstWeekday, today } = ledger;
     const currentKey = periodKeyOf(today, firstDayOfMonth);
     const accountKey = accountIdsOf(search.accounts)
