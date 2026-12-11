@@ -87,6 +87,32 @@ const FileTile = () => (
     </span>
 );
 
+/** Its own hook so switching between CSV and archive doesn't refilter and reserialize every entry. */
+function useExportCsv(entries: ReturnType<typeof useLiveEntries>, from: string, to: string) {
+    const { ledger } = useDashboard();
+    const { today } = ledger;
+    const nameOf = new Map(ledger.books.categories.map((row) => [row.localId, row.name]));
+    const picked = entries
+        .filter((row) => inRange(row.date, { from, key: "custom", to }, today, ledger.offsetAt))
+        .toSorted((a, b) => b.date - a.date)
+        .map((row) => ({
+            amount: row.amount,
+            categoryName: nameOf.get(row.categoryId ?? "") ?? null,
+            currency: row.currency,
+            date: new Date(row.date),
+            exchangeRate: row.exchangeRate ?? null,
+            exchangeRateType: row.exchangeRateType ?? null,
+            income: row.income,
+            note: row.note,
+        }));
+    return {
+        body: transactionsToCsv(picked, ledger.currency),
+        count: picked.length,
+        first: picked.at(-1)?.date.getTime(),
+        last: picked[0]?.date.getTime(),
+    };
+}
+
 function ExportTab() {
     const copy = useIntlayer("dashboard-data").export;
     const { ledger } = useDashboard();
@@ -96,7 +122,6 @@ function ExportTab() {
     const [busy, setBusy] = useState(false);
     const date = useDateFormat();
     const [now] = useState(() => new Date());
-    const names = ledger.books.categories;
     const { today } = ledger;
     const year = today.slice(0, 4);
     const monthKey = today.slice(0, 7);
@@ -132,28 +157,7 @@ function ExportTab() {
         key: range.key,
         to: range.key === "custom" ? range.to : (rangePreset?.to ?? ""),
     };
-    const nameOf = new Map(names.map((row) => [row.localId, row.name]));
-    const picked = entries
-        .filter((row) =>
-            inRange(row.date, { from: rangeValue.from, key: "custom", to: rangeValue.to }, today, ledger.offsetAt)
-        )
-        .toSorted((a, b) => b.date - a.date)
-        .map((row) => ({
-            amount: row.amount,
-            categoryName: nameOf.get(row.categoryId ?? "") ?? null,
-            currency: row.currency,
-            date: new Date(row.date),
-            exchangeRate: row.exchangeRate ?? null,
-            exchangeRateType: row.exchangeRateType ?? null,
-            income: row.income,
-            note: row.note,
-        }));
-    const csv = {
-        body: transactionsToCsv(picked, ledger.currency),
-        count: picked.length,
-        first: picked.at(-1)?.date.getTime(),
-        last: picked[0]?.date.getTime(),
-    };
+    const csv = useExportCsv(entries, rangeValue.from, rangeValue.to);
     const isArchive = format === "archive";
     const exportLabel = isArchive ? copy.exportArchive : copy.exportCsv;
     const save = () => {
@@ -457,6 +461,7 @@ function DeletedTab() {
     const date = useDateFormat();
     const query = useDeletedRows();
     const accounts = useDeletedAccounts();
+    const firstLoad = useKeptFailure(query.error, query.isPending);
     const list = deletedEntries(query.data ?? [], accounts);
     const categoryNames = new Map(ledger.books.categories.map((row) => [row.localId, row.name]));
     const restore = async (id: string) => {
@@ -473,7 +478,6 @@ function DeletedTab() {
         queryClient.invalidateQueries({ queryKey: DELETED_KEY });
     };
     const failure = query.error ?? new Error("The deleted entries did not load");
-    const firstLoad = useKeptFailure(query.error, query.isPending);
     if (query.data === undefined && firstLoad.error) {
         return (
             <SettingsCard title={copy.title}>

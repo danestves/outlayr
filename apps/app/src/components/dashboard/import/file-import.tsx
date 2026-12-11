@@ -42,7 +42,21 @@ type Run =
 const NO_ASKED = [] as const;
 
 /** Labels nothing on the device could place, the only text that leaves it. */
+const NO_LABELS: readonly string[] = [];
+const unplacedMemo = new WeakMap<FileModel, readonly string[]>();
+
+/** Kept per model: the compiled hook reads it before a query hook, so it gets no cache slot of its own. */
 function unplaced(model: FileModel) {
+    const kept = unplacedMemo.get(model);
+    if (kept) {
+        return kept;
+    }
+    const labels = scanUnplaced(model);
+    unplacedMemo.set(model, labels);
+    return labels;
+}
+
+function scanUnplaced(model: FileModel) {
     const labels = model.groups.flatMap((group) =>
         group.fromCategory || group.found !== "none" ? [] : [scrubLabel(group.label)]
     );
@@ -79,7 +93,7 @@ function useSuggestions(draft: Draft, model: FileModel, store: DraftStore) {
     const { ledger } = useDashboard();
     const consent = useAiConsent();
     // Smart fill off means nothing is sent to classify, the same promise the app keeps.
-    const labels = metaFlag(useMeta(), "aiEnrichment", true) ? unplaced(model) : [];
+    const labels = metaFlag(useMeta(), "aiEnrichment", true) ? unplaced(model) : NO_LABELS;
     const wanted = draft.step === "resolve" && draft.suggestions === null && consent && labels.length > 0;
     const query = useQuery({
         enabled: wanted,

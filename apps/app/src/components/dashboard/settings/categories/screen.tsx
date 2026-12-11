@@ -140,6 +140,12 @@ function Left({
     );
 }
 
+/** Its own hook so the compiler keys the ledger scans on the side and period, not on reorder or editor state. */
+function useCategoryFigures(income: boolean) {
+    const { filters, ledger } = useDashboard();
+    return { budgets: categoryBudgets(ledger, filters.period), lines: categoryLines(ledger, income, filters.period) };
+}
+
 export function Categories() {
     const copy = useIntlayer("dashboard-categories");
     const labelOf = usePresetLabel();
@@ -151,6 +157,7 @@ export function Categories() {
     const writes = useCategoryWrites();
     const [income, setIncome] = useState(false);
     const [reordering, setReordering] = useState(false);
+    const { budgets, lines } = useCategoryFigures(income);
     const [editing, setEditing] = useState<EditorTarget | null>(null);
     const [editorOpen, setEditorOpen] = useState(false);
     const edit = (target: EditorTarget) => {
@@ -164,8 +171,6 @@ export function Categories() {
     const counts = [false, true].map((side) =>
         categoryTree(rows, side).reduce((sum, node) => sum + 1 + node.children.length, 0)
     );
-    const lines = categoryLines(ledger, income, period);
-    const budgets = categoryBudgets(ledger, period);
     const showSuggestions = metaFlag(meta, "categorySuggestions", true);
     const atExpenseCap = !income && liveCategories(rows).filter((row) => !row.income).length >= MAX_EXPENSE_CATEGORIES;
     const suggestions = suggestionsNotAdded(
