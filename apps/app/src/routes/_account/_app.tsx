@@ -33,7 +33,7 @@ import { paletteListening, setPaletteOpen } from "@/components/dashboard/shell/p
 import { DashboardShell } from "@/components/dashboard/shell/shell";
 import { StatusBarsProvider, SyncCard, leaveSession } from "@/components/dashboard/shell/status";
 import { LoadError, StaleLine } from "@/components/ui/load-error";
-import { offerProfile, joinedProfilesQuery, profileMembersQuery } from "@/lib/account-state";
+import { offerProfile, joinedProfilesQuery, limitsQuery, profileMembersQuery } from "@/lib/account-state";
 import { useBankBalanceRefresh } from "@/lib/bank-balance-refresh";
 import { CHECKOUT_CONFIRMED, HELD_STATES } from "@/lib/billing";
 import { convexClient } from "@/lib/convex";
@@ -46,6 +46,7 @@ import { serverLedger } from "@/lib/ledger-server";
 import { lightPathOf, viewCovered } from "@/lib/light-views";
 import { viewTransition } from "@/lib/motion";
 import { onboardingGate, readProgress, subscribeProgress } from "@/lib/onboarding";
+import { closePaywall, openPaywall, usePaywallTrigger } from "@/lib/paywall-trigger";
 import { currentProfileId, profileScript } from "@/lib/profile";
 import { joinedProfileLost } from "@/lib/profile-access";
 import { forgetProfileCookie } from "@/lib/profile-cookie";
@@ -60,6 +61,10 @@ import { forgetProfileUnsent, dropOldCopy, forgetLedger } from "@/lib/unsent";
 const Paywall = lazy(async () => {
     const { Paywall: page } = await import("@/components/dashboard/paywall/paywall");
     return { default: page };
+});
+const RefusedPaywall = lazy(async () => {
+    const { RefusedPaywall: dialog } = await import("@/components/dashboard/paywall/refused");
+    return { default: dialog };
 });
 const CommandPalette = lazy(async () => {
     const { CommandPalette: palette } = await import("@/components/dashboard/shell/command-palette");
@@ -88,18 +93,24 @@ export const Route = createFileRoute("/_account/_app")({
         let activeProfileId = requestedProfileId;
         let lostProfileId: string | null = null;
         let opening: LedgerOpening | null = null;
+        let profileLocked = false;
         let ratesPublic = false;
         try {
             if (import.meta.env.SSR) {
                 const path = lightPathOf(location.pathname, location.searchStr);
-                const seed = await serverLedger(token, path ? { asOf, path } : null, requestedProfileId);
-                ({ opening, profileId: activeProfileId, lostProfileId, ratesPublic } = seed);
+                // The caps read Pro before the first click, so it loads beside the ledger, not after it.
+                const [seed] = await Promise.all([
+                    serverLedger(token, path ? { asOf, path } : null, requestedProfileId),
+                    context.queryClient.prefetchQuery(limitsQuery),
+                ]);
+                ({ opening, profileId: activeProfileId, lostProfileId, profileLocked, ratesPublic } = seed);
                 if (seed.paywalled) {
                     return {
                         asOf,
                         lostProfileId,
                         opening: null,
                         profileId: activeProfileId,
+                        profileLocked,
                         ratesPublic,
                         sidebarCollapsed,
                         synced: false,
@@ -124,6 +135,7 @@ export const Route = createFileRoute("/_account/_app")({
                     lostProfileId,
                     opening: null,
                     profileId: activeProfileId,
+                    profileLocked: false,
                     ratesPublic: false,
                     sidebarCollapsed,
                     synced: false,
@@ -137,6 +149,7 @@ export const Route = createFileRoute("/_account/_app")({
             lostProfileId,
             opening,
             profileId: activeProfileId,
+            profileLocked,
             ratesPublic,
             sidebarCollapsed,
             synced: true,
@@ -386,6 +399,12 @@ function LiveDashboard({ bare, books, children }: { bare: boolean; books: Ledger
     const loaded = Route.useLoaderData();
     useMissingRates(books);
     useBankBalanceRefresh();
+    // A lapsed Pro lands on Personal, and the cookie's profile stays selected for after they upgrade.
+    useOnMount(() => {
+        if (loaded.profileLocked) {
+            openPaywall("profiles");
+        }
+    });
     const registry = useQuery(profilesQuery);
     const joined = useQuery(joinedProfilesQuery);
     const profiles = useMemo(() => profilesOf(registry.data), [registry.data]);
@@ -471,6 +490,7 @@ function LiveDashboard({ bare, books, children }: { bare: boolean; books: Ledger
                                 ) : null}
                                 {content}
                                 <EarlyPaletteHotkey />
+                                <LimitPaywallHost />
                                 <Suspense fallback={null}>
                                     <CommandPalette />
                                 </Suspense>
@@ -490,6 +510,27 @@ const proRequired = (error: Error) =>
     (error instanceof ConvexError ? String(error.data) : error.message).includes("Pro is required");
 
 const startOver = () => window.location.reload();
+
+/** The paywall's surface lands later; until then every cap only sends the plan page the reason it opened. */
+function LimitPaywallHost() {
+    const open = usePaywallTrigger();
+    const navigate = useNavigate();
+    useMirror([open], () => {
+        if (open === null || open.via !== "plan") {
+            return;
+        }
+        closePaywall();
+        void navigate({ search: { reason: open.trigger }, to: "/settings/plan" });
+    });
+    if (open === null || open.via !== "refused") {
+        return null;
+    }
+    return (
+        <Suspense fallback={null}>
+            <RefusedPaywall onClose={closePaywall} trigger={open.trigger} />
+        </Suspense>
+    );
+}
 
 /** The first load that could not cover the view: the real page bar, then the table's message row and Retry. */
 function FirstLoadFailed({ error }: { error: Error }) {

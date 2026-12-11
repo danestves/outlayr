@@ -3,6 +3,7 @@ import { api } from "@outlayr/backend/convex/_generated/api";
 import { useMirror } from "@outlayr/shared/lifecycle";
 import { queryOptions, skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
+import { useMatch } from "@tanstack/react-router";
 
 import { authClient } from "./auth-client";
 import { convexClient } from "./convex";
@@ -91,6 +92,19 @@ export const planQuery = queryOptions({
     retry: false,
     staleTime: PLAN_FRESH_MS,
 });
+
+/** Whether the account is on Free. Pending or errored reads as not Free. */
+export const useFreePlan = () => useQuery(limitsQuery).data?.pro === false;
+
+/**
+ * Caps the Personal ledger only: a shared profile rides on its owner's plan, so a free member must stay unlocked
+ * there. Pending reads as unlocked either way, since the server still refuses past a cap.
+ */
+export const useProLocked = () => {
+    const free = useFreePlan();
+    const loaded = useMatch({ from: "/_account/_app", select: (match) => match.loaderData, shouldThrow: false });
+    return free && (loaded?.profileId ?? null) === null;
+};
 
 type AuthSession = typeof authClient.$Infer.Session;
 

@@ -2,32 +2,52 @@ import InformationCircleIcon from "@hugeicons/core-free-icons/InformationCircleI
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useQuery } from "@tanstack/react-query";
 import { Table } from "panelui-web/table";
+import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { Tooltip, TooltipContent } from "@/components/ui/tooltip";
 import { limitsQuery } from "@/lib/account-state";
 import { FREE_AUTO_LOG, FREE_LIMITS } from "@/lib/free-limits";
 import { useLedgerBooks } from "@/lib/ledger-db";
+import type { PaywallTrigger } from "@/lib/paywall-trigger";
 import { cn } from "@/lib/utils";
 
 import { SettingsCard } from "./parts";
-import { planUsage } from "./plan-usage";
+import { usageRowOf } from "./plan-reason";
+import type { UsageRow } from "./plan-reason";
+import { planCounts } from "./plan-usage";
 
-export function UsageTable({ endsSoon }: { endsSoon: boolean }) {
-    const { use } = useIntlayer("plan");
-    const counts = planUsage(useLedgerBooks());
-    const { data: limits } = useQuery(limitsQuery);
-    const captures =
-        limits && !limits.pro ? Math.max(0, Math.round(limits.captures.capacity - limits.captures.value)) : null;
+export function UsageTable({ endsSoon = false, reason }: { endsSoon?: boolean; reason?: PaywallTrigger }) {
+    const copy = useIntlayer("plan");
+    const { use } = copy;
+    const counts = planCounts(useLedgerBooks(), useQuery(limitsQuery).data);
+    const stopped = usageRowOf(reason);
     const rows = [
-        { free: FREE_LIMITS.accounts, label: use.accounts, using: counts.accounts },
-        { free: FREE_LIMITS.budgets, label: use.budgets, using: counts.budgets },
-        { free: FREE_LIMITS.captures, label: use.captures, using: captures },
-        { free: FREE_AUTO_LOG, hint: use.autoLogOnPhone, label: use.autoLog, using: null },
-        { free: FREE_LIMITS.currencies, label: use.currencies, using: counts.currencies },
-        { free: FREE_LIMITS.installmentApps, label: use.installmentApps, using: counts.installmentApps },
-        { free: FREE_LIMITS.payoffPlans, label: use.payoffPlans, using: counts.payoffPlans },
-    ];
+        { free: FREE_LIMITS.accounts, key: "accounts", label: use.accounts, using: counts.accounts },
+        { free: FREE_LIMITS.budgets, key: "budgets", label: use.budgets, using: counts.budgets },
+        { free: FREE_LIMITS.captures, key: "captures", label: use.captures, using: counts.captures },
+        {
+            free: FREE_AUTO_LOG,
+            hint: use.autoLogOnPhone,
+            key: "autoLog",
+            label: use.autoLog,
+            using: null,
+        },
+        { free: FREE_LIMITS.currencies, key: "currencies", label: use.currencies, using: counts.currencies },
+        {
+            free: FREE_LIMITS.installmentApps,
+            key: "installmentApps",
+            label: use.installmentApps,
+            using: counts.installmentApps,
+        },
+        { free: FREE_LIMITS.payoffPlans, key: "payoffPlans", label: use.payoffPlans, using: counts.payoffPlans },
+    ] satisfies readonly {
+        free: number;
+        hint?: ReactNode;
+        key: UsageRow | "autoLog";
+        label: ReactNode;
+        using: number | null;
+    }[];
     return (
         <SettingsCard
             footer={<span className="text-app-muted text-app-label">{use.offOnFree}</span>}
@@ -46,10 +66,11 @@ export function UsageTable({ endsSoon }: { endsSoon: boolean }) {
                     </Table.Row>
                 </Table.Header>
                 <Table.Body>
-                    {rows.map(({ free, hint, label, using }) => {
+                    {rows.map(({ free, hint, key, label, using }) => {
                         const over = using !== null && using > free;
+                        const here = key === stopped;
                         return (
-                            <Table.Row key={label.value}>
+                            <Table.Row aria-selected={here || undefined} key={label.value}>
                                 <Table.Cell>
                                     <span className="inline-flex items-center gap-1.5">
                                         {label}
@@ -67,6 +88,11 @@ export function UsageTable({ endsSoon }: { endsSoon: boolean }) {
                                             </Tooltip>
                                         ) : null}
                                     </span>
+                                    {here ? (
+                                        <span className="text-app-muted text-app-caption block">
+                                            {copy.stoppedHere}
+                                        </span>
+                                    ) : null}
                                 </Table.Cell>
                                 <Table.Cell
                                     align="end"

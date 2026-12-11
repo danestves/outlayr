@@ -17,7 +17,7 @@ everydollarFacts.4.text: Mobile app and Premium in the US only. Elsewhere, a fre
 fintonicRows.1.outlayr: Free. Pro is $4.99 a month, $29.99 a year in the US. Pro + Banking is $9.99 a month or $59.99 a year in the US, and CAD 11.99 a month or CAD 69.99 a year in Canada. Prices vary by country
 fintonicRows.2.outlayr: One sentence, voice, receipt scan, CSV import
 fintonicRows.3.outlayr: Daily spending, budgets, and savings goals
-fintonicRows.5.outlayr: iPhone and Android, plus the web with Pro
+fintonicRows.5.outlayr: iPhone, Android and the web
 goodbudget.facts.1.text: Free plan. Premium is $10 a month or $80 a year
 goodbudget.facts.2.text: 10 envelopes plus 10 annual or goal envelopes, 1 account, 2 devices, and 1 year of history
 goodbudget.facts.4.text: By hand, or QFX, OFX, and CSV files. Bank sync for US banks in Premium
@@ -33,13 +33,12 @@ monarch.facts.3.text: Everything shows in dollars, with no conversion
 monarch.facts.4.text: Web, iPhone, iPad, Android, in the US and Canada
 monarch.facts.5.text: "Accounts in different currencies add up as if they were one: 10,000 CAD and 10,000 USD show as $20,000"
 monarch.summary: Monarch is a paid money dashboard that syncs linked accounts in the United States and Canada.
-needWeb: Want a web app on the free plan
 outlayr.budgets: A limit per category or per month, with where the pace ends
 outlayr.currencies: 165, converted at the rate of the day
 outlayrFacts.6.text: 4 accounts and people, 2 category budgets plus one for the month, 30 payment notifications, voice entries and receipt scans a month, and accounts in 2 currencies
 outlayrLead: Outlayr is an open source expense tracker you fill in by sentence, voice, or receipt, free to start.
 outlayrSubscriptions: Log themselves on their day, with a monthly cost and a reminder before each charge
-outlayrWatch: Voice entry and receipt scans need an account or Pro, and a connection. Payment notifications, voice entries and receipt scans share 30 entries a month on the free plan. The web app needs Pro
+outlayrWatch: Voice entry and receipt scans need an account or Pro, and a connection. Payment notifications, voice entries and receipt scans share 30 entries a month on the free plan.
 outsideUs: Live outside the United States
 pocketguard.facts.1.text: $12.99 a month, $74.99 a year, or $149.99 once, after a 7-day trial
 pocketguard.facts.2.text: Zero-based, envelopes, or by category

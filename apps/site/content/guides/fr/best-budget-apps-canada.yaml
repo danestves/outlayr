@@ -98,7 +98,7 @@ apps:
           - label: Au Canada
             text: Choisissez le CAD comme devise principale. Les opérations se saisissent au clavier, à la voix, par scan, par import du CSV de votre banque ou, avec Pro + Banking, depuis une banque liée via Stripe
           - label: Points d'attention
-            text: La saisie vocale et le scan de reçus demandent un compte ou Pro, et une connexion Internet, avec 30 notifications de paiement, saisies vocales et scans de tickets par mois en formule gratuite. La version Web demande Pro
+            text: La saisie vocale et le scan de reçus demandent un compte ou Pro, et une connexion Internet, avec 30 notifications de paiement, saisies vocales et scans de tickets par mois en formule gratuite
       name: Outlayr
       slug: outlayr
       summary: "{{outlayrLead}}"

@@ -1,4 +1,5 @@
 import { decimalsFor, isUsdValued } from "@outlayr/money/currency";
+import { FREE_PAYOFF_PLANS, freeLimitUsage, fullAccountCaps } from "@outlayr/money/free-limits";
 import { accountBalances } from "@outlayr/money/ledger-view";
 import { roundMoney } from "@outlayr/money/round";
 import { useOnChange, useOnMount } from "@outlayr/shared/lifecycle";
@@ -17,12 +18,14 @@ import { CurrencyField, Fact, FlowDialog } from "@/components/dashboard/accounts
 import { useLedgerDb } from "@/components/dashboard/accounts/flows";
 import type { AccountRow } from "@/components/dashboard/accounts/model";
 import { useDateFormat } from "@/components/dashboard/home/format";
+import { CapStatus } from "@/components/dashboard/paywall/cap-copy";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import { focusAmount, SUB_OPTION, useCategoryOptions } from "@/components/dashboard/transactions/entry-form";
 import { useAmountDraft } from "@/components/ui/amount-draft";
 import { MoneyField } from "@/components/ui/money-field";
 import { SelectContent } from "@/components/ui/select-content";
+import { useProLocked } from "@/lib/account-state";
 import { deletedAccount, frozenUsd } from "@/lib/account-writes";
 import type { Ledger } from "@/lib/dashboard-series-ledger";
 import { wallInstant, wallText } from "@/lib/entry-writes";
@@ -31,6 +34,7 @@ import type { CommitRow } from "@/lib/ledger-committer";
 import { ledgerBooks } from "@/lib/ledger-db";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { viewTransition } from "@/lib/motion";
+import { openPaywall } from "@/lib/paywall-trigger";
 import { createdTransfer, marketRate } from "@/lib/transfer-create";
 
 import { targetInstant } from "../goals/model";
@@ -94,6 +98,29 @@ function useWrite() {
             return;
         }
         void committer.commit(rows, { failed: form.saveFailed.value, saved: text });
+    };
+}
+
+/** Accounts the free cap counts: archived ones still hold a slot, deleted ones do not. */
+function useAccountCaps() {
+    const { ledger } = useDashboard();
+    const locked = useProLocked();
+    const live = ledger.books.accounts
+        .filter((row) => row.deletedAt === null)
+        .map((row) => ({ kind: row.kind ?? "asset", name: row.name }));
+    return { ...fullAccountCaps(live, locked), used: freeLimitUsage(live) };
+}
+
+/** Plans on the account being edited never count, so changing one is never capped. */
+function usePayoffPlanGate() {
+    const { model } = useDebts();
+    const locked = useProLocked();
+    const used = (accountId: string | null) =>
+        [...peopleOf(model), ...model.cards].filter((row) => row.account.id !== accountId && liveLine(row) !== null)
+            .length;
+    return {
+        full: (accountId: string | null) => locked && used(accountId) >= FREE_PAYOFF_PLANS,
+        used,
     };
 }
 
@@ -820,9 +847,12 @@ function NewDebt({
     const write = useWrite();
     const settledText = useSettledToast();
     const formId = useId();
+    const caps = useAccountCaps();
+    const payoff = usePayoffPlanGate();
     const { accounts, askCurrency, draft, nameText, people, preset, set, typed } = useNewDebtDraft(personId, startVerb);
     const { amount, currency, move, person, verb } = draft;
     const [planDay, setPlanDay] = useState<string | null>(null);
+    const [payoffBlocked, setPayoffBlocked] = useState(false);
     const [tried, setTried] = useState(false);
     const [problem, setProblem] = useState<Problem>(null);
     const onCredit = isOnCredit(verb);
@@ -840,6 +870,12 @@ function NewDebt({
         setTried(true);
         setProblem(null);
         if ((!onCredit && move.dateInvalid.current) || Object.values(problems).some(Boolean)) {
+            return;
+        }
+        if (person === null && caps.accounts) {
+            return;
+        }
+        if (planDay !== null && !onCredit && after !== 0 && payoff.full(person?.account.id ?? null)) {
             return;
         }
         const current = { ...ledger, books: ledgerBooks(db) };
@@ -909,6 +945,16 @@ function NewDebt({
                         />
                         {shown?.name ? <Field.Error match>{form.nameRequired}</Field.Error> : null}
                     </Field>
+                    {person === null && caps.accounts && nameText.trim() !== "" ? (
+                        <CapStatus
+                            count={caps.used.accounts}
+                            onGetPro={() => {
+                                onClose();
+                                openPaywall("people");
+                            }}
+                            trigger="people"
+                        />
+                    ) : null}
                     {onCredit ? (
                         <CategoryField
                             error={shown?.category ? categoryError : null}
@@ -940,9 +986,30 @@ function NewDebt({
                                 currency={currency}
                                 day={planDay}
                                 invalid={shown?.plan ?? false}
-                                onDay={setPlanDay}
+                                onDay={(day) => {
+                                    if (day === null) {
+                                        setPlanDay(null);
+                                        return;
+                                    }
+                                    if (payoff.full(person?.account.id ?? null)) {
+                                        setPayoffBlocked(true);
+                                        return;
+                                    }
+                                    setPayoffBlocked(false);
+                                    setPlanDay(day);
+                                }}
                                 verb={verb}
                             />
+                            {payoffBlocked ? (
+                                <CapStatus
+                                    count={payoff.used(person?.account.id ?? null)}
+                                    onGetPro={() => {
+                                        onClose();
+                                        openPaywall("payoff_plans");
+                                    }}
+                                    trigger="payoff_plans"
+                                />
+                            ) : null}
                         </>
                     )}
                     <ProblemLine problem={problem} />
@@ -1001,6 +1068,8 @@ function SomethingIOwe({ onClose }: { onClose: () => void }) {
     const db = useLedgerDb();
     const { form, kinds, owe } = useIntlayer("dashboard-debts");
     const write = useWrite();
+    const caps = useAccountCaps();
+    const payoff = usePayoffPlanGate();
     const { money } = useDisplayFormat();
     const weekdayDay = useWeekdayDay();
     const formId = useId();
@@ -1010,6 +1079,7 @@ function SomethingIOwe({ onClose }: { onClose: () => void }) {
     const [note, setNote] = useState("");
     const [categoryId, setCategoryId] = useState<string | null>(null);
     const [payDay, setPayDay] = useState<PayDay | null>(null);
+    const [payoffBlocked, setPayoffBlocked] = useState(false);
     const [moveState, setMove, setDateInvalid, dateInvalid] = useMoveState();
     const [tried, setTried] = useState(false);
     const [problem, setProblem] = useState<Problem>(null);
@@ -1041,6 +1111,15 @@ function SomethingIOwe({ onClose }: { onClose: () => void }) {
         if (Object.values(problems).some(Boolean)) {
             return;
         }
+        if (person === null && caps.accounts) {
+            return;
+        }
+        const after = roundMoney((person?.account.balance ?? 0) - amount, decimalsFor(currency));
+        // The date chip checked the person matched then, and another device may have added a plan since.
+        if (payDay !== null && after < 0 && payoff.full(person?.account.id ?? null)) {
+            setPayoffBlocked(true);
+            return;
+        }
         const current = { ...ledger, books: ledgerBooks(db) };
         const id = person?.account.id ?? crypto.randomUUID();
         const trimmed = name.trim();
@@ -1064,7 +1143,6 @@ function SomethingIOwe({ onClose }: { onClose: () => void }) {
             setProblem(made.problem);
             return;
         }
-        const after = roundMoney((person?.account.balance ?? 0) - amount, decimalsFor(currency));
         const planned =
             payDay === null || after >= 0
                 ? []
@@ -1112,6 +1190,16 @@ function SomethingIOwe({ onClose }: { onClose: () => void }) {
                         />
                         {shown?.name ? <Field.Error match>{owe.whoRequired}</Field.Error> : null}
                     </Field>
+                    {person === null && caps.accounts && name.trim() !== "" ? (
+                        <CapStatus
+                            count={caps.used.accounts}
+                            onGetPro={() => {
+                                onClose();
+                                openPaywall("people");
+                            }}
+                            trigger="people"
+                        />
+                    ) : null}
                     <div className="grid grid-cols-2 items-start gap-3">
                         <NoteField
                             label={owe.whatFor.value}
@@ -1139,12 +1227,37 @@ function SomethingIOwe({ onClose }: { onClose: () => void }) {
                         <Field.Label className={LABEL}>{owe.illPay}</Field.Label>
                         <Chips>
                             {payChoices.map(({ label, value }) => (
-                                <Pick key={value ?? "none"} onPress={() => setPayDay(value)} pressed={payDay === value}>
+                                <Pick
+                                    key={value ?? "none"}
+                                    onPress={() => {
+                                        if (value === null) {
+                                            setPayDay(null);
+                                            return;
+                                        }
+                                        if (payoff.full(person?.account.id ?? null)) {
+                                            setPayoffBlocked(true);
+                                            return;
+                                        }
+                                        setPayoffBlocked(false);
+                                        setPayDay(value);
+                                    }}
+                                    pressed={payDay === value}
+                                >
                                     {label}
                                 </Pick>
                             ))}
                         </Chips>
                     </Field>
+                    {payoffBlocked ? (
+                        <CapStatus
+                            count={payoff.used(person?.account.id ?? null)}
+                            onGetPro={() => {
+                                onClose();
+                                openPaywall("payoff_plans");
+                            }}
+                            trigger="payoff_plans"
+                        />
+                    ) : null}
                     <ProblemLine problem={problem} />
                 </DebtForm>
             </Dialog.Body>
@@ -1428,9 +1541,11 @@ function PlanDialog({ onClose, row }: { onClose: () => void; row: DebtRow }) {
     const { ledger } = useDashboard();
     const db = useLedgerDb();
     const { actions, cancel, form, kpi, plan } = useIntlayer("dashboard-debts");
+    const { getPro } = useIntlayer("paywall");
     const write = useWrite();
     const removePlan = useRemovePlan();
     const ask = usePlanAsk();
+    const payoff = usePayoffPlanGate();
     const { money } = useDisplayFormat();
     const formId = useId();
     const { account } = row;
@@ -1438,6 +1553,8 @@ function PlanDialog({ onClose, row }: { onClose: () => void; row: DebtRow }) {
     const [day, setDay] = useState(live?.targetDay ?? addMonths(ledger.today, DEFAULT_PLAN_MONTHS));
     const [tried, setTried] = useState(false);
     const [problem, setProblem] = useState<"noRate" | null>(null);
+    // A live plan is an edit and never capped; a new one is checked against the plans of the other accounts.
+    const capped = live === null && payoff.full(account.id);
     const late = day <= ledger.today;
     const invalid = tried && late;
     let label: string = form.payBackBy.value;
@@ -1449,6 +1566,11 @@ function PlanDialog({ onClose, row }: { onClose: () => void; row: DebtRow }) {
     const submit = (at: number) => {
         setTried(true);
         if (late) {
+            return;
+        }
+        if (live === null && payoff.full(account.id)) {
+            onClose();
+            openPaywall("payoff_plans");
             return;
         }
         const current = { ...ledger, books: ledgerBooks(db) };
@@ -1503,6 +1625,7 @@ function PlanDialog({ onClose, row }: { onClose: () => void; row: DebtRow }) {
                             {plan.noRate}
                         </p>
                     ) : null}
+                    {capped ? <CapStatus count={payoff.used(account.id)} trigger="payoff_plans" /> : null}
                 </DebtForm>
             </Dialog.Body>
             <Dialog.Footer>
@@ -1521,9 +1644,21 @@ function PlanDialog({ onClose, row }: { onClose: () => void; row: DebtRow }) {
                 <Button className={FOOTER_PILL} onClick={onClose} variant="secondary">
                     {cancel}
                 </Button>
-                <Button className={invalid ? `opacity-50 ${FOOTER_PILL}` : FOOTER_PILL} form={formId} type="submit">
-                    {plan.save}
-                </Button>
+                {capped ? (
+                    <Button
+                        className={FOOTER_PILL}
+                        onClick={() => {
+                            onClose();
+                            openPaywall("payoff_plans");
+                        }}
+                    >
+                        {getPro}
+                    </Button>
+                ) : (
+                    <Button className={invalid ? `opacity-50 ${FOOTER_PILL}` : FOOTER_PILL} form={formId} type="submit">
+                        {plan.save}
+                    </Button>
+                )}
             </Dialog.Footer>
         </FlowDialog>
     );

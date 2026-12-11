@@ -4,6 +4,7 @@ import type { DbClient } from "@tanstack/react-db";
 
 import { ledgerCollections, ledgerSync } from "./ledger-db";
 import { profileOf, pushRows } from "./ledger-write";
+import { limitTriggerOf, openPaywall } from "./paywall-trigger";
 import { unsentKeys, unsentPrefix, keepUnsent, onUnsentStop, unsentWritesStopped } from "./unsent";
 
 interface ShownRow {
@@ -236,6 +237,10 @@ function createCommitter(db: DbClient, userId: string | undefined): LedgerCommit
         };
 
         const failure = (error: Error): CommitOutcome => {
+            const limit = limitTriggerOf(error);
+            if (limit !== null) {
+                openPaywall(limit, "refused");
+            }
             let retried: Promise<CommitOutcome> | undefined;
             return {
                 error,

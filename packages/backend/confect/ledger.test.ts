@@ -48,11 +48,11 @@ const entryOf = (userId: string, note: string) => ({
 });
 
 describe("ledger queries", () => {
-    it("refuses a signed-in user without Pro", async () => {
+    it("reads the personal ledger for a signed-in user without Pro", async () => {
         const t = setup();
         const asFree = authenticatedAs(t, await seedAuthUser(t));
 
-        await expect(asFree.query(api.ledger.accounts, {})).rejects.toThrow(/Pro is required/);
+        await expect(asFree.query(api.ledger.accounts, {})).resolves.toStrictEqual([]);
     });
 
     it("refuses an anonymous caller", async () => {

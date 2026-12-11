@@ -198,7 +198,6 @@ export function webApp(description: string): WebApplication {
         "@type": "WebApplication",
         applicationCategory: "FinanceApplication",
         browserRequirements: "Requires JavaScript",
-        conditionsOfAccess: "Requires an Outlayr Pro subscription",
         description,
         inLanguage: WEB_APP_LANGUAGES,
         name: "Outlayr",

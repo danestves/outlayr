@@ -128,7 +128,7 @@ apps:
           - label: Plan gratis
             text: "{{outlayrFacts.6.text}}"
           - label: Ten en cuenta
-            text: La app web requiere Pro. Una exportación de YNAB entra como CSV separado por comas, sin cuentas ni divisiones
+            text: Una exportación de YNAB entra como CSV separado por comas, sin cuentas ni divisiones
       name: Outlayr
       slug: outlayr
       summary: "Outlayr encaja cuando dejas YNAB por su precio o por su única moneda por plan: es de código abierto, gratis para empezar y funciona en 165 monedas sin conectar tu banco."

@@ -1,6 +1,7 @@
 import type { PushRow } from "@outlayr/backend/confect/sync";
 
-import type { LedgerCommit, LedgerCommitter } from "./ledger-committer";
+import type { CommitOutcome, LedgerCommit, LedgerCommitter } from "./ledger-committer";
+import { limitTriggerOf } from "./paywall-trigger";
 
 export interface Notice {
     detail?: string;
@@ -28,6 +29,10 @@ export interface UndoCopy {
     text: string;
 }
 
+/** A refusal past a free cap is not a failure to report: the paywall already opened, and a retry is refused again. */
+export const refusedByLimit = (outcome: CommitOutcome) =>
+    outcome.status === "failed" && limitTriggerOf(outcome.error) !== null;
+
 export function noticedCommits(committer: Pick<LedgerCommitter, "commit">, host: NoticeHost) {
     const commit = async (rows: readonly PushRow[], copy: CommitCopy = {}) => {
         const { settled } = committer.commit(rows);
@@ -35,7 +40,7 @@ export function noticedCommits(committer: Pick<LedgerCommitter, "commit">, host:
             host.show({ text: copy.saved });
         }
         const outcome = await settled;
-        if (outcome.status === "failed" && copy.failed !== undefined) {
+        if (outcome.status === "failed" && copy.failed !== undefined && !refusedByLimit(outcome)) {
             host.show({ failed: true, text: copy.failed });
         }
         return outcome.status === "saved";
@@ -73,7 +78,7 @@ export function noticedCommits(committer: Pick<LedgerCommitter, "commit">, host:
         };
         void held.settled.then((outcome) => {
             leave();
-            if (outcome.status === "failed") {
+            if (outcome.status === "failed" && !refusedByLimit(outcome)) {
                 host.show({ failed: true, text: copy.failed });
             }
         });

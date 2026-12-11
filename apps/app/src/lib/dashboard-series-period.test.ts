@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+    lastClosedPeriodKey,
     periodKeyIn,
     periodKeyOf,
     periodOf,
@@ -38,6 +39,19 @@ describe("periodKeyOf", () => {
     it("names the period a day falls in by the month it opens in", () => {
         expect(periodKeyOf("2027-01-14", 15)).toBe("2026-12");
         expect(periodKeyOf("2027-01-15", 15)).toBe("2027-01");
+    });
+});
+
+describe("lastClosedPeriodKey", () => {
+    it("skips the cycle holding today, so a mid-month start still recaps a finished one", () => {
+        expect(lastClosedPeriodKey("2026-12-03", 15)).toBe("2026-10");
+        expect(lastClosedPeriodKey("2026-12-14", 15)).toBe("2026-10");
+        expect(lastClosedPeriodKey("2026-12-15", 15)).toBe("2026-11");
+    });
+
+    it("steps back one calendar month when the month starts on the 1st", () => {
+        expect(lastClosedPeriodKey("2026-12-03", 1)).toBe("2026-11");
+        expect(lastClosedPeriodKey("2026-01-05", 1)).toBe("2025-12");
     });
 });
 

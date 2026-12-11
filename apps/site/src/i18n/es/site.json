@@ -53,7 +53,7 @@
     "appStore": "Descárgalo en el App Store",
     "googlePlay": "Disponible en Google Play"
   },
-  "citable": "Outlayr es una app de código abierto para presupuestos, gastos y suscripciones en iPhone y Android, gratis para empezar y sin anuncios, y Outlayr Pro, que suma la app web, cuesta {{monthly}} al mes o {{yearly}} al año en EE. UU. Registras una compra escribiendo una frase, diciéndola o escaneando el recibo, y vincular un banco es opcional.",
+  "citable": "Outlayr es una app de código abierto para presupuestos, gastos y suscripciones en iPhone y Android, gratis para empezar y sin anuncios, también disponible en la web, y Outlayr Pro, que aumenta los límites del plan gratis, cuesta {{monthly}} al mes o {{yearly}} al año en EE. UU. Registras una compra escribiendo una frase, diciéndola o escaneando el recibo, y vincular un banco es opcional.",
   "colon": ": ",
   "consent": {
     "allow": "Permitir",

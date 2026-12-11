@@ -53,6 +53,7 @@ export interface ServerLedger {
     paywalled: boolean;
     profile: Profile | undefined;
     profileId: string | null;
+    profileLocked: boolean;
     profiles: PulledPage;
     ratesPublic: boolean;
 }
@@ -310,6 +311,7 @@ export const serverLedger = createIsomorphicFn()
             };
             let loaded: Awaited<ReturnType<typeof read>>;
             let paywalled = false;
+            let profileLocked = false;
             const readPersonal = async () => {
                 try {
                     return await read(null);
@@ -326,14 +328,24 @@ export const serverLedger = createIsomorphicFn()
                 try {
                     loaded = await read(profileId);
                 } catch (error) {
-                    if (profileId === null || !(error instanceof Error) || profileLossCode(error) === null) {
+                    const failure = error instanceof Error ? error : new Error(String(error));
+                    if (profileId !== null && proRequired(failure)) {
+                        // Back to Personal for good, or every load would retry the profile. A member cannot
+                        // fix the owner's plan, so only an own profile opens the profiles paywall.
+                        profileLocked = own;
+                        forgetRequestProfile(profileId);
+                        profileId = null;
+                        profileRates = false;
+                        loaded = await readPersonal();
+                    } else if (profileId === null || !(error instanceof Error) || profileLossCode(error) === null) {
                         throw error;
+                    } else {
+                        lostProfileId = profileId;
+                        forgetRequestProfile(profileId);
+                        profileId = null;
+                        profileRates = false;
+                        loaded = await readPersonal();
                     }
-                    lostProfileId = profileId;
-                    forgetRequestProfile(profileId);
-                    profileId = null;
-                    profileRates = false;
-                    loaded = await readPersonal();
                 }
             } else {
                 loaded = await readPersonal();
@@ -358,6 +370,7 @@ export const serverLedger = createIsomorphicFn()
                 paywalled,
                 profile: await profile,
                 profileId,
+                profileLocked,
                 profiles: profilesPage,
                 ratesPublic: profileRates,
             };

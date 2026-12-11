@@ -41,7 +41,7 @@ const GROUPS: readonly Group[] = [
         id: "money",
         items: [{ id: "accounts" }, { id: "currencies" }, { id: "split" }],
     },
-    { id: "everywhere", items: [{ id: "widgets" }, { id: "watch" }, { id: "web", pro: true }, { id: "offline" }] },
+    { id: "everywhere", items: [{ id: "widgets" }, { id: "watch" }, { id: "web" }, { id: "offline" }] },
     {
         id: "yours",
         items: [

@@ -107,7 +107,7 @@ apps:
           - label: Fonctionne sur
             text: iPhone et Android
           - label: Points d'attention
-            text: Pas de synchronisation avec les banques françaises ou belges, donc chaque opération part de vous. La saisie vocale et le scan de tickets demandent un compte ou Pro, et une connexion. Les notifications de paiement, les saisies vocales et les scans de tickets partagent 30 par mois dans la formule gratuite. La version Web demande Pro
+            text: Pas de synchronisation avec les banques françaises ou belges, donc chaque opération part de vous. La saisie vocale et le scan de tickets demandent un compte ou Pro, et une connexion. Les notifications de paiement, les saisies vocales et les scans de tickets partagent 30 par mois dans la formule gratuite
       name: Outlayr
       slug: outlayr
       summary: Outlayr est une app open source de suivi des dépenses que vous remplissez par une phrase, à la voix ou avec un ticket, gratuite pour commencer.

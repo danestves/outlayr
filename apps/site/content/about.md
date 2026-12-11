@@ -8,7 +8,7 @@ Outlayr is an open source expense tracker, budget app, and subscription tracker 
 |---|---|
 | Logging | Type a purchase as one sentence, say it, scan the receipt, or import a CSV. On iPhone, a Shortcuts automation can log each Apple Pay purchase. |
 | Currencies | 165. Totals convert to your main currency at the rate from the day of each purchase. |
-| Platforms | iPhone with iOS 18 or later, Android, and the web with Pro. |
+| Platforms | iPhone with iOS 18 or later, Android, and the web. |
 | Languages | English, Spanish from Latin America and from Spain, Portuguese from Brazil and from Portugal, French, and German. On the web, also Italian, Dutch, Japanese, and Korean. |
 | Account | Optional. Signing in is needed for sync, and for voice entry and receipt scanning unless you buy Pro. |
 | Price | Free to start, with no ads on any plan. Pro is {price:US:pro_monthly} a month or {price:US:pro_annual} a year in the US, and {price:CA:pro_monthly} a month or {price:CA:pro_annual} a year in Canada. Pro + Banking is {price:US:pro_banking_monthly} a month or {price:US:pro_banking_annual} a year in the US, and {price:CA:pro_banking_monthly} a month or {price:CA:pro_banking_annual} a year in Canada. In Mexico, Pro is {price:MX:pro_monthly} a month or {price:MX:pro_annual} a year, and Pro + Banking is {price:MX:pro_banking_monthly} a month or {price:MX:pro_banking_annual} a year. Your app store shows the price for your country. |

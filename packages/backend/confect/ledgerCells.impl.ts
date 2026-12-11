@@ -19,7 +19,10 @@ const build = FunctionImpl.make(
             const ctx = yield* MutationCtx;
             const accountId = yield* requireUserId(ctx);
             const ledger = yield* resolveLedger(accountId, args.profileId);
-            yield* requirePro(ctx, ledger.ownerId);
+            // Same rule as a pull: profiles are Pro, the personal ledger is free.
+            if (args.profileId !== undefined) {
+                yield* requirePro(ctx, ledger.ownerId);
+            }
             yield* refuseWhileDeleting(accountId);
             if (ledger.joined) {
                 yield* refuseWhileDeleting(ledger.ownerId);

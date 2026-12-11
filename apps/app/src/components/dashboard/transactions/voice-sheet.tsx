@@ -1,7 +1,6 @@
 import { decimalsFor } from "@outlayr/money/currency";
 import { accountLook } from "@outlayr/money/ledger-log";
 import { useEventListener, useOnUnmount, useWhen } from "@outlayr/shared/lifecycle";
-import { Link } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
 import { Sheet } from "panelui-web/sheet";
 import { useState, useSyncExternalStore } from "react";
@@ -19,6 +18,7 @@ import { parseAmount } from "@/lib/account-writes";
 import { allowAi, useAiConsent } from "@/lib/ai-consent";
 import { NEUTRAL_COLOR } from "@/lib/dashboard-series-ledger";
 import { useDisplayFormat } from "@/lib/ledger-settings";
+import { openPaywall } from "@/lib/paywall-trigger";
 import { ledgerToday, promptLedger, resolveVoiceDraft } from "@/lib/voice-entry";
 import type { ResolvedVoiceDraft } from "@/lib/voice-entry";
 import { convexVoiceTransport, createVoiceTake } from "@/lib/voice-take";
@@ -37,8 +37,6 @@ function Line({ children, label }: { children: ReactNode; label: ReactNode }) {
         </SheetRow>
     );
 }
-
-const LINKED_FAILURE = { notEntitled: "/settings/plan" } as const;
 
 function Consent({ onAllow, onClose }: { onAllow: () => void; onClose: () => void }) {
     const voice = useIntlayer("dashboard-voice");
@@ -264,11 +262,16 @@ function VoiceBody({ onClose }: { onClose: () => void }) {
         case "failed": {
             status = failure(phase.reason);
             body = phase.heard ? <p className="text-muted-foreground text-app-label">“{phase.heard}”</p> : null;
-            const linked = phase.reason === "notEntitled" ? phase.reason : null;
             foot = (
                 <>
-                    {linked ? (
-                        <Button render={<Link onClick={onClose} to={LINKED_FAILURE[linked]} />} variant="outline">
+                    {phase.reason === "notEntitled" ? (
+                        <Button
+                            onClick={() => {
+                                onClose();
+                                openPaywall("captures");
+                            }}
+                            variant="outline"
+                        >
                             {voice.action.plan}
                         </Button>
                     ) : null}

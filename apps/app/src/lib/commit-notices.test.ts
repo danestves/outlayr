@@ -1,4 +1,5 @@
 import { DbClient } from "@tanstack/react-db";
+import { ConvexError } from "convex/values";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { categoryPush, seededCategories } from "./category-writes";
@@ -17,6 +18,7 @@ const copy = { failed: "Could not delete", text: "Deleted" };
 const answered = { accepted: 1, nextSeq: 1, skipped: 0 };
 const unanswered: Push = () => Promise.race([]);
 const refused: Push = () => Promise.reject(new Error("refused"));
+const limitRefused: Push = () => Promise.reject(new ConvexError({ code: "FREE_LIMIT_REACHED", limit: "accounts" }));
 
 const open = async (push: Push) => {
     const db = new DbClient(ledgerDependencies(fakeConvex({ push })));
@@ -96,5 +98,13 @@ describe("commit notices", () => {
 
         expect(await saved).toBe(false);
         expect([...up].at(-1)).toStrictEqual({ failed: true, text: "Could not save" });
+    });
+
+    it("stays silent when the server refuses a free limit, since the paywall is the answer", async () => {
+        const { commits, up } = await open(limitRefused);
+
+        expect(await commits.commit(rows, { failed: "Could not save" })).toBe(false);
+
+        expect([...up]).toStrictEqual([]);
     });
 });

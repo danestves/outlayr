@@ -15,6 +15,7 @@ import type { AccountFlow } from "@/components/dashboard/accounts/flows";
 import { AiConsentActions, AiConsentPrompt } from "@/components/dashboard/ai-consent-prompt";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import { allowAi, hasAiConsent } from "@/lib/ai-consent";
+import { openPaywall } from "@/lib/paywall-trigger";
 import { isReceiptFile, receiptImage, scanReceipt, scannedEntry } from "@/lib/receipt-scan";
 import type { ScanFailure } from "@/lib/receipt-scan";
 
@@ -121,6 +122,7 @@ export function ReceiptDialog({
     const committer = useLedgerCommitter();
     const { locale } = useLocale();
     const words = useIntlayer("dashboard-receipt");
+    const { action } = useIntlayer("dashboard-voice");
     const { cancel } = useIntlayer("dashboard-accounts").flows;
     const input = useRef<HTMLInputElement>(null);
     const latest = useRef(0);
@@ -287,6 +289,17 @@ export function ReceiptDialog({
                 <Button className="sm:me-auto" onClick={byHand} variant="secondary">
                     {words.byHand}
                 </Button>
+                {reason === "notEntitled" ? (
+                    <Button
+                        onClick={() => {
+                            onClose();
+                            openPaywall("captures");
+                        }}
+                        variant="outline"
+                    >
+                        {action.plan}
+                    </Button>
+                ) : null}
                 <Button onClick={choose} variant={file && SECOND_TRY.has(reason) ? "secondary" : "default"}>
                     {words.chooseAnother}
                 </Button>

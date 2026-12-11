@@ -138,7 +138,7 @@ apps:
           - label: Funciona em
             text: iPhone e Android
           - label: Fique atento a
-            text: Não sincroniza com bancos brasileiros, então cada lançamento começa por você. Lançar por voz e escanear recibos exige uma conta ou o Pro, e conexão. Notificações de pagamento, notas de voz e recibos compartilham 30 por mês no plano grátis. O app web exige o Pro
+            text: Não sincroniza com bancos brasileiros, então cada lançamento começa por você. Lançar por voz e escanear recibos exige uma conta ou o Pro, e conexão. Notificações de pagamento, notas de voz e recibos compartilham 30 por mês no plano grátis
       name: Outlayr
       slug: outlayr
       summary: O Outlayr é um app de código aberto para controlar seus gastos, que você preenche com uma frase, com a voz ou com um recibo, grátis para começar.

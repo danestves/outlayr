@@ -7,7 +7,7 @@ bestFor:
     outlayr: Más de una moneda, con todo tu historial en el plan gratis
     rival: Presupuesto por sobres en la web y en los dos celulares
 faq:
-    - answer: Sí, si gastas en más de una moneda, quieres todo tu historial en el plan gratis o prefieres dictar o escanear una compra en vez de llenar un formulario. Goodbudget te conviene más si presupuestas con sobres, necesitas una app web en el plan gratis o quieres que tus cuentas de bancos de EE. UU. se sincronicen en Premium.
+    - answer: Sí, si gastas en más de una moneda, quieres todo tu historial en el plan gratis o prefieres dictar o escanear una compra en vez de llenar un formulario. Goodbudget te conviene más si presupuestas con sobres o quieres que tus cuentas de bancos de EE. UU. se sincronicen en Premium.
       question: ¿Outlayr es una buena alternativa a Goodbudget?
     - answer: No con ese nombre. Pones un límite por categoría, o uno para el mes, por día, semana, mes o año. Activa Acumular lo que sobre y lo que no gastes se suma al período siguiente, como el efectivo que queda en un sobre, y lo que te pases se resta del siguiente.
       question: ¿Outlayr tiene sobres?
@@ -22,7 +22,6 @@ fit:
         - "{{sayOrScan}}"
     rival:
         - Presupuestas con sobres
-        - "{{needWeb}}"
         - Quieres que tus cuentas de bancos de EE. UU. se sincronicen solas
 moving:
     - label: Exportar
@@ -64,4 +63,4 @@ rows:
 site: goodbudget.com
 source: https://goodbudget.com/help/billing/subscribe-to-goodbudget/
 summary: "{{goodbudget.summary}}"
-verdict: Goodbudget si presupuestas con sobres o quieres una app web en el plan gratis; Outlayr si gastas en más de una moneda, quieres todo tu historial gratis o prefieres dictar o escanear una compra.
+verdict: Goodbudget si presupuestas con sobres; Outlayr si gastas en más de una moneda, quieres todo tu historial gratis o prefieres dictar o escanear una compra.

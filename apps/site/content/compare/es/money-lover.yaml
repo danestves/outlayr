@@ -5,9 +5,9 @@ meta:
     title: "Alternativa a Money Lover: Outlayr vs Money Lover"
 bestFor:
     outlayr: Un plan gratis sin anuncios, con registros recurrentes
-    rival: Una app web en el plan gratis, con la conexión al banco aparte
+    rival: La conexión al banco aparte
 faq:
-    - answer: Sí, si quieres un plan gratis sin anuncios, registros recurrentes y avisos sin pagar, o capturas de voz y de recibos que se renuevan cada 30 días. Money Lover te conviene más si necesitas una app web en el plan gratis o quieres que tus cuentas de banco vinculadas se sincronicen solas.
+    - answer: Sí, si quieres un plan gratis sin anuncios, registros recurrentes y avisos sin pagar, o capturas de voz y de recibos que se renuevan cada 30 días. Money Lover te conviene más si quieres que tus cuentas de banco vinculadas se sincronicen solas.
       question: ¿Outlayr es una buena alternativa a Money Lover?
     - answer: Sí. Las suscripciones, los pagos fijos y el sueldo se registran solos en su día, con un aviso antes de cada cobro, en el plan gratis. El plan gratis de Money Lover permite un movimiento recurrente y una factura, y su centro de ayuda dice que los movimientos recurrentes todavía no se sincronizan entre dispositivos.
       question: ¿Los registros recurrentes son gratis en Outlayr?
@@ -21,7 +21,6 @@ fit:
         - Quieres registros recurrentes y avisos en el plan gratis
         - Quieres capturas de voz y de recibos que se renuevan cada 30 días
     rival:
-        - "{{needWeb}}"
         - "{{syncAccounts}}"
 moving:
     - label: Exportar
@@ -64,4 +63,4 @@ rows:
 site: moneylover.zendesk.com
 source: https://moneylover.zendesk.com/hc/en-us
 summary: Money Lover es una app para controlar gastos en iPhone, Android y la web, gratis con anuncios, con un Premium de pago y la conexión al banco como una suscripción mensual aparte.
-verdict: Money Lover si quieres una app web en el plan gratis o cuentas de banco vinculadas que se sincronicen solas; Outlayr si quieres un plan gratis sin anuncios, registros recurrentes y avisos sin pagar, o capturas de voz y de recibos que se renuevan cada 30 días.
+verdict: Money Lover si quieres cuentas de banco vinculadas que se sincronicen solas; Outlayr si quieres un plan gratis sin anuncios, registros recurrentes y avisos sin pagar, o capturas de voz y de recibos que se renuevan cada 30 días.

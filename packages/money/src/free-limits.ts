@@ -21,6 +21,12 @@ export interface FreeLimitAccount {
     readonly name: string;
 }
 
+interface CappedAccount {
+    readonly currency: string;
+    readonly kind: string;
+    readonly name: string;
+}
+
 export interface FreeLimitUsage {
     /** Live accounts that are not installment apps, people included. */
     readonly accounts: number;
@@ -45,4 +51,68 @@ export function freeLimitUsage(accounts: readonly FreeLimitAccount[]): FreeLimit
         }
     }
     return { accounts: counted, currencies: currencies.size, installmentApps };
+}
+
+export function blocksNewBudget(
+    categoryId: string | null,
+    budgetedCategoryIds: readonly string[],
+    capped: boolean
+): boolean {
+    if (categoryId === null || !capped) {
+        return false;
+    }
+    return !budgetedCategoryIds.includes(categoryId);
+}
+
+export function fullAccountCaps(accounts: readonly Omit<CappedAccount, "currency">[], locked: boolean) {
+    const usage = freeLimitUsage(accounts);
+    return {
+        accounts: locked && usage.accounts >= FREE_ACCOUNTS,
+        installmentApps: locked && usage.installmentApps >= FREE_INSTALLMENT_APPS,
+    };
+}
+
+// People and plain accounts share the cap; installment apps never take a slot.
+export function freeAccountsUsed(accounts: readonly Omit<CappedAccount, "currency">[], locked: boolean): number | null {
+    return locked ? freeLimitUsage(accounts).accounts : null;
+}
+
+const outsideCaps = (account: CappedAccount) => isPerson(account) || isInstallmentAppAccount(account);
+
+export function countedCurrenciesUsed(accounts: readonly CappedAccount[]): number {
+    return freeLimitUsage(accounts).currencies;
+}
+
+export function blocksNewCurrency(account: CappedAccount, others: readonly CappedAccount[], locked: boolean): boolean {
+    if (!locked || outsideCaps(account)) {
+        return false;
+    }
+    const distinct = new Set(others.filter((other) => !outsideCaps(other)).map((other) => other.currency));
+    return distinct.size >= FREE_CURRENCIES && !distinct.has(account.currency);
+}
+
+// An edit that moves it between plain accounts and installment apps (renaming "Cashea" to "Visa") can fill a cap.
+export function fillsFullCap(
+    caps: ReturnType<typeof fullAccountCaps>,
+    account: Omit<CappedAccount, "currency">,
+    before: Omit<CappedAccount, "currency"> | null
+): boolean {
+    const app = isInstallmentAppAccount(account);
+    return (before === null || isInstallmentAppAccount(before) !== app) && caps[app ? "installmentApps" : "accounts"];
+}
+
+// Keeping a currency the account already holds never blocks, even on a ledger over the cap from an earlier Pro run.
+// Renaming an installment app or person into a plain account claims its currency.
+export function blocksSavedCurrency(
+    account: CappedAccount,
+    before: CappedAccount | null,
+    others: readonly CappedAccount[],
+    locked: boolean
+): boolean {
+    const kept =
+        before !== null &&
+        before.currency === account.currency &&
+        !isPerson(before) &&
+        !isInstallmentAppAccount(before);
+    return !kept && blocksNewCurrency(account, others, locked);
 }

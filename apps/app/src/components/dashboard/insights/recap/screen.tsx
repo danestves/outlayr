@@ -12,7 +12,7 @@ import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { Empty } from "@/components/dashboard/home/empty";
 import { useCategoryName } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
-import { periodOf, shiftPeriodKey } from "@/lib/dashboard-series-period";
+import { lastClosedPeriodKey, periodOf, shiftPeriodKey } from "@/lib/dashboard-series-period";
 import type { Period } from "@/lib/dashboard-series-period";
 
 import { InsightsBar } from "../bar";
@@ -23,6 +23,7 @@ import { Card, Pill, toneOf } from "../parts";
 import { BudgetsButton, CAUGHT_ICONS, Caught, DaysLogged, Movers, WhereItWent } from "./cards";
 import type { CaughtLine, RecapFormat } from "./cards";
 import { proCostIfWorth, recapOf } from "./model";
+import { RecapOfferFooter } from "./offer-footer";
 import { ShareDialog } from "./share";
 
 const MONTHS_PER_YEAR = 12;
@@ -32,7 +33,7 @@ const DAY_MS = 86_400_000;
 
 function useClosedMonth() {
     const { filters, ledger, setFilters } = useDashboard();
-    const latest = shiftPeriodKey(filters.currentKey, -1);
+    const latest = lastClosedPeriodKey(ledger.today, ledger.firstDayOfMonth);
     const key = filters.period.key < filters.currentKey ? filters.period.key : latest;
     const month = filters.period.key === key ? filters.period : periodOf(key, ledger.firstDayOfMonth);
     const earliest = ledger.rows.reduce((first, row) => (row.day < first ? row.day : first), ledger.today);
@@ -110,7 +111,7 @@ function MonthControls({ month, onShare, empty }: { empty: boolean; month: Perio
     );
 }
 
-export function RecapScreen() {
+export function RecapScreen({ offer = false }: { offer?: boolean }) {
     const { filters, ledger } = useDashboard();
     const copy = useIntlayer("dashboard-insights-recap");
     const { open } = useAccountFlows();
@@ -257,6 +258,7 @@ export function RecapScreen() {
                     </>
                 )}
             </div>
+            {offer ? <RecapOfferFooter month={month} /> : null}
             <ShareDialog
                 format={format}
                 monthLabel={fmt.spanName(month)}
