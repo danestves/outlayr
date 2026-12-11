@@ -62,7 +62,7 @@
 ## Objections
 | Objection | Response |
 |-----------|----------|
-| Is it free? | The tracker is free; Pro raises limits and adds sync. |
+| Is it free? | Yes. The free plan includes sync across devices with an account, the web app, and reading your ledger from an AI assistant. Pro raises the limits and lets an AI assistant change your ledger. |
 | Is my data private? | The ledger stays on the phone unless you turn on sync or use server features. No ads, never sold; usage analytics and crash reports go to PostHog, never amounts or merchants. |
 | Do I have to link my bank? | No. Outlayr works without a bank. Pro + Banking links US and Canada accounts if you want them to log themselves, and Outlayr never sees your bank login. |
 | Is it on Android? | Yes, on Google Play. |
