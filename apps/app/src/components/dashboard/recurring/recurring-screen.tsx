@@ -18,7 +18,7 @@ import { useIntlayer, useLocale } from "react-intlayer";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { PageBar } from "@/components/dashboard/shell/page-bar";
 import { useDisplayFormat } from "@/lib/ledger-settings";
-import { carriedId, monthEvents, upcomingOf } from "@/lib/recurring";
+import { carriedId, monthEvents } from "@/lib/recurring";
 import type { Candidate, Charge, RecurringModel, Schedule } from "@/lib/recurring";
 import {
     confirmedCandidate,
@@ -55,7 +55,7 @@ import { PausedBoard, pausedOrder } from "./paused";
 import { ScheduleForm } from "./schedule-form";
 import { NEW_SCHEDULE, RECURRING_TABS, dayOf, monthOf, sortOf, tabOf } from "./search";
 import type { RecurringSearch, RecurringTab, SetRecurringSearch } from "./search";
-import { UpcomingTimeline } from "./upcoming";
+import { UpcomingTimeline, upcomingView } from "./upcoming";
 
 type Dialogs =
     | { candidate: Candidate; kind: "confirm" }
@@ -238,6 +238,41 @@ function NothingYet({ onAdd }: { onAdd: () => void }) {
 }
 
 const unique = (schedules: readonly Schedule[]) => [...new Map(schedules.map((each) => [each.id, each])).values()];
+
+interface StepQuery {
+    ledger: ReturnType<typeof useDashboard>["ledger"];
+    locale: string;
+    model: RecurringModel;
+    month: string;
+    search: RecurringSearch;
+    tab: RecurringTab;
+}
+
+const orderMemo = new WeakMap<RecurringModel, Map<string, readonly Schedule[]>>();
+
+/** The order the open panel steps through, kept per model so an open panel's step handler survives other params. */
+function stepOrder({ ledger, locale, model, month, search, tab }: StepQuery): readonly Schedule[] {
+    if (tab === "all") {
+        return allSchedules({ locale, model, search, sort: sortOf(search), today: ledger.today });
+    }
+    const memo = orderMemo.get(model) ?? new Map<string, readonly Schedule[]>();
+    orderMemo.set(model, memo);
+    const key = tab === "calendar" ? `calendar|${month}` : tab;
+    const kept = memo.get(key);
+    if (kept) {
+        return kept;
+    }
+    let order: readonly Schedule[] = [];
+    if (tab === "upcoming" || tab === "detected") {
+        order = unique(upcomingView(model, ledger).rows.map((row) => row.schedule));
+    } else if (tab === "calendar") {
+        order = unique(monthEvents(model, ledger, month).map((event) => event.schedule));
+    } else {
+        order = pausedOrder(model);
+    }
+    memo.set(key, order);
+    return order;
+}
 
 const openerOf = (key: string) => document.querySelector<HTMLElement>(`[data-recurring-opener="${CSS.escape(key)}"]`);
 
@@ -425,19 +460,7 @@ export function RecurringScreen({ data, search, setSearch, writes }: ScreenProps
             ? (candidates.find((each) => each.key === search.item) ?? null)
             : null;
 
-    const order = (): readonly Schedule[] => {
-        if (tab === "upcoming" || tab === "detected") {
-            return unique(upcomingOf(model, ledger).map((row) => row.schedule));
-        }
-        if (tab === "calendar") {
-            return unique(monthEvents(model, ledger, month).map((event) => event.schedule));
-        }
-        if (tab === "paused") {
-            return pausedOrder(model);
-        }
-        return allSchedules({ locale, model, search, sort: sortOf(search), today: ledger.today });
-    };
-    const list = schedule ? order() : [];
+    const list = schedule ? stepOrder({ ledger, locale, model, month, search, tab }) : [];
     const at = schedule ? list.findIndex((each) => each.id === schedule.id) : -1;
     const scheduleStep =
         list.length > 1 && at !== -1

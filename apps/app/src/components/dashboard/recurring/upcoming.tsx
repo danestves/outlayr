@@ -14,6 +14,30 @@ import { PriceChip, ScheduleTile, useAccountName, useChargeMoney, useDay, useRep
 import type { RecurringSearch, SetRecurringSearch } from "./search";
 import { tabOf } from "./search";
 
+type Ledger = ReturnType<typeof useDashboard>["ledger"];
+
+interface UpcomingView {
+    buckets: UpcomingBucket[];
+    rows: UpcomingRow[];
+}
+
+const upcomingMemo = new WeakMap<RecurringModel, Map<string, UpcomingView>>();
+
+/** Kept per model: the compiled timeline shares a scope with the open item, and stepping must not rebuild every row. */
+export function upcomingView(model: RecurringModel, ledger: Ledger): UpcomingView {
+    const memo = upcomingMemo.get(model) ?? new Map<string, UpcomingView>();
+    upcomingMemo.set(model, memo);
+    const key = `${ledger.today}|${ledger.firstWeekday}`;
+    const kept = memo.get(key);
+    if (kept) {
+        return kept;
+    }
+    const rows = upcomingOf(model, ledger);
+    const view = { buckets: upcomingBuckets(rows, ledger.today, ledger.firstWeekday), rows };
+    memo.set(key, view);
+    return view;
+}
+
 const DAY_MS = 86_400_000;
 
 const nextMonthOf = (today: string) =>
@@ -287,8 +311,7 @@ export function UpcomingTimeline({
     const copy = useIntlayer("dashboard-recurring");
     const { ledger } = useDashboard();
     const tab = tabOf(search);
-    const rows = upcomingOf(model, ledger);
-    const buckets = upcomingBuckets(rows, ledger.today, ledger.firstWeekday);
+    const { buckets, rows } = upcomingView(model, ledger);
     return (
         <div className="flex min-w-0 flex-col" data-recurring-list tabIndex={-1}>
             <DetectedStrip
