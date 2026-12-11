@@ -4,7 +4,6 @@ import PencilEdit01Icon from "@hugeicons/core-free-icons/PencilEdit01Icon";
 import { Link } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
 import { Table } from "panelui-web/table";
-import { useMemo } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { Cell, DataTable } from "@/components/dashboard/accounts/accounts-ui";
@@ -28,12 +27,10 @@ import { Pace, Section, useGoalDetail } from "./shared";
 
 function useGoalView(goalId: string) {
     const { ledger, overview } = useDashboard();
-    return useMemo(
-        () =>
-            goalViews(ledger, accountRows(ledger, overview)).find(
-                (each) => each.id.toLowerCase() === goalId.toLowerCase()
-            ) ?? null,
-        [goalId, ledger, overview]
+    return (
+        goalViews(ledger, accountRows(ledger, overview)).find(
+            (each) => each.id.toLowerCase() === goalId.toLowerCase()
+        ) ?? null
     );
 }
 

@@ -1,5 +1,4 @@
 import { createToaster } from "panelui-web/toast";
-import { useMemo } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { useLedgerDb } from "@/components/dashboard/accounts/flows";
@@ -9,7 +8,7 @@ import type { ToastSurface } from "@/components/dashboard/shell/ledger-committer
 import type { Ledger } from "@/lib/dashboard-series-ledger";
 import { ledgerCollections, recordBooks, tagBooks as tagBooksOf, useTagBooks } from "@/lib/ledger-db";
 import type { TagBooks } from "@/lib/ledger-db";
-import { useMeta, writeSettings } from "@/lib/ledger-settings";
+import { useMetaValue, writeSettings } from "@/lib/ledger-settings";
 import { appliedRun, categoryKinds, liveTags, ruleEntries } from "@/lib/rule-writes";
 import { RULES_KEY, conflictsOf, ruleBookOf, statsOf, suggestionsOf } from "@/lib/rules";
 import type { CategoryKinds, Change, Conflict, RuleBook, RuleEntry, RuleStat, Suggestion } from "@/lib/rules";
@@ -48,10 +47,9 @@ export function rulesData(ledger: Ledger, book: RuleBook, tagBooks: TagBooks): R
 
 export function useRulesData(): RulesData {
     const { ledger } = useDashboard();
-    const raw = useMeta().get(RULES_KEY);
     const tagBooks = useTagBooks();
-    const book = useMemo(() => ruleBookOf(raw), [raw]);
-    return useMemo(() => rulesData(ledger, book, tagBooks), [book, ledger, tagBooks]);
+    const raw = useMetaValue(RULES_KEY);
+    return rulesData(ledger, ruleBookOf(raw), tagBooks);
 }
 
 export type RuleWrites = ReturnType<typeof useRuleWrites>;

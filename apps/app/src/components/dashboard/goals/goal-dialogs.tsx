@@ -11,14 +11,13 @@ import { Dialog } from "panelui-web/dialog";
 import { Field } from "panelui-web/field";
 import { Input } from "panelui-web/input";
 import { Select } from "panelui-web/select";
-import { useId, useMemo, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { FormEvent, InputEvent, ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { DayField, FlowDialog, plainAmount } from "@/components/dashboard/accounts/fields";
 import { useAccountFlows } from "@/components/dashboard/accounts/flows";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
-import { accountRows } from "@/components/dashboard/accounts/model";
 import type { AccountRow } from "@/components/dashboard/accounts/model";
 import { useDateFormat } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
@@ -63,8 +62,9 @@ import {
     standingOf,
     targetInstant,
 } from "./model";
-import type { GoalView } from "./model";
+import type { GoalView, Standing } from "./model";
 import { GoalBar, GoalTile, PaceBadge, PERCENT, ReachedBadge, useGoalMoney } from "./parts";
+import { useAccountRows } from "./shared";
 
 const FOOTER_PILL = "min-w-max! px-3.5";
 const DEFAULT_SPAN_DAYS = 365;
@@ -72,6 +72,14 @@ const LABEL = "data-invalid:text-foreground has-[[aria-invalid=true]]:text-foreg
 const LOCKED =
     "bg-app-fill/40 text-muted-foreground rounded-app-md text-app-body flex h-9 w-full items-center gap-2 border px-3";
 const FIGURE_INPUT = /[^\d\s.,-]/u;
+
+// A standing's percent rounded the way its badge shows it, so the preview only changes when the badge does.
+const standingAmount = (standing: Standing | null) => {
+    if (standing === null) {
+        return null;
+    }
+    return "amount" in standing ? Math.round(standing.amount * PERCENT) : -1;
+};
 
 // A rejected key can stay visible until the next render, so stop the letter before it lands.
 // Firefox fires the keypress fallback without native data, but React fills the synthetic event.
@@ -533,7 +541,7 @@ function GoalForm({
     onSwitch: (flow: GoalFlow) => void;
     view: GoalView | null;
 }) {
-    const { ledger, overview } = useDashboard();
+    const { ledger } = useDashboard();
     const copy = useIntlayer("dashboard-goals");
     const { dialog } = copy;
     const format = useGoalMoney();
@@ -543,7 +551,7 @@ function GoalForm({
     const once = useSubmitOnce();
     const date = useDateFormat();
     const amountDraft = useAmountDraft();
-    const rows = useMemo(() => accountRows(ledger, overview), [ledger, overview]);
+    const rows = useAccountRows();
     const [accountId, setAccountId] = useState(view?.account.id ?? rows[0]?.id ?? null);
     const [name, setName] = useState(view?.name ?? "");
     const [day, setDay] = useState<string | null>(view ? view.targetDay : addDays(ledger.today, DEFAULT_SPAN_DAYS));
@@ -732,10 +740,9 @@ function TransferPreview({ added, after, view }: { added: number; after: number;
     const beforePercent = Math.round(Math.min(PERCENT, Math.max(0, (view.saved / view.target) * PERCENT)));
     const afterPercent = Math.round(Math.min(PERCENT, Math.max(0, (after / view.target) * PERCENT)));
     const addedShare = Math.max(0, afterPercent - beforePercent);
-    const standingChanged =
-        before?.kind !== afterStanding?.kind ||
-        (before && "amount" in before ? Math.round(before.amount * PERCENT) : -1) !==
-            (afterStanding && "amount" in afterStanding ? Math.round(afterStanding.amount * PERCENT) : -1);
+    const beforeKind = before === null ? null : before.kind;
+    const afterKind = afterStanding === null ? null : afterStanding.kind;
+    const standingChanged = beforeKind !== afterKind || standingAmount(before) !== standingAmount(afterStanding);
     let afterBadge: ReactNode = null;
     if (reachedAfter) {
         afterBadge = <ReachedBadge />;
@@ -800,7 +807,7 @@ const amountOfText = (text: string, currency: string) =>
     text.trim() === "" ? null : parseAmount(text, decimalsFor(currency));
 
 function AddMoney({ onClose, view }: { onClose: () => void; view: GoalView }) {
-    const { ledger, overview } = useDashboard();
+    const { ledger } = useDashboard();
     const committer = useLedgerCommitter();
     const { add, cancel, dialog } = useIntlayer("dashboard-goals");
     const copy = useIntlayer("dashboard-goals");
@@ -808,7 +815,6 @@ function AddMoney({ onClose, view }: { onClose: () => void; view: GoalView }) {
     const formId = useId();
     const amountErrorId = useId();
     const once = useSubmitOnce();
-    const rows = useMemo(() => accountRows(ledger, overview), [ledger, overview]);
     const amountDraft = useAmountDraft();
     const arrivedDraft = useAmountDraft();
     const [values, setValues] = useState<NewTransferValues>(() =>
@@ -817,6 +823,7 @@ function AddMoney({ onClose, view }: { onClose: () => void; view: GoalView }) {
     const [sent, setSent] = useState<number | null>(null);
     const [arrived, setArrived] = useState<number | null>(null);
     const [problem, setProblem] = useState<NewTransferProblem | "overdrawn" | null>(null);
+    const rows = useAccountRows();
     const change = (next: NewTransferValues) => {
         setValues(next);
         setProblem(null);
@@ -856,7 +863,9 @@ function AddMoney({ onClose, view }: { onClose: () => void; view: GoalView }) {
     const arriving = input?.toAmount ?? 0;
     const overdrawn = from !== null && from.kind === "asset" && (sent ?? 0) > Math.max(0, from.balance);
     const { added, after } = afterDeposit(ledger, view, arriving);
-    const [dayText = ledger.today, time = "00:00"] = values.dateText.split("T");
+    const [dayPart, timePart] = values.dateText.split("T");
+    const dayText = dayPart ?? ledger.today;
+    const time = timePart ?? "00:00";
     const submit = () => {
         const at = nowMs();
         const current = committer.current();
@@ -1003,8 +1012,9 @@ export function GoalFlowFrame({
     open: boolean;
     opener: () => HTMLElement | null;
 }) {
-    const { ledger, overview } = useDashboard();
-    const views = useMemo(() => goalViews(ledger, accountRows(ledger, overview)), [ledger, overview]);
+    const { ledger } = useDashboard();
+    const rows = useAccountRows();
+    const views = goalViews(ledger, rows);
     if (flow === null) {
         return null;
     }

@@ -10,7 +10,6 @@ import { useNavigate } from "@tanstack/react-router";
 import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
 import { Menu } from "panelui-web/menu";
-import { useMemo } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -35,10 +34,8 @@ const BADGE = "text-app-caption! h-5.5 rounded-md px-2 font-medium normal-nums";
 
 export function useDebts() {
     const { ledger, overview } = useDashboard();
-    return useMemo(() => {
-        const rows = accountRows(ledger, overview);
-        return { model: debtsModel(ledger, rows), rows };
-    }, [ledger, overview]);
+    const rows = accountRows(ledger, overview);
+    return { model: debtsModel(ledger, rows), rows };
 }
 
 export const peopleOf = (model: DebtsModel) => [...model.owesYou, ...model.youOwe, ...model.settled];
@@ -360,13 +357,15 @@ export function DetailMenu({ row }: { row: DebtRow }) {
     );
 }
 
+const shareOf = (total: number, amount: number) => (total > 0 ? Math.min(PERCENT, (amount / total) * PERCENT) : 0);
+
 /** Paid back over everything added, with what the plan says should be paid by now shaded after it. */
 export function PayoffBar({ row }: { row: DebtRow }) {
     const { added, repaid } = row.facts;
     const behind = liveLine(row)?.behind ?? 0;
-    const share = (amount: number) => (added.total > 0 ? Math.min(PERCENT, (amount / added.total) * PERCENT) : 0);
-    const paid = share(repaid.total);
-    const late = Math.min(PERCENT - paid, share(behind));
+    const paid = shareOf(added.total, repaid.total);
+    const lateShare = shareOf(added.total, behind);
+    const late = Math.min(PERCENT - paid, lateShare);
     return (
         <div className="flex h-2 gap-0.5 overflow-hidden rounded-full">
             <i

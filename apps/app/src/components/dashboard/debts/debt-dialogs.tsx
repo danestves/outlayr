@@ -10,7 +10,7 @@ import { Field } from "panelui-web/field";
 import { Input } from "panelui-web/input";
 import { Select } from "panelui-web/select";
 import { Tabs } from "panelui-web/tabs";
-import { useId, useMemo, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { ReactNode, RefObject } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
@@ -127,7 +127,7 @@ function usePayoffPlanGate() {
 /** Bank accounts and cards: what money can move in or out of. */
 function useMoneyAccounts() {
     const { rows } = useDebts();
-    return useMemo(() => rows.filter((row) => row.kind !== "person"), [rows]);
+    return rows.filter((row) => row.kind !== "person");
 }
 
 const defaultAccount = (rows: readonly AccountRow[], currency: string) =>
@@ -583,15 +583,13 @@ function PlanDayField({
 
 function usePeopleChoices() {
     const { model } = useDebts();
-    return useMemo(() => {
-        const people = peopleOf(model);
-        const choices = people.map((row) => ({ id: row.account.id, name: row.account.name }));
-        return {
-            choices: choices.toSorted((a, b) => a.name.localeCompare(b.name)),
-            people,
-            quick: choices.slice(0, QUICK_PEOPLE),
-        };
-    }, [model]);
+    const people = peopleOf(model);
+    const choices = people.map((row) => ({ id: row.account.id, name: row.account.name }));
+    return {
+        choices: choices.toSorted((a, b) => a.name.localeCompare(b.name)),
+        people,
+        quick: choices.slice(0, QUICK_PEOPLE),
+    };
 }
 
 function planFor(ledger: Ledger, person: DebtRow | null) {
@@ -1052,15 +1050,13 @@ function payDays(today: string): Record<PayDay, string> {
 
 function useWeekdayDay() {
     const { locale } = useLocale();
-    return useMemo(() => {
-        const format = new Intl.DateTimeFormat(locale, { day: "numeric", timeZone: "UTC", weekday: "long" });
-        return (day: string) => {
-            const parts = format.formatToParts(new Date(`${day}T12:00:00Z`));
-            const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((each) => each.type === type)?.value ?? "";
-            const weekday = part("weekday");
-            return `${weekday.charAt(0).toLocaleUpperCase(locale)}${weekday.slice(1)} ${part("day")}`;
-        };
-    }, [locale]);
+    const format = new Intl.DateTimeFormat(locale, { day: "numeric", timeZone: "UTC", weekday: "long" });
+    return (day: string) => {
+        const parts = format.formatToParts(new Date(`${day}T12:00:00Z`));
+        const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((each) => each.type === type)?.value ?? "";
+        const weekday = part("weekday");
+        return `${weekday.charAt(0).toLocaleUpperCase(locale)}${weekday.slice(1)} ${part("day")}`;
+    };
 }
 
 function SomethingIOwe({ onClose }: { onClose: () => void }) {

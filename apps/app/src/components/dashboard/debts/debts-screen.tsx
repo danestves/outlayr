@@ -549,6 +549,12 @@ function EmptyCard() {
     );
 }
 
+/** Its own hook so the rows are cached between ledger changes, before the list's state reads them. */
+function useDueRows(model: DebtsModel) {
+    const { ledger } = useDashboard();
+    return dueRows(ledger, openRowsOf(model), ledger.today);
+}
+
 function DebtsList({ search, setSearch }: { search: DebtsSearch; setSearch: SetDebtsSearch }) {
     const { newDebt, somethingIOwe, title, v2 } = useIntlayer("dashboard-debts");
     const { model } = useDebts();
@@ -556,9 +562,9 @@ function DebtsList({ search, setSearch }: { search: DebtsSearch; setSearch: SetD
     const { open } = useDebtFlows();
     const navigate = useNavigate();
     const date = useDateFormat();
+    const due = useDueRows(model);
     const [step, setStep] = useState<1 | -1 | undefined>(undefined);
     const [sort, setSort] = useState<Sort>("due");
-    const due = dueRows(ledger, openRowsOf(model), ledger.today);
     // Rows animate in once. A screen that mounts empty adopts the rows its first fill brings,
     // so a sync that fills it still reveals them.
     const [enterIds, setEnterIds] = useState<ReadonlySet<string> | null>(() =>
@@ -573,8 +579,6 @@ function DebtsList({ search, setSearch }: { search: DebtsSearch; setSearch: SetD
         return undefined;
     });
     const settled = settledRows(model.settled);
-    // A tab shows every row the dock may step through, cards included.
-    const rowsInTab = (which: Tab): DueRow[] => rowsIn(which, due, settled);
     // A link can name a settled debt, so resolve it everywhere and open the tab that shows it.
     const tabOf = (id: string | undefined): Tab | null => {
         if (id === undefined) {
@@ -589,9 +593,20 @@ function DebtsList({ search, setSearch }: { search: DebtsSearch; setSearch: SetD
         }
         return item.account.card && item.account.standing === "owesYou" ? "owesYou" : "open";
     };
+    // A debt link that names nothing (or was deleted) is cleared rather than left in the URL.
+    const resolvedTab = tabOf(search.debt);
+    const clearStale = (): undefined => {
+        if (search.debt !== undefined && resolvedTab === null) {
+            setSearch({ debt: null }, { replace: true });
+        }
+        return undefined;
+    };
+    useOnMount(clearStale);
+    useOnChange([search.debt, resolvedTab], clearStale);
+    // A tab shows every row the dock may step through, cards included.
+    const rowsInTab = (which: Tab): DueRow[] => rowsIn(which, due, settled);
     const preferredTab: Tab = TABS.find((each) => each === search.tab) ?? "open";
     // A debt resolves its own tab in the same render, so Back to a settled row never flashes Open first.
-    const resolvedTab = tabOf(search.debt);
     const tab =
         resolvedTab !== null && !rowsInTab(preferredTab).some((item) => item.account.account.id === search.debt)
             ? resolvedTab
@@ -609,15 +624,6 @@ function DebtsList({ search, setSearch }: { search: DebtsSearch; setSearch: SetD
     const dockRows = rowsInTab(tab);
     const openRow =
         search.debt === undefined ? null : (dockRows.find((item) => item.account.account.id === search.debt) ?? null);
-    // A debt link that names nothing (or was deleted) is cleared rather than left in the URL.
-    const clearStale = (): undefined => {
-        if (search.debt !== undefined && resolvedTab === null) {
-            setSearch({ debt: null }, { replace: true });
-        }
-        return undefined;
-    };
-    useOnMount(clearStale);
-    useOnChange([search.debt, tab, openRow?.account.account.id ?? null, resolvedTab], clearStale);
     const nextDue = nextPayment(due, ledger.today);
     const subline = nextDue?.day
         ? v2.nextPayment({

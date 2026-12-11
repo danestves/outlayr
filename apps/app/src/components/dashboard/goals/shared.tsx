@@ -1,10 +1,10 @@
-import { useMemo } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { useMonthYear } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 
+import { accountRows } from "../accounts/model";
 import { useMonthNames } from "../budgets/parts";
 import { addMonths, contributions, goalChart, monthOf, monthlyAdded, pacePlan, projectedFinish } from "./model";
 import type { Contribution, GoalChart, GoalView, MonthAdded, PacePlan } from "./model";
@@ -17,6 +17,12 @@ const SPEND = "var(--color-app-spend)";
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
+/** Kept in its own hook so the compiler caches the rows apart from whatever the screen derives next. */
+export function useAccountRows() {
+    const { ledger, overview } = useDashboard();
+    return accountRows(ledger, overview);
+}
+
 export interface GoalDetailData {
     added: MonthAdded[];
     chart: GoalChart | null;
@@ -27,14 +33,12 @@ export interface GoalDetailData {
 /** The figures a goal page and its docked panel both read. */
 export function useGoalDetail(view: GoalView | null): GoalDetailData | null {
     const { ledger } = useDashboard();
-    return useMemo(() => {
-        if (view === null) {
-            return null;
-        }
-        const added = monthlyAdded(ledger, view);
-        const chart = view.comparable ? goalChart(ledger, view, projectedFinish(ledger, view)?.day ?? null) : null;
-        return { added, chart, plan: pacePlan(ledger, view), rows: contributions(ledger, view) };
-    }, [ledger, view]);
+    if (view === null) {
+        return null;
+    }
+    const added = monthlyAdded(ledger, view);
+    const chart = view.comparable ? goalChart(ledger, view, projectedFinish(ledger, view)?.day ?? null) : null;
+    return { added, chart, plan: pacePlan(ledger, view), rows: contributions(ledger, view) };
 }
 
 export function Section({ children, right, title }: { children: ReactNode; right?: ReactNode; title: ReactNode }) {

@@ -2,9 +2,13 @@
 export const COMPILED_FOLDERS = [
     "dashboard/accounts",
     "dashboard/budgets",
+    "dashboard/debts",
+    "dashboard/goals",
     "dashboard/home",
     "dashboard/insights",
+    "dashboard/installments",
     "dashboard/recurring",
+    "dashboard/rules",
     "dashboard/shell",
     "dashboard/transactions",
     "ledger",
