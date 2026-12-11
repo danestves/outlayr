@@ -1,5 +1,4 @@
 import { createToaster } from "panelui-web/toast";
-import { useCallback, useMemo } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
 import { useLedgerDb } from "@/components/dashboard/accounts/flows";
@@ -10,7 +9,7 @@ import { UNCATEGORIZED_ID } from "@/lib/dashboard-series-ledger";
 import type { Ledger } from "@/lib/dashboard-series-ledger";
 import type { CommitRow } from "@/lib/ledger-committer";
 import { ledgerCollections } from "@/lib/ledger-db";
-import { useMeta, writeSettings } from "@/lib/ledger-settings";
+import { useMetaValue, writeSettings } from "@/lib/ledger-settings";
 import { RECURRING_KEY, kpisOf, recurringBookOf, recurringModel, reverted } from "@/lib/recurring";
 import type { RecurringBook, RecurringKpis, RecurringModel, Seed } from "@/lib/recurring";
 import type { Outcome } from "@/lib/recurring-writes";
@@ -32,20 +31,17 @@ export function useSeedName() {
     const { uncategorized } = useIntlayer("dashboard-home");
     const { locale } = useLocale();
     const fallback = uncategorized.value;
-    return useCallback(
-        (seed: Pick<Seed, "categoryId" | "note">) => {
-            const note = seed.note.trim();
-            if (note !== "") {
-                return note;
-            }
-            const category = seed.categoryId === null ? undefined : categories.get(seed.categoryId);
-            if (!category) {
-                return "";
-            }
-            return category.id === UNCATEGORIZED_ID ? fallback : titled(category.name, locale);
-        },
-        [categories, fallback, locale]
-    );
+    return (seed: Pick<Seed, "categoryId" | "note">) => {
+        const note = seed.note.trim();
+        if (note !== "") {
+            return note;
+        }
+        const category = seed.categoryId === null ? undefined : categories.get(seed.categoryId);
+        if (!category) {
+            return "";
+        }
+        return category.id === UNCATEGORIZED_ID ? fallback : titled(category.name, locale);
+    };
 }
 
 export function recurringData(ledger: Ledger, book: RecurringBook, nameOf: (seed: Seed) => string): RecurringData {
@@ -55,10 +51,11 @@ export function recurringData(ledger: Ledger, book: RecurringBook, nameOf: (seed
 
 export function useRecurringData(): RecurringData {
     const { ledger } = useDashboard();
-    const raw = useMeta().get(RECURRING_KEY);
-    const book = useMemo(() => recurringBookOf(raw), [raw]);
+    const raw = useMetaValue(RECURRING_KEY);
     const nameOf = useSeedName();
-    return useMemo(() => recurringData(ledger, book, nameOf), [book, ledger, nameOf]);
+    // Read after the last hook: a value built across a hook call gets no cache slot.
+    const book = recurringBookOf(raw);
+    return recurringData(ledger, book, nameOf);
 }
 
 export interface RecurringWrites {

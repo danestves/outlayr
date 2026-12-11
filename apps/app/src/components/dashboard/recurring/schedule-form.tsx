@@ -488,6 +488,14 @@ function AmountSlot({
     );
 }
 
+/** A schedule keeps its own currency until the account changes, then the picked account's wins. */
+function useCurrency(schedule: Schedule | null, accountId: string | null) {
+    const { ledger } = useDashboard();
+    const account = ledger.books.accounts.find((row) => row.localId === accountId);
+    const kept = schedule && accountId === schedule.seed.accountId ? schedule.seed.currency : null;
+    return kept ?? account?.currency ?? ledger.currency;
+}
+
 function FormView({
     amountDraftText,
     onAmountDraftText,
@@ -532,9 +540,7 @@ function FormView({
     };
     const amountDraft = useAmountDraft();
     const amountErrorId = useId();
-    const account = ledger.books.accounts.find((row) => row.localId === values.accountId);
-    const kept = schedule && values.accountId === schedule.seed.accountId ? schedule.seed.currency : null;
-    const currency = kept ?? account?.currency ?? ledger.currency;
+    const currency = useCurrency(schedule, values.accountId);
     // A figure entered in the old account's currency must match the new currency's precision as shown.
     useOnChange([currency], () => {
         setValues({

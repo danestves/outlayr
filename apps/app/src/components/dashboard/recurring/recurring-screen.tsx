@@ -18,7 +18,7 @@ import { useIntlayer, useLocale } from "react-intlayer";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { PageBar } from "@/components/dashboard/shell/page-bar";
 import { useDisplayFormat } from "@/lib/ledger-settings";
-import { carriedId, monthEvents, upcomingOf } from "@/lib/recurring";
+import { carriedId, monthEvents } from "@/lib/recurring";
 import type { Candidate, Charge, RecurringModel, Schedule } from "@/lib/recurring";
 import {
     confirmedCandidate,
@@ -41,6 +41,7 @@ import { Trend } from "../accounts/parts";
 import { Empty } from "../home/empty";
 import { useDocked } from "../insights/use-wide";
 import { csvOf } from "../transactions/model";
+import { useHandler } from "../transactions/use-handler";
 import { AllTable, allSchedules, nextDayOf } from "./all";
 import { CalendarGrid, CalendarSide } from "./calendar";
 import { useRecurringData, useRecurringWrites } from "./data";
@@ -54,7 +55,7 @@ import { PausedBoard, pausedOrder } from "./paused";
 import { ScheduleForm } from "./schedule-form";
 import { NEW_SCHEDULE, RECURRING_TABS, dayOf, monthOf, sortOf, tabOf } from "./search";
 import type { RecurringSearch, RecurringTab, SetRecurringSearch } from "./search";
-import { UpcomingTimeline } from "./upcoming";
+import { UpcomingTimeline, upcomingView } from "./upcoming";
 
 type Dialogs =
     | { candidate: Candidate; kind: "confirm" }
@@ -238,6 +239,41 @@ function NothingYet({ onAdd }: { onAdd: () => void }) {
 
 const unique = (schedules: readonly Schedule[]) => [...new Map(schedules.map((each) => [each.id, each])).values()];
 
+interface StepQuery {
+    ledger: ReturnType<typeof useDashboard>["ledger"];
+    locale: string;
+    model: RecurringModel;
+    month: string;
+    search: RecurringSearch;
+    tab: RecurringTab;
+}
+
+const orderMemo = new WeakMap<RecurringModel, Map<string, readonly Schedule[]>>();
+
+/** The order the open panel steps through, kept per model so an open panel's step handler survives other params. */
+function stepOrder({ ledger, locale, model, month, search, tab }: StepQuery): readonly Schedule[] {
+    if (tab === "all") {
+        return allSchedules({ locale, model, search, sort: sortOf(search), today: ledger.today });
+    }
+    const memo = orderMemo.get(model) ?? new Map<string, readonly Schedule[]>();
+    orderMemo.set(model, memo);
+    const key = tab === "calendar" ? `calendar|${month}` : tab;
+    const kept = memo.get(key);
+    if (kept) {
+        return kept;
+    }
+    let order: readonly Schedule[] = [];
+    if (tab === "upcoming" || tab === "detected") {
+        order = unique(upcomingView(model, ledger).rows.map((row) => row.schedule));
+    } else if (tab === "calendar") {
+        order = unique(monthEvents(model, ledger, month).map((event) => event.schedule));
+    } else {
+        order = pausedOrder(model);
+    }
+    memo.set(key, order);
+    return order;
+}
+
 const openerOf = (key: string) => document.querySelector<HTMLElement>(`[data-recurring-opener="${CSS.escape(key)}"]`);
 
 const firstOpenerOf = (id: string) =>
@@ -388,6 +424,26 @@ export function RecurringScreen({ data, search, setSearch, writes }: ScreenProps
     const [stepDir, setStepDir] = useState<"next" | "prev" | undefined>(undefined);
     const opened = useRef<{ item: string; key: string } | null>(null);
     const latestSearch = useLatest(search);
+    // Both panels keep this prop, so one identity keeps them out of a keystroke's render.
+    const closePanel = useHandler(() => {
+        const { item } = search;
+        const remembered = opened.current;
+        const key = remembered !== null && remembered.item === item ? remembered.key : null;
+        opened.current = null;
+        setStepDir(undefined);
+        setSearch({ item: null });
+        if (item === undefined) {
+            return;
+        }
+        const target =
+            (key === null ? null : openerOf(key)) ??
+            firstOpenerOf(item) ??
+            document.querySelector<HTMLElement>("[data-recurring-list]");
+        target?.focus();
+        if (document.activeElement !== target) {
+            document.querySelector<HTMLElement>("[data-recurring-list]")?.focus();
+        }
+    });
     const { model } = data;
     const tab = tabOf(search);
     const month = monthOf(search, ledger.today);
@@ -404,19 +460,7 @@ export function RecurringScreen({ data, search, setSearch, writes }: ScreenProps
             ? (candidates.find((each) => each.key === search.item) ?? null)
             : null;
 
-    const order = (): readonly Schedule[] => {
-        if (tab === "upcoming" || tab === "detected") {
-            return unique(upcomingOf(model, ledger).map((row) => row.schedule));
-        }
-        if (tab === "calendar") {
-            return unique(monthEvents(model, ledger, month).map((event) => event.schedule));
-        }
-        if (tab === "paused") {
-            return pausedOrder(model);
-        }
-        return allSchedules({ locale, model, search, sort: sortOf(search), today: ledger.today });
-    };
-    const list = schedule ? order() : [];
+    const list = schedule ? stepOrder({ ledger, locale, model, month, search, tab }) : [];
     const at = schedule ? list.findIndex((each) => each.id === schedule.id) : -1;
     const scheduleStep =
         list.length > 1 && at !== -1
@@ -557,26 +601,6 @@ export function RecurringScreen({ data, search, setSearch, writes }: ScreenProps
             confirmedCandidate(writes.current(), candidate, true, now())
         );
         setSearch({ item: null });
-    };
-
-    const closePanel = () => {
-        const { item } = search;
-        const remembered = opened.current;
-        const key = remembered !== null && remembered.item === item ? remembered.key : null;
-        opened.current = null;
-        setStepDir(undefined);
-        setSearch({ item: null });
-        if (item === undefined) {
-            return;
-        }
-        const target =
-            (key === null ? null : openerOf(key)) ??
-            firstOpenerOf(item) ??
-            document.querySelector<HTMLElement>("[data-recurring-list]");
-        target?.focus();
-        if (document.activeElement !== target) {
-            document.querySelector<HTMLElement>("[data-recurring-list]")?.focus();
-        }
     };
 
     const fresh = model.schedules.length === 0 && candidates.length === 0;
@@ -776,5 +800,6 @@ export function RecurringScreen({ data, search, setSearch, writes }: ScreenProps
 
 export function LiveRecurring({ search, setSearch }: Pick<ScreenProps, "search" | "setSearch">) {
     const data = useRecurringData();
-    return <RecurringScreen data={data} search={search} setSearch={setSearch} writes={useRecurringWrites()} />;
+    const writes = useRecurringWrites();
+    return <RecurringScreen data={data} search={search} setSearch={setSearch} writes={writes} />;
 }
