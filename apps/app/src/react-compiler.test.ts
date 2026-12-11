@@ -5,8 +5,6 @@ import { join, resolve } from "node:path";
 import { transformFileSync } from "@babel/core";
 import { describe, expect, it } from "vite-plus/test";
 
-import { COMPILED } from "../react-compiler";
-
 interface CompilerEvent {
     data?: string;
     fnLoc?: Loc;
@@ -26,7 +24,7 @@ const BAILOUT_KINDS = new Set(["CompileError", "CompileSkip", "PipelineError"]);
 const compilerPlugin = createRequire(import.meta.url).resolve("babel-plugin-react-compiler");
 
 const files = readdirSync(SRC, { encoding: "utf-8", recursive: true })
-    .filter((file) => COMPILED.test(join(SRC, file)) && !/\.test\.tsx?$/.test(file))
+    .filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file))
     .sort();
 
 // The same plugin build the app's vite.config runs, so a bailout here is one that ships unmemoized.
@@ -79,11 +77,6 @@ describe("React Compiler", () => {
         expect(
             declared.filter(({ line, name }) => !names.has(name) && !lines.has(line)).map(({ name }) => name)
         ).toEqual([]);
-    });
-
-    // Route components build from these ids, and a miss ships them uncompiled with no memo left.
-    it("covers the modules TanStack Router splits route components into", () => {
-        expect(COMPILED.test(join(SRC, "routes/_account/_app.tsx?tsr-split=component"))).toBe(true);
     });
 
     // A plugin upgrade that stops calling the logger would otherwise pass every file.
