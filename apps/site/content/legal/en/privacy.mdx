@@ -40,6 +40,7 @@ Every kind of data Outlayr handles, in one place. The sections below explain eac
 | Email, name, provider ID, password hash | Sign-in | Our servers | Until account deletion |
 | Email address, 6-digit code | Email sign-in | Our servers, Cloudflare | Code: 10 minutes. Email: Cloudflare’s policy |
 | Email address, app language, which of our emails you got | Account emails | Our servers, Cloudflare | Until account deletion. Email: Cloudflare’s policy |
+| What you’d like Outlayr to do and why, app version, device, language, and your account if you’re signed in | Suggest a feature | Our servers, Cloudflare (emails it to us) | Until we delete it. Linked ones go with your account, apart from the copy in our inbox |
 | Sessions, IP address, device type | Sign-in | Our servers | Until sign-out or account deletion |
 | Anonymous account ID, sessions, IP address, device type, purchase records | Buying or restoring Pro without an account | Our servers, RevenueCat | Until you sign in, or ask us to delete it |
 | Merchant and category names | Smart fill | Our servers, Anthropic | Until answered |
@@ -107,6 +108,7 @@ You don’t need an account to use Outlayr. Without one, none of your ledger is 
 - **Logos.** To show a logo for a merchant or bank, the app asks our logo server for it by web address (for example, netflix.com). It never includes amounts, notes, or who you are. If we don’t have that logo yet, our server looks it up on Google’s and DuckDuckGo’s icon services, the merchant’s own website, and Wikidata, and keeps a copy for everyone. Those services see the web address and our server, not you. Logos are then cached on the phone.
 - **App updates.** When the app starts, it asks Expo, the platform we use to ship updates, whether a newer version of the app’s code is available. The request includes a random ID created for this install (not linked to your account), the app version, and your IP address. If an update failed to start last time, it also includes a short error message.
 - **Purchase status.** The app checks with RevenueCat whether you have Outlayr Pro, using a random anonymous ID until you sign in, and your account ID, name, and email after. If you buy or restore Pro signed out, the app creates an anonymous account on our servers first, and RevenueCat uses its ID. See [Outlayr Pro](#outlayr-pro).
+- **Suggest a feature.** What you write in **Settings › Suggest a feature** goes to our server with the app version, your device’s operating system, and language. If you’re signed in, it’s linked to your account, so we can see who asked. Our server keeps it and emails it to us through Cloudflare. The app never adds your entries to it. Requests sent before December 11, 2026 went to PostHog as survey responses instead. Ones linked to your account are deleted with it, and the rest carry a random ID and are kept under PostHog’s retention policy.
 - **Usage analytics.** The app tells PostHog, the analytics service we use, how the app is used. It sends these kinds of events:
     - **The app itself:** when it is installed, updated, opened, or closed, and how you opened it, such as from a widget, shortcut, reminder, or link.
     - **Screens:** which kind of screen you open, for example an account’s screen, never which account.
@@ -139,6 +141,7 @@ We send a few emails to the address on your account, in the app’s language:
 - A welcome note once your address is confirmed, which is right away with Apple or Google.
 - A note when Outlayr Pro starts, with your plan, its renewal date, and where to manage it.
 - Notice of changes to this policy or our [Terms of Use](/terms), at most once a month unless a change can’t wait.
+- A note when a feature you suggested ships, if you asked to hear about it.
 
 They come with your account, so there’s no unsubscribe link, and they stop when you delete it. We don’t send newsletters or marketing. To write them in your language, the app tells our server its language when you sign in and when it renews your session. We keep that language and a record of which of these emails you got until you delete your account.
 
@@ -375,7 +378,7 @@ Outlayr doesn’t ask for your location or contacts, or for permission to track 
 These companies help run Outlayr. Each receives only what its job needs.
 
 - **[OVHcloud](https://us.ovhcloud.com/legal/privacy-policy/)** hosts the servers in the United States that run our database, server functions, and this website. They hold your account and synced data, and handle every request to our server.
-- **[Cloudflare](https://www.cloudflare.com/privacypolicy/)** stores the photos you attach to entries and accounts (Cloudflare R2), when photo backup is on, and sends our emails (sign-in codes, the welcome and Pro notes, and notice of changes), for which it receives your email address and the email’s contents. It also carries voice entries from the app to ElevenLabs as you speak, without keeping them.
+- **[Cloudflare](https://www.cloudflare.com/privacypolicy/)** stores the photos you attach to entries and accounts (Cloudflare R2), when photo backup is on, and sends our emails (sign-in codes, the welcome and Pro notes, notice of changes, and word that a feature you suggested shipped) and the feature requests you send us, for which it receives your email address and the email’s contents. It also carries voice entries from the app to ElevenLabs as you speak, without keeping them.
 - **[Anthropic](https://www.anthropic.com/legal/privacy)** provides the Claude AI models behind suggestions, notification reading, voice entry, receipt scans, installment plan imports, CSV import, bank statement PDF import, and web lookups. It receives the content described in [Suggestions, voice, and receipts](#suggestions-voice-and-receipts).
 - **[ElevenLabs](https://elevenlabs.io/privacy-policy)** turns voice recordings into text. It receives the recording, your language, and your account and category names.
 - **[RevenueCat](https://www.revenuecat.com/privacy)** tracks subscription status. It receives an anonymous ID, or your account ID, name, and email once you sign in, and your purchase records.
@@ -449,6 +452,7 @@ The [table above](#data-at-a-glance) lists how long each kind of data is kept. A
 - Webhook tokens and addresses are kept until you remove them or delete your account. A received entry waits until one of your devices collects it, and an entry to send waits until it’s delivered or about 9 hours of retries run out.
 - Merchant suggestion requests aren’t kept once answered. Ones queued in the background wait on our server until your device collects the answer.
 - Your app language and the record of which welcome, Pro, and change notices you got are deleted with your account.
+- Feature requests are kept until we delete them. Ones linked to your account are deleted with it, apart from the copy emailed to our inbox.
 - Usage counters that enforce limits on scans, voice entries, suggestions, and notification reading hold counts only, keyed to your account ID, and are deleted with your account.
 - Invite records (your code, who invited whom, first names, whether the friend bought Pro, and months earned or waiting) are deleted with the account they belong to. An invite that earned a month loses the friend’s name when the friend’s account is deleted, and stays until the inviter’s account is deleted.
 - A shared profile’s ledger, including which account logged each entry, is kept until its owner deletes their account. When a member’s account is deleted, their name stops showing, but the entries keep that account’s ID. A member’s record of joining and leaving, and the photos they added, are kept until that member’s account is deleted. Any remaining invite records are deleted with the owner’s account.

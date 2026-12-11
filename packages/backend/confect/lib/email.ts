@@ -7,6 +7,8 @@ import { EmailProviderName, REQUIRED_VARIABLES } from "./emailSetup";
 export const EMAIL_CODE_TTL_SECONDS = 10 * 60;
 const CODE_SEND_MARGIN_SECONDS = 60;
 
+export const SUPPORT_EMAIL = "support@tryoutlayr.com";
+
 export interface Email {
     expiresAt?: number;
     html?: string;

@@ -1,4 +1,5 @@
 import * as ConvexConfigProvider from "@confect/server/ConvexConfigProvider";
+import { featureShippedEmail } from "@outlayr/email/feature-shipped";
 import { policyChangeEmail } from "@outlayr/email/policy-change";
 import { proEmail } from "@outlayr/email/pro";
 import { welcomeEmail } from "@outlayr/email/welcome";
@@ -13,14 +14,13 @@ import { FunctionImpl, GroupImpl } from "./_generated/server";
 import { QueryRunner, Scheduler } from "./_generated/services";
 import { noticeKey, POLICY_NOTICES } from "./legal";
 import { deliverEmail } from "./lib/deliverEmail";
-import { EmailError, NoticesStillSending } from "./lib/email";
+import { EmailError, NoticesStillSending, SUPPORT_EMAIL } from "./lib/email";
 import { emailSetup } from "./lib/emailSetup";
 import { sendEmail } from "./lib/sendEmail";
 import spec from "./mailDelivery.spec";
 import { NOTICE_FRAMINGS } from "./noticeEmails";
 
 const NOTICE_CONCURRENCY = 5;
-const POLICY_REPLY_TO = "support@tryoutlayr.com";
 
 const unsent = (error: EmailError) => Console.error("[mail] not sent", error.message).pipe(Effect.as(null));
 
@@ -59,6 +59,29 @@ const sendPro = FunctionImpl.make(
                 proEmail({ ...entitlement, email: to.email, language: to.language })
             );
             return yield* sendEmail(to.email, email).pipe(Effect.as(null), Effect.catchTags({ EmailError: unsent }));
+        },
+        Effect.provide(ConvexConfigProvider.layer),
+        Effect.orDie
+    )
+);
+
+const sendFeatureShipped = FunctionImpl.make(
+    spec,
+    "sendFeatureShipped",
+    Effect.fn("Mail.sendFeatureShipped")(
+        function* sendFeatureShipped({ note, requestId }) {
+            const { runQuery } = yield* QueryRunner;
+            const to = yield* runQuery(refs.internal.featureRequests.shippedRecipient, { requestId });
+            if (to === null) {
+                return null;
+            }
+            const email = yield* Effect.promise(() =>
+                featureShippedEmail({ email: to.email, language: to.language, note, wish: to.wish })
+            );
+            return yield* sendEmail(to.email, { ...email, replyTo: SUPPORT_EMAIL }).pipe(
+                Effect.as(null),
+                Effect.catchTags({ EmailError: unsent })
+            );
         },
         Effect.provide(ConvexConfigProvider.layer),
         Effect.orDie
@@ -112,7 +135,7 @@ const notifyPolicy = FunctionImpl.make(
                         Effect.flatMap((message) =>
                             sendEmail(
                                 email,
-                                { ...message, replyTo: POLICY_REPLY_TO },
+                                { ...message, replyTo: SUPPORT_EMAIL },
                                 { keys: pending, language, userId }
                             )
                         ),
@@ -171,6 +194,7 @@ const deliver = FunctionImpl.make(
 
 export default GroupImpl.make(spec).pipe(
     Layer.provide(sendWelcome),
+    Layer.provide(sendFeatureShipped),
     Layer.provide(sendPro),
     Layer.provide(notifyPolicy),
     Layer.provide(deliver),

@@ -2,7 +2,6 @@ import Idea01Icon from "@hugeicons/core-free-icons/Idea01Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { KnownFeature } from "@outlayr/backend/confect/featureFinder";
 import { api } from "@outlayr/backend/convex/_generated/api";
-import { readConsent } from "@outlayr/shared/analytics";
 import { useNavigate } from "@tanstack/react-router";
 import { Alert } from "panelui-web/alert";
 import { Button } from "panelui-web/button";
@@ -82,7 +81,6 @@ function SuggestForm({ answerKnown, onClose }: { answerKnown: boolean; onClose: 
             async () => {
                 const result = await convexClient().action(api.featureRequests.send, {
                     appVersion: packageJson.version,
-                    linkAccount: readConsent() === "granted",
                     locale,
                     notify,
                     osName: "Web",

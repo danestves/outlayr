@@ -171,7 +171,6 @@ export const deleteAccountCommand = createRuntimeCommand(appRuntime, {
 
 export interface FeatureRequest {
     appVersion: string;
-    linkAccount: boolean;
     locale: string;
     notify: boolean;
     osName: string;
@@ -181,7 +180,7 @@ export interface FeatureRequest {
     wish: string;
 }
 
-export type FeatureRequestStatus = "ok" | "invalid" | "rateLimited" | "notConfigured" | "providerError";
+export type FeatureRequestStatus = "ok" | "invalid" | "rateLimited";
 
 export interface FeatureRequestResult {
     feature: KnownFeature | null;
