@@ -52,11 +52,10 @@ import { useToggleFavouriteCurrency } from "@/hooks/use-toggle-favourite-currenc
 import { useLanguage, useTranslation } from "@/i18n/context";
 import type { TranslateFn } from "@/i18n/context";
 import { celebration } from "@/lib/celebration";
-import { isPad } from "@/lib/is-pad";
 import { useLatest, useLayoutMirror, useMirror } from "@/lib/lifecycle";
 import { notifyFailure, notifySaved, notifySuccess } from "@/lib/notify";
 import { useHaptics } from "@/lib/use-haptics";
-import { useScreenSize, useWideScreen } from "@/navigation/screen-frame";
+import { useScreenSize, useTablet, useWideScreen } from "@/navigation/screen-frame";
 import { voidAppFlowCommand } from "@/state/entry-commands";
 import { moveEntryToProfile } from "@/state/entry-move";
 import { useAtomCommand } from "@/state/use-atom-command";
@@ -204,9 +203,10 @@ export function TransactionForm(props: TransactionFormProps) {
     const largeText = useAccessibilityTextSize();
     // Large text keeps the phone form: the wide panes drop the outer scroll its account list relies on.
     const wideScreen = useWideScreen();
-    const roomy = wideScreen && (!isPad || windowHeight >= PAD_MIN_WINDOW);
+    const tablet = useTablet();
+    const roomy = wideScreen && (!tablet || windowHeight >= PAD_MIN_WINDOW);
     const wide = roomy && !largeText && mode === "create";
-    const padColumns = isPad && wide;
+    const padColumns = tablet && wide;
     // Swift's `.padding(.horizontal, 20)` content box, narrowed to the pad layout's left column.
     const contentWidth = padColumns ? padLeftWidth(screenWidth) : screenWidth - 40;
     const phoneSize = windowHeight < SHORT_WINDOW && !largeText ? "compact" : "default";

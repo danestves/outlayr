@@ -1,7 +1,7 @@
 import * as Cause from "effect/Cause";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { ScrollView, View } from "react-native";
+import { Platform, ScrollView, View } from "react-native";
 
 import { MonoLabel } from "@/components/mono-label";
 import { Text } from "@/components/text";
@@ -190,6 +190,8 @@ export function Insights() {
     const router = useRouter();
     const wide = useWideScreen();
     const pad = usePadLayout();
+    // iOS hides the bar title beside the pad's columns; Android's app bar keeps it, so the page doesn't repeat it.
+    const padTitle = pad && Platform.OS === "ios" ? t("insights.title") : undefined;
     const currency = useGlobalCurrency(db);
     const money = useMoney(currency);
     const nowMs = useNow();
@@ -210,12 +212,7 @@ export function Insights() {
     useTourAutoStart("insights", result.hasHistory);
 
     if (!result.hasHistory) {
-        return (
-            <InsightsSample
-                onAddTransaction={() => router.push("/transactions/create")}
-                title={pad ? t("insights.title") : undefined}
-            />
-        );
+        return <InsightsSample onAddTransaction={() => router.push("/transactions/create")} title={padTitle} />;
     }
 
     const selectPeriod = (value: number) => {
@@ -413,7 +410,7 @@ export function Insights() {
                         rows={rows}
                         stayUnder={stayUnderLine}
                         sub={subLine}
-                        title={t("insights.title")}
+                        title={padTitle}
                         window={windowStepper}
                     />
                 ) : (

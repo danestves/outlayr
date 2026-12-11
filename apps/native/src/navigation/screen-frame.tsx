@@ -1,7 +1,7 @@
 import type { NativeStackNavigationOptions } from "expo-router";
 import { createContext, use, useState } from "react";
 import type { ReactElement, ReactNode } from "react";
-import { StyleSheet, View, useWindowDimensions } from "react-native";
+import { Platform, StyleSheet, View, useWindowDimensions } from "react-native";
 import type { LayoutChangeEvent, StyleProp, ViewStyle } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -18,6 +18,7 @@ export const WIDE_MIN_WIDTH = 600;
 
 /** The widest a list of rows reads well: past it, a row's amount drifts too far from its name. */
 const READABLE_WIDTH = 720;
+const TABLET_MIN_SIDE = 600;
 
 export interface ScreenSize {
     width: number;
@@ -42,10 +43,19 @@ export function useWideScreen(): boolean {
     return useScreenSize().width >= WIDE_MIN_WIDTH;
 }
 
-/** Side padding that centers a scroll view's content on iPad. Padding, so the margins still scroll. */
+/**
+ * iPad, or an Android window in Android's own tablet bucket (`sw600dp`). Gates layouts, not iOS sheet chrome.
+ * Read per render: a foldable opened mid-session crosses the line without restarting the app.
+ */
+export function useTablet(): boolean {
+    const window = useWindowDimensions();
+    return isPad || (Platform.OS === "android" && Math.min(window.width, window.height) >= TABLET_MIN_SIDE);
+}
+
+/** Side padding that centers a scroll view's content on a tablet. Padding, so the margins still scroll. */
 export function useReadableGutter(min: number): number {
     const { width } = useScreenSize();
-    return isPad ? Math.max(min, (width - READABLE_WIDTH) / 2) : min;
+    return useTablet() ? Math.max(min, (width - READABLE_WIDTH) / 2) : min;
 }
 
 function useMeasuredSize(initial: () => ScreenSize | null = () => null) {

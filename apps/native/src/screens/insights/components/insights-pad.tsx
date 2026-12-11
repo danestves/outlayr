@@ -36,11 +36,12 @@ interface InsightsPadProps {
     rows: readonly EverythingRow[];
     stayUnder: StayUnderLine | null;
     sub: ReactNode;
-    title: string;
+    /** Left out where an app bar already names the tab, as on Android. */
+    title?: string;
     window: ReactNode;
 }
 
-/** The iPad split: the reading column on the left, the answers as a flat list on the right. */
+/** The tablet split: the reading column on the left, the answers as a flat list on the right. */
 export function InsightsPad({
     cards,
     chart,
@@ -62,14 +63,20 @@ export function InsightsPad({
         <View className="w-full self-center" style={{ maxWidth: CONTENT_MAX }}>
             <View className="flex-row" style={{ gap: narrow ? GAP_NARROW : GAP_WIDE }}>
                 <View className="flex-1">
-                    <Text
-                        accessibilityRole="header"
-                        className="font-sans-bold text-foreground text-[34px] leading-[41px] tracking-tight"
-                    >
-                        {title}
-                    </Text>
+                    {title === undefined ? null : (
+                        <Text
+                            accessibilityRole="header"
+                            className="font-sans-bold text-foreground text-[34px] leading-[41px] tracking-tight"
+                        >
+                            {title}
+                        </Text>
+                    )}
 
-                    <View className="flex-row items-stretch gap-6 pt-6">
+                    <View
+                        className={
+                            title === undefined ? "flex-row items-stretch gap-6" : "flex-row items-stretch gap-6 pt-6"
+                        }
+                    >
                         <View className="flex-1">
                             <WeekRecapRow nowMs={nowMs} wide />
                         </View>

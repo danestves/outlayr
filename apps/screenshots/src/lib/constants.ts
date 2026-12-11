@@ -24,8 +24,9 @@ export const CANVAS: Record<Device, { w: number; h: number; wL?: number; hL?: nu
   // slot is an exact 16:10 downscale.
   mac:           { w: 2880, h: 1800 },
   android:       { w: 1080, h: 1920 },
-  "android-7":   { w: 1200, h: 1920, wL: 1920, hL: 1200 },
-  "android-10":  { w: 1600, h: 2560, wL: 2560, hL: 1600 },
+  // Play's large-screen guidance asks for 16:9 tablet shots; other ratios upload but miss its promotion slots.
+  "android-7":   { w: 1080, h: 1920, wL: 1920, hL: 1080 },
+  "android-10":  { w: 1620, h: 2880, wL: 2880, hL: 1620 },
   "feature-graphic": { w: 1024, h: 500 },
   // App Store creative assets, the size of Apple's own templates.
   "creative-universal": { w: 5244, h: 2950 },
@@ -94,8 +95,8 @@ export const EXPORT_SIZES: Record<Device, ExportSize[]> = {
     { label: "1280 x 800",  w: 1280, h: 800 },
   ],
   android:       [{ label: "Phone",          w: 1080, h: 1920 }],
-  "android-7":   [{ label: '7" Portrait',    w: 1200, h: 1920 }],
-  "android-10":  [{ label: '10" Portrait',   w: 1600, h: 2560 }],
+  "android-7":   [{ label: '7" Portrait',    w: 1080, h: 1920 }],
+  "android-10":  [{ label: '10" Portrait',   w: 1620, h: 2880 }],
   "feature-graphic": [{ label: "Feature Graphic", w: 1024, h: 500 }],
   // One universal asset covers both the product page header and search results.
   "creative-universal": [{ label: "Universal", w: 5244, h: 2950 }],
@@ -109,8 +110,8 @@ export const EXPORT_SIZES: Record<Device, ExportSize[]> = {
 
 // Landscape sizes (tablets only)
 export const EXPORT_SIZES_LANDSCAPE: Partial<Record<Device, ExportSize[]>> = {
-  "android-7":  [{ label: '7" Landscape',  w: 1920, h: 1200 }],
-  "android-10": [{ label: '10" Landscape', w: 2560, h: 1600 }],
+  "android-7":  [{ label: '7" Landscape',  w: 1920, h: 1080 }],
+  "android-10": [{ label: '10" Landscape', w: 2880, h: 1620 }],
 };
 
 // Targets whose two orientations are separate decks (and separate devices),

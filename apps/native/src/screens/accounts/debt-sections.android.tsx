@@ -12,12 +12,14 @@ import { AmountsHiddenContext } from "@/components/amount-text";
 import { Eyebrow, PARENT_TILE } from "@/components/category-list-chrome";
 import { RowMenu } from "@/components/row-menu";
 import { Text } from "@/components/text";
+import { cn } from "@/components/tw";
 import { useDisplaySettings } from "@/contexts/display-settings-context";
 import type { DebtsScreenOverview, useDebtsOverview } from "@/data/debts";
 import type { PayoffLine } from "@/data/payoff-plans";
 import { useNow } from "@/data/use-now";
 import { formatSignedAmount } from "@/domain/account-display";
 import { useLanguage, useTranslation } from "@/i18n/context";
+import { useListSelection } from "@/navigation/list-detail";
 import { debtSubtitle, dueStripWording, payoffRowWording } from "@/screens/debts/debts-wording";
 import type { DebtSubtitle } from "@/screens/debts/debts-wording";
 import { PayoffBar } from "@/screens/debts/payoff-line";
@@ -41,6 +43,8 @@ const PRESSED_ALPHA = 0.1;
 const TILE_RADIUS = 10;
 const ADD_GLYPH = 18;
 const TEXT_LEADING = 16 + PARENT_TILE + 16;
+/** The selected row's fill, matching the Categories split's selected budget. */
+const SELECTED_ROW = "bg-surface-secondary";
 
 export function LedgerTotals({ currency, debts }: SectionsProps) {
     const t = useTranslation();
@@ -189,7 +193,12 @@ function Total({ amount, label }: { amount: string; label: string }) {
     return (
         <View accessibilityLabel={label} accessibilityValue={{ text: amount }} accessible className="flex-1">
             <Text className="text-caption text-m3-on-surface-variant">{label}</Text>
-            <Text className="font-sans-semibold text-title text-m3-on-surface tabular-nums" numberOfLines={1}>
+            <Text
+                adjustsFontSizeToFit
+                className="font-sans-semibold text-title text-m3-on-surface tabular-nums"
+                minimumFontScale={0.6}
+                numberOfLines={1}
+            >
                 {amount}
             </Text>
         </View>
@@ -286,17 +295,23 @@ const SUBTITLE_TONE = {
 
 function DebtRow({ currency, format, onOpen, plan, row, subtitle, tone }: DebtRowProps) {
     const m3 = useMaterialColors();
+    const selection = useListSelection();
     const { account } = row;
+    const selected = selection !== null && selection.selectedId === account.id;
     const amount = format(Math.abs(row.amount));
 
     return (
         <Pressable
             accessibilityLabel={[account.name, plan?.a11y, subtitle].filter(Boolean).join(", ")}
             accessibilityRole="button"
+            accessibilityState={{ selected }}
             accessibilityValue={{ text: amount }}
             android_ripple={{ color: withAlpha(m3.onSurface, PRESSED_ALPHA) }}
-            className="border-m3-outline-variant bg-m3-surface min-h-18 flex-row items-center gap-4 border-b px-4 py-2"
-            onPress={() => onOpen(account.id)}
+            className={cn(
+                "border-m3-outline-variant bg-m3-surface min-h-18 flex-row items-center gap-4 border-b px-4 py-2",
+                selected && SELECTED_ROW
+            )}
+            onPress={() => (selection === null ? onOpen(account.id) : selection.select(account.id))}
         >
             <AccountTile account={account} size={PARENT_TILE} />
             <View className="flex-1">

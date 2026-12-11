@@ -74,7 +74,7 @@ import { isPad } from "@/lib/is-pad";
 import { posthog } from "@/lib/posthog";
 import { useDayCardShare } from "@/lib/use-day-card-share";
 import { useTransactionRowActions } from "@/lib/use-transaction-row-actions";
-import { useScreenSize, useWideScreen } from "@/navigation/screen-frame";
+import { useScreenSize, useTablet, useWideScreen } from "@/navigation/screen-frame";
 import { selectedOrFirst } from "@/navigation/wide-split";
 import { markReviewedCommand } from "@/state/review-commands";
 import { setNumberSettingCommand } from "@/state/settings-commands";
@@ -215,14 +215,14 @@ function listScope(filter: LogMenuFilter, narrowed: NarrowedMeasure | null) {
 /** A Log with nothing to list: the empty state takes the list's place. */
 function LogEmptyScreen({
     amountsHidden,
-    padWide,
+    paneChip,
     separator,
     summary,
     wide,
 }: {
     amountsHidden: boolean;
     /** The profile chip is in the summary pane, so the native title must stay empty. */
-    padWide: boolean;
+    paneChip: boolean;
     separator: string;
     summary: ReactNode;
     wide: boolean;
@@ -239,7 +239,7 @@ function LogEmptyScreen({
                         <LogEmptyState />
                     </ScrollView>
                 </LogPanes>
-                <ProfileTitle inPane={padWide} />
+                <ProfileTitle inPane={paneChip} />
             </AmountsHiddenContext>
         );
     }
@@ -254,14 +254,16 @@ function LogEmptyScreen({
                 <LogEmptyState />
             </ScrollView>
             <FloatingAddButton />
-            <ProfileTitle inPane={padWide} />
+            <ProfileTitle inPane={paneChip} />
         </AmountsHiddenContext>
     );
 }
 
-function layoutFor(screenWidth: number, wide: boolean) {
-    const padWide = isPad && wide;
-    return { padWide, threeColumn: padWide && screenWidth >= THREE_COLUMN_MIN_WIDTH };
+function layoutFor(screenWidth: number, wide: boolean, tablet: boolean) {
+    const padWide = tablet && wide;
+    // Android's app bar sits over the summary pane and keeps the chip; iPad's bar spans every pane, so it moves down.
+    const paneChip = isPad && wide;
+    return { padWide, paneChip, threeColumn: padWide && screenWidth >= THREE_COLUMN_MIN_WIDTH };
 }
 
 type LogRow = TransactionWithCategory | TransferLogRow;
@@ -371,7 +373,8 @@ export function Log() {
     const router = useRouter();
     const wide = useWideScreen();
     const { width: screenWidth } = useScreenSize();
-    const { padWide, threeColumn } = layoutFor(screenWidth, wide);
+    const tablet = useTablet();
+    const { padWide, paneChip, threeColumn } = layoutFor(screenWidth, wide, tablet);
     const { separator } = useColors();
     const t = useTranslation();
     const { language } = useLanguage();
@@ -601,7 +604,7 @@ export function Log() {
 
     const summaryHeader = (
         <>
-            <PadProfileChip show={padWide} />
+            <PadProfileChip show={paneChip} />
             <LogBankRelink />
             {filter === "all" ? (
                 <LogInsights
@@ -693,7 +696,7 @@ export function Log() {
 
     const emptySummary = (
         <>
-            <PadProfileChip show={padWide} />
+            <PadProfileChip show={paneChip} />
             <LogBankRelink />
             {accountsOverview || debts ? <AccountsBlock {...accountsProps} trailing={<AmountsEyeButton />} /> : null}
             {autologBanner}
@@ -768,7 +771,7 @@ export function Log() {
         return (
             <LogEmptyScreen
                 amountsHidden={amountsHidden}
-                padWide={padWide}
+                paneChip={paneChip}
                 separator={separator}
                 summary={emptySummary}
                 wide={wide}
@@ -812,7 +815,7 @@ export function Log() {
                         <FloatingAddButton />
                     </>
                 )}
-                <ProfileTitle inPane={padWide} />
+                <ProfileTitle inPane={paneChip} />
             </LogSelectedIdContext>
         </AmountsHiddenContext>
     );

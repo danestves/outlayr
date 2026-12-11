@@ -177,12 +177,29 @@ if (command === "listing") {
             );
             await call("PUT", `${API}/edits/${edit}/listings/${language}`, JSON.stringify({ ...listing, language }));
             const folder = images ? join(images, language) : undefined;
-            const shots = folder ? (await readdir(folder).catch(() => [])).filter((file) => file.endsWith(".png")) : [];
+            const pngs = async (dir: string) =>
+                (await readdir(dir).catch(() => [])).filter((file) => file.endsWith(".png")).toSorted();
+            const shots = folder ? await pngs(folder) : [];
+            const tabletShots = folder ? await pngs(join(folder, "tablet")) : [];
+            // One landscape 16:9 set fills both tablet slots, the ratio Play's large-screen listings ask for.
+            if (folder && tabletShots.length > 0) {
+                for (const type of ["sevenInchScreenshots", "tenInchScreenshots"]) {
+                    await call("DELETE", `${API}/edits/${edit}/listings/${language}/${type}`);
+                    for (const shot of tabletShots) {
+                        await call(
+                            "POST",
+                            `${UPLOAD_API}/edits/${edit}/listings/${language}/${type}?uploadType=media`,
+                            await readFile(join(folder, "tablet", shot)),
+                            "image/png"
+                        );
+                    }
+                }
+            }
             if (folder && shots.length > 0) {
                 for (const type of ["phoneScreenshots", "featureGraphic"]) {
                     await call("DELETE", `${API}/edits/${edit}/listings/${language}/${type}`);
                 }
-                for (const shot of shots.toSorted()) {
+                for (const shot of shots) {
                     const type = shot === "feature.png" ? "featureGraphic" : "phoneScreenshots";
                     await call(
                         "POST",
@@ -192,7 +209,8 @@ if (command === "listing") {
                     );
                 }
             }
-            console.log(`${language}: text${shots.length > 0 ? ` and ${shots.length} images` : ""}`);
+            const uploaded = shots.length + tabletShots.length * 2;
+            console.log(`${language}: text${uploaded > 0 ? ` and ${uploaded} images` : ""}`);
         }
     });
 }

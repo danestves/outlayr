@@ -224,7 +224,12 @@ export function AndroidTabletL({ src, alt = "", style, hideEmpty }: FrameProps) 
   );
 }
 
-const LIGHT_SCREEN = { iphone: 1320 / 2868, android: 1080 / 2400, "ipad-landscape": 2752 / 2064 };
+const LIGHT_SCREEN = {
+  iphone: 1320 / 2868,
+  android: 1080 / 2400,
+  "ipad-landscape": 2752 / 2064,
+  "android-tablet-landscape": 2560 / 1600,
+};
 
 const LIGHT_PHONE = { bezel: 3, radius: 17, screenRadius: 14, edge: 0.46, rim: 1.84 };
 const LIGHT_TABLET = { bezel: 2.3, radius: 4.4, screenRadius: 2.2, edge: 0.2, rim: 0.8 };
@@ -234,13 +239,14 @@ export const LIGHT_ASPECT = {
   iphone: 1 / (0.94 / LIGHT_SCREEN.iphone + 0.06),
   android: 1 / (0.94 / LIGHT_SCREEN.android + 0.06),
   "ipad-landscape": 1 / (0.954 / LIGHT_SCREEN["ipad-landscape"] + 0.046),
+  "android-tablet-landscape": 1 / (0.954 / LIGHT_SCREEN["android-tablet-landscape"] + 0.046),
 };
 
 function DrawnLightDevice({ src, alt = "", style, hideEmpty, device }: FrameProps & { device: keyof typeof LIGHT_ASPECT }) {
   const resolved = img(src);
   const screen = LIGHT_SCREEN[device];
   const aspect = LIGHT_ASPECT[device];
-  const { bezel, radius, screenRadius, edge, rim } = device === "ipad-landscape" ? LIGHT_TABLET : LIGHT_PHONE;
+  const { bezel, radius, screenRadius, edge, rim } = device === "ipad-landscape" || device === "android-tablet-landscape" ? LIGHT_TABLET : LIGHT_PHONE;
   return (
     <div style={{ position: "relative", aspectRatio: `${aspect}`, containerType: "size", ...style }}>
       <div
@@ -291,6 +297,10 @@ export function LightAndroidPhone(props: FrameProps) {
 
 export function LightIPadLandscape(props: FrameProps) {
   return <DrawnLightDevice device="ipad-landscape" {...props} />;
+}
+
+export function LightAndroidTabletLandscape(props: FrameProps) {
+  return <DrawnLightDevice device="android-tablet-landscape" {...props} />;
 }
 
 // Mac window: title bar + a content area that is exactly 16:10, the Mac App

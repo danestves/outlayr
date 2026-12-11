@@ -17,6 +17,7 @@ import { Tile } from "@/components/empty-state-parts";
 import { RowMenu } from "@/components/row-menu";
 import { SwipeToDelete } from "@/components/swipe-to-delete";
 import { Text } from "@/components/text";
+import { cn } from "@/components/tw";
 import { useDisplaySettings } from "@/contexts/display-settings-context";
 import { useAccountBalance } from "@/data/accounts";
 import type { Account } from "@/data/accounts-core";
@@ -25,6 +26,8 @@ import type { Database } from "@/db/client";
 import { formatSignedAmount } from "@/domain/account-display";
 import { useAccessibilityTextSize } from "@/hooks/use-accessibility-text-size";
 import { useLanguage, useTranslation } from "@/i18n/context";
+import { ListDetail, useListSelection } from "@/navigation/list-detail";
+import { selectedOrFirst, useWideSplit } from "@/navigation/wide-split";
 import { BalancesViewToggle } from "@/screens/balances/view-toggle";
 import type { BalancesViewToggleProps } from "@/screens/balances/view-toggle";
 import { SavingsGoalsSection } from "@/screens/budgets/components/savings-goals-section";
@@ -36,23 +39,31 @@ import { useMaterialColors } from "@/theme/use-material-colors";
 import { useSortMenu } from "./add-menu";
 import { listCheckedWording } from "./checked-wording";
 import { DebtSections, LedgerTotals } from "./debt-sections";
+import { AccountDetail } from "./detail";
+import { withoutInstallmentApps } from "./installment-rows";
 import { useAccountList } from "./use-account-list";
 
 /** Where the row's text starts, which is where its menu drops down from. */
 const TEXT_LEADING = 16 + PARENT_TILE + 16;
 
+/** The selected row's fill, matching the Categories split's selected budget. */
+const SELECTED_ROW = "bg-surface-secondary";
+
 interface AccountsProps {
     addMenu: ReactNode;
     onAddGoal: () => void;
+    onSelect: (id: string) => void;
+    selectedId: string | null;
     toggle: BalancesViewToggleProps;
 }
 
 /** The Accounts view of Balances: money held, owed and saved toward goals. */
-export function Accounts({ addMenu, onAddGoal, toggle }: AccountsProps) {
+export function Accounts({ addMenu, onAddGoal, onSelect, selectedId, toggle }: AccountsProps) {
     const router = useRouter();
     const t = useTranslation();
     const colors = useColors();
     const insets = useSafeAreaInsets();
+    const wide = useWideSplit();
     const {
         archivedCount,
         assets,
@@ -68,6 +79,18 @@ export function Accounts({ addMenu, onAddGoal, toggle }: AccountsProps) {
         rows,
     } = useAccountList();
     const sortMenu = useSortMenu(rows.length);
+    // The order the list draws: assets, then the debt cards, then people. Everything else leads elsewhere.
+    const selectableIds = [
+        ...assets.map((account) => account.id),
+        ...withoutInstallmentApps(
+            debts.youOwe.filter((row) => row.kind === "liability"),
+            debts.installments
+        ).map((row) => row.account.id),
+        ...debts.youOwe.filter((row) => row.kind === "person").map((row) => row.account.id),
+        ...debts.owedToYou.map((row) => row.account.id),
+        ...debts.settled.map((row) => row.account.id),
+    ];
+    const selected = wide ? selectedOrFirst(selectedId, selectableIds) : null;
 
     const openEditor = (id: string) => {
         router.push({
@@ -76,7 +99,7 @@ export function Accounts({ addMenu, onAddGoal, toggle }: AccountsProps) {
         });
     };
 
-    return (
+    const list = (
         <View className="bg-m3-surface flex-1">
             <Stack.Toolbar placement="right">
                 {sortMenu}
@@ -115,6 +138,17 @@ export function Accounts({ addMenu, onAddGoal, toggle }: AccountsProps) {
                 </ScrollView>
             )}
         </View>
+    );
+
+    if (selected === null) {
+        return list;
+    }
+    return (
+        <ListDetail
+            detail={<AccountDetail id={selected} key={selected} />}
+            list={list}
+            selection={{ select: onSelect, selectedId: selected }}
+        />
     );
 }
 
@@ -187,6 +221,8 @@ function AccountRow({ account, colors, db, onDelete, onEdit, onOpen }: AccountRo
     const { language } = useLanguage();
     const { showCents } = useDisplaySettings().state;
     const nowMs = useNow();
+    const selection = useListSelection();
+    const selected = selection !== null && selection.selectedId === account.id;
     const balance = useAccountBalance(db, account, nowMs);
     const m3 = useMaterialColors();
     const menu = useRef<MenuComponentRef>(null);
@@ -220,11 +256,15 @@ function AccountRow({ account, colors, db, onDelete, onEdit, onOpen }: AccountRo
             <Pressable
                 accessibilityLabel={account.name}
                 accessibilityRole="button"
+                accessibilityState={{ selected }}
                 accessibilityValue={{ text: `${subtitle}, ${amount}` }}
                 android_ripple={{ color: withAlpha(m3.onSurface, 0.1) }}
-                className="border-m3-outline-variant bg-m3-surface min-h-18 flex-row items-center gap-4 border-b px-4 py-2"
+                className={cn(
+                    "border-m3-outline-variant bg-m3-surface min-h-18 flex-row items-center gap-4 border-b px-4 py-2",
+                    selected && SELECTED_ROW
+                )}
                 onLongPress={() => menu.current?.show()}
-                onPress={() => onOpen(account.id)}
+                onPress={() => (selection === null ? onOpen(account.id) : selection.select(account.id))}
             >
                 <CategoryIconTile
                     color={tileColor}
