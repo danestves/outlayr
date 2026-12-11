@@ -29,7 +29,7 @@ Two limits on the free plan changed: how many currencies it holds, and how many 
 
 People in Venezuela keep money in bolívares and in dollars. The free plan allowed accounts in one currency, so the second account, the one almost every Venezuelan user needs, opened the paywall before they had logged anything.
 
-[#511](https://github.com/danestves/outlayr/pull/511) raises the number of free currencies from 1 to 2. The paywall, the account caps and the Money Manager import checks all read that one constant. A free user can now also record a transfer between the two currencies.
+[#511](https://github.com/tryoutlayr/outlayr/pull/511) raises the number of free currencies from 1 to 2. The paywall, the account caps and the Money Manager import checks all read that one constant. A free user can now also record a transfer between the two currencies.
 
 Accounts, budgets, people, installment apps and auto-log keep their caps.
 
@@ -41,7 +41,7 @@ I checked it on an Android emulator with a fresh install and no Pro. A bolívar 
 
 The free plan gave 20 captures every 30 days. For anyone logging daily by voice or receipt, that ran out in the third week.
 
-[#521](https://github.com/danestves/outlayr/pull/521) raises it to 30. Pro stays at 500. Counting does not change: every clip is one capture, corrections included, because each one is a call to an AI provider.
+[#521](https://github.com/tryoutlayr/outlayr/pull/521) raises it to 30. Pro stays at 500. Counting does not change: every clip is one capture, corrections included, because each one is a call to an AI provider.
 
 The numbers now live in one shared module that the backend limiter, the native paywall and the plan screens all read, so they can't drift apart again.
 
@@ -53,10 +53,10 @@ The [Terms](/terms) plan table now says 2 account currencies and 30 voice entrie
 
 The privacy policy, the store listings and the emails don't state either number, so they didn't change.
 
-I got one wrong. The plan table on the home page still said 20 after #521, and someone spotted it on X. [#596](https://github.com/danestves/outlayr/pull/596) fixes it, and the row now reads the same constants the app enforces, so it follows the next change on its own. The [pricing](/pricing) page has the current numbers.
+I got one wrong. The plan table on the home page still said 20 after #521, and someone spotted it on X. [#596](https://github.com/tryoutlayr/outlayr/pull/596) fixes it, and the row now reads the same constants the app enforces, so it follows the next change on its own. The [pricing](/pricing) page has the current numbers.
 
 ## When it takes effect
 
 Both changes reached phones in the 14 November app update, so the app already holds two currencies and counts to 30.
 
-The Terms caught up later. #511 and #521 added their rows to the Terms dated 1 January 2027, and [#628](https://github.com/danestves/outlayr/pull/628) brought that whole update forward to 19 November 2026. From that day, the Terms say 2 currencies and 30 captures, the same as the app.
+The Terms caught up later. #511 and #521 added their rows to the Terms dated 1 January 2027, and [#628](https://github.com/tryoutlayr/outlayr/pull/628) brought that whole update forward to 19 November 2026. From that day, the Terms say 2 currencies and 30 captures, the same as the app.

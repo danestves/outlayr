@@ -22,7 +22,7 @@ Voice entry used to feel like a voicemail. You talked, stopped, and then waited 
 
 ## Filling in while you speak
 
-[#519](https://github.com/danestves/outlayr/pull/519) streams the audio instead. The app sends it to ElevenLabs Scribe Realtime through a new Cloudflare worker (`apps/voice-relay`, at voice.tryoutlayr.com), so ElevenLabs only ever sees our servers, as the privacy policy says.
+[#519](https://github.com/tryoutlayr/outlayr/pull/519) streams the audio instead. The app sends it to ElevenLabs Scribe Realtime through a new Cloudflare worker (`apps/voice-relay`, at voice.tryoutlayr.com), so ElevenLabs only ever sees our servers, as the privacy policy says.
 
 As words arrive, a local parser fills the sentence from the partial transcript: amount, currency, account, category, date, transfer and repeat. Words it only guessed are underlined with dashes.
 
@@ -40,13 +40,13 @@ A few hours after #519 shipped, PostHog showed a pair of errors, "Message not fo
 
 Nobody saw it, because they had already left. But it was noise that would grow with voice traffic.
 
-[#524](https://github.com/danestves/outlayr/pull/524) makes `endThread` stop deleting right away. It schedules the existing `expireThread` sweep 25 seconds out: 10 for transcribing, 10 for parsing and 5 for the agent to finish. If a turn lands after the screen closed, the sweep moves out past it, then deletes the thread and its stream credits.
+[#524](https://github.com/tryoutlayr/outlayr/pull/524) makes `endThread` stop deleting right away. It schedules the existing `expireThread` sweep 25 seconds out: 10 for transcribing, 10 for parsing and 5 for the agent to finish. If a turn lands after the screen closed, the sweep moves out past it, then deletes the thread and its stream credits.
 
 The test saves a turn 15 seconds after `endThread`, checks the thread survives the sweep and is deleted afterwards. It fails on the old code. Threads are still deleted when the screen closes, now about 25 seconds later, or later still if a turn was still landing.
 
 ## Ori on the voice screen
 
-The finish button was an abstract orb. [#525](https://github.com/danestves/outlayr/pull/525) replaces it with Ori, the mascot, who acts out each state:
+The finish button was an abstract orb. [#525](https://github.com/tryoutlayr/outlayr/pull/525) replaces it with Ori, the mascot, who acts out each state:
 
 - **Listening:** she stands at a desk mic and leans toward it with your voice level.
 - **Thinking:** the mic goes and a dim bulb flickers above her head.
@@ -61,7 +61,7 @@ I checked it on the iOS simulator in light and dark through a temporary harness 
 
 Someone with the app in English tried to speak an entry in Spanish, and nothing came out. Voice entry pinned the transcription to the app's language, and the live preview read the words with that language's cue list.
 
-[#601](https://github.com/danestves/outlayr/pull/601) moves realtime transcription to Scribe v3 Live. The app language stays the main `language_code`, and the other app languages go as `secondary_languages`, so detection follows the speaker:
+[#601](https://github.com/tryoutlayr/outlayr/pull/601) moves realtime transcription to Scribe v3 Live. The app language stays the main `language_code`, and the other app languages go as `secondary_languages`, so detection follows the speaker:
 
 ```ts
 for (const other of SCRIBE_LANGUAGES) {

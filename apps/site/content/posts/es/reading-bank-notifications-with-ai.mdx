@@ -23,7 +23,7 @@ Una notificación de Card Suite Lite decía: "Your SiteGround transaction in the
 
 Fallaron tres cosas seguidas. El parser solo busca el comercio después del monto, y aquí el nombre venía antes. Sin comercio, la entrada cayó en la primera categoría. Y una entrada con la nota vacía muestra el nombre de la categoría, así que Supermercado parecía el lugar donde pagué.
 
-Podía enseñarle al parser esta redacción, y [#285](https://github.com/danestves/outlayr/pull/285) lo hace: ahora entiende "Your X transaction". Pero cada banco escribe a su manera, y una regex no da abasto.
+Podía enseñarle al parser esta redacción, y [#285](https://github.com/tryoutlayr/outlayr/pull/285) lo hace: ahora entiende "Your X transaction". Pero cada banco escribe a su manera, y una regex no da abasto.
 
 ## Qué lee el modelo
 
@@ -69,7 +69,7 @@ La acción recibe cuatro argumentos: el texto, tu idioma, tu versión de consent
 
 ## Decirlo antes de lanzarlo
 
-Antes de #285, la política de privacidad decía que las notificaciones de Atajos y del acceso a notificaciones de Android nunca salen del celular, y la hoja de consentimiento, que nunca enviamos montos. #285 volvió falsas las dos cosas. [#287](https://github.com/danestves/outlayr/pull/287) corrige lo que decimos, y sale en la misma versión.
+Antes de #285, la política de privacidad decía que las notificaciones de Atajos y del acceso a notificaciones de Android nunca salen del celular, y la hoja de consentimiento, que nunca enviamos montos. #285 volvió falsas las dos cosas. [#287](https://github.com/tryoutlayr/outlayr/pull/287) corrige lo que decimos, y sale en la misma versión.
 
 - La política de privacidad tiene una sección nueva, [Leer notificaciones del banco](/privacy#leer-notificaciones-del-banco), y cada sección que decía que no se envía nada ahora dice qué sí. Los Términos ahora te piden revisar las entradas registradas desde notificaciones, porque se guardan sin borrador.
 - La hoja de consentimiento de IA tiene una fila "Notificaciones del banco" que dice qué se envía.
@@ -82,4 +82,4 @@ Decidí no subir la versión del consentimiento de IA. Quien ya permitió la IA 
 
 ## Las entradas sin nombre
 
-Con #285 falta el comercio con menos frecuencia, pero sigue pasando. Cuando ni el parser ni el modelo encuentran uno, la entrada seguía mostrando "Supermercado" como el lugar del pago. [#288](https://github.com/danestves/outlayr/pull/288) la registra bajo la app que publicó la notificación, "Card Suite Lite". Si no hay nombre de app, o si la "app" es en realidad una tarjeta que el texto nombra (el "Visa ••1234" de Google Wallet, que pondría dígitos de tarjeta en una nota sincronizada), dice "Notificación del banco" en el idioma de la app. Ese texto queda fuera de las búsquedas de comercio y de logo, así que el nombre de una app nunca recibe un logo propio.
+Con #285 falta el comercio con menos frecuencia, pero sigue pasando. Cuando ni el parser ni el modelo encuentran uno, la entrada seguía mostrando "Supermercado" como el lugar del pago. [#288](https://github.com/tryoutlayr/outlayr/pull/288) la registra bajo la app que publicó la notificación, "Card Suite Lite". Si no hay nombre de app, o si la "app" es en realidad una tarjeta que el texto nombra (el "Visa ••1234" de Google Wallet, que pondría dígitos de tarjeta en una nota sincronizada), dice "Notificación del banco" en el idioma de la app. Ese texto queda fuera de las búsquedas de comercio y de logo, así que el nombre de una app nunca recibe un logo propio.

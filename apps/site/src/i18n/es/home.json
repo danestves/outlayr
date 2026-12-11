@@ -83,7 +83,7 @@
       "question": "¿Quién puede ver mis datos financieros?"
     },
     {
-      "answer": "Sí. El código de la app y de su servidor es público en GitHub, en github.com/danestves/outlayr. La app usa la licencia GPL-3.0 y el servidor, AGPL-3.0.",
+      "answer": "Sí. El código de la app y de su servidor es público en GitHub, en github.com/tryoutlayr/outlayr. La app usa la licencia GPL-3.0 y el servidor, AGPL-3.0.",
       "question": "¿Outlayr es de código abierto?"
     }
   ],

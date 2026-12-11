@@ -52,24 +52,24 @@ apps:
           - label: Cómo registras
             text: "{{fintonicRows.2.outlayr}}"
           - label: Monedas
-            source: https://github.com/danestves/outlayr/blob/main/packages/money/src/catalog.generated.ts
+            source: https://github.com/tryoutlayr/outlayr/blob/main/packages/money/src/catalog.generated.ts
             text: "{{outlayr.currencies}}"
           - label: Funciona en
             text: "{{fintonicRows.5.outlayr}}"
           - label: Plan gratis
-            source: https://github.com/danestves/outlayr/blob/main/apps/native/src/domain/pro-limits.ts
+            source: https://github.com/tryoutlayr/outlayr/blob/main/apps/native/src/domain/pro-limits.ts
             text: 4 cuentas y personas, 2 presupuestos por categoría y cuentas en 2 monedas
           - label: Notificaciones de pago
             source: https://tryoutlayr.com/es/blog/reading-bank-notifications-with-ai
             text: Se registran con una automatización de Atajos en iPhone o con el acceso a notificaciones en Android, 30 al mes gratis. Un lector con expresiones regulares registró un cargo de SiteGround de US$22.99 en Supermercado, así que con el autocompletado activo, las notificaciones con un monto ahora van a Anthropic
           - label: Si vienes de otra app
-            source: https://github.com/danestves/outlayr/blob/main/packages/importer/src/sources/money-manager/archive.ts
+            source: https://github.com/tryoutlayr/outlayr/blob/main/packages/importer/src/sources/money-manager/archive.ts
             text: Archivos CSV y archivos .mmbackup del Money Manager de Orange Dog, ambos leídos en el celular. Las copias del Money Manager de Realbyte, el de esta página, no son compatibles. Los límites del plan gratis siguen aplicando
           - label: Qué sale del celular
             source: https://tryoutlayr.com/es/privacy
             text: Sin una cuenta ni Pro, tus registros, montos y notas se quedan en el celular. Las analíticas de uso van a PostHog, activas por defecto fuera del EEE y el Reino Unido, y puedes apagarlas
           - label: Ten en cuenta
-            source: https://github.com/danestves/outlayr/blob/main/packages/backend/confect/lib/captures.ts
+            source: https://github.com/tryoutlayr/outlayr/blob/main/packages/backend/confect/lib/captures.ts
             text: Vincular un banco requiere Pro y un banco de EE. UU. o Canadá. Dictar y escanear recibos requiere una cuenta o Pro, y conexión. Las notificaciones de pago, las notas de voz y los recibos comparten 30 al mes en el plan gratis
       name: Outlayr
       slug: outlayr

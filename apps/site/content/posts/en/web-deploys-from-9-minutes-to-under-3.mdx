@@ -19,7 +19,7 @@ shipped:
       date: 2026-10-26
 ---
 
-On 26 October I added sign-in to tryoutlayr.com ([#140](https://github.com/danestves/outlayr/pull/140)). From then on, every web deploy took 9 minutes, sometimes 10. Before that change they took about 2.5.
+On 26 October I added sign-in to tryoutlayr.com ([#140](https://github.com/tryoutlayr/outlayr/pull/140)). From then on, every web deploy took 9 minutes, sometimes 10. Before that change they took about 2.5.
 
 ## The build was not the slow part
 
@@ -41,7 +41,7 @@ The reuse is on purpose. While building #140, letting pnpm re-resolve `better-au
 
 ## Ship only the built server
 
-TanStack Start builds the server into `apps/web/.output`, and `node` starts it from there. Railpack lets the config say which files from which step end up in the final image, so [#294](https://github.com/danestves/outlayr/pull/294) adds a `deploy.inputs` block to `railpack.json`:
+TanStack Start builds the server into `apps/web/.output`, and `node` starts it from there. Railpack lets the config say which files from which step end up in the final image, so [#294](https://github.com/tryoutlayr/outlayr/pull/294) adds a `deploy.inputs` block to `railpack.json`:
 
 ```json
 "deploy": {

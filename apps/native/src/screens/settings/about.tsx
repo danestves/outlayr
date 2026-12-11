@@ -17,7 +17,7 @@ import { fireAtomCommand } from "@/state/use-atom-action";
 const WEBSITE = "https://tryoutlayr.com";
 const WEB_APP = "https://app.tryoutlayr.com";
 const X_PROFILE = "https://x.com/tryoutlayr";
-const OUTLAYR_REPO = "https://github.com/danestves/outlayr";
+const OUTLAYR_REPO = "https://github.com/tryoutlayr/outlayr";
 const DIME_REPO = "https://github.com/rafsoh/dimeApp";
 const GPL_LICENSE = "https://www.gnu.org/licenses/gpl-3.0.html";
 

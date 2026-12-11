@@ -35,7 +35,7 @@ shipped:
       date: 2026-11-18
 ---
 
-The old home page wasn't turning visitors into downloads. It described the app more than it showed it, and the screenshots on it were out of date. [#634](https://github.com/danestves/outlayr/pull/634) replaces it.
+The old home page wasn't turning visitors into downloads. It described the app more than it showed it, and the screenshots on it were out of date. [#634](https://github.com/tryoutlayr/outlayr/pull/634) replaces it.
 
 ## Why not screenshots
 
@@ -76,17 +76,17 @@ The capture films are finite CSS keyframe films. They play once round the three 
 
 The cause was my own `zoom: 3` trick. WebKit rasterizes a composited layer at its layout size times the device scale and ignores scales on ancestors. So every opacity-animated sheet in a film was 1206 × 2622 CSS px, rasterized to 3618 × 7866 device pixels on a 3x iPhone, about 110 MB per layer, and the type film stacks eight of them.
 
-[#643](https://github.com/danestves/outlayr/pull/643) makes the films fade, flash and sweep through registered custom properties (`--cue`, `--sweep`), which never composite. In WebKit at 393 px and 3x, the section's footprint went from 935 MB to 412 MB. I didn't test it on a physical iPhone.
+[#643](https://github.com/tryoutlayr/outlayr/pull/643) makes the films fade, flash and sweep through registered custom properties (`--cue`, `--sweep`), which never composite. In WebKit at 393 px and 3x, the section's footprint went from 935 MB to 412 MB. I didn't test it on a physical iPhone.
 
-**Android Chrome flickered.** A user reported stale peach blocks flashing over the sky in the sunset scene, then the sky and sun going black for about a second. The sky sat inside an element with a mask that does nothing once the scene pins, but still forced the whole animating sky through an offscreen pass, which Android Chrome drops under GPU pressure. [#641](https://github.com/danestves/outlayr/pull/641) turns the mask off wherever its fade is zero, and crops the horizon glow from 2000 × 1800 to the 684 unit band that paints. Desktop screenshots stayed nearly identical. I couldn't reproduce the flicker itself: headless Chromium renders in software and never drops tiles.
+**Android Chrome flickered.** A user reported stale peach blocks flashing over the sky in the sunset scene, then the sky and sun going black for about a second. The sky sat inside an element with a mask that does nothing once the scene pins, but still forced the whole animating sky through an offscreen pass, which Android Chrome drops under GPU pressure. [#641](https://github.com/tryoutlayr/outlayr/pull/641) turns the mask off wherever its fade is zero, and crops the horizon glow from 2000 × 1800 to the 684 unit band that paints. Desktop screenshots stayed nearly identical. I couldn't reproduce the flicker itself: headless Chromium renders in software and never drops tiles.
 
-**Safari's bars lagged.** iOS Safari 26 ignores `theme-color` and tints its bars from fixed elements at the screen edges. #634 swaps a day strip and a night strip at each edge. Two gaps remained, and [#637](https://github.com/danestves/outlayr/pull/637) closes them. When Safari's toolbar expanded at night, my observer built its margin from a stale `innerHeight`, so both bars flipped to the day color for about 0.9 s. And on a jump to the top, Safari paints its own near white bar for about 0.43 s whenever the bottom strip disappears mid scroll. So the strip now stays until scrolling settles.
+**Safari's bars lagged.** iOS Safari 26 ignores `theme-color` and tints its bars from fixed elements at the screen edges. #634 swaps a day strip and a night strip at each edge. Two gaps remained, and [#637](https://github.com/tryoutlayr/outlayr/pull/637) closes them. When Safari's toolbar expanded at night, my observer built its margin from a stale `innerHeight`, so both bars flipped to the day color for about 0.9 s. And on a jump to the top, Safari paints its own near white bar for about 0.43 s whenever the bottom strip disappears mid scroll. So the strip now stays until scrolling settles.
 
-**Overscroll showed the wrong color.** Rubber banding past the top or bottom showed the site theme's background. [#639](https://github.com/danestves/outlayr/pull/639) gives the home page's `<html>` paper at the top and the footer's last red past halfway, through a scroll-driven animation with a single step.
+**Overscroll showed the wrong color.** Rubber banding past the top or bottom showed the site theme's background. [#639](https://github.com/tryoutlayr/outlayr/pull/639) gives the home page's `<html>` paper at the top and the footer's last red past halfway, through a scroll-driven animation with a single step.
 
 ## Link previews and open source
 
-[#638](https://github.com/danestves/outlayr/pull/638) draws a link preview for every language from the dusk scene, using the same replicas, so each card shows its own copy and currency. Each is 1200 × 630 and under 260 KB. [#644](https://github.com/danestves/outlayr/pull/644) adds the line the page was missing: Outlayr is open source under GPL-3.0, with a section that shows the real `posthog-consent.ts` read at build time, so it can't drift from the app.
+[#638](https://github.com/tryoutlayr/outlayr/pull/638) draws a link preview for every language from the dusk scene, using the same replicas, so each card shows its own copy and currency. Each is 1200 × 630 and under 260 KB. [#644](https://github.com/tryoutlayr/outlayr/pull/644) adds the line the page was missing: Outlayr is open source under GPL-3.0, with a section that shows the real `posthog-consent.ts` read at build time, so it can't drift from the app.
 
 ## The tradeoff
 

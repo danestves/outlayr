@@ -19,11 +19,11 @@ shipped:
       date: 2026-11-18
 ---
 
-After [#578](https://github.com/danestves/outlayr/pull/578) moved the category suggestions you get while typing to Sonnet, AI spend roughly quintupled. Most of it was `category_suggest`.
+After [#578](https://github.com/tryoutlayr/outlayr/pull/578) moved the category suggestions you get while typing to Sonnet, AI spend roughly quintupled. Most of it was `category_suggest`.
 
-[#622](https://github.com/danestves/outlayr/pull/622) was the quick fix: typing suggestions go back to Haiku. I ran the real suggest path on 85 merchant names across US, VE and MX ledgers. Sonnet got 182 of 194 categories right and Haiku got 181, with no wrong logo domains on either. Haiku answered in about half the time.
+[#622](https://github.com/tryoutlayr/outlayr/pull/622) was the quick fix: typing suggestions go back to Haiku. I ran the real suggest path on 85 merchant names across US, VE and MX ledgers. Sonnet got 182 of 194 categories right and Haiku got 181, with no wrong logo domains on either. Haiku answered in about half the time.
 
-That left the background enrichment queue, which still ran every suggestion call on Sonnet. A Sonnet job costs about 15 times what a Haiku job does. [#623](https://github.com/danestves/outlayr/pull/623) fixes that.
+That left the background enrichment queue, which still ran every suggestion call on Sonnet. A Sonnet job costs about 15 times what a Haiku job does. [#623](https://github.com/tryoutlayr/outlayr/pull/623) fixes that.
 
 ## No single place decided the model
 

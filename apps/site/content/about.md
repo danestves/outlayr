@@ -12,7 +12,7 @@ Outlayr is an open source expense tracker, budget app, and subscription tracker 
 | Languages | English, Spanish from Latin America and from Spain, Portuguese from Brazil and from Portugal, French, and German. On the web, also Italian, Dutch, Japanese, and Korean. |
 | Account | Optional. Signing in is needed for sync, and for voice entry and receipt scanning unless you buy Pro. |
 | Price | Free to start, with no ads on any plan. Pro is {price:US:pro_monthly} a month or {price:US:pro_annual} a year in the US, and {price:CA:pro_monthly} a month or {price:CA:pro_annual} a year in Canada. Pro + Banking is {price:US:pro_banking_monthly} a month or {price:US:pro_banking_annual} a year in the US, and {price:CA:pro_banking_monthly} a month or {price:CA:pro_banking_annual} a year in Canada. In Mexico, Pro is {price:MX:pro_monthly} a month or {price:MX:pro_annual} a year, and Pro + Banking is {price:MX:pro_banking_monthly} a month or {price:MX:pro_banking_annual} a year. Your app store shows the price for your country. |
-| Source code | <https://github.com/danestves/outlayr>. The app is GPL-3.0 and the server is AGPL-3.0. |
+| Source code | <https://github.com/tryoutlayr/outlayr>. The app is GPL-3.0 and the server is AGPL-3.0. |
 
 ## Your data
 

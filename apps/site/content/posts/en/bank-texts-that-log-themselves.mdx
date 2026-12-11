@@ -17,7 +17,7 @@ shipped:
 
 In Venezuela most payments go through Pago Móvil, and the bank confirms each one by text message. Outlayr could already log from notifications, but a text app was all or nothing. Turning it on logged every text that named an amount, and nothing told people their bank's texts could do the work.
 
-[#514](https://github.com/danestves/outlayr/pull/514) changes that.
+[#514](https://github.com/tryoutlayr/outlayr/pull/514) changes that.
 
 ## Where it works
 
@@ -43,11 +43,11 @@ I tried it on a Pixel 9 emulator (Android 16). Texts from short codes 2662 and 2
 
 On both platforms the parser now reads the amounts and wording Venezuelan banks use. It skips failed payments and balance replies, and it names the person who sent a payment. In the emulator, a balance reply and a failed payment were not logged.
 
-After the first pass I found a text that said "te transferí Bs. 275,50", from a sender I had switched on by hand. It was logged as an expense, and it is money received. [#515](https://github.com/danestves/outlayr/pull/515) teaches the parser "te transferí", "te pagué", "te envié", "te mandé", "te deposité", "te pasé" and "te hice", with or without the accent, as money received. "Epa, te transferi Bs. 276,50 de la cena de anoche." now logs as income.
+After the first pass I found a text that said "te transferí Bs. 275,50", from a sender I had switched on by hand. It was logged as an expense, and it is money received. [#515](https://github.com/tryoutlayr/outlayr/pull/515) teaches the parser "te transferí", "te pagué", "te envié", "te mandé", "te deposité", "te pasé" and "te hice", with or without the accent, as money received. "Epa, te transferi Bs. 276,50 de la cena de anoche." now logs as income.
 
 #515 also fixes two small things I saw on the device. The confirmation for a bank text with no merchant had an empty second line once the app knew the sender, so it now names the source. And the onboarding sample jumped about 80 px when the step was turned on, because "Not now" and the footnote disappeared. They now hide but keep their space.
 
-A related miss turned up on the notification side. A Colombian user's automation logged a marketing push, "la tasa de compra está en $3.328", as a $3.328 expense. [#522](https://github.com/danestves/outlayr/pull/522) stops reading an amount right after an exchange-rate phrase as a charge. It also reads "$25.000" as 25000 instead of 25 (and "$1.250.000", which did not parse at all), and reads "USDt" as USD.
+A related miss turned up on the notification side. A Colombian user's automation logged a marketing push, "la tasa de compra está en $3.328", as a $3.328 expense. [#522](https://github.com/tryoutlayr/outlayr/pull/522) stops reading an amount right after an exchange-rate phrase as a charge. It also reads "$25.000" as 25000 instead of 25 (and "$1.250.000", which did not parse at all), and reads "USDt" as USD.
 
 ## What leaves the phone
 
@@ -57,7 +57,7 @@ On the phone Outlayr keeps the latest matching text from each sender, with the s
 
 ## The privacy policy
 
-The policy had to change. #514 added the new wording, and [#628](https://github.com/danestves/outlayr/pull/628) made it effective on 19 November 2026. It describes the per-sender switches, the latest text kept per sender on the phone, and a text sent without its sender, in English, Spanish, French and Portuguese. The section on [reading bank notifications](/privacy#reading-bank-notifications) says a text on Android goes without the sender's name or number.
+The policy had to change. #514 added the new wording, and [#628](https://github.com/tryoutlayr/outlayr/pull/628) made it effective on 19 November 2026. It describes the per-sender switches, the latest text kept per sender on the phone, and a text sent without its sender, in English, Spanish, French and Portuguese. The section on [reading bank notifications](/privacy#reading-bank-notifications) says a text on Android goes without the sender's name or number.
 
 I did not add a new consent. A text app could already be turned on as a whole, and a text now sends less than before.
 

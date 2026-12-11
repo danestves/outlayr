@@ -5,7 +5,7 @@ export const RECEIPT_SCAN_ANSWER =
     "Take a photo of the receipt or pick one from your library. Outlayr reads the store, the date, the total, and every line, then fills in the entry for you to save. Scanning needs an account or Pro, and each scan counts as one of the 30 a month on the free plan.";
 
 export const OPEN_SOURCE_ANSWER =
-    "Yes. The code for the app and its server is public on GitHub at github.com/danestves/outlayr. The app is licensed under GPL-3.0 and the server under AGPL-3.0.";
+    "Yes. The code for the app and its server is public on GitHub at github.com/tryoutlayr/outlayr. The app is licensed under GPL-3.0 and the server under AGPL-3.0.";
 
 export const OPEN_SOURCE_QUESTION = "Is Outlayr open source?";
 

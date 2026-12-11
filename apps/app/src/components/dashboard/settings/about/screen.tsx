@@ -29,7 +29,7 @@ const LicensesTab = lazy(() => import("./licenses").then((module) => ({ default:
 type AboutTab = (typeof ABOUT_TABS)[number];
 
 const X_PROFILE = "https://x.com/tryoutlayr";
-const OUTLAYR_REPO = "https://github.com/danestves/outlayr";
+const OUTLAYR_REPO = "https://github.com/tryoutlayr/outlayr";
 const DIME_REPO = "https://github.com/rafsoh/dimeApp";
 const GPL_LINK = "https://www.gnu.org/licenses/gpl-3.0.html";
 

@@ -19,7 +19,7 @@ shipped:
       date: 2026-10-26
 ---
 
-El 26 de octubre agregué inicio de sesión a tryoutlayr.com ([#140](https://github.com/danestves/outlayr/pull/140)). Desde ese día, cada deploy de la web tardó 9 minutos, a veces 10. Antes de ese cambio tardaban unos 2.5.
+El 26 de octubre agregué inicio de sesión a tryoutlayr.com ([#140](https://github.com/tryoutlayr/outlayr/pull/140)). Desde ese día, cada deploy de la web tardó 9 minutos, a veces 10. Antes de ese cambio tardaban unos 2.5.
 
 ## El build no era lo lento
 
@@ -41,7 +41,7 @@ Esa reutilización es a propósito. Mientras hacía #140, dejar que pnpm resolvi
 
 ## Enviar solo el servidor compilado
 
-TanStack Start compila el servidor en `apps/web/.output`, y `node` lo arranca desde ahí. Railpack permite indicar en la configuración qué archivos de qué paso terminan en la imagen final, así que [#294](https://github.com/danestves/outlayr/pull/294) agrega un bloque `deploy.inputs` a `railpack.json`:
+TanStack Start compila el servidor en `apps/web/.output`, y `node` lo arranca desde ahí. Railpack permite indicar en la configuración qué archivos de qué paso terminan en la imagen final, así que [#294](https://github.com/tryoutlayr/outlayr/pull/294) agrega un bloque `deploy.inputs` a `railpack.json`:
 
 ```json
 "deploy": {
