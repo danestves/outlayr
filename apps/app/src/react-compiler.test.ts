@@ -1,88 +1,68 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 
-import { transformFileSync } from "@babel/core";
+import { transformSync } from "oxc-transform-react";
 import { describe, expect, it } from "vite-plus/test";
-
-interface CompilerEvent {
-    data?: string;
-    fnLoc?: Loc;
-    fnName?: string | null;
-    detail?: { options?: { category?: string; loc?: Loc; reason?: string } };
-    kind: string;
-    loc?: Loc;
-    reason?: string;
-}
-
-type Loc = { start?: { line?: number } } | null;
 
 const SRC = resolve(import.meta.dirname);
 const DECLARED =
     /^(?:export )?(?:function ((?:use|[A-Z])[A-Za-z0-9]*)\b|const ((?:use[A-Z]|[A-Z][a-z])[A-Za-z0-9]*) = (?:async )?(?:\(|function\b|[a-z]\w* =>))/gm;
-const BAILOUT_KINDS = new Set(["CompileError", "CompileSkip", "PipelineError"]);
-const compilerPlugin = createRequire(import.meta.url).resolve("babel-plugin-react-compiler");
+const TOP_LEVEL = /\n(?:export |function |const |let |class |\})/;
+const MEMO_CACHE = /\b_c\(\d+\)/;
 
 const files = readdirSync(SRC, { encoding: "utf-8", recursive: true })
     .filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file))
     .sort();
 
-// The same plugin build the app's vite.config runs, so a bailout here is one that ships unmemoized.
-const eventsByFile = new Map<string, CompilerEvent[]>();
+// The compiler build and options vite.config hands the app, so a bailout here is one that ships unmemoized.
+const outputs = new Map<string, ReturnType<typeof transformSync>>();
 const compile = (file: string) => {
-    const kept = eventsByFile.get(file);
+    const kept = outputs.get(file);
     if (kept !== undefined) {
         return kept;
     }
-    const events: CompilerEvent[] = [];
-    transformFileSync(join(SRC, file), {
-        babelrc: false,
-        code: false,
-        configFile: false,
-        // The build parses .ts without JSX, where `<number>value` is a cast.
-        parserOpts: { plugins: file.endsWith(".tsx") ? ["typescript", "jsx"] : ["typescript"] },
-        plugins: [[compilerPlugin, { logger: { logEvent: (_: string, event: CompilerEvent) => events.push(event) } }]],
+    const path = join(SRC, file);
+    const output = transformSync(path, readFileSync(path, "utf-8"), {
+        reactCompiler: { reportDiagnostics: true, sources: [`${SRC}/`] },
     });
-    eventsByFile.set(file, events);
-    return events;
+    outputs.set(file, output);
+    return output;
+};
+
+const compiledBody = (code: string, name: string) => {
+    const starts = [`function ${name}(`, `const ${name} = `].map((head) => code.indexOf(head)).filter((at) => at >= 0);
+    if (starts.length === 0) {
+        return "";
+    }
+    const start = Math.min(...starts);
+    const end = code.slice(start + 1).search(TOP_LEVEL);
+    return end === -1 ? code.slice(start) : code.slice(start, start + 1 + end);
 };
 
 // Lint misses some bailouts (`??=` or `?.` inside try/catch), and a skipped component still builds.
 describe("React Compiler", () => {
     it.each(files)("compiles %s", (file) => {
-        const bailouts = compile(file)
-            .filter((event) => BAILOUT_KINDS.has(event.kind))
-            .map((event) => {
-                const {
-                    category = event.kind,
-                    loc = event.loc,
-                    reason = event.reason ?? event.data,
-                } = event.detail?.options ?? {};
-                return `${file}:${loc?.start?.line ?? "?"} ${category}: ${reason}`;
-            });
-        expect(bailouts).toEqual([]);
+        const { errors, fatal } = compile(file);
+        expect(errors.map((error) => `${file} ${error.severity}: ${error.message}`)).toEqual([]);
+        expect(fatal).toBe(false);
     });
 
-    // The compiler skips a `use*` function that calls no hook, and logs nothing for it. It logs arrow
-    // functions without a name, so a declaration also counts as compiled by the line it starts on.
-    it.each(files)("memoizes every component and hook in %s", (file) => {
+    // The compiler skips a component it doesn't recognize, such as one returning a bare array, without a
+    // diagnostic. A thin hook with nothing to cache also gets no cache, so only what renders JSX must have one.
+    it.each(files)("memoizes every component and hook that renders in %s", (file) => {
+        const { code } = compile(file);
         const source = readFileSync(join(SRC, file), "utf-8");
-        const declared = [...source.matchAll(DECLARED)].map((match) => ({
-            line: source.slice(0, match.index).split("\n").length,
-            name: match[1] ?? match[2],
-        }));
-        const compiled = compile(file).filter((event) => event.kind === "CompileSuccess");
-        const names = new Set(compiled.map((event) => event.fnName));
-        const lines = new Set(compiled.map((event) => event.fnLoc?.start?.line));
-        expect(
-            declared.filter(({ line, name }) => !names.has(name) && !lines.has(line)).map(({ name }) => name)
-        ).toEqual([]);
+        const skipped = [...source.matchAll(DECLARED)]
+            .flatMap((match) => match[1] ?? match[2] ?? [])
+            .filter((name) => {
+                const body = compiledBody(code, name);
+                return /\b_(?:jsxs?|Fragment)\b/.test(body) && !MEMO_CACHE.test(body);
+            });
+        expect(skipped).toEqual([]);
     });
 
-    // A plugin upgrade that stops calling the logger would otherwise pass every file.
+    // An upgrade that stops compiling, or a `sources` path that no longer matches, would otherwise pass every file.
     it("hears from the compiler", () => {
-        expect(
-            compile("components/dashboard/transactions/page-bar.tsx").some((event) => event.kind === "CompileSuccess")
-        ).toBe(true);
+        expect(compile("components/dashboard/transactions/page-bar.tsx").code).toMatch(MEMO_CACHE);
     });
 });
