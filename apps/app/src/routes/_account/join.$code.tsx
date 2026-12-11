@@ -20,6 +20,7 @@ import type { ProfileInvite } from "@/lib/profile-invite";
 import { inviteLook, normalizeInviteCode, PROFILE_SEAT_LIMIT } from "@/lib/profile-sharing";
 import type { ClaimStatus } from "@/lib/profile-sharing";
 import { switchToProfile } from "@/lib/profile-switch";
+import { settleJob } from "@/lib/settle";
 
 type JoinKind = "expired" | "full" | "generic" | "invalid" | "lapsed" | "own";
 
@@ -132,18 +133,17 @@ function JoinSheet({ code, invite }: { code: string; invite: NonNullable<Profile
             return;
         }
         setBusy(true);
-        try {
-            const result = await convexClient().mutation(api.profileSharing.claim, { code });
-            if (result.status === "joined" && result.profileId !== null) {
-                await switchToProfile(result.profileId, "/");
-                return;
-            }
-            setRefusal(kindOfStatus(result.status));
-        } catch {
-            setRefusal("generic");
-        } finally {
-            setBusy(false);
-        }
+        return settleJob(
+            async () => {
+                const result = await convexClient().mutation(api.profileSharing.claim, { code });
+                if (result.status === "joined" && result.profileId !== null) {
+                    await switchToProfile(result.profileId, "/");
+                    return;
+                }
+                setRefusal(kindOfStatus(result.status));
+            },
+            { done: () => setBusy(false), failed: () => setRefusal("generic") }
+        );
     };
 
     return (

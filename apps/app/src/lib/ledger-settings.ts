@@ -2,7 +2,7 @@ import { settingsOf } from "@outlayr/money/ledger-view";
 import type { LedgerSettings } from "@outlayr/money/ledger-view";
 import { createTransaction } from "@tanstack/react-db";
 import type { DbClient } from "@tanstack/react-db";
-import { createContext, useContext, useMemo } from "react";
+import { createContext, useContext } from "react";
 
 import { useNumberLocale } from "./exchange-locale";
 import { clockTime, money, moneyFormat, moneyGroups } from "./ledger";
@@ -15,12 +15,12 @@ const useMetaRows = () => useRows(ledgerCollections.appMeta);
 
 export function useLedgerSettings(): LedgerSettings {
     const rows = useMetaRows();
-    return useMemo(() => settingsOf(rows), [rows]);
+    return settingsOf(rows);
 }
 
 export function useMeta(): ReadonlyMap<string, string | null> {
     const rows = useMetaRows();
-    return useMemo(() => new Map(rows.map((row) => [row.key, row.value])), [rows]);
+    return new Map(rows.map((row) => [row.key, row.value]));
 }
 
 // One value as a string, so a compiled caller's cache keys on it rather than on the whole meta map.
@@ -60,16 +60,13 @@ export function writeSettings(db: DbClient, changes: Readonly<Record<string, str
 export function useDisplayFormat() {
     const { showCents, use24HourClock } = useContext(LedgerSettingsContext);
     const numberLocale = useNumberLocale();
-    return useMemo(
-        () => ({
-            clockTime: (time: string) => clockTime(time, use24HourClock),
-            money: (amount: number, currency: string, sign?: "always" | "auto") =>
-                money(amount, currency, sign, showCents, numberLocale),
-            moneyGroups: (amount: number, currency: string, sign?: "always" | "auto") =>
-                moneyGroups(amount, currency, sign, showCents, numberLocale),
-            moneyFormat: (amount: number, currency: string, sign?: "always" | "auto") =>
-                moneyFormat(amount, currency, sign, showCents),
-        }),
-        [numberLocale, showCents, use24HourClock]
-    );
+    return {
+        clockTime: (time: string) => clockTime(time, use24HourClock),
+        money: (amount: number, currency: string, sign?: "always" | "auto") =>
+            money(amount, currency, sign, showCents, numberLocale),
+        moneyGroups: (amount: number, currency: string, sign?: "always" | "auto") =>
+            moneyGroups(amount, currency, sign, showCents, numberLocale),
+        moneyFormat: (amount: number, currency: string, sign?: "always" | "auto") =>
+            moneyFormat(amount, currency, sign, showCents),
+    };
 }

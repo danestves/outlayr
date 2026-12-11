@@ -5,8 +5,6 @@ import { join, resolve } from "node:path";
 import { transformFileSync } from "@babel/core";
 import { describe, expect, it } from "vite-plus/test";
 
-import { COMPILED } from "../react-compiler";
-
 interface CompilerEvent {
     data?: string;
     fnLoc?: Loc;
@@ -26,11 +24,16 @@ const BAILOUT_KINDS = new Set(["CompileError", "CompileSkip", "PipelineError"]);
 const compilerPlugin = createRequire(import.meta.url).resolve("babel-plugin-react-compiler");
 
 const files = readdirSync(SRC, { encoding: "utf-8", recursive: true })
-    .filter((file) => COMPILED.test(join(SRC, file)) && !/\.test\.tsx?$/.test(file))
+    .filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file))
     .sort();
 
 // The same plugin build the app's vite.config runs, so a bailout here is one that ships unmemoized.
+const eventsByFile = new Map<string, CompilerEvent[]>();
 const compile = (file: string) => {
+    const kept = eventsByFile.get(file);
+    if (kept !== undefined) {
+        return kept;
+    }
     const events: CompilerEvent[] = [];
     transformFileSync(join(SRC, file), {
         babelrc: false,
@@ -40,6 +43,7 @@ const compile = (file: string) => {
         parserOpts: { plugins: file.endsWith(".tsx") ? ["typescript", "jsx"] : ["typescript"] },
         plugins: [[compilerPlugin, { logger: { logEvent: (_: string, event: CompilerEvent) => events.push(event) } }]],
     });
+    eventsByFile.set(file, events);
     return events;
 };
 

@@ -3,7 +3,6 @@ import { api } from "@outlayr/backend/convex/_generated/api";
 import { useQuery } from "@tanstack/react-query";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import { useMemo } from "react";
 
 import type { PulledPage } from "./ledger-sync";
 
@@ -92,5 +91,5 @@ export const profilesQuery = convexQuery(api.sync.pullSinceV2, { cursor: 0, limi
 
 export function useLedgerProfiles(): LedgerProfile[] {
     const { data } = useQuery(profilesQuery);
-    return useMemo(() => profilesOf(data), [data]);
+    return profilesOf(data);
 }

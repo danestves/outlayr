@@ -14,7 +14,7 @@ import type {
     UtilsRecord,
 } from "@tanstack/react-db";
 import { ConvexError } from "convex/values";
-import { useMemo, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 
 import { convexClient } from "./convex";
 import { CONVEX, SERVER } from "./db";
@@ -313,7 +313,7 @@ export type ExchangeRate = LedgerBooks["exchangeRates"][number];
 
 export function useMissingRates(books: LedgerBooks) {
     const db = useDbClient();
-    const quoteKey = useMemo(() => quotedCurrencies(books).join("|"), [books]);
+    const quoteKey = quotedCurrencies(books).join("|");
     useMirror([db, quoteKey], () => {
         if (!browserRatesPublic()) {
             return;
@@ -471,7 +471,7 @@ export function useRows<Row extends object, Key extends string | number, Utils e
     options: CollectionOptions<Row, Key, never, Utils> & NonSingleResult
 ) {
     const collection = useDbClient().collection(options);
-    const store = useMemo(() => rowStore(collection), [collection]);
+    const store = rowStore(collection);
     return useSyncExternalStore(store.subscribe, store.read, store.read);
 }
 
@@ -511,44 +511,24 @@ export function useLedgerBooks(): LedgerBooks {
     const transactionSplits = useRows(ledgerCollections.transactionSplits);
     const transactions = useRows(ledgerCollections.transactions);
     const transfers = useRows(ledgerCollections.transfers);
-    return useMemo(
-        () => ({
-            accounts,
-            appMeta,
-            budgetPlans,
-            budgets,
-            categories,
-            exchangeRates,
-            installmentAllocations,
-            installmentPlans,
-            installments,
-            mainBudget,
-            outsideMoves,
-            outsidePayments,
-            savingsGoals,
-            transactionSplits,
-            transactions,
-            transfers,
-        }),
-        [
-            accounts,
-            appMeta,
-            budgetPlans,
-            budgets,
-            categories,
-            exchangeRates,
-            installmentAllocations,
-            installmentPlans,
-            installments,
-            mainBudget,
-            outsideMoves,
-            outsidePayments,
-            savingsGoals,
-            transactionSplits,
-            transactions,
-            transfers,
-        ]
-    );
+    return {
+        accounts,
+        appMeta,
+        budgetPlans,
+        budgets,
+        categories,
+        exchangeRates,
+        installmentAllocations,
+        installmentPlans,
+        installments,
+        mainBudget,
+        outsideMoves,
+        outsidePayments,
+        savingsGoals,
+        transactionSplits,
+        transactions,
+        transfers,
+    };
 }
 
 export type Tag = Stored["tags"];
@@ -567,7 +547,7 @@ export const tagBooks = (db: DbClient): TagBooks => ({
 export function useTagBooks(): TagBooks {
     const links = useRows(ledgerCollections.transactionTags);
     const tags = useRows(ledgerCollections.tags);
-    return useMemo(() => ({ links, tags }), [links, tags]);
+    return { links, tags };
 }
 
 export type Attachment = Stored["transactionAttachments"];
@@ -586,5 +566,5 @@ export const recordBooks = (db: DbClient): RecordBooks => ({
 export function useRecordBooks(): RecordBooks {
     const attachments = useRows(ledgerCollections.transactionAttachments);
     const splits = useRows(ledgerCollections.transactionSplits);
-    return useMemo(() => ({ attachments, splits }), [attachments, splits]);
+    return { attachments, splits };
 }

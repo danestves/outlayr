@@ -9,8 +9,6 @@ import vitest from "ultracite/oxlint/vitest";
 import { defineConfig } from "vite-plus";
 import type { OxlintOverride } from "vite-plus/lint";
 
-import { COMPILED_FOLDERS } from "./apps/app/react-compiler";
-
 // Why each rule is on, off or scoped, and why apps/screenshots is ignored: docs/internals/linting.md.
 const projectIgnores = [
     ".impeccable",
@@ -351,7 +349,7 @@ export default defineConfig({
             },
             {
                 // The compiler memoizes these files, so a manual memo would only add a second cache.
-                files: COMPILED_FOLDERS.map((folder) => `apps/app/src/components/${folder}/**`),
+                files: ["apps/app/src/**"],
                 rules: {
                     "outlayr/no-manual-memo": "error",
                 },

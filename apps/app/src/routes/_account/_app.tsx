@@ -16,7 +16,7 @@ import type { ErrorComponentProps } from "@tanstack/react-router";
 import { ConvexError } from "convex/values";
 import { Table } from "panelui-web/table";
 import { Toast, useToast } from "panelui-web/toast";
-import { Suspense, lazy, useCallback, useDeferredValue, useMemo, useState, useSyncExternalStore } from "react";
+import { Suspense, lazy, useDeferredValue, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
@@ -25,8 +25,9 @@ import { AccountFlowsProvider } from "@/components/dashboard/accounts/flows";
 import { usePageTitle } from "@/components/dashboard/home/format";
 import { DashboardPending } from "@/components/dashboard/pending";
 import { DashboardContext, filtersOf } from "@/components/dashboard/shell/dashboard";
+import type { DashboardFilters } from "@/components/dashboard/shell/dashboard";
 import { dashboardSearch, searchPatch } from "@/components/dashboard/shell/filters";
-import type { FilterPatch } from "@/components/dashboard/shell/filters";
+import type { DashboardSearch, FilterPatch } from "@/components/dashboard/shell/filters";
 import { NoticesProvider } from "@/components/dashboard/shell/notifications";
 import { PageBar } from "@/components/dashboard/shell/page-bar";
 import { paletteListening, setPaletteOpen } from "@/components/dashboard/shell/palette-open";
@@ -38,6 +39,7 @@ import { useBankBalanceRefresh } from "@/lib/bank-balance-refresh";
 import { CHECKOUT_CONFIRMED, HELD_STATES } from "@/lib/billing";
 import { convexClient } from "@/lib/convex";
 import { prepareLedger } from "@/lib/dashboard-series-ledger";
+import type { Ledger } from "@/lib/dashboard-series-ledger";
 import { watchKeyboardInset } from "@/lib/keyboard-inset";
 import type { LedgerBooks } from "@/lib/ledger-books";
 import { ledgerCommitter } from "@/lib/ledger-committer";
@@ -53,6 +55,7 @@ import { forgetProfileCookie } from "@/lib/profile-cookie";
 import { noteProfileLost, profileLossCode, takeDeletedProfile, takeProfileLost } from "@/lib/profile-loss";
 import { activeProfileOf, profilesOf, profilesQuery } from "@/lib/profile-registry";
 import { removeProfileAndSwitch } from "@/lib/profile-switch";
+import { remember } from "@/lib/remember";
 import { currentToken, onSessionChange, userOf } from "@/lib/session";
 import { currentSidebarCollapsed } from "@/lib/sidebar-state";
 import { watchSync } from "@/lib/sync-status";
@@ -306,7 +309,7 @@ function useTurnover(nextChangeAt: number, advance: (asOf: number) => void) {
 function useLiveLedger(userId: string | undefined, onLanded: (outcome: "landed" | Error) => void) {
     const { dbClient } = Route.useRouteContext();
     const router = useRouter();
-    const retry = useCallback(() => {
+    const retry = () => {
         const landing = preloadLedger(dbClient).then(async () => {
             await ledgerSync(dbClient).landed();
             markLanded(dbClient);
@@ -322,7 +325,7 @@ function useLiveLedger(userId: string | undefined, onLanded: (outcome: "landed" 
             }
             onLanded(error instanceof Error ? error : new Error("The ledger did not land", { cause: error }));
         });
-    }, [dbClient, onLanded, router]);
+    };
     useMirror([dbClient, onLanded, retry, router, userId], () => {
         dropOldCopy();
         ledgerCommitter(dbClient, userId).resume();
@@ -395,6 +398,33 @@ function ProfileLostNotice() {
     return null;
 }
 
+// Later calls take the ledger, so the compiler can't give it or the filters a slot of their own. Without these
+// caches, every render of this root would hand each dashboard consumer a fresh ledger and filters.
+const ledgerMemo = new WeakMap<LedgerBooks, { asOf: number; ledger: Ledger; opening: LedgerOpening | null }>();
+const filtersMemo = new WeakMap<Ledger, Map<string, DashboardFilters>>();
+
+function ledgerAt(books: LedgerBooks, asOf: number, opening: LedgerOpening | null) {
+    const kept = ledgerMemo.get(books);
+    if (kept?.asOf === asOf && kept.opening === opening) {
+        return kept.ledger;
+    }
+    const ledger = prepareLedger(books, asOf, opening);
+    ledgerMemo.set(books, { asOf, ledger, opening });
+    return ledger;
+}
+
+function ledgerFilters(search: Pick<DashboardSearch, "accounts" | "category" | "period" | "range">, ledger: Ledger) {
+    const { accounts, category, period, range } = search;
+    let memo = filtersMemo.get(ledger);
+    if (memo === undefined) {
+        memo = new Map();
+        filtersMemo.set(ledger, memo);
+    }
+    return remember(memo, JSON.stringify([accounts, category, period, range]), () =>
+        filtersOf({ accounts, category, period, range }, ledger)
+    );
+}
+
 function LiveDashboard({ bare, books, children }: { bare: boolean; books: LedgerBooks; children: ReactNode }) {
     const loaded = Route.useLoaderData();
     useMissingRates(books);
@@ -407,7 +437,7 @@ function LiveDashboard({ bare, books, children }: { bare: boolean; books: Ledger
     });
     const registry = useQuery(profilesQuery);
     const joined = useQuery(joinedProfilesQuery);
-    const profiles = useMemo(() => profilesOf(registry.data), [registry.data]);
+    const profiles = profilesOf(registry.data);
     const active = activeProfileOf(profiles, loaded.profileId);
     const joinedLost = joinedProfileLost(joined.data, loaded.profileId);
     // A null registry is signed out or unknown, so it never says the profile was removed.
@@ -425,23 +455,18 @@ function LiveDashboard({ bare, books, children }: { bare: boolean; books: Ledger
     const opening = landing === "landed" ? null : loaded.opening;
     // Sync pages and writes repaint first; revaluing the ledger follows at low priority, so input never waits on it.
     // The opening defers with the rows: dropping it before the history arrives would paint balances without it.
-    const live = useMemo(() => ({ books, opening }), [books, opening]);
+    const live = { books, opening };
     const settled = useDeferredValue(live);
-    const overview = useMemo(() => ledgerGlance(settled.books, asOf, settled.opening), [settled, asOf]);
+    const overview = ledgerGlance(settled.books, asOf, settled.opening);
     useTurnover(overview.nextChangeAt, setAsOf);
-    const ledger = useMemo(() => prepareLedger(settled.books, asOf, settled.opening), [settled, asOf]);
+    const ledger = ledgerAt(settled.books, asOf, settled.opening);
     const retryLanding = useLiveLedger(loaded.userId, setLanding);
     const [retrying, setRetrying] = useState(false);
     const retryStale = () => {
         setRetrying(true);
         void retryLanding().finally(() => setRetrying(false));
     };
-    // Only the params the filters read, so a param such as `checkout` keeps every filter object.
-    const { accounts, category, period, range } = search;
-    const filters = useMemo(
-        () => filtersOf({ accounts, category, period, range }, ledger),
-        [accounts, category, ledger, period, range]
-    );
+    const filters = ledgerFilters(search, ledger);
     const pathname = useLocation({ select: (location) => location.pathname });
     const pageSearch = useLocation({ select: (location) => location.search });
     const [stranded, setStranded] = useState(false);
@@ -456,22 +481,19 @@ function LiveDashboard({ bare, books, children }: { bare: boolean; books: Ledger
         }
     }
     const staleLanding = !waiting && landing instanceof Error ? landing : null;
-    const dashboard = useMemo(
-        () => ({
-            filters,
-            ledger,
-            overview,
-            strand: () => setStranded(true),
-            setFilters: (patch: FilterPatch) =>
-                navigate({
-                    resetScroll: false,
-                    search: (prev) => ({ ...prev, ...searchPatch(patch) }),
-                    to: ".",
-                    viewTransition: "period" in patch || "range" in patch ? viewTransition("dissolve") : undefined,
-                }),
-        }),
-        [filters, ledger, navigate, overview]
-    );
+    const dashboard = {
+        filters,
+        ledger,
+        overview,
+        strand: () => setStranded(true),
+        setFilters: (patch: FilterPatch) =>
+            navigate({
+                resetScroll: false,
+                search: (prev) => ({ ...prev, ...searchPatch(patch) }),
+                to: ".",
+                viewTransition: "period" in patch || "range" in patch ? viewTransition("dissolve") : undefined,
+            }),
+    };
     return (
         <DashboardContext value={dashboard}>
             <StatusBarsProvider>
