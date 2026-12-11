@@ -30,7 +30,12 @@ const files = readdirSync(SRC, { encoding: "utf-8", recursive: true })
     .sort();
 
 // The same plugin build the app's vite.config runs, so a bailout here is one that ships unmemoized.
+const eventsByFile = new Map<string, CompilerEvent[]>();
 const compile = (file: string) => {
+    const kept = eventsByFile.get(file);
+    if (kept !== undefined) {
+        return kept;
+    }
     const events: CompilerEvent[] = [];
     transformFileSync(join(SRC, file), {
         babelrc: false,
@@ -40,6 +45,7 @@ const compile = (file: string) => {
         parserOpts: { plugins: file.endsWith(".tsx") ? ["typescript", "jsx"] : ["typescript"] },
         plugins: [[compilerPlugin, { logger: { logEvent: (_: string, event: CompilerEvent) => events.push(event) } }]],
     });
+    eventsByFile.set(file, events);
     return events;
 };
 
@@ -73,6 +79,11 @@ describe("React Compiler", () => {
         expect(
             declared.filter(({ line, name }) => !names.has(name) && !lines.has(line)).map(({ name }) => name)
         ).toEqual([]);
+    });
+
+    // Route components build from these ids, and a miss ships them uncompiled with no memo left.
+    it("covers the modules TanStack Router splits route components into", () => {
+        expect(COMPILED.test(join(SRC, "routes/_account/_app.tsx?tsr-split=component"))).toBe(true);
     });
 
     // A plugin upgrade that stops calling the logger would otherwise pass every file.
