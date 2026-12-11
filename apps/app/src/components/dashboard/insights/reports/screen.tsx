@@ -509,7 +509,7 @@ export function ReportsScreen() {
                 words={words}
             />
             <RenameDialog
-                // Sibling dialogs keyed by the same report id collide, and React then strands the open one.
+                // Sibling dialogs keyed by the same report id collide, and React leaves the first one mounted.
                 key={modalReport ? `rename:${modalReport.id}` : "rename"}
                 name={modalReport?.name ?? ""}
                 onClose={close}
