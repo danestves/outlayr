@@ -39,7 +39,8 @@ const admit = Effect.fn("FeatureRequests.admit")(function* admit(userId: string 
 const deliver = Effect.fn("FeatureRequests.deliver")(function* deliver(args: SubmitArgs) {
     const ctx = yield* ActionCtx;
     const user = yield* Effect.promise(() => sessionUser(ctx));
-    const account = user ? { email: user.email, userId: user._id } : null;
+    // The app shows a guest the signed-out form, so a guest's request stays unlinked too.
+    const account = user && user.isAnonymous !== true ? { email: user.email, userId: user._id } : null;
     const row = requestRow(args, account);
     if (row === null) {
         return { feature: null, status: "invalid" as const };

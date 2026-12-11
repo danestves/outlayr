@@ -78,11 +78,14 @@ describe("submitting a feature request", () => {
         await asOwner.action(api.featureRequests.submit, { ...ARGS, linkAccount: false, notify: true });
         await asOwner.action(api.featureRequests.submit, { ...ARGS, notify: false, submissionId: "quiet" });
         await t.action(api.featureRequests.submit, { ...ARGS, notify: true, submissionId: "anonymous" });
+        const guest = await seedAuthUser(t, { email: "guest@example.com", guest: true });
+        await authenticatedAs(t, guest).action(api.featureRequests.submit, { ...ARGS, submissionId: "guest" });
 
         const rows = await requests(t);
         expect(rows.map(({ notify, userId }) => [notify, userId])).toStrictEqual([
             [true, owner.userId],
             [false, owner.userId],
+            [false, undefined],
             [false, undefined],
         ]);
 
