@@ -43,9 +43,6 @@
         "screenshot": "/screenshots/apple/iphone/{locale}/01.png",
         "backgroundColor": "#F7F2E9",
         "headlineAccentColor": "#C2371B",
-        "typography": {
-          "headlineScale": 1
-        },
         "glow": {
           "color": "#FFC9B3",
           "x": 0.5758,
@@ -2335,26 +2332,575 @@
     ],
     "android-10": [
       {
-        "id": "s_mtyz8xqn_f",
+        "id": "android-tab-outlayr",
         "layout": "hero",
         "label": {
-          "en": "MEET YOUR APP"
+          "en": "",
+          "es": "",
+          "es-ES": "",
+          "fr": "",
+          "pt-BR": "",
+          "pt-PT": "",
+          "de": ""
         },
         "headline": {
-          "en": "Made for\nthe big screen."
+          "en": "Expense tracker.\nOne calm place.",
+          "es": "Control de gastos.\nEn un solo lugar.",
+          "es-ES": "Control de gastos.\nEn un solo lugar.",
+          "fr": "Suivi des dépenses.\nUn seul endroit.",
+          "pt-BR": "Controle de gastos.\nEm um só lugar.",
+          "pt-PT": "Controlo de despesas.\nNum só lugar.",
+          "de": "Dein Haushaltsbuch.\nAn einem Ort."
         },
-        "screenshot": ""
+        "screenshot": "/screenshots/android/tablet/{locale}/01.png",
+        "backgroundColor": "#F7F2E9",
+        "headlineAccentColor": "#C2371B",
+        "transforms": {
+          "caption": {
+            "x": 184,
+            "y": 100.8,
+            "width": 1700,
+            "height": 403.1
+          },
+          "device": {
+            "x": 920,
+            "y": 480,
+            "width": 2200,
+            "height": 1413,
+            "rotation": -5
+          }
+        },
+        "glow": {
+          "color": "#FFC9B3",
+          "x": 0.56,
+          "y": 0.56,
+          "size": 0.72
+        },
+        "imageElements": [
+          {
+            "id": "ori-0",
+            "src": "/mascot/ori-happy.png",
+            "transform": {
+              "x": 155.2,
+              "y": 868.9,
+              "width": 775.2,
+              "height": 704.1
+            },
+            "fit": "contain"
+          },
+          {
+            "id": "flag-eu",
+            "src": "/flags/eu.png",
+            "transform": {
+              "x": 1300,
+              "y": 363,
+              "width": 226.7,
+              "height": 226.7
+            },
+            "fit": "contain"
+          },
+          {
+            "id": "flag-us",
+            "src": "/flags/us.png",
+            "transform": {
+              "x": 2000,
+              "y": 263,
+              "width": 272.1,
+              "height": 272.1,
+              "rotation": 10
+            },
+            "fit": "contain"
+          },
+          {
+            "id": "flag-gb",
+            "src": "/flags/gb.png",
+            "transform": {
+              "x": 805,
+              "y": 1318,
+              "width": 235.8,
+              "height": 235.8,
+              "rotation": -8
+            },
+            "fit": "contain"
+          }
+        ]
       },
       {
-        "id": "s_mtyz8xqn_g",
-        "layout": "split-landscape",
+        "id": "android-tab-budgets",
+        "layout": "hero",
         "label": {
-          "en": "FEATURE 01"
+          "en": "",
+          "es": "",
+          "es-ES": "",
+          "fr": "",
+          "pt-BR": "",
+          "pt-PT": "",
+          "de": ""
         },
         "headline": {
-          "en": "Wide canvas,\nbigger ideas."
+          "en": "Every category.\nIts own pace.",
+          "es": "Cada categoría.\nA su ritmo.",
+          "es-ES": "Cada categoría.\nA su ritmo.",
+          "fr": "Chaque catégorie.\nSon rythme.",
+          "pt-BR": "Cada categoria.\nNo seu ritmo.",
+          "pt-PT": "Cada categoria.\nAo seu ritmo.",
+          "de": "Jede Kategorie.\nIhr eigenes Tempo."
         },
-        "screenshot": ""
+        "screenshot": "/screenshots/android/tablet/{locale}/02.png",
+        "backgroundColor": "#F7F2E9",
+        "headlineAccentColor": "#C2371B",
+        "transforms": {
+          "caption": {
+            "x": 184,
+            "y": 100.8,
+            "width": 1700,
+            "height": 403.1
+          },
+          "device": {
+            "x": 920,
+            "y": 480,
+            "width": 2200,
+            "height": 1413,
+            "rotation": -5
+          }
+        },
+        "glow": {
+          "color": "#BFE6CC",
+          "x": 0.56,
+          "y": 0.56,
+          "size": 0.72
+        },
+        "imageElements": [
+          {
+            "id": "ori-0",
+            "src": "/mascot/ori-thinking.png",
+            "transform": {
+              "x": 155.2,
+              "y": 835.5,
+              "width": 775.2,
+              "height": 737.5
+            },
+            "fit": "contain"
+          }
+        ],
+        "cardElements": [
+          {
+            "id": "card-pace",
+            "variant": "stat",
+            "transform": {
+              "x": 1724.4,
+              "y": 1150.5,
+              "width": 666.7,
+              "height": 290.7,
+              "rotation": 4
+            },
+            "label": {
+              "en": "A DAY",
+              "es": "AL DÍA",
+              "es-ES": "AL DÍA",
+              "fr": "PAR JOUR",
+              "pt-BR": "POR DIA",
+              "pt-PT": "POR DIA",
+              "de": "PRO TAG"
+            },
+            "title": {
+              "en": "$9.05",
+              "es": "MX$163",
+              "es-ES": "€9,05",
+              "fr": "€9,05",
+              "pt-BR": "R$45",
+              "pt-PT": "€9,05",
+              "de": "€9,05"
+            },
+            "body": {
+              "en": "to stay on pace",
+              "es": "para ir a buen ritmo",
+              "es-ES": "para ir a buen ritmo",
+              "fr": "pour garder le rythme",
+              "pt-BR": "para manter o ritmo",
+              "pt-PT": "para manter o ritmo",
+              "de": "um im Plan zu bleiben"
+            }
+          }
+        ]
+      },
+      {
+        "id": "android-tab-insights",
+        "layout": "hero",
+        "label": {
+          "en": "",
+          "es": "",
+          "es-ES": "",
+          "fr": "",
+          "pt-BR": "",
+          "pt-PT": "",
+          "de": ""
+        },
+        "headline": {
+          "en": "See the month\nbefore it ends.",
+          "es": "Mira el mes\nantes del final.",
+          "es-ES": "Mira el mes\nantes del final.",
+          "fr": "Voyez le mois\navant la fin.",
+          "pt-BR": "Veja o mês\nantes do fim.",
+          "pt-PT": "Veja o mês\nantes de acabar.",
+          "de": "Sieh den Monat,\nbevor er endet."
+        },
+        "screenshot": "/screenshots/android/tablet/{locale}/03.png",
+        "backgroundColor": "#F7F2E9",
+        "headlineAccentColor": "#C2371B",
+        "transforms": {
+          "caption": {
+            "x": 184,
+            "y": 100.8,
+            "width": 1700,
+            "height": 403.1
+          },
+          "device": {
+            "x": 920,
+            "y": 480,
+            "width": 2200,
+            "height": 1413,
+            "rotation": -5
+          }
+        },
+        "glow": {
+          "color": "#D8CCF5",
+          "x": 0.56,
+          "y": 0.56,
+          "size": 0.72
+        },
+        "imageElements": [
+          {
+            "id": "ori-0",
+            "src": "/mascot/ori-idea.png",
+            "transform": {
+              "x": 125,
+              "y": 633.1,
+              "width": 713.2,
+              "height": 939.9
+            },
+            "fit": "contain"
+          }
+        ],
+        "cardElements": [
+          {
+            "id": "card-insights",
+            "variant": "stat",
+            "transform": {
+              "x": 1550.7,
+              "y": 1150.5,
+              "width": 775.2,
+              "height": 290.7,
+              "rotation": 4
+            },
+            "label": {
+              "en": "ON PACE",
+              "es": "VAS BIEN",
+              "es-ES": "VAS BIEN",
+              "fr": "DANS LES CLOUS",
+              "pt-BR": "NO RITMO",
+              "pt-PT": "NO RITMO",
+              "de": "IM PLAN"
+            },
+            "title": {
+              "en": "$623",
+              "es": "MX$11,583",
+              "es-ES": "€623",
+              "fr": "€623",
+              "pt-BR": "R$3.118",
+              "pt-PT": "€623",
+              "de": "€623"
+            },
+            "body": {
+              "en": "under your limit",
+              "es": "por debajo de tu límite",
+              "es-ES": "por debajo de tu límite",
+              "fr": "sous votre limite",
+              "pt-BR": "abaixo do limite",
+              "pt-PT": "abaixo do limite",
+              "de": "unter deinem Limit"
+            }
+          }
+        ]
+      },
+      {
+        "id": "android-tab-log",
+        "layout": "hero",
+        "label": {
+          "en": "",
+          "es": "",
+          "es-ES": "",
+          "fr": "",
+          "pt-BR": "",
+          "pt-PT": "",
+          "de": ""
+        },
+        "headline": {
+          "en": "Talk to it.\nIt listens.",
+          "es": "Háblale.\nTe escucha.",
+          "es-ES": "Háblale.\nTe escucha.",
+          "fr": "Parlez-lui.\nIl vous écoute.",
+          "pt-BR": "Fale com ele.\nEle escuta.",
+          "pt-PT": "Fale com ele.\nEle ouve.",
+          "de": "Sag es einfach.\nEs hört zu."
+        },
+        "screenshot": "/screenshots/android/tablet/{locale}/04.png",
+        "backgroundColor": "#F7F2E9",
+        "headlineAccentColor": "#C2371B",
+        "transforms": {
+          "caption": {
+            "x": 184,
+            "y": 100.8,
+            "width": 1700,
+            "height": 403.1
+          },
+          "device": {
+            "x": 920,
+            "y": 480,
+            "width": 2200,
+            "height": 1413,
+            "rotation": -5
+          }
+        },
+        "glow": {
+          "color": "#BFE6CC",
+          "x": 0.56,
+          "y": 0.56,
+          "size": 0.72
+        },
+        "imageElements": [
+          {
+            "id": "ori-0",
+            "src": "/mascot/ori-mic.png",
+            "transform": {
+              "x": 71.5,
+              "y": 766.9,
+              "width": 1007.8,
+              "height": 806.1
+            },
+            "fit": "contain"
+          }
+        ],
+        "cardElements": [
+          {
+            "id": "card-voice",
+            "variant": "bubble",
+            "transform": {
+              "x": 771.2,
+              "y": 607.4,
+              "width": 620.2,
+              "height": 248.1,
+              "rotation": -3
+            },
+            "body": {
+              "en": "“Trader Joe’s,\n42.50”",
+              "es": "“Soriana,\n842.50”",
+              "es-ES": "“Lidl,\n42,50”",
+              "fr": "« Picard,\n42,50 »",
+              "pt-BR": "“Assaí,\n142,50”",
+              "pt-PT": "“Lidl,\n42,50”",
+              "de": "„Lidl,\n42,50“"
+            }
+          }
+        ]
+      },
+      {
+        "id": "android-tab-goals",
+        "layout": "hero",
+        "label": {
+          "en": "",
+          "es": "",
+          "es-ES": "",
+          "fr": "",
+          "pt-BR": "",
+          "pt-PT": "",
+          "de": ""
+        },
+        "headline": {
+          "en": "Goals that\nactually happen.",
+          "es": "Metas que\nsí se cumplen.",
+          "es-ES": "Metas que\nsí se cumplen.",
+          "fr": "Des objectifs\nvraiment atteints.",
+          "pt-BR": "Metas que\nviram realidade.",
+          "pt-PT": "Metas que\nse concretizam.",
+          "de": "Ziele, die du\nwirklich erreichst."
+        },
+        "screenshot": "/screenshots/android/tablet/{locale}/05.png",
+        "backgroundColor": "#F7F2E9",
+        "headlineAccentColor": "#C2371B",
+        "transforms": {
+          "caption": {
+            "x": 184,
+            "y": 100.8,
+            "width": 1700,
+            "height": 403.1
+          },
+          "device": {
+            "x": 920,
+            "y": 480,
+            "width": 2200,
+            "height": 1413,
+            "rotation": -5
+          }
+        },
+        "glow": {
+          "color": "#FFC9B3",
+          "x": 0.56,
+          "y": 0.56,
+          "size": 0.72
+        },
+        "imageElements": [
+          {
+            "id": "ori-0",
+            "src": "/mascot/ori-cheer.png",
+            "transform": {
+              "x": 155.2,
+              "y": 778.9,
+              "width": 891.5,
+              "height": 794.1
+            },
+            "fit": "contain"
+          }
+        ],
+        "cardElements": [
+          {
+            "id": "card-goals",
+            "variant": "stat",
+            "transform": {
+              "x": 1538.4,
+              "y": 1150.5,
+              "width": 821.7,
+              "height": 290.7,
+              "rotation": 4
+            },
+            "label": {
+              "en": "SAVED",
+              "es": "AHORRADO",
+              "es-ES": "AHORRADO",
+              "fr": "ÉPARGNÉ",
+              "pt-BR": "GUARDADO",
+              "pt-PT": "POUPADO",
+              "de": "GESPART"
+            },
+            "title": {
+              "en": "83%",
+              "es": "82%",
+              "es-ES": "83%",
+              "fr": "83 %",
+              "pt-BR": "83%",
+              "pt-PT": "83%",
+              "de": "83 %"
+            },
+            "body": {
+              "en": "of your emergency fund",
+              "es": "de tu fondo de emergencia",
+              "es-ES": "de tu fondo de emergencia",
+              "fr": "de votre fonds d’urgence",
+              "pt-BR": "da reserva de emergência",
+              "pt-PT": "do fundo de emergência",
+              "de": "deines Notgroschens"
+            }
+          }
+        ]
+      },
+      {
+        "id": "android-tab-balances",
+        "layout": "hero",
+        "label": {
+          "en": "",
+          "es": "",
+          "es-ES": "",
+          "fr": "",
+          "pt-BR": "",
+          "pt-PT": "",
+          "de": ""
+        },
+        "headline": {
+          "en": "Every account.\nOne page.",
+          "es": "Cada cuenta.\nUna página.",
+          "es-ES": "Cada cuenta.\nUna página.",
+          "fr": "Tous vos comptes.\nUne seule page.",
+          "pt-BR": "Todas as contas.\nUma página.",
+          "pt-PT": "Todas as contas.\nUma página.",
+          "de": "Jedes Konto.\nEine Seite."
+        },
+        "screenshot": "/screenshots/android/tablet/{locale}/06.png",
+        "backgroundColor": "#F7F2E9",
+        "headlineAccentColor": "#C2371B",
+        "transforms": {
+          "caption": {
+            "x": 184,
+            "y": 100.8,
+            "width": 1700,
+            "height": 403.1
+          },
+          "device": {
+            "x": 920,
+            "y": 480,
+            "width": 2200,
+            "height": 1413,
+            "rotation": -5
+          }
+        },
+        "glow": {
+          "color": "#BFDBF5",
+          "x": 0.56,
+          "y": 0.56,
+          "size": 0.72
+        },
+        "imageElements": [
+          {
+            "id": "ori-0",
+            "src": "/mascot/ori-proud.png",
+            "transform": {
+              "x": 155.2,
+              "y": 897.4,
+              "width": 775.2,
+              "height": 675.6
+            },
+            "fit": "contain"
+          }
+        ],
+        "cardElements": [
+          {
+            "id": "card-balances",
+            "variant": "stat",
+            "transform": {
+              "x": 1575.6,
+              "y": 1150.5,
+              "width": 829.5,
+              "height": 290.7,
+              "rotation": 4
+            },
+            "label": {
+              "en": "IN TOTAL",
+              "es": "EN TOTAL",
+              "es-ES": "EN TOTAL",
+              "fr": "AU TOTAL",
+              "pt-BR": "NO TOTAL",
+              "pt-PT": "NO TOTAL",
+              "de": "INSGESAMT"
+            },
+            "title": {
+              "en": "$31,815",
+              "es": "MX$52,380",
+              "es-ES": "€30.992",
+              "fr": "€30 992",
+              "pt-BR": "R$149.174",
+              "pt-PT": "€30 992",
+              "de": "€30.992"
+            },
+            "body": {
+              "en": "across six accounts",
+              "es": "en seis cuentas",
+              "es-ES": "en seis cuentas",
+              "fr": "sur six comptes",
+              "pt-BR": "em seis contas",
+              "pt-PT": "em seis contas",
+              "de": "auf sechs Konten"
+            }
+          }
+        ]
       }
     ],
     "feature-graphic": [

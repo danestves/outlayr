@@ -22,6 +22,7 @@ Two ways:
    - `public/screenshots/apple/{tvos,watchos,carplay}/en/...` for Apple TV, Apple Watch and CarPlay decks
    - `public/screenshots/apple/mac/en/...`
    - `public/screenshots/android/phone/en/...`
+   - `public/screenshots/android/tablet/en/...`
 
 Update the matching `screenshot` fields in `app-store-screenshots.json` to point at whatever filenames you choose.
 
@@ -42,6 +43,13 @@ The iOS device menu has one **iPad** entry; the **Orientation** menu switches it
 Outlayr ships the landscape deck (six screens) in the iPhone deck's style; App Store Connect needs one orientation, so the portrait deck stays unfilled. The exported set lives in `exports/app-store-ipad/<locale>/`.
 
 Captures come from the 13-inch iPad simulator in landscape at 2x (2752 × 2064) with a normalized status bar, after choosing **Full Screen Apps** in Settings > Multitasking & Gestures, which removes the window controls. Launch each locale with its `-AppleLanguages` and `-AppleLocale`, or amounts keep English separators, and save to `public/screenshots/apple/ipad-landscape/<locale>/`. The normalized status bar always writes its date and "AM" in English, so erase them from the other locales' captures.
+
+
+### Android tablet
+
+The **Android 10"** deck (`android-10`) in landscape is 2880 × 1620 and ships six screens in the iPad deck's style, with a light drawn tablet. Play's large-screen guidance asks for 16:9, so the canvas is 16:9 around the 16:10 tablet. One set fills both tablet slots: `play.ts listing` uploads `exports/play/<language>/tablet/` to the 7-inch and the 10-inch slots.
+
+Captures come from the Pixel Tablet emulator in landscape (2560 × 1600), with the app language set per app in Android's App info and the ledger restored from a seeded archive. Save them to `public/screenshots/android/tablet/<locale>/` and paint over the status bar before exporting.
 
 ### iPhone Duo
 

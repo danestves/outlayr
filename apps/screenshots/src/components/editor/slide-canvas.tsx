@@ -57,6 +57,7 @@ import {
   AndroidTabletP,
   IPad,
   LightAndroidPhone,
+  LightAndroidTabletLandscape,
   LightIPadLandscape,
   LightPhone,
   LIGHT_ASPECT,
@@ -876,9 +877,14 @@ const CONTAINED_DEVICES: ReadonlySet<Device> = new Set<Device>([
   "tvos", "watchos", "carplay", "mac", "duo-outer-landscape", "duo-inner-landscape",
 ]);
 
+const isAndroidTablet = (device: Device) => device === "android-7" || device === "android-10";
+
 function lightFrameFor(device: Device, orientation: Orientation, scene: Scene) {
   if (scene.deviceFinish !== "light") return null;
   if (device === "ipad-landscape") return { Comp: LightIPadLandscape, aspect: LIGHT_ASPECT[device] };
+  if (isAndroidTablet(device) && orientation === "landscape") {
+    return { Comp: LightAndroidTabletLandscape, aspect: LIGHT_ASPECT["android-tablet-landscape"] };
+  }
   if (isDuoDevice(device)) return LIGHT_DUO_FRAMES[device] ?? null;
   if (orientation !== "portrait") return null;
   if (device === "iphone") return { Comp: LightPhone, aspect: LIGHT_ASPECT.iphone };
@@ -908,10 +914,11 @@ function getSlideGeometry(slide: Slide, device: Device, orientation: Orientation
   const fwFrac = widthFn(cW, cH);
   const fwSmallFrac = smallWidthFn(cW, cH);
   const duo = isDuoDevice(device) ? getDuoRects(slide.layout, device, cW, cH, orientation, sceneOf(scene)) : null;
-  // The landscape iPad composes like the Duo landscape decks: caption across the
+  // Landscape tablets compose like the Duo landscape decks: caption across the
   // top, device as the hero, Hero bleeding off the bottom.
   const light = lightFrameFor(device, orientation, sceneOf(scene));
-  const landscape = duo ?? (device === "ipad-landscape" ? getLandscapeRects(slide.layout, cW, cH, light?.aspect ?? frameAspect, 0.64) : null);
+  const landscapeTablet = device === "ipad-landscape" || (isAndroidTablet(device) && orientation === "landscape");
+  const landscape = duo ?? (landscapeTablet ? getLandscapeRects(slide.layout, cW, cH, light?.aspect ?? frameAspect, 0.64) : null);
   const defaults = landscape || getDefaultRects(
     slide.layout, cW, cH, frameAspect, fwFrac, fwSmallFrac,
     CONTAINED_DEVICES.has(device),
@@ -1677,7 +1684,7 @@ function SlideElements({
         inverted={inverted}
         scene={scene}
         typeUnit={typeUnit}
-        lockupUnit={device === "ipad-landscape" || device === "duo-inner-landscape" ? typeUnit : undefined}
+        lockupUnit={device === "ipad-landscape" || device === "duo-inner-landscape" || (isAndroidTablet(device) && orientation === "landscape") ? typeUnit : undefined}
         onFocus={() => edit?.onSelectElement?.("caption")}
       />
     );
