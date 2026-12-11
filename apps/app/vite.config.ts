@@ -6,6 +6,8 @@ import { nitro } from "nitro/vite";
 import { intlayer } from "vite-intlayer";
 import { defineConfig } from "vite-plus";
 
+import { REACT_COMPILER } from "./react-compiler";
+
 const SECURITY_HEADERS = {
     // A signed-in page carries the visitor's whole ledger in its HTML, so no cache may keep one.
     "cache-control": "private, no-store",
@@ -74,11 +76,9 @@ export default defineConfig({
                 Object.keys(PUBLIC_FILE_RULES).map((path) => [path, "./src/server/missing-asset.ts"])
             ),
         }),
-        viteReact({
-            // The plugin compiles client code only: a server render runs each component once, so a memo cache
-            // there is pure cost. Workspace packages also serve apps/native and keep their own memoization.
-            compiler: { sources: [`${import.meta.dirname}/src/`] },
-        }),
+        // The plugin compiles client code only: a server render runs each component once, so a memo cache there
+        // is pure cost.
+        viteReact({ compiler: REACT_COMPILER }),
     ],
     resolve: {
         tsconfigPaths: true,

@@ -4,9 +4,11 @@ import { join, resolve } from "node:path";
 import { transformSync } from "oxc-transform-react";
 import { describe, expect, it } from "vite-plus/test";
 
+import { REACT_COMPILER } from "../react-compiler";
+
 const SRC = resolve(import.meta.dirname);
 const DECLARED =
-    /^(?:export )?(?:function ((?:use|[A-Z])[A-Za-z0-9]*)\b|const ((?:use[A-Z]|[A-Z][a-z])[A-Za-z0-9]*) = (?:async )?(?:\(|function\b|[a-z]\w* =>))/gm;
+    /^(?:export (?:default )?)?(?:function ((?:use|[A-Z])[A-Za-z0-9]*)\b|const ((?:use[A-Z]|[A-Z][a-z])[A-Za-z0-9]*) = (?:async )?(?:\(|function\b|[a-z]\w* =>))/gm;
 const TOP_LEVEL = /\n(?:export |function |const |let |class |\})/;
 const MEMO_CACHE = /\b_c\(\d+\)/;
 
@@ -23,7 +25,7 @@ const compile = (file: string) => {
     }
     const path = join(SRC, file);
     const output = transformSync(path, readFileSync(path, "utf-8"), {
-        reactCompiler: { reportDiagnostics: true, sources: [`${SRC}/`] },
+        reactCompiler: { ...REACT_COMPILER, reportDiagnostics: true },
     });
     outputs.set(file, output);
     return output;
@@ -47,7 +49,7 @@ describe("React Compiler", () => {
         expect(fatal).toBe(false);
     });
 
-    // The compiler skips a component it doesn't recognize, such as one returning a bare array, without a
+    // The compiler skips a component it doesn't recognize, such as one returning `items.map(...)`, without a
     // diagnostic. A thin hook with nothing to cache also gets no cache, so only what renders JSX must have one.
     it.each(files)("memoizes every component and hook that renders in %s", (file) => {
         const { code } = compile(file);
