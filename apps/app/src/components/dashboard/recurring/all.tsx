@@ -17,6 +17,7 @@ import { useIntlayer, useLocale } from "react-intlayer";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { MenuContent } from "@/components/ui/menu-content";
 import type { RecurringModel, Schedule, ScheduleState } from "@/lib/recurring";
+import { remember } from "@/lib/remember";
 import { useUrlText } from "@/lib/url-text";
 
 import { Glyph } from "../accounts/glyph";
@@ -168,13 +169,7 @@ export function allSchedules(query: AllQuery): Schedule[] {
     const memo = allMemo.get(model) ?? new Map<string, Schedule[]>();
     allMemo.set(model, memo);
     const key = JSON.stringify([locale, sort, today, search.q, search.account, search.category, search.repeats]);
-    const kept = memo.get(key);
-    if (kept) {
-        return kept;
-    }
-    const rows = filterSchedules(query);
-    memo.set(key, rows);
-    return rows;
+    return remember(memo, key, () => filterSchedules(query));
 }
 
 function filterSchedules({ locale, model, search, sort, today }: AllQuery): Schedule[] {
