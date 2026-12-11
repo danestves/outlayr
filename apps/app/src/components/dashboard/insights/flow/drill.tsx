@@ -4,7 +4,7 @@ import ArrowUpRight01Icon from "@hugeicons/core-free-icons/ArrowUpRight01Icon";
 import { Link } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
 import { Table } from "panelui-web/table";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { Glyph } from "@/components/dashboard/accounts/glyph";
@@ -44,16 +44,12 @@ function useDrill(categoryId: string) {
     const category = ledger.categories.get(categoryId);
     return {
         color: category?.color ?? NEUTRAL_COLOR,
-        drill: useMemo(
-            () =>
-                drillOf(
-                    ledger,
-                    span,
-                    { accounts },
-                    categoryId,
-                    accounts.length === 0 && (periodKindOf(span.key) ?? "month") === "month"
-                ),
-            [accounts, categoryId, ledger, span]
+        drill: drillOf(
+            ledger,
+            span,
+            { accounts },
+            categoryId,
+            accounts.length === 0 && (periodKindOf(span.key) ?? "month") === "month"
         ),
         name: category ? categoryName(category) : "",
     };

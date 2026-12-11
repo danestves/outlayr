@@ -6,6 +6,7 @@ import { partsOf, round, rowsOf, UNCATEGORIZED_ID } from "../../../../lib/dashbo
 import type { Ledger, LedgerRow } from "../../../../lib/dashboard-series-ledger";
 import { periodKeyOf, periodOf, shiftPeriodKey, weekKeyOf } from "../../../../lib/dashboard-series-period";
 import { addDays } from "../../../../lib/ledger";
+import { remember } from "../../../../lib/remember";
 import { DIMENSIONS, GROUPINGS, MAX_ROLLING_MONTHS, MEASURES } from "./options";
 import type { Dimension, Grouping, Measure, Span } from "./options";
 
@@ -342,7 +343,21 @@ const incomeFlagsOf = (measure: Measure) => {
     return measure === "net" ? [false, true] : [false];
 };
 
+const reportMemo = new WeakMap<Ledger, WeakMap<TagBooks, Map<string, Report>>>();
+
+/**
+ * The compiled screen rebuilds its definition whenever a dialog opens, so reports are kept
+ * per ledger and books: opening Save, Share or Export must not walk every row again.
+ */
 export function buildReport({ books, definition, ledger }: ReportInput): Report {
+    const byBooks = reportMemo.get(ledger) ?? new WeakMap<TagBooks, Map<string, Report>>();
+    reportMemo.set(ledger, byBooks);
+    const memo = byBooks.get(books) ?? new Map<string, Report>();
+    byBooks.set(books, memo);
+    return remember(memo, JSON.stringify(definition), () => assembleReport({ books, definition, ledger }));
+}
+
+function assembleReport({ books, definition, ledger }: ReportInput): Report {
     const { accounts, columns: grouping, measure, rows: dimension, tags } = definition;
     const currentKey = periodKeyOf(ledger.today, ledger.firstDayOfMonth);
     const columns = columnsOf(grouping, spanOf(definition.range, currentKey), ledger);

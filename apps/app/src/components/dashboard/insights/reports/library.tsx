@@ -5,7 +5,7 @@ import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
 import { Menu } from "panelui-web/menu";
 import { Table } from "panelui-web/table";
-import { useDeferredValue, useMemo, useState } from "react";
+import { useDeferredValue, useState } from "react";
 
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { MenuContent } from "@/components/ui/menu-content";
@@ -53,16 +53,12 @@ export function Library({ actions, books, currentKey, ledger, links, now, onForg
         shared: copy.library.sharing.linkOn,
     };
     const needle = useDeferredValue(query.trim().toLocaleLowerCase());
-    const totals = useMemo(
-        () =>
-            new Map(
-                reports.map((report) => {
-                    const { measure } = report.definition;
-                    const { total } = buildReport({ books, definition: report.definition, ledger }).totals;
-                    return [report.id, words.measureValue(measure, total)] as const;
-                })
-            ),
-        [books, ledger, reports, words]
+    const totals = new Map(
+        reports.map((report) => {
+            const { measure } = report.definition;
+            const { total } = buildReport({ books, definition: report.definition, ledger }).totals;
+            return [report.id, words.measureValue(measure, total)] as const;
+        })
     );
     const shown = reports
         .filter((report) => report.name.toLocaleLowerCase().includes(needle))

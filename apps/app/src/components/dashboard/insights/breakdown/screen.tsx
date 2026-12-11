@@ -5,7 +5,7 @@ import { Button } from "panelui-web/button";
 import { Chip } from "panelui-web/chip";
 import { Label } from "panelui-web/label";
 import { Tabs } from "panelui-web/tabs";
-import { useContext, useMemo, useState } from "react";
+import { useContext, useState } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { useAccountFlows } from "@/components/dashboard/accounts/flows";
@@ -171,33 +171,31 @@ function useHeat(view: BreakdownView) {
     const { filters, ledger } = useDashboard();
     const tags = useTagBooks();
     const { accounts, category, span } = filters;
-    return useMemo(() => {
-        const scope = { accounts };
-        const kind = periodKindOf(span.key) ?? "month";
-        const query = { category, metric: view.metric };
-        if (view.dimension === "tag") {
-            // A tag's own rows are the categories its entries fall in; with none chosen, the rows are the tags.
-            if (view.tag !== null) {
-                return {
-                    kind,
-                    matrix: tagCategoryHeatOf(ledger, scope, span, { ...query, tag: view.tag }, tags),
-                    tagged: null,
-                };
-            }
+    const scope = { accounts };
+    const kind = periodKindOf(span.key) ?? "month";
+    const query = { category, metric: view.metric };
+    if (view.dimension === "tag") {
+        // A tag's own rows are the categories its entries fall in; with none chosen, the rows are the tags.
+        if (view.tag !== null) {
             return {
                 kind,
-                matrix: tagHeatOf(ledger, scope, span, query, tags),
-                tagged: taggedTotalsOf(ledger, scope, span, query, tags),
+                matrix: tagCategoryHeatOf(ledger, scope, span, { ...query, tag: view.tag }, tags),
+                tagged: null,
             };
         }
-        // A chosen category is read through its subcategories, so the row that was clicked opens into what it holds.
-        const dimension = view.dimension === "category" && category !== null ? "subcategory" : view.dimension;
         return {
             kind,
-            matrix: heatOf(ledger, scope, span, { category, dimension, metric: view.metric }),
-            tagged: null,
+            matrix: tagHeatOf(ledger, scope, span, query, tags),
+            tagged: taggedTotalsOf(ledger, scope, span, query, tags),
         };
-    }, [accounts, category, ledger, span, tags, view.dimension, view.metric, view.tag]);
+    }
+    // A chosen category is read through its subcategories, so the row that was clicked opens into what it holds.
+    const dimension = view.dimension === "category" && category !== null ? "subcategory" : view.dimension;
+    return {
+        kind,
+        matrix: heatOf(ledger, scope, span, { category, dimension, metric: view.metric }),
+        tagged: null,
+    };
 }
 
 export function BreakdownScreen() {
@@ -232,10 +230,8 @@ function Nothing({ metric }: { metric: Metric }) {
     const { open } = useAccountFlows();
     const fmt = useInsightsFormat(ledger);
     const kind = periodKindOf(filters.span.key) ?? "month";
-    const income = useMemo(() => {
-        const last = ledger.today < filters.span.to ? ledger.today : filters.span.to;
-        return total(ledger, rowsBetween(ledger, { accounts: filters.accounts }, filters.span.from, last, true));
-    }, [filters.accounts, filters.span, ledger]);
+    const last = ledger.today < filters.span.to ? ledger.today : filters.span.to;
+    const income = total(ledger, rowsBetween(ledger, { accounts: filters.accounts }, filters.span.from, last, true));
     const lines = {
         income: copy.empty.nothingIncome,
         net: copy.empty.nothingNet,
@@ -376,14 +372,14 @@ function Body({ data, heat, setCategory, setView, view }: BodyProps) {
             ? matrix.rows.map((row) => ({ ...row, name: labelOf(row) }))
             : [{ color: null, id: "tagged", name: copy.chart.tagged.value, values: tagged }];
     const chosenTag = view.tag === null ? undefined : tags.tags.find((tag) => tag.localId === view.tag);
-    const weeks = useMemo(() => {
+    const weeks = (() => {
         if (view.tag === null) {
             return [];
         }
         const lastDay = ledger.today < span.to ? ledger.today : span.to;
         const split = splitByTag(ledger, flowsOf(ledger, { accounts }, metric, span.from, lastDay, category), tags);
         return weeksOf(ledger, span, split.byTag.get(view.tag) ?? [], ledger.firstWeekday);
-    }, [accounts, category, ledger, metric, span, tags, view.tag]);
+    })();
     const firstLabel = copy.by[dimension];
     return (
         <>

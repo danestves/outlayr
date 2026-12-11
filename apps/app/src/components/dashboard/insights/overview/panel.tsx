@@ -4,7 +4,6 @@ import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
 import { Link } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
 import { Sheet } from "panelui-web/sheet";
-import { useMemo } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { Glyph } from "@/components/dashboard/accounts/glyph";
@@ -188,54 +187,52 @@ function usePanelData(finding: Finding, usual: Usual | null, budgets: ReadonlyMa
     const categoryName = useCategoryName();
     const fmt = useInsightsFormat(ledger);
     const { span } = filters;
-    return useMemo(() => {
-        const scope = { accounts: filters.accounts };
-        const categoryId = categoryOf(finding);
-        const color =
-            (categoryId === null ? undefined : ledger.categories.get(categoryId)?.color) ??
-            (finding.kind === "kept" ? "var(--color-app-income)" : "var(--color-app-tint)");
-        const { income, rows } = entryRows(ledger, finding, scope, span);
-        const nameOf = (row: LedgerRow) => {
-            const note = row.note.trim();
-            if (note !== "") {
-                return note;
-            }
-            const category = ledger.categories.get(row.topId);
-            return category ? categoryName(category) : "";
-        };
-        const entries = entriesRanked(finding, rows)
-            .slice(0, SHOWN_ENTRIES)
-            .map((row) => ({
-                account: row.accountId === null ? "" : (ledger.accounts.get(row.accountId)?.name ?? ""),
-                amount: row.amount,
-                day: row.day,
-                id: row.id,
-                income,
-                name: nameOf(row),
-            }));
-        const grouped = new Map<string, Merchant>();
-        for (const row of rows) {
-            const name = nameOf(row);
-            const known = grouped.get(name);
-            grouped.set(name, { id: name, name, total: (known?.total ?? 0) + row.amount });
+    const scope = { accounts: filters.accounts };
+    const categoryId = categoryOf(finding);
+    const color =
+        (categoryId === null ? undefined : ledger.categories.get(categoryId)?.color) ??
+        (finding.kind === "kept" ? "var(--color-app-income)" : "var(--color-app-tint)");
+    const { income, rows } = entryRows(ledger, finding, scope, span);
+    const nameOf = (row: LedgerRow) => {
+        const note = row.note.trim();
+        if (note !== "") {
+            return note;
         }
-        const merchants =
-            finding.kind === "subscriptions"
-                ? finding.charges.slice(0, SHOWN_MERCHANTS).map((charge) => ({
-                      id: charge.id,
-                      name: charge.note,
-                      total: charge.perMonth,
-                  }))
-                : [...grouped.values()].toSorted((a, b) => b.total - a.total).slice(0, SHOWN_MERCHANTS);
-        return {
-            chart: chartOf(ledger, finding, scope, span, usual, budgets, fmt),
-            color: color ?? NEUTRAL_COLOR,
-            entries,
-            entryCount: rows.length,
-            merchants,
-            merchantTotal: merchants.reduce((sum, merchant) => sum + merchant.total, 0),
-        };
-    }, [budgets, categoryName, filters.accounts, finding, fmt, ledger, span, usual]);
+        const category = ledger.categories.get(row.topId);
+        return category ? categoryName(category) : "";
+    };
+    const entries = entriesRanked(finding, rows)
+        .slice(0, SHOWN_ENTRIES)
+        .map((row) => ({
+            account: row.accountId === null ? "" : (ledger.accounts.get(row.accountId)?.name ?? ""),
+            amount: row.amount,
+            day: row.day,
+            id: row.id,
+            income,
+            name: nameOf(row),
+        }));
+    const grouped = new Map<string, Merchant>();
+    for (const row of rows) {
+        const name = nameOf(row);
+        const known = grouped.get(name);
+        grouped.set(name, { id: name, name, total: (known?.total ?? 0) + row.amount });
+    }
+    const merchants =
+        finding.kind === "subscriptions"
+            ? finding.charges.slice(0, SHOWN_MERCHANTS).map((charge) => ({
+                  id: charge.id,
+                  name: charge.note,
+                  total: charge.perMonth,
+              }))
+            : [...grouped.values()].toSorted((a, b) => b.total - a.total).slice(0, SHOWN_MERCHANTS);
+    return {
+        chart: chartOf(ledger, finding, scope, span, usual, budgets, fmt),
+        color: color ?? NEUTRAL_COLOR,
+        entries,
+        entryCount: rows.length,
+        merchants,
+        merchantTotal: merchants.reduce((sum, merchant) => sum + merchant.total, 0),
+    };
 }
 
 function MonthBars({ chart, color, label }: { chart: ChartData; color: string; label: string }) {

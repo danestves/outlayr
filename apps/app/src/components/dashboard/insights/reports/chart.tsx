@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
 import { axisOf } from "../overview/model";
 import { Swatch } from "../parts";
@@ -63,23 +63,19 @@ export function Chart({ fixedWidth, grouping, kind, label, report, words }: Char
     const stacked = measure !== "net" && measure !== "average";
     const { fmt } = words;
     const show = (value: number) => words.measureValue(measure, value);
-    const geometry = useMemo(() => {
-        const stacks = stacked
-            ? columns.map((_, index) => rows.reduce((all, row) => all + Math.max(row.values[index] ?? 0, 0), 0))
-            : [];
-        const highest = Math.max(0, ...totals.values, ...stacks);
-        const lowest = Math.min(0, ...totals.values);
-        const axis = axisOf(highest);
-        const plot = height - BASE - TOP;
-        const tight = (highest / axis.top) * plot > plot - LABEL_CLEARANCE + TOP;
-        const top = tight ? axis.roomy : axis.top;
-        const floor = lowest < 0 ? -axisOf(-lowest).top : 0;
-        const y = (value: number) => height - BASE - ((value - floor) / (top - floor || 1)) * plot;
-        const slot = (width - LEFT) / Math.max(columns.length, 1);
-        const ticks = floor < 0 ? [floor, 0, top] : [0, top / 2, top];
-        return { floor, slot, ticks, top, y };
-    }, [columns, height, rows, stacked, totals.values, width]);
-    const { slot, ticks, y } = geometry;
+    const stacks = stacked
+        ? columns.map((_, index) => rows.reduce((all, row) => all + Math.max(row.values[index] ?? 0, 0), 0))
+        : [];
+    const highest = Math.max(0, ...totals.values, ...stacks);
+    const lowest = Math.min(0, ...totals.values);
+    const axis = axisOf(highest);
+    const plot = height - BASE - TOP;
+    const tight = (highest / axis.top) * plot > plot - LABEL_CLEARANCE + TOP;
+    const top = tight ? axis.roomy : axis.top;
+    const floor = lowest < 0 ? -axisOf(-lowest).top : 0;
+    const y = (value: number) => height - BASE - ((value - floor) / (top - floor || 1)) * plot;
+    const slot = (width - LEFT) / Math.max(columns.length, 1);
+    const ticks = floor < 0 ? [floor, 0, top] : [0, top / 2, top];
     const bar = slot * BAR_SHARE;
     const labelEvery = Math.max(1, Math.ceil(MIN_LABEL_SLOT / slot));
     const hover = hovered === null ? null : columns[hovered];

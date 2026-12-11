@@ -4,7 +4,7 @@ import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
 import Share01Icon from "@hugeicons/core-free-icons/Share01Icon";
 import { proPrice } from "@outlayr/money/pro-prices";
 import { Button } from "panelui-web/button";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
 import { useAccountFlows } from "@/components/dashboard/accounts/flows";
@@ -65,15 +65,13 @@ function useFormat(): RecapFormat {
     const { locale } = useLocale();
     const fmt = useInsightsFormat(ledger);
     const name = useCategoryName();
-    return useMemo(() => {
-        const weekday = new Intl.DateTimeFormat(locale, { timeZone: "UTC", weekday: "narrow" });
-        return {
-            amount: fmt.whole,
-            categoryName: (row) => name({ id: row.id, name: row.name }),
-            signed: fmt.signedWhole,
-            weekday: (day) => weekday.format(new Date(Date.parse(MONDAY_2024) + (day - 1) * DAY_MS)),
-        };
-    }, [fmt, locale, name]);
+    const weekday = new Intl.DateTimeFormat(locale, { timeZone: "UTC", weekday: "narrow" });
+    return {
+        amount: fmt.whole,
+        categoryName: (row) => name({ id: row.id, name: row.name }),
+        signed: fmt.signedWhole,
+        weekday: (day) => weekday.format(new Date(Date.parse(MONDAY_2024) + (day - 1) * DAY_MS)),
+    };
 }
 
 function MonthControls({ month, onShare, empty }: { empty: boolean; month: Period; onShare: () => void }) {
@@ -120,10 +118,7 @@ export function RecapScreen() {
     const { month } = useClosedMonth();
     const format = useFormat();
     const fmt = useInsightsFormat(ledger);
-    const recap = useMemo(
-        () => recapOf(ledger, { accounts: filters.accounts }, month),
-        [filters.accounts, ledger, month]
-    );
+    const recap = recapOf(ledger, { accounts: filters.accounts }, month);
     const prior = periodOf(shiftPeriodKey(month.key, -1), ledger.firstDayOfMonth);
     const priorName = fmt.spanShort(prior);
     const versus = copy.kpi.versus({ month: priorName }).value;

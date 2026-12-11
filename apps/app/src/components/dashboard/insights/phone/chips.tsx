@@ -4,7 +4,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { accountLook } from "@outlayr/money/ledger-log";
 import { Button } from "panelui-web/button";
 import { Sheet } from "panelui-web/sheet";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
 import { titled } from "@/components/dashboard/home/format";
@@ -37,7 +37,7 @@ export function PeriodChip() {
     const { locale } = useLocale();
     const fmt = useInsightsFormat(ledger);
     const [open, setOpen] = useState(false);
-    const keys = useMemo(() => periodKeysOf(ledger, filters.currentKey), [filters.currentKey, ledger]);
+    const keys = periodKeysOf(ledger, filters.currentKey);
     return (
         <Sheet onOpenChange={setOpen} open={open}>
             {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label -- the trigger fills this button with its children. */}
@@ -83,11 +83,9 @@ export function AccountsChip({ quiet }: { quiet: boolean }) {
     const { filters, ledger, setFilters } = useDashboard();
     const { filters: copy } = useIntlayer("dashboard");
     const { money } = useDisplayFormat();
-    const accounts = useMemo(() => openAccounts(ledger.books), [ledger.books]);
-    const balances = useMemo(
-        () =>
-            new Map(accountBalances(ledger, filters.period, quiet, []).accounts.map((each) => [each.id, each.balance])),
-        [filters.period, ledger, quiet]
+    const accounts = openAccounts(ledger.books);
+    const balances = new Map(
+        accountBalances(ledger, filters.period, quiet, []).accounts.map((each) => [each.id, each.balance])
     );
     if (accounts.length < 2) {
         return null;

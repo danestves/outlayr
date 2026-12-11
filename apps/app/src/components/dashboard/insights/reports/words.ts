@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
 import { useCategoryName } from "@/components/dashboard/home/format";
@@ -15,17 +14,13 @@ export function useReportWords() {
     const { ledger } = useDashboard();
     const fmt = useInsightsFormat(ledger);
     const { locale } = useLocale();
-    return useMemo(
-        () =>
-            reportWords({
-                categoryName,
-                copy,
-                fmt,
-                locale,
-                uncategorized: categoryName({ id: UNCATEGORIZED_ID, name: "" }),
-            }),
-        [categoryName, copy, fmt, locale]
-    );
+    return reportWords({
+        categoryName,
+        copy,
+        fmt,
+        locale,
+        uncategorized: categoryName({ id: UNCATEGORIZED_ID, name: "" }),
+    });
 }
 
 export type ReportWords = ReturnType<typeof useReportWords>;

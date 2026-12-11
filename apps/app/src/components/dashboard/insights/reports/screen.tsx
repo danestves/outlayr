@@ -5,7 +5,7 @@ import Link01Icon from "@hugeicons/core-free-icons/Link01Icon";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMatch, useNavigate, useSearch } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
-import { useCallback, useMemo, useState } from "react";
+import { useState } from "react";
 
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { download } from "@/components/dashboard/settings/data/write";
@@ -271,40 +271,25 @@ export function ReportsScreen() {
     const { copy } = words;
     const [modal, setModal] = useState<Modal | null>(null);
     const [printing, setPrinting] = useState<Printing | null>(null);
-    const stopPrinting = useCallback(() => setPrinting(null), []);
+    const stopPrinting = () => setPrinting(null);
 
     const currentKey = periodKeyOf(ledger.today, ledger.firstDayOfMonth);
-    const earliestKey = useMemo(
-        () =>
-            periodKeyOf(
-                ledger.rows.reduce((first, row) => (row.day < first ? row.day : first), ledger.today),
-                ledger.firstDayOfMonth
-            ),
-        [ledger]
+    const earliestKey = periodKeyOf(
+        ledger.rows.reduce((first, row) => (row.day < first ? row.day : first), ledger.today),
+        ledger.firstDayOfMonth
     );
-    const tags = useMemo(
-        () =>
-            books.tags
-                .filter((tag) => tag.deletedAt === null)
-                .map((tag) => ({ id: tag.localId, name: tag.name }))
-                .toSorted((a, b) => a.name.localeCompare(b.name)),
-        [books.tags]
-    );
-    const accountChoices = useMemo(
-        () => Array.from(ledger.accounts, ([id, account]) => ({ id, name: account.name })),
-        [ledger.accounts]
-    );
-    const definition = useMemo(
-        () =>
-            definitionOf(search, {
-                accounts: filters.accounts,
-                currentKey,
-                earliestKey,
-                tagIds: new Set(tags.map((tag) => tag.id)),
-            }),
-        [currentKey, earliestKey, filters.accounts, search, tags]
-    );
-    const report = useMemo(() => buildReport({ books, definition, ledger }), [books, definition, ledger]);
+    const tags = books.tags
+        .filter((tag) => tag.deletedAt === null)
+        .map((tag) => ({ id: tag.localId, name: tag.name }))
+        .toSorted((a, b) => a.name.localeCompare(b.name));
+    const accountChoices = Array.from(ledger.accounts, ([id, account]) => ({ id, name: account.name }));
+    const definition = definitionOf(search, {
+        accounts: filters.accounts,
+        currentKey,
+        earliestKey,
+        tagIds: new Set(tags.map((tag) => tag.id)),
+    });
+    const report = buildReport({ books, definition, ledger });
     const active = saved.find((each) => each.id === search.report);
     const dirty = active !== undefined && !sameDefinition(active.definition, definition);
 
@@ -358,10 +343,7 @@ export function ReportsScreen() {
     const modalReport = savedFor(modal, saved);
     const showing = modal?.kind;
     const exportDefinition = modalReport?.definition ?? definition;
-    const exportReport = useMemo(
-        () => (modalReport ? buildReport({ books, definition: modalReport.definition, ledger }) : report),
-        [books, ledger, modalReport, report]
-    );
+    const exportReport = modalReport ? buildReport({ books, definition: modalReport.definition, ledger }) : report;
     const close = () => setModal(null);
 
     const run = (job: ExportJob) => {
