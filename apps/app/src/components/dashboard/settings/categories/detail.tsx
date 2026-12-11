@@ -8,7 +8,7 @@ import { BarChart } from "panelui-web/bar-chart";
 import { Button } from "panelui-web/button";
 import { Kpi } from "panelui-web/kpi";
 import { Table } from "panelui-web/table";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -74,7 +74,7 @@ export function CategoryDetail({ categoryId }: { categoryId: string }) {
         setEditing(target);
         setEditorOpen(true);
     };
-    const period = useMemo(() => periodOf(key, ledger.firstDayOfMonth), [key, ledger.firstDayOfMonth]);
+    const period = periodOf(key, ledger.firstDayOfMonth);
 
     const live = liveCategories(ledger.books.categories);
     const category = live.find((row) => row.localId === categoryId);

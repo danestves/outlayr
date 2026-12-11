@@ -30,6 +30,7 @@ import { referralsQuery } from "@/lib/account-state";
 import { convexClient } from "@/lib/convex";
 import { redeemInvite } from "@/lib/referrals";
 import type { Refusal } from "@/lib/referrals";
+import { settleJob } from "@/lib/settle";
 
 import { Row, SectionHead, SettingsCard, Tray } from "./parts";
 import { Stat } from "./usage";
@@ -181,7 +182,7 @@ function EnterCode() {
     const [busy, setBusy] = useState(false);
     const [claim, setClaim] = useState<{ code: string; name: string | null } | null>(null);
     const [claiming, setClaiming] = useState(false);
-    const submit = async (event: FormEvent) => {
+    const submit = (event: FormEvent) => {
         event.preventDefault();
         const code = normalizeReferralCode(typed);
         if (code === null) {
@@ -190,19 +191,18 @@ function EnterCode() {
         }
         setBusy(true);
         setProblem(null);
-        try {
-            const inviter = await convexClient().query(api.referrals.inviter, { code });
-            if (inviter === null) {
-                setProblem(copy.refusal.invalid);
-            } else {
-                setClaim({ code, name: inviter.name });
-                setClaiming(true);
-            }
-        } catch {
-            setProblem(copy.refusal.offline);
-        } finally {
-            setBusy(false);
-        }
+        return settleJob(
+            async () => {
+                const inviter = await convexClient().query(api.referrals.inviter, { code });
+                if (inviter === null) {
+                    setProblem(copy.refusal.invalid);
+                } else {
+                    setClaim({ code, name: inviter.name });
+                    setClaiming(true);
+                }
+            },
+            { done: () => setBusy(false), failed: () => setProblem(copy.refusal.offline) }
+        );
     };
     return (
         <SettingsCard title={copy.enter}>

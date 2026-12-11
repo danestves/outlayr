@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
@@ -42,7 +42,21 @@ type Run =
 const NO_ASKED = [] as const;
 
 /** Labels nothing on the device could place, the only text that leaves it. */
+const NO_LABELS: readonly string[] = [];
+const unplacedMemo = new WeakMap<FileModel, readonly string[]>();
+
+/** Kept per model: the compiled hook reads it before a query hook, so it gets no cache slot of its own. */
 function unplaced(model: FileModel) {
+    const kept = unplacedMemo.get(model);
+    if (kept) {
+        return kept;
+    }
+    const labels = scanUnplaced(model);
+    unplacedMemo.set(model, labels);
+    return labels;
+}
+
+function scanUnplaced(model: FileModel) {
     const labels = model.groups.flatMap((group) =>
         group.fromCategory || group.found !== "none" ? [] : [scrubLabel(group.label)]
     );
@@ -79,7 +93,7 @@ function useSuggestions(draft: Draft, model: FileModel, store: DraftStore) {
     const { ledger } = useDashboard();
     const consent = useAiConsent();
     // Smart fill off means nothing is sent to classify, the same promise the app keeps.
-    const labels = metaFlag(useMeta(), "aiEnrichment", true) ? unplaced(model) : [];
+    const labels = metaFlag(useMeta(), "aiEnrichment", true) ? unplaced(model) : NO_LABELS;
     const wanted = draft.step === "resolve" && draft.suggestions === null && consent && labels.length > 0;
     const query = useQuery({
         enabled: wanted,
@@ -235,8 +249,8 @@ export function FileImport({ kind }: { kind: Kind }) {
     const [run, setRun] = useState<Run>({ kind: "idle" });
     const [handed] = useState(peekHandOff);
     const reading = useRef(0);
-    const pending = useMemo(() => (draft && store ? store.pending(draft.id) : null), [draft, store]);
-    const lost = useMemo(() => (draft && store ? store.pendingLost(draft.id) : false), [draft, store]);
+    const pending = draft && store ? store.pending(draft.id) : null;
+    const lost = draft && store ? store.pendingLost(draft.id) : false;
     const failed = run.kind === "failed" || (run.kind === "idle" && (pending !== null || lost));
     const blocked = run.kind === "failed" && run.reason === "storage";
     const failedCount = run.kind === "failed" ? run.count : (pending?.plan.entries.length ?? 0);

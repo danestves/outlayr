@@ -1,7 +1,6 @@
 import { useMirror } from "@outlayr/shared/lifecycle";
 import { useMatch } from "@tanstack/react-router";
 import { AlertDialog } from "panelui-web/alert-dialog";
-import { useMemo } from "react";
 import type { ReactElement } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -28,24 +27,22 @@ export function useUserId() {
 
 export function useImportStore() {
     const userId = useUserId();
-    return useMemo(() => (userId ? importStore(userId) : null), [userId]);
+    return userId ? importStore(userId) : null;
 }
 
 export function useDraftStore() {
     const userId = useUserId();
-    return useMemo(() => (userId ? draftStore(userId) : null), [userId]);
+    return userId ? draftStore(userId) : null;
 }
 
 /** The one account an import went into, with its balance now: the undo dialog shows where it lands after. */
 export function useImportAccount(record: Pick<ImportRecord, "accountIds"> | null) {
     const { ledger, overview } = useDashboard();
-    return useMemo(() => {
-        if (record?.accountIds.length !== 1) {
-            return null;
-        }
-        const [id] = record.accountIds;
-        return accountRows(ledger, overview).find((row) => row.id === id) ?? null;
-    }, [ledger, overview, record]);
+    if (record === null || record.accountIds.length !== 1) {
+        return null;
+    }
+    const [id] = record.accountIds;
+    return accountRows(ledger, overview).find((row) => row.id === id) ?? null;
 }
 
 export function useUndoImport() {
@@ -115,7 +112,7 @@ export function useImportReconcile(store: ImportStore | null, records: readonly 
     const committer = useLedgerCommitter();
     const { ledger } = useDashboard();
     const landed = useLanded();
-    const present = useMemo(() => syncedIds(ledger.books), [ledger.books]);
+    const present = syncedIds(ledger.books);
     const replayable = committer.replayable();
     useMirror([landed, present, records, replayable], () => {
         if (!(landed && store) || committer.replayable() !== 0) {

@@ -75,6 +75,25 @@ export function useNotion() {
 
 const connect = () => authClient.linkSocial({ callbackURL: NOTION_RETURN, provider: "notion" });
 
+/** A `try` in a component makes the compiler bail, so a job's failure comes back as a value instead. */
+async function attempt<Value>(
+    job: () => Promise<Value>
+): Promise<{ ok: true; value: Value } | { error: unknown; ok: false }> {
+    try {
+        return { ok: true, value: await job() };
+    } catch (error) {
+        return { error, ok: false };
+    }
+}
+
+const csvOfZip = (bytes: Uint8Array) => {
+    try {
+        return isZip(bytes) ? csvFromArchive(bytes) : null;
+    } catch {
+        return null;
+    }
+};
+
 /** Hands the ledger CSV to the file flow, named the way history will show it. */
 function useStartFile() {
     const navigate = useNavigate();
@@ -94,12 +113,7 @@ export function useExportUpload(onError: (message: string) => void) {
             return;
         }
         const bytes = new Uint8Array(await file.arrayBuffer());
-        let csv: string | null = null;
-        try {
-            csv = isZip(bytes) ? csvFromArchive(bytes) : null;
-        } catch {
-            csv = null;
-        }
+        const csv = csvOfZip(bytes);
         if (csv === null) {
             onError(notion.error.zip.value);
             return;
@@ -221,31 +235,39 @@ function DatabasesBody({ notion: state, onClose }: { notion: ReturnType<typeof u
     const read = async () => {
         setBusy(true);
         setFailed(null);
-        try {
+        const outcome = await attempt(async () => {
             const tables = await convexClient().action(api.notion.tables, { ids: [...chosen] });
             const csv = csvFromNotionTables(tables);
             if (csv === null) {
-                setFailed({ action: "import", message: notion.error.noLedger.value });
-                return;
+                return "empty" as const;
             }
             start(csv, tables.map((table) => table.title).join(", "));
-        } catch (caught) {
+            return "started" as const;
+        });
+        if (!outcome.ok) {
+            const caught = outcome.error;
             setFailed({
                 action: "import",
                 message: notion.error[caught instanceof Error ? troubleOf(caught) : "unavailable"].value,
             });
-        } finally {
             setBusy(false);
+            return;
         }
+        if (outcome.value === "empty") {
+            setFailed({ action: "import", message: notion.error.noLedger.value });
+        }
+        setBusy(false);
     };
 
     const disconnect = async () => {
         setFailed(null);
-        try {
+        const outcome = await attempt(async () => {
             await convexClient().action(api.notion.disconnect, {});
             await client.invalidateQueries();
             onClose();
-        } catch (caught) {
+        });
+        if (!outcome.ok) {
+            const caught = outcome.error;
             setFailed({
                 action: "disconnect",
                 message: notion.error[caught instanceof Error ? troubleOf(caught) : "unavailable"].value,

@@ -14,7 +14,7 @@ import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
 import { Dialog } from "panelui-web/dialog";
 import { useToast } from "panelui-web/toast";
-import { useId, useMemo, useState } from "react";
+import { useId, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 import { Skeleton } from "skullet/react";
@@ -31,6 +31,7 @@ import { accountsQuery, limitsQuery, planQuery, sessionsQuery, useProfile } from
 import { authClient } from "@/lib/auth-client";
 import { convexClient } from "@/lib/convex";
 import { sessionDevice } from "@/lib/session-device";
+import { settleJob } from "@/lib/settle";
 
 import { Row, SectionHead, SettingsCard, Tray } from "./parts";
 
@@ -51,18 +52,16 @@ function useDateText() {
     const { locale } = useLocale();
     const { date } = LANGUAGES[locale];
     const { ledger } = useDashboard();
-    return useMemo(() => {
-        const format = new Intl.DateTimeFormat(date === "en-GB" ? "en-US" : date, {
-            day: "numeric",
-            month: "short",
-            timeZone: "UTC",
-            year: "numeric",
-        });
-        return (value: Date | string | number) => {
-            const instant = new Date(value).getTime();
-            return format.format(wall(instant, ledger.offsetAt(instant)));
-        };
-    }, [date, ledger]);
+    const format = new Intl.DateTimeFormat(date === "en-GB" ? "en-US" : date, {
+        day: "numeric",
+        month: "short",
+        timeZone: "UTC",
+        year: "numeric",
+    });
+    return (value: Date | string | number) => {
+        const instant = new Date(value).getTime();
+        return format.format(wall(instant, ledger.offsetAt(instant)));
+    };
 }
 
 function TextField(props: TextFieldProps) {
@@ -89,17 +88,14 @@ function FormBody({
     const formId = useId();
     const [busy, setBusy] = useState(false);
     const [failed, setFailed] = useState(false);
-    const handle = async (event: FormEvent<HTMLFormElement>) => {
+    const handle = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         setBusy(true);
         setFailed(false);
-        try {
-            await onSubmit(new FormData(event.currentTarget));
-        } catch {
-            setFailed(true);
-        } finally {
-            setBusy(false);
-        }
+        return settleJob(() => onSubmit(new FormData(event.currentTarget)), {
+            done: () => setBusy(false),
+            failed: () => setFailed(true),
+        });
     };
     let submitLabel = submit;
     if (busy) {

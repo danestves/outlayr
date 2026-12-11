@@ -47,6 +47,9 @@ const noProgress = () => undefined;
 const SCREEN_ORDER: readonly OnboardingScreen[] = ["welcome", "import", "money-manager", ...ONBOARDING_STEPS, "done"];
 const orderOf = (screen: OnboardingScreen) => SCREEN_ORDER.indexOf(screen);
 
+// The compiler bails on `?.` and `??` inside try, so the key defaults live here.
+const pushKeys = (keys: PushSubscriptionJSON["keys"]) => ({ auth: keys?.auth ?? "", p256dh: keys?.p256dh ?? "" });
+
 /** A typed address cannot skip ahead of the furthest screen reached, and a saved first entry is not asked for twice. */
 function shownScreen(asked: OnboardingScreen | null, reached: OnboardingScreen, entered: boolean): OnboardingScreen {
     const screen = asked !== null && stepIndex(asked) <= stepIndex(reached) ? asked : reached;
@@ -176,19 +179,24 @@ export function Onboarding({ step }: { step: string | undefined }) {
     };
     // Asked for from the click that leaves the last step: a browser only shows the prompt to a fresh gesture.
     const remind = async (minute: number) => {
+        const publicKey = push?.publicKey;
+        if (!publicKey) {
+            keepReminder(null);
+            return;
+        }
         try {
-            const subscription = push?.publicKey ? await subscribePush(push.publicKey) : null;
+            const subscription = await subscribePush(publicKey);
             if (subscription === null) {
                 keepReminder(null);
                 return;
             }
-            const { auth, p256dh } = subscription.toJSON().keys ?? {};
+            const { auth, p256dh } = pushKeys(subscription.toJSON().keys);
             await convexClient().mutation(api.webPush.save, {
-                auth: auth ?? "",
+                auth,
                 dailyMinute: minute,
                 endpoint: subscription.endpoint,
                 locale: String(locale),
-                p256dh: p256dh ?? "",
+                p256dh,
                 timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
             });
         } catch {

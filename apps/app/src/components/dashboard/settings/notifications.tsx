@@ -26,6 +26,20 @@ const EVENING = 1200;
 const DEFAULT_CUSTOM = 1290;
 const noSubscribe = () => () => undefined;
 
+// The compiler bails on `?.` and `??` inside try, so the key defaults live here.
+const pushKeys = (keys: PushSubscriptionJSON["keys"]) => ({ auth: keys?.auth ?? "", p256dh: keys?.p256dh ?? "" });
+
+/** A foreign endpoint is replaced rather than reused; without a key there is nothing to subscribe to. */
+async function renewPush(held: PushSubscription | null, publicKey: string | null | undefined) {
+    if (!publicKey) {
+        return null;
+    }
+    if (held !== null) {
+        await held.unsubscribe();
+    }
+    return subscribePush(publicKey);
+}
+
 type Slot = "custom" | "evening" | "morning";
 
 const slotOf = (minute: number): Slot => {
@@ -68,27 +82,29 @@ export function Notifications() {
 
     const save = async (next: number) => {
         const previous = draft;
+        const publicKey = config?.publicKey;
         setDraft(next);
         try {
-            const publicKey = config?.publicKey;
             const held = await currentPush();
-            let subscription = foreign ? null : held;
-            if (subscription === null && publicKey) {
-                await held?.unsubscribe();
-                subscription = await subscribePush(publicKey);
+            let subscription = held;
+            if (foreign) {
+                subscription = null;
+            }
+            if (subscription === null) {
+                subscription = await renewPush(held, publicKey);
             }
             reread();
             if (subscription === null) {
                 setDraft(previous);
                 return;
             }
-            const { auth, p256dh } = subscription.toJSON().keys ?? {};
+            const { auth, p256dh } = pushKeys(subscription.toJSON().keys);
             await convexClient().mutation(api.webPush.save, {
-                auth: auth ?? "",
+                auth,
                 dailyMinute: next,
                 endpoint: subscription.endpoint,
                 locale: String(locale),
-                p256dh: p256dh ?? "",
+                p256dh,
                 timeZone: new Intl.DateTimeFormat().resolvedOptions().timeZone,
             });
             queryClient.setQueryData(pushEndpointQuery.queryKey, { endpoint: subscription.endpoint });

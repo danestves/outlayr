@@ -8,7 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useMatch, useNavigate } from "@tanstack/react-router";
 import { Menu } from "panelui-web/menu";
 import { useToast } from "panelui-web/toast";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { LogoMark } from "@/components/logo-mark";
@@ -40,18 +40,19 @@ export function ProfileSwitcher() {
     const copy = useIntlayer("profiles");
     const shareCopy = useIntlayer("profile-sharing");
     const loaded = useMatch({ from: "/_account/_app", select: (match) => match.loaderData, shouldThrow: false });
-    const profileId = loaded?.profileId ?? null;
     const registry = useQuery(profilesQuery);
-    const profiles = useMemo(() => profilesOf(registry.data), [registry.data]);
-    const active = activeProfileOf(profiles, profileId);
     const free = useFreePlan();
     const navigate = useNavigate();
     const toast = useToast();
     const { collapsed } = useSidebar();
     const joinedProfiles = useJoinedProfiles();
-    const joined = joinedProfileOf(joinedProfiles, profileId);
     const sharing = useProfileSharingEnabled();
     const [creating, setCreating] = useState(false);
+    // Derived after the last hook: a value built across a hook call gets no cache slot.
+    const profileId = loaded?.profileId ?? null;
+    const profiles = profilesOf(registry.data);
+    const active = activeProfileOf(profiles, profileId);
+    const joined = joinedProfileOf(joinedProfiles, profileId);
     const name = active?.name ?? joined?.look.name ?? copy.personal.value;
     const look = lookOf(active, joined);
 

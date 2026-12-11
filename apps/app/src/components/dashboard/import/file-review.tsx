@@ -4,7 +4,7 @@ import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import { Button } from "panelui-web/button";
 import { Table } from "panelui-web/table";
 import { Tabs } from "panelui-web/tabs";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -105,7 +105,7 @@ export function BalanceLine({
     const { ledger } = useDashboard();
     const currency = useAccountCurrency()(accountId);
     const account = openAccounts(ledger.books).find((row) => row.localId === accountId);
-    const balance = useMemo(() => heldBalance(ledger, accountId), [accountId, ledger]);
+    const balance = heldBalance(ledger, accountId);
     const after = added.written ? balance : balance + added.net;
     const off = after - statement.end;
     const matches = Math.abs(off) < MATCHED;
@@ -624,14 +624,12 @@ export function ReviewStep({
                                                     newName={
                                                         row.fileCategory === null ? null : tidyLabel(row.fileCategory)
                                                     }
-                                                    onPick={(choice) =>
+                                                    onPick={(choice) => {
+                                                        const key = String(row.index);
                                                         store.change({
-                                                            rowCategories: {
-                                                                ...draft.rowCategories,
-                                                                [String(row.index)]: choice,
-                                                            },
-                                                        })
-                                                    }
+                                                            rowCategories: { ...draft.rowCategories, [key]: choice },
+                                                        });
+                                                    }}
                                                 />
                                             </Table.Cell>
                                             <Table.Cell className={`${ROW} max-lg:hidden`}>
@@ -712,14 +710,15 @@ export function ReviewStep({
                                                                 ? null
                                                                 : tidyLabel(row.fileCategory)
                                                         }
-                                                        onPick={(choice) =>
+                                                        onPick={(choice) => {
+                                                            const key = String(row.index);
                                                             store.change({
                                                                 rowCategories: {
                                                                     ...draft.rowCategories,
-                                                                    [String(row.index)]: choice,
+                                                                    [key]: choice,
                                                                 },
-                                                            })
-                                                        }
+                                                            });
+                                                        }}
                                                     />
                                                 </span>
                                                 <span aria-hidden>·</span>
