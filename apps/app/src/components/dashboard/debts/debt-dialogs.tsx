@@ -1114,6 +1114,12 @@ function SomethingIOwe({ onClose }: { onClose: () => void }) {
         if (person === null && caps.accounts) {
             return;
         }
+        const after = roundMoney((person?.account.balance ?? 0) - amount, decimalsFor(currency));
+        // The date chip checked the person matched then, and another device may have added a plan since.
+        if (payDay !== null && after < 0 && payoff.full(person?.account.id ?? null)) {
+            setPayoffBlocked(true);
+            return;
+        }
         const current = { ...ledger, books: ledgerBooks(db) };
         const id = person?.account.id ?? crypto.randomUUID();
         const trimmed = name.trim();
@@ -1137,7 +1143,6 @@ function SomethingIOwe({ onClose }: { onClose: () => void }) {
             setProblem(made.problem);
             return;
         }
-        const after = roundMoney((person?.account.balance ?? 0) - amount, decimalsFor(currency));
         const planned =
             payDay === null || after >= 0
                 ? []

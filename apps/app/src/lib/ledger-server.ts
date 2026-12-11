@@ -329,9 +329,10 @@ export const serverLedger = createIsomorphicFn()
                     loaded = await read(profileId);
                 } catch (error) {
                     const failure = error instanceof Error ? error : new Error(String(error));
-                    if (own && profileId !== null && proRequired(failure)) {
-                        // Back to Personal for good, or every load would reopen the profiles paywall.
-                        profileLocked = true;
+                    if (profileId !== null && proRequired(failure)) {
+                        // Back to Personal for good, or every load would retry the profile. A member cannot
+                        // fix the owner's plan, so only an own profile opens the profiles paywall.
+                        profileLocked = own;
                         forgetRequestProfile(profileId);
                         profileId = null;
                         profileRates = false;

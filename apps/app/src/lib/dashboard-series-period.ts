@@ -141,6 +141,11 @@ export function periodKeyOf(day: string, firstDayOfMonth: number) {
     return monthWindow(wallMidnight(day), WALL_CLOCK, firstDayOfMonth, 0).from.slice(0, 7);
 }
 
+/** The month before the one today falls in, so a cycle opening mid-month still names a finished one. */
+export function lastClosedPeriodKey(today: string, firstDayOfMonth: number) {
+    return shiftPeriodKey(periodKeyOf(today, firstDayOfMonth), -1);
+}
+
 /** `firstWeekday` is 1 for Sunday and 2 for Monday, as the ledger stores it. */
 export function weekKeyOf(day: string, firstWeekday: number) {
     const weekday = new Date(wallNoon(day)).getUTCDay();

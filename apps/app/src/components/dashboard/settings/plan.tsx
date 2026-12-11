@@ -9,7 +9,7 @@ import ReloadIcon from "@hugeicons/core-free-icons/ReloadIcon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { api } from "@outlayr/backend/convex/_generated/api";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useLoaderData, useSearch } from "@tanstack/react-router";
+import { Link, useLoaderData, useMatch, useSearch } from "@tanstack/react-router";
 import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
 import { useToast } from "panelui-web/toast";
@@ -20,7 +20,7 @@ import { Skeleton } from "skullet/react";
 import { BuyPanel } from "@/components/dashboard/paywall/buy-panel";
 import { StatusBars } from "@/components/dashboard/shell/status-bars";
 import { IconButton } from "@/components/ui/icon-button";
-import { planQuery, useProLocked } from "@/lib/account-state";
+import { planQuery, useFreePlan } from "@/lib/account-state";
 import { HELD_STATES } from "@/lib/billing";
 import { convexClient } from "@/lib/convex";
 import { FREE_LIMITS } from "@/lib/free-limits";
@@ -331,7 +331,10 @@ export function Plan() {
     const { title: settings } = useIntlayer("dashboard-settings");
     const { reason } = useSearch({ from: "/_account/_app/settings/plan" });
     const plan = useQuery({ ...planQuery, refetchOnMount: "always" });
-    const free = useProLocked();
+    const free = useFreePlan();
+    const loaded = useMatch({ from: "/_account/_app", select: (match) => match.loaderData, shouldThrow: false });
+    // A profile's counts are not the person's, so the usage table only speaks for Personal.
+    const personal = (loaded?.profileId ?? null) === null;
     const held = plan.data ?? (plan.isPending ? SAMPLE_PLAN : null);
     let status: ReactNode = null;
     if (reason === "profiles") {
@@ -356,9 +359,7 @@ export function Plan() {
                 <>
                     {status ? <p className="text-app-muted text-app-label mb-4">{status}</p> : null}
                     <div className="grid items-start gap-4 @4xl:grid-cols-[minmax(0,1fr)_360px]">
-                        <div className="flex flex-col gap-4">
-                            <UsageTable reason={reason} />
-                        </div>
+                        <div className="flex flex-col gap-4">{personal ? <UsageTable reason={reason} /> : null}</div>
                         <div className="flex flex-col gap-4">
                             <SettingsCard title={paywallCopy.title}>
                                 <div className="px-4 py-4">

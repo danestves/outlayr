@@ -1,11 +1,6 @@
 import Calendar03Icon from "@hugeicons/core-free-icons/Calendar03Icon";
 import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
-import {
-    monthlyRecapOfferMonth,
-    recapMonthKey,
-    recapOfferMark,
-    recapOfferWorthShowing,
-} from "@outlayr/money/monthly-recap-offer";
+import { monthlyRecapOfferMonth, recapOfferMark, recapOfferWorthShowing } from "@outlayr/money/monthly-recap-offer";
 import { useWhen } from "@outlayr/shared/lifecycle";
 import { Link, useLoaderData } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
@@ -16,7 +11,7 @@ import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useProLocked } from "@/lib/account-state";
 import type { Scope } from "@/lib/dashboard-series-ledger";
-import { periodOf } from "@/lib/dashboard-series-period";
+import { lastClosedPeriodKey, periodOf } from "@/lib/dashboard-series-period";
 import { track } from "@/lib/launch-analytics";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { recapOfferFigures, readRecapOfferMark, subscribeRecapOfferMark, writeRecapOfferMark } from "@/lib/recap-offer";
@@ -42,8 +37,12 @@ export function RecapOfferRow() {
         stored === undefined || locked !== true
             ? null
             : monthlyRecapOfferMonth({ blocked: false, locked: true, now: new Date(now), seen: stored ?? 0 });
-    const monthKey = month === null ? null : recapMonthKey(month);
-    const period = monthKey === null ? null : periodOf(monthKey, ledger.firstDayOfMonth);
+    // The offer opens on the calendar month, but the figures come from the last period that closed.
+    const period =
+        month === null
+            ? null
+            : periodOf(lastClosedPeriodKey(ledger.today, ledger.firstDayOfMonth), ledger.firstDayOfMonth);
+    const monthKey = period?.key ?? null;
     const figures = period === null ? null : recapOfferFigures(ledger, EVERY_ACCOUNT, period);
     const visible =
         month !== null &&
