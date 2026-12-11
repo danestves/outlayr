@@ -187,8 +187,8 @@ export const features = {
     },
     "log-entry-detail": {
         link: "/transactions/create",
-        proves: "On a landscape iPad, a new entry opens in the Log's third column, and Edit opens it.",
-        says: ["the entry detail column", "the log on iPad", "three columns"],
+        proves: "On a landscape tablet, a new entry opens in the Log's third column, and Edit opens it.",
+        says: ["the entry detail column", "the log on iPad", "the log on an Android tablet", "three columns"],
         steps: [
             { press: 'label="1"' },
             { press: 'label="2"' },
@@ -290,6 +290,12 @@ export const features = {
         proves: "The Balances tab opens on accounts and budgets.",
         says: ["balances", "my accounts", "where my money sits"],
         steps: [{ see: "Balances" }],
+    },
+    "balances-account-split": {
+        link: "/balances",
+        proves: "On a tablet, Balances lists the accounts beside the first account's detail.",
+        says: ["accounts beside their detail", "balances on a tablet", "the accounts split"],
+        steps: [{ see: "In accounts" }, { see: "Balance history" }],
     },
     "account-add-entry": {
         link: "/accounts",

@@ -1,11 +1,12 @@
 import { Platform } from "react-native";
 
-import { useWideScreen } from "./screen-frame";
+import { useTablet, useWideScreen } from "./screen-frame";
 
-/** Balances splits list and detail only on iOS: Android keeps its full-width lists. */
+/** Lists split beside their detail on a wide iOS screen or an Android tablet (sw600dp, open foldables included). */
 export function useWideSplit(): boolean {
     const wide = useWideScreen();
-    return wide && Platform.OS === "ios";
+    const tablet = useTablet();
+    return wide && (Platform.OS === "ios" || tablet);
 }
 
 /** The row a split shows: the current pick while it still exists, else the first. */
