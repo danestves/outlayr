@@ -164,6 +164,33 @@ describe("purging an account", () => {
         expect(left.map((row) => row.userId).toSorted()).toStrictEqual([other.userId, `${other.userId}:${WORK}`]);
     });
 
+    it("deletes the account's feature requests and leaves anonymous and other accounts' ones", async () => {
+        const t = harness();
+        const owner = await seedProUser(t);
+        const other = await seedProUser(t, { email: "other@example.com" });
+        const request = {
+            appVersion: "1.4.0",
+            locale: "en",
+            matchRejected: false,
+            notify: true,
+            osName: "iOS",
+            osVersion: "26.1",
+            reason: "",
+            status: "new" as const,
+            wish: "split a bill",
+        };
+        await t.run(async (ctx) => {
+            await ctx.db.insert("featureRequests", { ...request, submissionId: "owner", userId: owner.userId });
+            await ctx.db.insert("featureRequests", { ...request, submissionId: "other", userId: other.userId });
+            await ctx.db.insert("featureRequests", { ...request, notify: false, submissionId: "anonymous" });
+        });
+
+        await purgeAll(t, owner.userId);
+
+        const left = await t.run((ctx) => ctx.db.query("featureRequests").collect());
+        expect(left.map((row) => row.submissionId).toSorted()).toStrictEqual(["anonymous", "other"]);
+    });
+
     it("frees the account's photos and forgets what they weighed", async () => {
         // A legacy row: the app storage id is still what purge deletes itself.
         const t = harness();

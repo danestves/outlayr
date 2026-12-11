@@ -74,7 +74,8 @@ describe("submitting a feature request", () => {
         const owner = await seedAuthUser(t);
         const asOwner = authenticatedAs(t, owner);
 
-        await asOwner.action(api.featureRequests.submit, { ...ARGS, notify: true });
+        // Older builds still send linkAccount; it no longer decides anything.
+        await asOwner.action(api.featureRequests.submit, { ...ARGS, linkAccount: false, notify: true });
         await asOwner.action(api.featureRequests.submit, { ...ARGS, notify: false, submissionId: "quiet" });
         await t.action(api.featureRequests.submit, { ...ARGS, notify: true, submissionId: "anonymous" });
 
