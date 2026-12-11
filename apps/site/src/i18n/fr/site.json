@@ -53,7 +53,7 @@
     "appStore": "Télécharger dans l'App Store",
     "googlePlay": "Disponible sur Google Play"
   },
-  "citable": "Outlayr, application open source de suivi du budget, des dépenses et des abonnements sur iPhone et Android, est gratuite au départ, sans publicité, aussi sur le Web, et Outlayr Pro, qui relève les limites de la formule gratuite, coûte {{monthly}} par mois ou {{yearly}} par an aux États-Unis. On saisit un achat par une phrase tapée ou dictée, ou en scannant le ticket, et lier une banque reste facultatif.",
+  "citable": "Outlayr, application open source de suivi du budget, des dépenses et des abonnements sur iPhone et Android, est gratuite au départ, sans publicité, également disponible sur le web, et Outlayr Pro, qui augmente les limites de la formule gratuite, coûte {{monthly}} par mois ou {{yearly}} par an aux États-Unis. On saisit un achat par une phrase tapée ou dictée, ou en scannant le ticket, et lier une banque reste facultatif.",
   "colon": " : ",
   "consent": {
     "allow": "Autoriser",
