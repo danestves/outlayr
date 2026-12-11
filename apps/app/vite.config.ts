@@ -1,18 +1,12 @@
-import babel from "@rolldown/plugin-babel";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import { varlockVitePlugin } from "@varlock/vite-integration";
-import viteReact, { reactCompilerPreset } from "@vitejs/plugin-react";
+import viteReact from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
 import { intlayer } from "vite-intlayer";
 import { defineConfig } from "vite-plus";
 
-const REACT_COMPILER = reactCompilerPreset();
-// Workspace packages also serve apps/native and the server, and their hooks keep their own memoization.
-REACT_COMPILER.rolldown.filter = {
-    ...REACT_COMPILER.rolldown.filter,
-    id: { exclude: [/[\\/]packages[\\/][^\\/]+[\\/]src[\\/]/] },
-};
+import { REACT_COMPILER } from "./react-compiler";
 
 const SECURITY_HEADERS = {
     // A signed-in page carries the visitor's whole ledger in its HTML, so no cache may keep one.
@@ -82,10 +76,9 @@ export default defineConfig({
                 Object.keys(PUBLIC_FILE_RULES).map((path) => [path, "./src/server/missing-asset.ts"])
             ),
         }),
-        viteReact(),
-        // Babel, not the `compiler` option's Rust port, so this is the compiler apps/native runs. The preset is
-        // client only: a server render runs each component once, so a memo cache there is pure cost.
-        babel({ presets: [REACT_COMPILER] }),
+        // The plugin compiles client code only: a server render runs each component once, so a memo cache there
+        // is pure cost.
+        viteReact({ compiler: REACT_COMPILER }),
     ],
     resolve: {
         tsconfigPaths: true,
