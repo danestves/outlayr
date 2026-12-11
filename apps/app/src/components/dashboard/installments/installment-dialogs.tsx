@@ -567,6 +567,12 @@ function PayIntro({
 }
 
 /** Until the person edits it the fee follows the books, so paying never undoes a fee that synced in meanwhile. */
+/** Its own hook so the compiler keys it on the ledger alone: typing in the dialog must not rewalk every transfer. */
+function useFreePayments(planId: string) {
+    const { ledger } = useDashboard();
+    return freePayments(ledger.books, planId, ledger.now);
+}
+
 function useFeeDraft(saved: number, openFirst: boolean) {
     const [opened, setFeeOpen] = useState(openFirst);
     const [typed, setFeeAmount] = useState<number | null | undefined>(undefined);
@@ -629,7 +635,7 @@ function PayDialog({
     const feeDelta = roundMoney(fee - targetFee, decimals);
     const owed = roundMoney(view.left + feeDelta, decimals);
     const suggested = all ? owed : roundMoney((target?.remaining ?? 0) + feeDelta, decimals);
-    const payments = freePayments(ledger.books, view.id, ledger.now);
+    const payments = useFreePayments(view.id);
     const payment = paidId === null ? null : (payments.find((each) => each.transferId === paidId) ?? null);
     const paidGone = paidGoneOf(paidId, payment);
     const shownAmount = shownAmountOf(payment, typed, suggested);
