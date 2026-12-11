@@ -35,7 +35,8 @@ const DECEMBER_6_NOTICE_AT_MS = Date.UTC(2026, 11, 6);
 
 export const DECEMBER_7_NOTICE_AT_MS = Date.UTC(2026, 11, 7);
 
-const DECEMBER_14_NOTICE_AT_MS = Date.UTC(2026, 11, 14);
+// Everything in it was live from the December 10 deploy, so it takes effect the day its email went out.
+const DECEMBER_11_NOTICE_AT_MS = Date.UTC(2026, 11, 11);
 
 export const REMINDER_ANALYTICS_AT_MS = LATE_NOVEMBER_NOTICE_AT_MS;
 
@@ -2055,10 +2056,15 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
             ],
         },
         document: "privacy",
-        effectiveAtMs: DECEMBER_14_NOTICE_AT_MS,
+        effectiveAtMs: DECEMBER_11_NOTICE_AT_MS,
         postedAtMs: Date.UTC(2026, 11, 11),
     },
 ];
 
-export const noticeKey = ({ document, effectiveAtMs }: Pick<PolicyNotice, "document" | "effectiveAtMs">) =>
-    `${document}:${effectiveAtMs}`;
+// Emails dedupe on this key, and the December 11 privacy notice went out dated December 14, so it keeps that key.
+const EMAILED_AS = new Map([[`privacy:${DECEMBER_11_NOTICE_AT_MS}`, `privacy:${Date.UTC(2026, 11, 14)}`]]);
+
+export const noticeKey = ({ document, effectiveAtMs }: Pick<PolicyNotice, "document" | "effectiveAtMs">) => {
+    const key = `${document}:${effectiveAtMs}`;
+    return EMAILED_AS.get(key) ?? key;
+};
