@@ -123,21 +123,21 @@ apps:
           - label: Cómo registras
             text: "{{fintonicRows.2.outlayr}}"
           - label: Monedas
-            source: https://github.com/danestves/outlayr/blob/main/packages/money/src/catalog.generated.ts
+            source: https://github.com/tryoutlayr/outlayr/blob/main/packages/money/src/catalog.generated.ts
             text: "{{outlayr.currencies}}"
           - label: Funciona en
             text: "{{fintonicRows.5.outlayr}}"
           - label: Licencia
-            source: https://github.com/danestves/outlayr#license
+            source: https://github.com/tryoutlayr/outlayr#license
             text: App GPL-3.0, servidor AGPL-3.0
           - label: Última versión
             source: https://apps.apple.com/us/app/subscription-tracker-outlayr/id6801652978
             text: 1.11.0 en el App Store, 5 de noviembre de 2026. El repositorio no tiene versiones etiquetadas, así que no puedes vincular una versión de la tienda con un commit
           - label: Fuera del código
-            source: https://github.com/danestves/outlayr#without-a-hugeicons-pro-license
+            source: https://github.com/tryoutlayr/outlayr#without-a-hugeicons-pro-license
             text: Los íconos vienen de Hugeicons Pro, un paquete de pago. Sin licencia, una compilación usa íconos gratis, con un círculo punteado para los que falten, y la revisión de tipos y algunas pruebas siguen necesitando los paquetes de pago
           - label: Servidor propio
-            source: https://github.com/danestves/outlayr#getting-started
+            source: https://github.com/tryoutlayr/outlayr#getting-started
             text: El repositorio documenta un servidor local para desarrollo, no una guía para alojarlo, y las apps de las tiendas solo se conectan a los servidores de Outlayr. Una compilación sin servidor no tiene inicio de sesión, sincronización, tasas de cambio ni IA. Si quieres tu propio servidor, elige Actual Budget o Firefly III
           - label: Qué sale del celular
             source: https://tryoutlayr.com/es/privacy
@@ -171,7 +171,7 @@ faq:
       question: ¿Qué app de gastos de código abierto funciona en iPhone?
     - answer: Solo en parte. Su repositorio público sigue con licencia GPL-3.0, pero el código llega hasta la versión 5.4.3, con su último cambio el 9 de octubre de 2024, mientras que el App Store tiene la 5.10. En mayo de 2026 su creador dijo que, por ahora, el código de producción no será público, y que no es una decisión para siempre.
       question: ¿Cashew sigue siendo de código abierto?
-    - answer: Sí. El código de la app y de su servidor es público en GitHub, en github.com/danestves/outlayr. La app usa la licencia GPL-3.0 y el servidor, AGPL-3.0.
+    - answer: Sí. El código de la app y de su servidor es público en GitHub, en github.com/tryoutlayr/outlayr. La app usa la licencia GPL-3.0 y el servidor, AGPL-3.0.
       question: ¿Outlayr es de código abierto?
     - answer: "{{costFaq.answer}}"
       question: ¿Cuánto cuesta Outlayr?

@@ -23,7 +23,7 @@ A Card Suite Lite push said: "Your SiteGround transaction in the amount of USD 2
 
 Three things went wrong in a row. The parser only looks for the merchant after the amount, and here the name came before it, so it found none. With no merchant, the entry fell back to the first category. And an entry with an empty note shows the category's name, so Groceries looked like the place I paid.
 
-I could teach the parser this one wording, and [#285](https://github.com/danestves/outlayr/pull/285) does: it now reads "Your X transaction". But every bank writes these differently, and a regex can't keep up.
+I could teach the parser this one wording, and [#285](https://github.com/tryoutlayr/outlayr/pull/285) does: it now reads "Your X transaction". But every bank writes these differently, and a regex can't keep up.
 
 ## What the model reads
 
@@ -69,7 +69,7 @@ The action takes four arguments: the text, your language, your consent version a
 
 ## Saying so before it shipped
 
-Before #285, the privacy policy said notifications from the Shortcuts automation and Android's notification access never leave the phone, and the consent sheet said we never send amounts. #285 made both false. [#287](https://github.com/danestves/outlayr/pull/287) changes what we say, and it ships in the same release.
+Before #285, the privacy policy said notifications from the Shortcuts automation and Android's notification access never leave the phone, and the consent sheet said we never send amounts. #285 made both false. [#287](https://github.com/tryoutlayr/outlayr/pull/287) changes what we say, and it ships in the same release.
 
 - The privacy policy has a new section, [Reading bank notifications](/privacy#reading-bank-notifications), and every section that said nothing is sent now says what is. The Terms now ask you to check entries logged from notifications, since they save without a draft.
 - The AI consent sheet has a "Bank notifications" row that lists what is sent.
@@ -82,4 +82,4 @@ I chose not to bump the AI consent version. People who already allowed AI learn 
 
 ## The entries nothing could name
 
-#285 makes a missing merchant rarer, not impossible. When neither the parser nor the model finds one, the entry still read "at Groceries". [#288](https://github.com/danestves/outlayr/pull/288) files it under the app that posted it instead, "at Card Suite Lite". With no app name, or when the "app" is really a card the text names (Google Wallet's "Visa ••1234", which would put card digits in a synced note), it reads "Bank notification" in the app's language. That placeholder stays out of the merchant and logo lookups, so an app's name never gets a logo of its own.
+#285 makes a missing merchant rarer, not impossible. When neither the parser nor the model finds one, the entry still read "at Groceries". [#288](https://github.com/tryoutlayr/outlayr/pull/288) files it under the app that posted it instead, "at Card Suite Lite". With no app name, or when the "app" is really a card the text names (Google Wallet's "Visa ••1234", which would put card digits in a synced note), it reads "Bank notification" in the app's language. That placeholder stays out of the merchant and logo lookups, so an app's name never gets a logo of its own.

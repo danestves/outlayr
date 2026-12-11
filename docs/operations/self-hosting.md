@@ -6,9 +6,9 @@ The Outlayr backend and web app run on any Docker host from three published imag
 |---|---|---|---|
 | `convex` | `ghcr.io/convex/convex-backend`, pinned | 3210 (API), 3211 (HTTP actions) | Always |
 | `convex-dashboard` | `ghcr.io/convex/convex-dashboard`, pinned | 6791 | Always |
-| `egress` | `ghcr.io/danestves/outlayr-egress` | none | Always: every `fetch` from a Convex action goes through it, and it refuses private and local addresses |
-| `backend` | `ghcr.io/danestves/outlayr-backend` | none | Once per start: sets the deployment's variables, deploys the functions, exits 0 |
-| `app` | `ghcr.io/danestves/outlayr-app` | 3080 | Always, once `backend` succeeded |
+| `egress` | `ghcr.io/tryoutlayr/outlayr-egress` | none | Always: every `fetch` from a Convex action goes through it, and it refuses private and local addresses |
+| `backend` | `ghcr.io/tryoutlayr/outlayr-backend` | none | Once per start: sets the deployment's variables, deploys the functions, exits 0 |
+| `app` | `ghcr.io/tryoutlayr/outlayr-app` | 3080 | Always, once `backend` succeeded |
 
 The Convex engine is Convex's own image at the commit in `docker-compose.yml`, never rebuilt or forked. Outlayr's images hold only the functions with the Convex CLI, the built web app on Node, and Stripe's Smokescreen proxy. `.github/workflows/self-hosting-images.yml` publishes all three for amd64 and arm64: `edge` from `main`, `vX.Y.Z` from a `vX.Y.Z` tag, and `latest` from a stable one. Until the first release only `edge` exists, so it is the default.
 
@@ -16,7 +16,7 @@ The Convex engine is Convex's own image at the commit in `docker-compose.yml`, n
 
 ```sh
 mkdir outlayr && cd outlayr
-base=https://raw.githubusercontent.com/danestves/outlayr/main/deploy/self-hosting
+base=https://raw.githubusercontent.com/tryoutlayr/outlayr/main/deploy/self-hosting
 curl -fsSLO "$base/docker-compose.yml"
 curl -fsSL "$base/.env.example" -o .env
 curl -fsSL "$base/convex.env.example" -o convex.env
@@ -47,7 +47,7 @@ curl -fsSL "$base/convex.env.example" -o convex.env
 The same stack, with both Outlayr images built from the working tree and tagged `:source`, so they never shadow a pulled tag:
 
 ```sh
-git clone https://github.com/danestves/outlayr && cd outlayr/deploy/self-hosting
+git clone https://github.com/tryoutlayr/outlayr && cd outlayr/deploy/self-hosting
 cp .env.example .env && cp convex.env.example convex.env
 ```
 
@@ -73,7 +73,7 @@ Builds need no Hugeicons Pro token: only the native app and the marketing site u
 | `CONVEX_SITE_ORIGIN` | Yes | Public URL of port 3211. Auth, webhooks and file URLs use it. |
 | `CONVEX_SELF_HOSTED_ADMIN_KEY` | Yes | From `generate_admin_key.sh`. Only `backend` reads it. |
 | `IMAGE_TAG` | No | `edge` (default, follows `main`), `vX.Y.Z`, or `latest` once a release exists. |
-| `IMAGE_REGISTRY`, `IMAGE_OWNER` | No | Default `ghcr.io` and `danestves`, for a fork or a mirror. |
+| `IMAGE_REGISTRY`, `IMAGE_OWNER` | No | Default `ghcr.io` and `tryoutlayr`, for a fork or a mirror. |
 | `APP_PORT`, `CONVEX_PORT`, `CONVEX_SITE_PORT`, `DASHBOARD_PORT` | No | Host ports, default 3080, 3210, 3211, 6791. |
 | `BIND_ADDRESS` | No | Address the host ports listen on, default `0.0.0.0`. |
 | `INSTANCE_NAME`, `INSTANCE_SECRET` | No | Empty, Convex generates the secret and keeps it in the `convex-data` volume. A new secret invalidates every admin key. |

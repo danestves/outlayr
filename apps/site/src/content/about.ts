@@ -57,7 +57,7 @@ export default {
         },
         {
             label: "Source code",
-            text: "Open source on GitHub at github.com/danestves/outlayr. The app is licensed under GPL-3.0 and the server under AGPL-3.0.",
+            text: "Open source on GitHub at github.com/tryoutlayr/outlayr. The app is licensed under GPL-3.0 and the server under AGPL-3.0.",
         },
     ],
     factsTitle: "Outlayr at a glance",

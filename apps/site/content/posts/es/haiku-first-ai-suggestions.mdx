@@ -19,11 +19,11 @@ shipped:
       date: 2026-11-18
 ---
 
-Después de que [#578](https://github.com/danestves/outlayr/pull/578) pasó a Sonnet las sugerencias de categoría que recibes mientras escribes, el gasto en IA se multiplicó por cinco, más o menos. Casi todo venía de `category_suggest`.
+Después de que [#578](https://github.com/tryoutlayr/outlayr/pull/578) pasó a Sonnet las sugerencias de categoría que recibes mientras escribes, el gasto en IA se multiplicó por cinco, más o menos. Casi todo venía de `category_suggest`.
 
-[#622](https://github.com/danestves/outlayr/pull/622) fue el arreglo rápido: las sugerencias al escribir vuelven a Haiku. Corrí el flujo real de sugerencias con 85 nombres de comercios de libros de EE. UU., VE y MX. Sonnet acertó 182 de 194 categorías y Haiku 181, sin dominios de logo equivocados en ninguno. Haiku respondió en la mitad del tiempo, aproximadamente.
+[#622](https://github.com/tryoutlayr/outlayr/pull/622) fue el arreglo rápido: las sugerencias al escribir vuelven a Haiku. Corrí el flujo real de sugerencias con 85 nombres de comercios de libros de EE. UU., VE y MX. Sonnet acertó 182 de 194 categorías y Haiku 181, sin dominios de logo equivocados en ninguno. Haiku respondió en la mitad del tiempo, aproximadamente.
 
-Quedaba la cola de enriquecimiento en segundo plano, que seguía haciendo cada llamada de sugerencia en Sonnet. Un trabajo en Sonnet cuesta unas 15 veces lo que uno en Haiku. [#623](https://github.com/danestves/outlayr/pull/623) arregla eso.
+Quedaba la cola de enriquecimiento en segundo plano, que seguía haciendo cada llamada de sugerencia en Sonnet. Un trabajo en Sonnet cuesta unas 15 veces lo que uno en Haiku. [#623](https://github.com/tryoutlayr/outlayr/pull/623) arregla eso.
 
 ## Ningún lugar decidía el modelo
 

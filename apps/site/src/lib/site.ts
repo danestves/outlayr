@@ -13,7 +13,7 @@ export const COMPANY_URL = "https://danestves.com/";
 // Outlayr, Inc. outranks us on branded and price queries, so the schema says who is who.
 export const BRAND_NOTE = `Outlayr is an expense tracker app made by ${COMPANY}. It is not affiliated with Outlayr, Inc., a payments company at outlayr.com.`;
 export const LICENSE = "GPL-3.0";
-export const SOURCE_URL = "https://github.com/danestves/outlayr";
+export const SOURCE_URL = "https://github.com/tryoutlayr/outlayr";
 export const WIKIDATA_URL = "https://www.wikidata.org/wiki/Q141838558";
 export const X_URL = "https://x.com/tryoutlayr";
 export const INSTAGRAM_URL = "https://www.instagram.com/tryoutlayr/";

@@ -9,7 +9,7 @@
 - Platforms: iPhone (iOS 18 or later) on the App Store, Android on Google Play, and the web at https://app.tryoutlayr.com.
 - Currencies: 165. Totals convert to your main currency at the rate from the day of each purchase.
 - Bank connection: optional, with Outlayr Pro + Banking (earlier Pro and bank sync add-on plans keep it), for banks in the US and Canada, through Stripe Financial Connections. Outlayr never sees your bank login, and files transactions into your synced ledger as entries.
-- Open source: the app is GPL-3.0 and the server is AGPL-3.0, at https://github.com/danestves/outlayr
+- Open source: the app is GPL-3.0 and the server is AGPL-3.0, at https://github.com/tryoutlayr/outlayr
 - Languages: English, Spanish, Portuguese, French, and German, plus Italian, Dutch, Japanese, and Korean on the web.
 - Maker: danestves LLC, founded by Daniel Esteves.
 - Full English text of every guide, comparison, and English build log post in one file: <https://tryoutlayr.com/llms-full.txt>
@@ -51,7 +51,7 @@ Outlayr, the app by danestves LLC, is not affiliated with Outlayr, Inc. (outlayr
 
 ## Open source
 
-- The code for the app and its server is public on GitHub: https://github.com/danestves/outlayr
+- The code for the app and its server is public on GitHub: https://github.com/tryoutlayr/outlayr
 - The app (Expo and React Native, for iPhone and Android, plus the web app in apps/app) is licensed under GPL-3.0. The server (Convex: sign-in, sync, exchange rates) is licensed under AGPL-3.0.
 
 ## Connect Outlayr to your AI assistant
@@ -221,7 +221,7 @@ Outlayr, the app by danestves LLC, is not affiliated with Outlayr, Inc. (outlayr
 
 - App Store: https://apps.apple.com/app/id6801652978
 - Google Play: https://play.google.com/store/apps/details?id=com.tryoutlayr.app
-- Source code: https://github.com/danestves/outlayr
+- Source code: https://github.com/tryoutlayr/outlayr
 - X: https://x.com/tryoutlayr
 - LinkedIn: https://www.linkedin.com/company/tryoutlayr
 

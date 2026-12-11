@@ -142,7 +142,7 @@ http.route({
 });
 
 http.route({
-    handler: httpAction(() => Promise.resolve(Response.redirect("https://github.com/danestves/outlayr", 302))),
+    handler: httpAction(() => Promise.resolve(Response.redirect("https://github.com/tryoutlayr/outlayr", 302))),
     method: "GET",
     path: "/source",
 });

@@ -123,21 +123,21 @@ apps:
           - label: Adding entries
             text: "{{fintonicRows.2.outlayr}}"
           - label: Currencies
-            source: https://github.com/danestves/outlayr/blob/main/packages/money/src/catalog.generated.ts
+            source: https://github.com/tryoutlayr/outlayr/blob/main/packages/money/src/catalog.generated.ts
             text: "{{outlayr.currencies}}"
           - label: Runs on
             text: "{{fintonicRows.5.outlayr}}"
           - label: License
-            source: https://github.com/danestves/outlayr#license
+            source: https://github.com/tryoutlayr/outlayr#license
             text: GPL-3.0 app, AGPL-3.0 server
           - label: Latest release
             source: https://apps.apple.com/us/app/subscription-tracker-outlayr/id6801652978
             text: 1.11.0 on the App Store, November 5, 2026. The repository has no tagged releases, so you can't match a store build to a commit
           - label: Not in the code
-            source: https://github.com/danestves/outlayr#without-a-hugeicons-pro-license
+            source: https://github.com/tryoutlayr/outlayr#without-a-hugeicons-pro-license
             text: The icons come from Hugeicons Pro, a paid package. Without a license, a build draws free icons, with a dashed circle for any the free set lacks, and type-checking and a few test suites still need the paid packages
           - label: Your own server
-            source: https://github.com/danestves/outlayr#getting-started
+            source: https://github.com/tryoutlayr/outlayr#getting-started
             text: The repository documents a local server for development, not a self-hosting guide, and the store apps connect only to Outlayr's servers. A build with no server has no sign-in, sync, exchange rates, or AI. If you want your own server, pick Actual Budget or Firefly III
           - label: What leaves the phone
             source: https://tryoutlayr.com/privacy
@@ -171,7 +171,7 @@ faq:
       question: Which open source expense tracker works on iPhone?
     - answer: Only in part. Its public repository is still GPL-3.0, but the code stops at version 5.4.3, last changed on October 9, 2024, while the App Store has 5.10. In May 2026 its maintainer said the production code will not be public for now, and that this is not a forever decision.
       question: Is Cashew still open source?
-    - answer: Yes. The code for the app and its server is public on GitHub at github.com/danestves/outlayr. The app is licensed under GPL-3.0 and the server under AGPL-3.0.
+    - answer: Yes. The code for the app and its server is public on GitHub at github.com/tryoutlayr/outlayr. The app is licensed under GPL-3.0 and the server under AGPL-3.0.
       question: Is Outlayr open source?
     - answer: "{{costFaq.answer}}"
       question: How much does Outlayr cost?
