@@ -41,6 +41,8 @@ export function requestRow(args: SubmitArgs, account: Account | null): RequestRo
         return null;
     }
     const feature = findKnownFeature(`${wish} ${reason}`);
+    // Only builds whose form doesn't say "Sent with your account" send linkAccount, so they keep the old rule.
+    const linked = account !== null && (args.linkAccount !== false || args.notify);
     return {
         appVersion: args.appVersion.slice(0, MAX_CONTEXT),
         locale: args.locale.slice(0, MAX_CONTEXT),
@@ -50,7 +52,7 @@ export function requestRow(args: SubmitArgs, account: Account | null): RequestRo
         osVersion: args.osVersion.slice(0, MAX_CONTEXT),
         reason,
         submissionId,
-        userId: account?.userId,
+        userId: linked ? account.userId : undefined,
         wish,
     };
 }
@@ -58,7 +60,7 @@ export function requestRow(args: SubmitArgs, account: Account | null): RequestRo
 /** Kept plain text: the owner reads it in an inbox and runs the command at the bottom. */
 export function supportEmail(row: RequestRow, requestId: string, account: Account | null): Email {
     const from =
-        account === null
+        account === null || row.userId === undefined
             ? "anonymous"
             : `${account.email} (account ${account.userId})${row.notify ? ", wants an email when it ships" : ""}`;
     const text = [

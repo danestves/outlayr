@@ -74,9 +74,15 @@ describe("submitting a feature request", () => {
         const owner = await seedAuthUser(t);
         const asOwner = authenticatedAs(t, owner);
 
-        // Older builds still send linkAccount; it no longer decides anything.
-        await asOwner.action(api.featureRequests.submit, { ...ARGS, linkAccount: false, notify: true });
+        await asOwner.action(api.featureRequests.submit, { ...ARGS, notify: true });
         await asOwner.action(api.featureRequests.submit, { ...ARGS, notify: false, submissionId: "quiet" });
+        // An older build's form never said "Sent with your account", so analytics off keeps it unlinked.
+        await asOwner.action(api.featureRequests.submit, {
+            ...ARGS,
+            linkAccount: false,
+            notify: false,
+            submissionId: "old-build",
+        });
         await t.action(api.featureRequests.submit, { ...ARGS, notify: true, submissionId: "anonymous" });
         const guest = await seedAuthUser(t, { email: "guest@example.com", guest: true });
         await authenticatedAs(t, guest).action(api.featureRequests.submit, { ...ARGS, submissionId: "guest" });
@@ -87,14 +93,16 @@ describe("submitting a feature request", () => {
             [false, owner.userId],
             [false, undefined],
             [false, undefined],
+            [false, undefined],
         ]);
 
-        const [notified, quiet, anonymous] = await outbox(t);
+        const [notified, quiet, oldBuild, anonymous] = await outbox(t);
         expect(notified).toMatchObject({ replyTo: owner.email, to: SUPPORT_EMAIL });
         expect(notified?.text).toContain("wants an email when it ships");
         expect(quiet?.replyTo).toBeUndefined();
         expect(quiet?.text).toContain(`From: ${owner.email} (account ${owner.userId})`);
         expect(quiet?.text).not.toContain("wants an email");
+        expect(oldBuild?.text).toContain("From: anonymous");
         expect(anonymous?.replyTo).toBeUndefined();
         expect(anonymous?.text).toContain("From: anonymous");
     });

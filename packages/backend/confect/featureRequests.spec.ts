@@ -10,7 +10,7 @@ const Language = Schema.Literals(LANGUAGES);
 
 export const submitArgs = {
     appVersion: Schema.String,
-    // Ignored: a signed-in request is always filed under the account. Older app builds still send it.
+    // Sent only by older builds; newer ones always file a signed-in request under the account.
     linkAccount: Schema.optional(Schema.Boolean),
     locale: Schema.String,
     notify: Schema.Boolean,
