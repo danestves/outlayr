@@ -9,7 +9,7 @@ import { UNCATEGORIZED_ID } from "@/lib/dashboard-series-ledger";
 import type { Ledger } from "@/lib/dashboard-series-ledger";
 import type { CommitRow } from "@/lib/ledger-committer";
 import { ledgerCollections } from "@/lib/ledger-db";
-import { useMeta, writeSettings } from "@/lib/ledger-settings";
+import { useMetaValue, writeSettings } from "@/lib/ledger-settings";
 import { RECURRING_KEY, kpisOf, recurringBookOf, recurringModel, reverted } from "@/lib/recurring";
 import type { RecurringBook, RecurringKpis, RecurringModel, Seed } from "@/lib/recurring";
 import type { Outcome } from "@/lib/recurring-writes";
@@ -51,10 +51,10 @@ export function recurringData(ledger: Ledger, book: RecurringBook, nameOf: (seed
 
 export function useRecurringData(): RecurringData {
     const { ledger } = useDashboard();
-    const meta = useMeta();
+    const raw = useMetaValue(RECURRING_KEY);
     const nameOf = useSeedName();
     // Read after the last hook: a value built across a hook call gets no cache slot.
-    const book = recurringBookOf(meta.get(RECURRING_KEY));
+    const book = recurringBookOf(raw);
     return recurringData(ledger, book, nameOf);
 }
 
