@@ -6,6 +6,7 @@ import { partsOf, round, rowsOf, UNCATEGORIZED_ID } from "../../../../lib/dashbo
 import type { Ledger, LedgerRow } from "../../../../lib/dashboard-series-ledger";
 import { periodKeyOf, periodOf, shiftPeriodKey, weekKeyOf } from "../../../../lib/dashboard-series-period";
 import { addDays } from "../../../../lib/ledger";
+import { remember } from "../../../../lib/remember";
 import { DIMENSIONS, GROUPINGS, MAX_ROLLING_MONTHS, MEASURES } from "./options";
 import type { Dimension, Grouping, Measure, Span } from "./options";
 
@@ -353,14 +354,7 @@ export function buildReport({ books, definition, ledger }: ReportInput): Report 
     reportMemo.set(ledger, byBooks);
     const memo = byBooks.get(books) ?? new Map<string, Report>();
     byBooks.set(books, memo);
-    const key = JSON.stringify(definition);
-    const kept = memo.get(key);
-    if (kept) {
-        return kept;
-    }
-    const report = assembleReport({ books, definition, ledger });
-    memo.set(key, report);
-    return report;
+    return remember(memo, JSON.stringify(definition), () => assembleReport({ books, definition, ledger }));
 }
 
 function assembleReport({ books, definition, ledger }: ReportInput): Report {
