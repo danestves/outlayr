@@ -14,6 +14,13 @@ export default GroupSpec.makeNode()
     )
     .addFunction(
         FunctionSpec.internalNodeAction({
+            name: "sendFeatureShipped",
+            args: () => ({ note: Schema.optional(Schema.String), requestId: Id("featureRequests") }),
+            returns: () => Schema.Null,
+        })
+    )
+    .addFunction(
+        FunctionSpec.internalNodeAction({
             name: "sendPro",
             args: () => ({ ...Entitlement, familyShared: Schema.Boolean, userId: Schema.String }),
             returns: () => Schema.Null,

@@ -1263,6 +1263,14 @@ const settings = {
             pt: "Enviado com a versão do app, o aparelho e o idioma. Nunca seus lançamentos.",
             "pt-PT": "Enviado com a versão da app, o dispositivo e o idioma. Nunca os seus registos.",
         }),
+        "settings.suggest.privacyAccount": t({
+            en: "Sent with your account, app version, device and language. Never your entries.",
+            de: "Wird mit deinem Konto, deiner App-Version, deinem Gerät und deiner Sprache gesendet. Niemals deine Einträge.",
+            es: "Se envía con tu cuenta, versión de la app, dispositivo e idioma. Nunca tus registros.",
+            fr: "Envoyé avec votre compte, votre version de l'app, votre appareil et votre langue. Jamais vos opérations.",
+            pt: "Enviado com sua conta, a versão do app, o aparelho e o idioma. Nunca seus lançamentos.",
+            "pt-PT": "Enviado com a sua conta, a versão da app, o dispositivo e o idioma. Nunca os seus registos.",
+        }),
         "settings.suggest.rateLimited": t({
             en: "That's a lot of ideas for one hour. Try again later.",
             de: "Das sind viele Ideen für eine Stunde. Versuch es später noch mal.",

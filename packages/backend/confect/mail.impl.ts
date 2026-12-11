@@ -1,7 +1,6 @@
 import type { Language } from "@outlayr/email/language";
 import { PRO_ENTITLEMENT_ID } from "@outlayr/money/contract";
 import * as Clock from "effect/Clock";
-import * as Console from "effect/Console";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -12,7 +11,7 @@ import { components } from "../convex/_generated/api";
 import refs from "./_generated/refs";
 import { FunctionImpl, GroupImpl } from "./_generated/server";
 import { QueryCtx, Scheduler } from "./_generated/services";
-import { authUserById } from "./lib/authUser";
+import { recipientOf, verifiedUser } from "./lib/mailRecipient";
 import { saveState, stateOf } from "./lib/mailState";
 import spec from "./mail.spec";
 
@@ -22,18 +21,6 @@ const ANONYMOUS_PREFIX = "$RCAnonymousID:";
 const AuthUser = Schema.Struct({ _id: Schema.String, email: Schema.String, emailVerified: Schema.Boolean });
 const decodeAuthUser = Schema.decodeUnknownOption(AuthUser);
 const decodeProviders = Schema.decodeUnknownOption(Schema.Array(Schema.Struct({ providerId: Schema.String })));
-
-const verifiedUser = Effect.fn("Mail.verifiedUser")(function* verifiedUser(userId: string) {
-    const ctx = yield* QueryCtx;
-    const user = yield* Effect.tryPromise(() => authUserById(ctx, userId)).pipe(
-        Effect.tapError(() => Console.warn("[mail] no auth user for", userId)),
-        Effect.option
-    );
-    return user.pipe(
-        Option.flatMap(decodeAuthUser),
-        Option.filter(({ emailVerified }) => emailVerified)
-    );
-});
 
 const claimWelcome = FunctionImpl.make(
     spec,
@@ -118,12 +105,8 @@ const recipient = FunctionImpl.make(
     spec,
     "recipient",
     Effect.fn("Mail.recipient")(function* recipient({ userId }) {
-        const user = yield* verifiedUser(userId);
-        if (Option.isNone(user)) {
-            return null;
-        }
-        const state = yield* stateOf(userId);
-        return { email: user.value.email, language: state?.language ?? "en", userId };
+        const found = yield* recipientOf(userId);
+        return found === null ? null : { ...found, userId };
     }, Effect.orDie)
 );
 

@@ -16,7 +16,6 @@ import { revealEntering } from "@/components/sentence/sentence-motion";
 import type { SettingsIconName } from "@/components/settings/settings-icons";
 import { Text, TextInput } from "@/components/text";
 import { cn } from "@/components/tw";
-import { useAppSettings } from "@/contexts/display-settings-context";
 import { newId } from "@/domain/ids";
 import { useLongWait } from "@/hooks/use-long-wait";
 import type { TranslationKey } from "@/i18n/catalog";
@@ -107,7 +106,6 @@ export function SuggestFeature() {
     const t = useTranslation();
     const { language } = useLanguage();
     const { profile } = useAuthSession();
-    const { state: settings } = useAppSettings();
     const haptics = useHaptics();
     const colors = useColors();
     const [wish, setWish] = useState("");
@@ -151,7 +149,6 @@ export function SuggestFeature() {
         setBusy(true);
         submit({
             appVersion: APP_VERSION,
-            linkAccount: settings.get("shareAnalytics"),
             locale: language,
             notify: notify && profile !== null,
             osName: Platform.select({ android: "Android", ios: "iOS" }) ?? Platform.OS,
@@ -239,7 +236,9 @@ export function SuggestFeature() {
                 />
             ) : null}
             <View>
-                <Text className="text-muted text-footnote">{t("settings.suggest.privacy")}</Text>
+                <Text className="text-muted text-footnote">
+                    {t(profile ? "settings.suggest.privacyAccount" : "settings.suggest.privacy")}
+                </Text>
             </View>
             <View>
                 <InlineFailure message={failure} />

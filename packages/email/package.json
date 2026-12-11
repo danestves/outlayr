@@ -4,6 +4,7 @@
     "private": true,
     "type": "module",
     "exports": {
+        "./feature-shipped": "./src/emails/feature-shipped.tsx",
         "./language": "./src/language.ts",
         "./policy-change": "./src/emails/policy-change.tsx",
         "./pro": "./src/emails/pro.tsx",

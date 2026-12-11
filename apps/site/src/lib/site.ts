@@ -178,7 +178,7 @@ export const PAGES_UPDATED = {
 export const CALCULATORS_UPDATED = new Date(Date.UTC(2026, 11, 3));
 
 export const LEGAL_DAYS = {
-    "delete-account": new Date(Date.UTC(2026, 10, 28)),
+    "delete-account": new Date(Date.UTC(2026, 11, 11)),
     privacy: new Date(Date.UTC(2026, 11, 11)),
     terms: new Date(Date.UTC(2026, 11, 11)),
 } as const;

@@ -21,6 +21,7 @@ import categoriesTable from "./tables/categories";
 import convertedPaymentsTable from "./tables/convertedPayments";
 import enrichmentJobsTable from "./tables/enrichmentJobs";
 import exchangeRatesTable from "./tables/exchangeRates";
+import featureRequestsTable from "./tables/featureRequests";
 import groundedSpendTable from "./tables/groundedSpend";
 import inboundWritesTable from "./tables/inboundWrites";
 import installmentAllocationsTable from "./tables/installmentAllocations";
@@ -96,6 +97,7 @@ export default defineSchema_({
   convertedPayments: Table_.tableDefinition(convertedPaymentsTable),
   enrichmentJobs: Table_.tableDefinition(enrichmentJobsTable),
   exchangeRates: Table_.tableDefinition(exchangeRatesTable),
+  featureRequests: Table_.tableDefinition(featureRequestsTable),
   groundedSpend: Table_.tableDefinition(groundedSpendTable),
   inboundWrites: Table_.tableDefinition(inboundWritesTable),
   installmentAllocations: Table_.tableDefinition(installmentAllocationsTable),

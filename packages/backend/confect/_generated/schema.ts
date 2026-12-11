@@ -20,6 +20,7 @@ import categoriesTable from "./tables/categories";
 import convertedPaymentsTable from "./tables/convertedPayments";
 import enrichmentJobsTable from "./tables/enrichmentJobs";
 import exchangeRatesTable from "./tables/exchangeRates";
+import featureRequestsTable from "./tables/featureRequests";
 import groundedSpendTable from "./tables/groundedSpend";
 import inboundWritesTable from "./tables/inboundWrites";
 import installmentAllocationsTable from "./tables/installmentAllocations";
@@ -95,6 +96,7 @@ const databaseSchema: DatabaseSchema_.DatabaseSchema<{
   readonly convertedPayments: typeof convertedPaymentsTable;
   readonly enrichmentJobs: typeof enrichmentJobsTable;
   readonly exchangeRates: typeof exchangeRatesTable;
+  readonly featureRequests: typeof featureRequestsTable;
   readonly groundedSpend: typeof groundedSpendTable;
   readonly inboundWrites: typeof inboundWritesTable;
   readonly installmentAllocations: typeof installmentAllocationsTable;
@@ -158,6 +160,7 @@ const databaseSchema: DatabaseSchema_.DatabaseSchema<{
   convertedPayments: convertedPaymentsTable,
   enrichmentJobs: enrichmentJobsTable,
   exchangeRates: exchangeRatesTable,
+  featureRequests: featureRequestsTable,
   groundedSpend: groundedSpendTable,
   inboundWrites: inboundWritesTable,
   installmentAllocations: installmentAllocationsTable,

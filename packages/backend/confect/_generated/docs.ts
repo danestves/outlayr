@@ -142,6 +142,13 @@ export type EnrichmentJobsDoc = Document.Document<typeof schemaDefinition, "enri
  */
 export type ExchangeRatesDoc = Document.Document<typeof schemaDefinition, "exchangeRates">;
 /**
+ * Decoded document from `featureRequests`, including the system fields `_id` and
+ * `_creationTime`.
+ *
+ * @category models
+ */
+export type FeatureRequestsDoc = Document.Document<typeof schemaDefinition, "featureRequests">;
+/**
  * Decoded document from `groundedSpend`, including the system fields `_id` and
  * `_creationTime`.
  *
@@ -463,6 +470,7 @@ export interface Docs {
   convertedPayments: ConvertedPaymentsDoc;
   enrichmentJobs: EnrichmentJobsDoc;
   exchangeRates: ExchangeRatesDoc;
+  featureRequests: FeatureRequestsDoc;
   groundedSpend: GroundedSpendDoc;
   inboundWrites: InboundWritesDoc;
   installmentAllocations: InstallmentAllocationsDoc;
