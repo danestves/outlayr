@@ -509,7 +509,8 @@ export function ReportsScreen() {
                 words={words}
             />
             <RenameDialog
-                key={modalReport?.id ?? "rename"}
+                // Sibling dialogs keyed by the same report id collide, and React then strands the open one.
+                key={modalReport ? `rename:${modalReport.id}` : "rename"}
                 name={modalReport?.name ?? ""}
                 onClose={close}
                 onRename={(name) => {
@@ -540,7 +541,7 @@ export function ReportsScreen() {
             />
             <ExportDialog
                 columnsName={`${exportReport.columns.length} ${copy.groupings[exportDefinition.columns][exportReport.columns.length === 1 ? "one" : "many"].value}`}
-                key={modalReport?.id ?? "export"}
+                key={modalReport ? `export:${modalReport.id}` : "export"}
                 name={modalReport?.name ?? words.title(exportDefinition)}
                 onClose={close}
                 onExport={run}
