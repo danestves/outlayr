@@ -2061,8 +2061,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
     },
 ];
 
-// Emails dedupe on this key, and the December 11 notice went out dated December 14, so it keeps that key.
-const EMAILED_AS = new Map([[DECEMBER_11_NOTICE_AT_MS, Date.UTC(2026, 11, 14)]]);
+// Emails dedupe on this key, and the December 11 privacy notice went out dated December 14, so it keeps that key.
+const EMAILED_AS = new Map([[`privacy:${DECEMBER_11_NOTICE_AT_MS}`, `privacy:${Date.UTC(2026, 11, 14)}`]]);
 
-export const noticeKey = ({ document, effectiveAtMs }: Pick<PolicyNotice, "document" | "effectiveAtMs">) =>
-    `${document}:${EMAILED_AS.get(effectiveAtMs) ?? effectiveAtMs}`;
+export const noticeKey = ({ document, effectiveAtMs }: Pick<PolicyNotice, "document" | "effectiveAtMs">) => {
+    const key = `${document}:${effectiveAtMs}`;
+    return EMAILED_AS.get(key) ?? key;
+};
