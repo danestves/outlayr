@@ -11,7 +11,7 @@ import { onOffLabel } from "@/data/settings-core";
 import { useTranslation } from "@/i18n/context";
 import { posthog } from "@/lib/posthog";
 import { purchaseListener } from "@/lib/purchase-listener";
-import { openListenerAccess, usePurchaseListener } from "@/lib/use-purchase-listener";
+import { usePurchaseListener } from "@/lib/use-purchase-listener";
 import type { Wallet as IosWallet } from "@/screens/settings/wallet";
 
 import { SourceRow } from "./source-row";
@@ -44,6 +44,17 @@ export const Wallet: typeof IosWallet = () => {
         refreshListener();
     };
 
+    const openGuide = () => {
+        router.push({ params: { path: "android" }, pathname: "/settings/integrations/guide" });
+    };
+    const textsGuide =
+        listener.messagesApp === null ? null : (
+            <LinkRow
+                onPress={() => router.push({ params: { path: "texts" }, pathname: "/settings/integrations/guide" })}
+                title={t("settings.wallet.guide.textsTitle")}
+            />
+        );
+
     if (!listener.enabled) {
         return (
             <SettingsScreen>
@@ -51,19 +62,14 @@ export const Wallet: typeof IosWallet = () => {
                     <Text className="text-m3-on-surface-variant text-body leading-snug">
                         {t("settings.wallet.androidLead")}
                     </Text>
-                    <Button
-                        className="rounded-full"
-                        fullWidth
-                        onPress={() => openListenerAccess({ surface: "settings", trigger: "notification_access" })}
-                        size="md"
-                        variant="primary"
-                    >
+                    <Button className="rounded-full" fullWidth onPress={openGuide} size="md" variant="primary">
                         {t("settings.wallet.allowAccess")}
                     </Button>
                     <Text className="text-m3-on-surface-variant text-caption leading-5">
                         {t("settings.wallet.allowAccessDetail")}
                     </Text>
                 </View>
+                {textsGuide ? <SettingsSection>{textsGuide}</SettingsSection> : null}
             </SettingsScreen>
         );
     }
@@ -113,9 +119,11 @@ export const Wallet: typeof IosWallet = () => {
                 )}
             </SettingsSection>
 
-            <View className="pt-5">
+            <SettingsSection>
+                <LinkRow onPress={openGuide} title={t("settings.wallet.guide.androidTitle")} />
+                {textsGuide}
                 <LinkRow onPress={openSettings} title={t("settings.wallet.accessRow")} value={t(onOffLabel(true))} />
-            </View>
+            </SettingsSection>
         </SettingsScreen>
     );
 };

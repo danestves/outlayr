@@ -1,9 +1,9 @@
 import { useTranslation } from "@/i18n/context";
-import { openListenerAccess, usePurchaseListener } from "@/lib/use-purchase-listener";
+import { usePurchaseListener } from "@/lib/use-purchase-listener";
 
 import type { useAutoLogSources as useIosAutoLogSources } from "./use-auto-log-sources";
 
-export const useAutoLogSources: typeof useIosAutoLogSources = () => {
+export const useAutoLogSources: typeof useIosAutoLogSources = (_db, openGuide) => {
     const t = useTranslation();
     const [listener] = usePurchaseListener();
 
@@ -13,7 +13,7 @@ export const useAutoLogSources: typeof useIosAutoLogSources = () => {
             icon: "Wallet01",
             id: "purchaseListener",
             on: listener.enabled && listener.allowed.size > 0,
-            onSetUp: () => openListenerAccess({ surface: "onboarding", trigger: "notification_access" }),
+            onSetUp: () => openGuide("android"),
             title: t("nav.settings.wallet"),
             trigger: "notification_access",
         },

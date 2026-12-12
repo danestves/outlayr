@@ -26,6 +26,9 @@ const NO_BREAK_SPACE = "\u00A0";
 export function OnboardingBankTexts({ bankTexts }: { bankTexts: BankTexts }) {
     const router = useRouter();
     const t = useTranslation();
+    const openGuide = () => {
+        router.push({ params: { path: "texts" }, pathname: "/onboarding/auto-log-guide" });
+    };
     const next = () => router.push("/onboarding/spend");
     const skip = () => {
         if (!setupStarted("bank_texts")) {
@@ -39,7 +42,10 @@ export function OnboardingBankTexts({ bankTexts }: { bankTexts: BankTexts }) {
             action={
                 bankTexts.done
                     ? { label: t("common.continue"), onPress: next }
-                    : { label: t("onboarding.bankTexts.action"), onPress: bankTexts.onSetUp }
+                    : {
+                          label: t("onboarding.bankTexts.action"),
+                          onPress: openGuide,
+                      }
             }
             footerHidden={bankTexts.done}
             footnote={t("onboarding.bankTexts.footnote")}

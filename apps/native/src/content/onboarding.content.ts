@@ -250,12 +250,12 @@ const onboarding = {
             pt: "Ativar",
         }),
         "onboarding.bankTexts.footnote": t({
-            en: "Opens Settings. You choose which senders it reads.",
-            de: "Öffnet die Einstellungen. Du wählst, welche Absender gelesen werden.",
-            es: "Abre Ajustes. Tú eliges qué remitentes lee.",
-            fr: "Ouvre les Paramètres. Vous choisissez les expéditeurs lus.",
-            pt: "Abre as Configurações. Você escolhe quais remetentes ele lê.",
-            "pt-PT": "Abre as Definições. Escolhe quais remetentes são lidos.",
+            en: "You choose which senders to log.",
+            de: "Du entscheidest, welche Absender erfasst werden.",
+            es: "Tú eliges de qué remitentes registrar pagos.",
+            fr: "Vous choisissez les expéditeurs à suivre.",
+            pt: "Você escolhe os remetentes dos pagamentos a registrar.",
+            "pt-PT": "Escolha os remetentes dos pagamentos a registar.",
         }),
         "onboarding.bankTexts.textMessage": t({
             en: "Text message",

@@ -24,7 +24,7 @@ type Row<Kind extends keyof StackChrome, Fields = unknown> = Fields & {
 export type RootScreen =
     | Row<"bareModal" | "entrySheet" | "firstRunStep" | "headless" | "paywall" | "pushed">
     | Row<"fitSheet" | "modal" | "search" | "titled", { titleKey: TranslationKey }>
-    | Row<"sheet", { detent: number; titleKey: TranslationKey }>
+    | Row<"sheet", { detent: number | "guide"; titleKey: TranslationKey }>
     /** Sized from the window height when the stack renders. */
     | Row<"identityPicker" | "pickerSheet">;
 
@@ -74,6 +74,12 @@ export const ROOT_STACK: readonly { group: RootStackGroup; screens: readonly Roo
             { chrome: "firstRunStep", name: "onboarding/email" },
             { chrome: "firstRunStep", locked: true, name: "onboarding/pro" },
             { chrome: "firstRunStep", locked: true, name: "onboarding/bank" },
+            {
+                chrome: "sheet",
+                detent: "guide",
+                name: "onboarding/auto-log-guide",
+                titleKey: "settings.wallet.guide.title",
+            },
             { chrome: "titled", name: "onboarding/bank-link", titleKey: "settings.banks.linkTitle" },
             { chrome: "firstRunStep", locked: true, name: "onboarding/bank-linked" },
             ...IMPORT_SCREENS.map((screen) => ({ ...screen, name: `onboarding/${screen.name}` })),
@@ -118,6 +124,12 @@ export const ROOT_STACK: readonly { group: RootStackGroup; screens: readonly Roo
                 detent: BANK_SEARCH_DETENT,
                 name: "settings/integrations/banks/link",
                 titleKey: "settings.banks.linkTitle",
+            },
+            {
+                chrome: "sheet",
+                detent: "guide",
+                name: "settings/integrations/guide",
+                titleKey: "settings.wallet.guide.title",
             },
             { chrome: "titled", name: "settings/integrations/index", titleKey: "nav.settings.integrations" },
             { chrome: "titled", name: "settings/integrations/messages", titleKey: "settings.wallet.messages" },
