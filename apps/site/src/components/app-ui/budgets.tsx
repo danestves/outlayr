@@ -25,7 +25,7 @@ import {
     timeLeftLabel,
 } from "./budgets-data";
 import type { CategoryBudget, MainBudget } from "./budgets-data";
-import { AppFragment, AppScreen, SCREEN, useLedger, useReplica } from "./canvas";
+import { AppScreen, SCREEN, useLedger, useReplica } from "./canvas";
 import type { AppTheme, CanvasProps } from "./canvas";
 import { BurndownChart } from "./chart-burndown";
 import { GlassCircle, SymbolMask, SystemText, TabBar, TOOLBAR_SYMBOLS } from "./chrome";
@@ -60,12 +60,6 @@ const SERIF: CustomStyle = {
     "--app-trak": "0em",
     fontFamily: '"App Serif", serif',
 };
-const FRAGMENT_PAD = 20;
-const VERDICT_LINES = { de: 3, en: 2, es: 2, fr: 3, it: 3, ja: 2, ko: 2, nl: 3, pt: 2 } as const satisfies Record<
-    SiteLocale,
-    number
->;
-const VERDICT_LINE = 27.5;
 
 export type BalancesView = "accounts" | "categories";
 
@@ -419,20 +413,6 @@ export function budgetsLabel(ledger: Ledger, locale: SiteLocale, now: Date = DEM
     });
 }
 
-export function paceChartLabel(ledger: Ledger, locale: SiteLocale, now: Date = DEMO_NOW): string {
-    const { labels, left, limit, short, today } = labelFigures(ledger, locale, now);
-    return interpolate(labels.budgetPace, { date: today, left, limit, short });
-}
-
-export function budgetLeftLabel(ledger: Ledger, locale: SiteLocale, now: Date = DEMO_NOW): string {
-    const { days, labels, left } = labelFigures(ledger, locale, now);
-    return interpolate(labels.budgetLeft, { days, left });
-}
-
-export function paceVerdictLabel(ledger: Ledger, locale: SiteLocale, now: Date = DEMO_NOW): string {
-    return heroVerdict(mainBudget(ledger, now), ledger.currency, locale, appTranslator(locale)) ?? "";
-}
-
 export interface BudgetsScreenProps extends CanvasProps {
     now?: Date;
 }
@@ -445,54 +425,5 @@ export function BudgetsScreen({ now = DEMO_NOW, ...canvas }: BudgetsScreenProps)
             <BalancesHeader />
             <TabBar badges={{ balances: 1 }} selected="balances" />
         </AppScreen>
-    );
-}
-
-function FragmentSurface({ children }: { children: ReactNode }) {
-    return (
-        <>
-            <div className="bg-background absolute inset-0" />
-            <div className="absolute inset-0" style={{ padding: FRAGMENT_PAD }}>
-                {children}
-            </div>
-        </>
-    );
-}
-
-const PACE_CHART = { height: CHART_HEIGHT + 2 * (FRAGMENT_PAD - BLEED), width: SCREEN.width } as const;
-const BUDGET_LEFT = { height: 131, width: SCREEN.width } as const;
-
-export function PaceChartFragment({ now = DEMO_NOW, ...canvas }: BudgetsScreenProps) {
-    const ledger = useLedger();
-    return (
-        <AppFragment {...canvas} label={paceChartLabel(ledger, canvas.locale, now)} {...PACE_CHART}>
-            <div className="bg-background absolute inset-0" />
-            <div className="absolute" style={{ left: FRAGMENT_PAD, top: FRAGMENT_PAD - BLEED }}>
-                <PaceChartBlock main={mainBudget(ledger, now)} />
-            </div>
-        </AppFragment>
-    );
-}
-
-export function BudgetLeftFragment({ now = DEMO_NOW, ...canvas }: BudgetsScreenProps) {
-    const ledger = useLedger();
-    return (
-        <AppFragment {...canvas} label={budgetLeftLabel(ledger, canvas.locale, now)} {...BUDGET_LEFT}>
-            <FragmentSurface>
-                <LeftBlock main={mainBudget(ledger, now)} now={now} />
-            </FragmentSurface>
-        </AppFragment>
-    );
-}
-
-export function PaceVerdictFragment({ now = DEMO_NOW, ...canvas }: BudgetsScreenProps) {
-    const height = Math.ceil(VERDICT_LINES[canvas.locale] * VERDICT_LINE + 2 * FRAGMENT_PAD);
-    const verdict = paceVerdictLabel(useLedger(), canvas.locale, now);
-    return (
-        <AppFragment {...canvas} height={height} label={verdict} width={SCREEN.width}>
-            <FragmentSurface>
-                <Verdict>{verdict}</Verdict>
-            </FragmentSurface>
-        </AppFragment>
     );
 }

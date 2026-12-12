@@ -404,8 +404,6 @@ export interface Range {
 const dayStamp = (date: Date) =>
     `${date.getFullYear()}-${`${date.getMonth() + 1}`.padStart(2, "0")}-${`${date.getDate()}`.padStart(2, "0")}`;
 
-export const localDay = (at: number) => dayStamp(new Date(at));
-
 const previousMonth = (month: string) => {
     const [year = 0, number = 1] = month.split("-").map(Number);
     return number === 1 ? `${year - 1}-12` : `${year}-${String(number - 1).padStart(2, "0")}`;

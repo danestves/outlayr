@@ -23,15 +23,6 @@ export class InsightsError extends Schema.TaggedError<InsightsError>()("Insights
 
 export type LedgerContribution = InsightsContribution & { id: string };
 
-export interface ContributionLedger {
-    /** One row per entry, so counts, lookups and category-blind sums read these. */
-    entries: LedgerContribution[];
-    /** One row per part, sharing an id: only the totals by category read these. */
-    rows: LedgerContribution[];
-    /** An entry's whole valued amount, which the Ledger's rows look up by id. */
-    wholeById: ReadonlyMap<string, number>;
-}
-
 // The reactive hook builds this same query itself and this async form feeds the tests, so keep them in step.
 export const loadContributionLedger = Effect.fn("Insights.loadContributionLedger")(function* loadContributionLedger(
     db: SpendDb,

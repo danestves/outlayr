@@ -7,7 +7,6 @@ import {
     transactions,
     transfers,
 } from "@/db/schema";
-import { addLocalDays } from "@/domain/local-day";
 
 import {
     allocationTransfersQuery,
@@ -19,9 +18,8 @@ import {
     planFeesQuery,
     planPaymentsQuery,
     planPurchasesQuery,
-    upcomingInstallments,
 } from "./installments-core";
-import type { PlanWithStanding, UpcomingInstallment } from "./installments-core";
+import type { PlanWithStanding } from "./installments-core";
 import { useLiveQuery } from "./live-query";
 import { usePendingDeletes } from "./use-deferred-delete";
 
@@ -50,15 +48,4 @@ export function useInstallmentPlans(db: Database, nowMs: number, accountId?: str
         },
         new Date(nowMs)
     );
-}
-
-// Overdue installments are included.
-export function useUpcomingInstallments(
-    db: Database,
-    nowMs: number,
-    window: { accountId?: string; days: number }
-): UpcomingInstallment[] {
-    const { accountId, days } = window;
-    const plans = useInstallmentPlans(db, nowMs, accountId);
-    return upcomingInstallments(plans, new Date(addLocalDays(nowMs, days)));
 }

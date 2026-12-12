@@ -11,7 +11,7 @@ import { accountBalances } from "@outlayr/money/ledger-view";
 import { isoDay } from "@outlayr/money/ledger-zone";
 import { roundMoney } from "@outlayr/money/round";
 import { allocationsFor } from "@outlayr/money/split";
-import { convertUsdSum, valueDatedRowsIn } from "@outlayr/money/valuation";
+import { valueDatedRowsIn } from "@outlayr/money/valuation";
 
 import { deletedAccount } from "../../../lib/account-writes";
 import { endOfDay, openAccounts, startOfDay, UNCATEGORIZED_ID } from "../../../lib/dashboard-series-ledger";
@@ -785,51 +785,6 @@ export function upcomingRows(ledger: Ledger, overview: Overview, through: string
     return [...statements, ...installments, ...scheduled].toSorted((a, b) => a.day.localeCompare(b.day));
 }
 
-export interface GoalRow {
-    exact: boolean;
-    /** 0 to 1. */
-    fraction: number;
-    id: string;
-    name: string;
-    saved: number;
-    target: number;
-}
-
-/** A goal is held in its account, its target frozen at the rate of its creation. Payoff plans are not goals. */
-export function goalRows(ledger: Ledger, rows: readonly AccountRow[]): GoalRow[] {
-    const held = new Map(rows.map((row) => [row.id, row]));
-    return ledger.books.savingsGoals
-        .toSorted((a, b) => a.sortOrder - b.sortOrder)
-        .flatMap((goal): GoalRow[] => {
-            const account = held.get(goal.accountId);
-            if (goal.deletedAt !== null || goal.targetAmount === 0 || !account) {
-                return [];
-            }
-            const converted =
-                goal.currency !== ledger.currency && goal.targetAmountUsd !== null
-                    ? convertUsdSum(
-                          goal.targetAmountUsd,
-                          utcDateString(goal.dateCreated),
-                          ledger.currency,
-                          ledger.rates
-                      )
-                    : null;
-            const same = goal.currency === ledger.currency;
-            const target = same ? goal.targetAmount : (converted ?? goal.targetAmount);
-            const saved = Math.max(0, account.value);
-            return [
-                {
-                    exact: account.exact && (same || converted !== null),
-                    fraction: target > 0 ? Math.min(1, saved / target) : 0,
-                    id: goal.localId,
-                    name: goal.name,
-                    saved,
-                    target,
-                },
-            ];
-        });
-}
-
 /** An amount in another currency restated at today's rate, flagged when no rate covers today. */
 export function inMain(ledger: Ledger, amount: number, currency: string) {
     const restated = restate(amount, currency, ledger.currency, utcDateString(ledger.now), ledger.rates);
@@ -945,29 +900,6 @@ export function worthSeries(ledger: Ledger, days: readonly string[]) {
 }
 
 export const monthStart = (today: string) => `${today.slice(0, 8)}01`;
-
-export interface CurrencyShare {
-    code: string;
-    exact: boolean;
-    value: number;
-}
-
-/** What each currency adds to net worth, largest first; a card's debt pulls its currency down. */
-export function byCurrency(ledger: Ledger, rows: readonly AccountRow[]): CurrencyShare[] {
-    const totals = new Map<string, CurrencyShare>();
-    for (const row of rows) {
-        const kept = totals.get(row.currency) ?? { code: row.currency, exact: true, value: 0 };
-        totals.set(row.currency, {
-            ...kept,
-            exact: kept.exact && row.exact,
-            value: kept.value + row.value,
-        });
-    }
-    const decimals = decimalsFor(ledger.currency);
-    return [...totals.values()]
-        .map((share) => ({ ...share, value: roundMoney(share.value, decimals) }))
-        .toSorted((a, b) => b.value - a.value);
-}
 
 const FLIP_BELOW = 0.01;
 

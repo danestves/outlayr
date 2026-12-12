@@ -1,13 +1,9 @@
-import * as Effect from "effect/Effect";
-import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
+
+import { Param } from "@/components/dashboard/search-params";
 
 import { DIMENSIONS, METRICS } from "./options";
 import type { Dimension, Metric } from "./options";
-
-const Param = Schema.UndefinedOr(Schema.String).pipe(
-    Schema.catchDecoding(() => Effect.succeed(Option.some(undefined)))
-);
 
 const Search = Schema.Struct({
     by: Schema.optional(Param),

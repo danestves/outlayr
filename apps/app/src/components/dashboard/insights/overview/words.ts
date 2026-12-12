@@ -187,5 +187,3 @@ export function useFindingWords() {
 
     return { amountOf, chipOf, detailOf, nameOf, titleOf };
 }
-
-export type FindingWords = ReturnType<typeof useFindingWords>;

@@ -1,7 +1,6 @@
 import { useIntlayer } from "react-intlayer";
 
 import { Sampled, useSample } from "@/components/dashboard/shell/sampled";
-import { DashboardShell } from "@/components/dashboard/shell/shell";
 
 import { TransactionsScreen } from "./screen";
 
@@ -15,13 +14,5 @@ export function TransactionsPending() {
         <Sampled label={loadingLabel.value} sample={sample}>
             <TransactionsScreen search={NO_SEARCH} setSearch={STAY} />
         </Sampled>
-    );
-}
-
-export function TransactionsFirstVisit() {
-    return (
-        <DashboardShell>
-            <TransactionsPending />
-        </DashboardShell>
     );
 }

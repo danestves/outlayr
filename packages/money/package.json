@@ -96,7 +96,6 @@
         "cldr-core": "45.0.0",
         "cldr-numbers-modern": "45.0.0",
         "fast-check": "^4.10.3",
-        "typescript": "^6",
-        "vite": "catalog:"
+        "typescript": "^6"
     }
 }

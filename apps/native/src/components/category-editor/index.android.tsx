@@ -9,6 +9,7 @@ import type { TextInputInstance } from "react-native";
 import Animated, { FadeInDown, FadeOutDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { categoryKindKey } from "@/components/category-editor/identity-seed";
 import { IdentityHero } from "@/components/identity-hero";
 import { SheetHeader, SheetHeaderIconButton, SheetHeaderTextButton } from "@/components/sheet-header";
 import { Text } from "@/components/text";
@@ -17,7 +18,6 @@ import { useDatabase } from "@/contexts/local-data-context";
 import type { Category } from "@/data/categories-core";
 import { useDeferredDelete } from "@/data/use-deferred-delete";
 import { useKeyboardHeight } from "@/hooks/use-keyboard-height";
-import type { TranslatableKey } from "@/i18n/catalog";
 import { useTranslation } from "@/i18n/context";
 import { useHaptics } from "@/lib/use-haptics";
 import { countCategoryChildrenCommand } from "@/state/categories-commands";
@@ -37,17 +37,6 @@ function categoryTitleKey(mode: CategoryEditorProps["mode"], isSubcategory: bool
         return isSubcategory ? "nav.newSubcategory" : "nav.newCategory";
     }
     return categoryKindKey(stored);
-}
-
-/** Mirrors `category-edit-screen.tsx`, which titles the iOS edit sheet. */
-function categoryKindKey(edited: Category | null): TranslatableKey {
-    if (edited == null) {
-        return "categories.kind.category";
-    }
-    if (edited.parentId != null) {
-        return "categories.kind.subcategory";
-    }
-    return edited.income ? "categories.kind.income" : "categories.kind.expense";
 }
 
 export default function CategoryEditor(props: CategoryEditorProps) {

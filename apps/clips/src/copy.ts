@@ -44,4 +44,3 @@ export const COPY = {
 } as const;
 
 export type Lang = keyof typeof COPY;
-export type Copy = (typeof COPY)[Lang];

@@ -23,8 +23,6 @@ export const stepStyle = (index: number, style: CSSProperties = {}): CSSProperti
 export const NOTE = "text-muted-foreground text-app-label leading-5";
 export const STATEMENT = "text-app-title font-semibold";
 export const BADGE = "text-app-caption! h-6 rounded-app-xs px-2 font-medium";
-export const GRID = "grid grid-cols-1 gap-4 lg:grid-cols-3";
-export const ROW = "border-border flex h-9.5 items-center gap-2.5 border-t text-app-label font-medium first:border-t-0";
 
 interface CardProps extends Omit<ComponentProps<"section">, "title"> {
     action?: ReactNode;
@@ -74,11 +72,6 @@ export function Card({
             {footer ? <Frame.Footer>{footer}</Frame.Footer> : null}
         </Frame>
     );
-}
-
-/** Bones drawn by hand inside a measured skeleton: skullet paints this as written instead of measuring it. */
-export function Bones({ className = "", ...props }: ComponentProps<"span">) {
-    return <span className={`block ${className}`} skullet-own="" {...props} />;
 }
 
 /** The raised tray with nothing set into it, for a card whose content sits on the tray itself. */

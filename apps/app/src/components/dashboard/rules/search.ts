@@ -1,10 +1,6 @@
-import * as Effect from "effect/Effect";
-import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
-const Param = Schema.UndefinedOr(Schema.String).pipe(
-    Schema.catchDecoding(() => Effect.succeed(Option.some(undefined)))
-);
+import { Param, searchPatcher } from "@/components/dashboard/search-params";
 
 const Search = Schema.Struct({
     from: Schema.optional(Param),
@@ -27,11 +23,6 @@ export const NEW_RULE = "new";
 
 export const tabOf = (search: RulesSearch): RuleTab => RULE_TABS.find((tab) => tab === search.tab) ?? "all";
 
-export const patched = <Search extends RulesSearch>(search: Search, patch: RulesPatch) => ({
-    ...search,
-    ...Object.fromEntries(
-        Object.entries(patch).map(([key, value]) => [key, value === null || value === "" ? undefined : value])
-    ),
-});
+export const patched = searchPatcher<RulesSearch, RulesPatch>();
 
 export type SetRulesSearch = (patch: RulesPatch, options?: { replace?: boolean }) => void;

@@ -29,9 +29,6 @@ import type { FoldedRow } from "./rows";
 
 const SPARK_PERIODS = 12;
 const MONTHS_IN_YEAR = 12;
-const WHAT_IF_STOPS = 400;
-const NICE_STEPS = [1, 2, 5, 10];
-const CENT = 0.01;
 const DAY_GRID_DAYS = 42;
 const WEEK_GRID_DAYS = 92;
 
@@ -397,21 +394,4 @@ export function homeCovered(ledger: Ledger, period: Period) {
         !carries &&
         [...rangeBudgets(ledger, period).values()].every((standing) => reaches(standing.from))
     );
-}
-
-export function whatIfStep(income: number) {
-    if (income <= 0) {
-        return CENT;
-    }
-    const rough = income / WHAT_IF_STOPS;
-    const power = 10 ** Math.floor(Math.log10(rough));
-    const nice = NICE_STEPS.find((each) => each * power >= rough) ?? 1;
-    return Math.max(Number((nice * power).toFixed(2)), CENT);
-}
-
-export function snapWhatIf(value: number, step: number, income: number) {
-    if (value >= income) {
-        return income;
-    }
-    return Math.max(0, Math.min(income, Number((Math.round(value / step) * step).toFixed(2))));
 }

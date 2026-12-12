@@ -7,6 +7,7 @@ import { MaterialHost } from "@/components/material-host";
 import { Text } from "@/components/text";
 import { useDisplaySettings } from "@/contexts/display-settings-context";
 import { formatTargetDate, formatTime } from "@/domain/dates";
+import { onUtcPickerDay, utcPickerDay } from "@/domain/local-day";
 import { useLanguage, useTranslation } from "@/i18n/context";
 
 import { OutlinedSelectField } from "./outlined-field";
@@ -22,24 +23,13 @@ interface DateDialogProps {
     value: Date;
 }
 
-// Material 3's picker counts in UTC days.
-function utcDay(date: Date): string {
-    return new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())).toISOString();
-}
-
-function localDay(picked: Date, date: Date): Date {
-    const next = new Date(date);
-    next.setFullYear(picked.getUTCFullYear(), picked.getUTCMonth(), picked.getUTCDate());
-    return next;
-}
-
 // Up for as long as it is mounted, so mount it only while open. `MaterialHost` gives it the app's scheme.
 export function DateDialog({ onChange, onDismiss, range, value }: DateDialogProps) {
     return (
         <MaterialHost>
             <DatePickerDialog
-                initialDate={utcDay(value)}
-                onDateSelected={(picked) => onChange(localDay(picked, value))}
+                initialDate={utcPickerDay(value)}
+                onDateSelected={(picked) => onChange(onUtcPickerDay(picked, value))}
                 onDismissRequest={onDismiss}
                 selectableDates={range}
             />

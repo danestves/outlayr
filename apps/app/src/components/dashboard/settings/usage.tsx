@@ -16,6 +16,7 @@ import { FREE_AUTO_LOG, FREE_LIMITS } from "@/lib/free-limits";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { cn } from "@/lib/utils";
 
+import { currentMinute, subscribeMinute } from "./minute";
 import { SectionHead, SettingsCard, Tray } from "./parts";
 
 const MONTHS_A_YEAR = 12;
@@ -55,14 +56,6 @@ export function Stat({
         </Kpi>
     );
 }
-
-const MINUTE_MS = 60_000;
-
-const subscribeMinute = (notify: () => void) => {
-    const timer = setInterval(notify, MINUTE_MS);
-    return () => clearInterval(timer);
-};
-const currentMinute = () => Math.floor(Date.now() / MINUTE_MS) * MINUTE_MS;
 
 /** The server's instant is the first value, so the first paint and the browser agree until the next minute. */
 const useMinute = (seed: number) =>

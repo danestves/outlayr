@@ -16,15 +16,10 @@ import { useLedgerBooks } from "@/lib/ledger-db";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { INITIAL_SYNC, readSync, subscribeSync } from "@/lib/sync-status";
 
+import { currentMinute, subscribeMinute } from "./minute";
 import { Row, SectionHead, SettingsCard, Tray } from "./parts";
 import { Stat } from "./usage";
 
-const MINUTE_MS = 60_000;
-const subscribeMinute = (notify: () => void) => {
-    const timer = setInterval(notify, MINUTE_MS);
-    return () => clearInterval(timer);
-};
-const currentMinute = () => Math.floor(Date.now() / MINUTE_MS) * MINUTE_MS;
 const serverMinute = () => 0;
 const serverSync = () => INITIAL_SYNC;
 

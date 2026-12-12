@@ -113,13 +113,6 @@ export function formatDueDay(date: Date, from: Date, language: Language = runtim
     return `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
 }
 
-export function formatDueMark(date: Date, from: Date, language: Language = runtimeLanguage()): string {
-    const days = daysBetween(startOfDay(from).getTime(), startOfDay(date).getTime());
-    return days < 7
-        ? dateName(`dates.weekday.${date.getDay()}`, language).toUpperCase()
-        : formatUpcomingDate(date, language);
-}
-
 export function formatWeekdayDay(date: Date, language: Language = runtimeLanguage()): string {
     return `${dateName(`dates.weekday.${date.getDay()}`, language)} ${dayOfMonth(date, language)}`;
 }
@@ -156,4 +149,12 @@ export function formatTargetMonth(date: Date, language: Language = runtimeLangua
 
 export function formatTargetDate(date: Date, language: Language = runtimeLanguage()): string {
     return `${dayOfMonth(date, language)} ${formatTargetMonth(date, language)}`;
+}
+
+export function formatTermsDate(date: Date, locale: string): string {
+    return new Intl.DateTimeFormat(locale, {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+    }).format(date);
 }

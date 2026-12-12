@@ -242,10 +242,6 @@ export const createProfileInvite = Effect.fn("JoinedProfiles.createInvite")(func
     return yield* cloudMutation(api.profileSharing.createInvite, { look, profileId });
 });
 
-export const profileMembers = Effect.fn("JoinedProfiles.members")(function* profileMembers(profileId: string) {
-    return yield* cloudQuery(api.profileSharing.members, { profileId });
-});
-
 export const removeProfileMember = Effect.fn("JoinedProfiles.removeMember")(function* removeProfileMember(
     profileId: string,
     memberId: string

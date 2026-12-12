@@ -15,8 +15,6 @@ export function isSubscriptionReminderId(id: string): boolean {
     return id.startsWith(SUBSCRIPTION_REMINDER_PREFIX);
 }
 
-export const REMINDER_LEAD_OPTIONS: readonly number[] = [0, 1, 2, 3, 7];
-
 /** Payment alerts give an untouched repeating expense a day of notice. */
 export const DEFAULT_PAYMENT_ALERT_LEAD_DAYS = 1;
 

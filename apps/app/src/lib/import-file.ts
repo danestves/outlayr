@@ -548,21 +548,6 @@ export function withSuggestions(
     return next;
 }
 
-/** The labels worth asking about: unmatched, scrubbed and deduplicated, at most `limit`. */
-export function askedLabels(groups: readonly LabelGroup[], resolved: ReadonlyMap<string, Resolution>, limit: number) {
-    const labels = new Set<string>();
-    for (const group of groups) {
-        if (group.fromCategory || resolved.get(group.key)?.foundBy !== "none") {
-            continue;
-        }
-        const label = scrubLabel(group.label);
-        if (label !== "") {
-            labels.add(label);
-        }
-    }
-    return [...labels].slice(0, limit);
-}
-
 export interface ExistingEntry {
     accountId: string | null;
     amount: number;

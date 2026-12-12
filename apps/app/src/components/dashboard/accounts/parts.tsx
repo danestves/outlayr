@@ -19,8 +19,6 @@ import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { STACKED, TWO_BY_TWO } from "@/components/dashboard/home/kpi-group";
-import { useDashboard } from "@/components/dashboard/shell/dashboard";
-import { AccountTile } from "@/components/ledger/tiles";
 import { MenuContent } from "@/components/ui/menu-content";
 import { viewTransition } from "@/lib/motion";
 import { stretch } from "@/lib/svg-stretch";
@@ -28,7 +26,6 @@ import { stretch } from "@/lib/svg-stretch";
 import { useAccountFlows } from "./flows";
 import { Glyph } from "./glyph";
 import type { AccountRow, AccountSort, CheckedAge } from "./model";
-import { checkedAge } from "./model";
 
 /** `children` is the change as written, since Kpi.Trend only speaks percentages on its own. */
 export function Trend({
@@ -169,28 +166,6 @@ export function useCheckedText() {
             }
         }
     };
-}
-
-export function AccountCell({ note, row }: { note?: ReactNode; row: AccountRow }) {
-    const { ledger } = useDashboard();
-    const checked = useCheckedText();
-    const age = checkedAge(row.checkedAt, ledger);
-    return (
-        <div className="flex min-w-0 items-center gap-2.5">
-            <AccountTile account={row.look} size="logo" />
-            <div className="min-w-0">
-                <b className="text-app-label block truncate font-medium">{row.name}</b>
-                <small className="text-muted-foreground text-app-caption block truncate">
-                    {note ?? (
-                        <>
-                            {row.currency} ·{" "}
-                            <span className={age.state === "stale" ? "text-app-tint" : ""}>{checked(age)}</span>
-                        </>
-                    )}
-                </small>
-            </div>
-        </div>
-    );
 }
 
 export function PhoneItem({ children, className = "" }: { children: ReactNode; className?: string }) {

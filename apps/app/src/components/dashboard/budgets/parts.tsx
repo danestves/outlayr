@@ -6,6 +6,7 @@ import PencilEdit01Icon from "@hugeicons/core-free-icons/PencilEdit01Icon";
 import type { IconSvgElement } from "@hugeicons/react";
 import { wallNoon } from "@outlayr/money/ledger-zone";
 import { LANGUAGES } from "@outlayr/shared/i18n";
+import { useBox } from "@outlayr/shared/use-box";
 import { useSearch } from "@tanstack/react-router";
 import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
@@ -17,7 +18,6 @@ import { useIntlayer, useLocale } from "react-intlayer";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { useGoalMoney } from "@/components/dashboard/goals/parts";
 import { useDateFormat, useWholeMoney } from "@/components/dashboard/home/format";
-import { useBox } from "@/components/dashboard/insights/use-box";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { MenuContent } from "@/components/ui/menu-content";
 import { periodKeyOf, periodKindOf, periodOf, shiftPeriodKey } from "@/lib/dashboard-series-period";
@@ -26,16 +26,13 @@ import { useBudgetFlows } from "./flow-context";
 import { MONTHS_AHEAD } from "./model";
 import type { BudgetLine, LineStatus } from "./model";
 
-const GAUGE_UNMEASURED = { height: 0, width: 366 };
 const PACE_UNMEASURED = { height: 0, width: 694 };
 
 export const BADGE = "h-5.5 rounded-md px-2 text-xs font-medium normal-nums";
 export const TINT = "var(--color-app-tint)";
 export const BAD = "var(--color-app-spend)";
 export const OK = "var(--color-app-income)";
-const TRACK = "var(--color-app-strong)";
 const INK = "var(--color-app-ink)";
-const GROUND = "var(--color-app-bg)";
 const TICK = "dash-figure text-app-micro";
 const MUTED_FILL = "var(--color-muted-foreground)";
 const GRID = "var(--color-border)";
@@ -247,90 +244,6 @@ export function UsedBar({
     );
 }
 
-const BARS = 45;
-const GAUGE_FLOOR = 84;
-const GAUGE_HEIGHT = 112;
-const PILL_WIDTH = 80;
-const BAR_WIDTH = 3;
-
-/** A row of bars that swell around the amount spent, with a diamond under `marker`. */
-export function PaceGauge({
-    currency,
-    label,
-    limit,
-    marker,
-    spent,
-}: {
-    currency: string;
-    label: string;
-    limit: number;
-    marker: number;
-    spent: number;
-}) {
-    const [ref, { width }] = useBox<HTMLElement>(GAUGE_UNMEASURED);
-    const { whole } = useWholeMoney(currency);
-    const top = Math.max(spent, limit, 1);
-    const spentAt = spent / top;
-    const limitAt = limit / top;
-    const span = Math.max(width - BAR_WIDTH, 0);
-    const bars = Array.from({ length: BARS }, (_, index) => {
-        const at = index / (BARS - 1);
-        const distance = (at - spentAt) * BARS;
-        const swell = Math.exp((-distance * distance) / 22);
-        const height = 14 + swell * 40;
-        let fill = TRACK;
-        if (at <= spentAt) {
-            fill = at <= limitAt ? TINT : BAD;
-        }
-        return { at, fill, height, opacity: at <= spentAt ? 0.5 + swell * 0.5 : 1 };
-    });
-    const markerX = (marker / top) * span;
-    const pillX = Math.max(Math.min(spentAt * span, width - PILL_WIDTH / 2), PILL_WIDTH / 2) - PILL_WIDTH / 2;
-    return (
-        <figure aria-label={label} className="h-28" ref={ref}>
-            {width > 0 ? (
-                <svg aria-hidden className="block overflow-visible" height={GAUGE_HEIGHT} width={width}>
-                    {bars.map((bar) => (
-                        <rect
-                            fill={bar.fill}
-                            fillOpacity={bar.opacity}
-                            height={bar.height}
-                            key={bar.at}
-                            rx={1.5}
-                            width={BAR_WIDTH}
-                            x={bar.at * span}
-                            y={GAUGE_FLOOR - bar.height}
-                        />
-                    ))}
-                    <rect
-                        fill={INK}
-                        height={7}
-                        rx={1}
-                        transform={`rotate(45 ${markerX} 97.5)`}
-                        width={7}
-                        x={markerX - 3.5}
-                        y={94}
-                    />
-                    <g transform={`translate(${pillX} 0)`}>
-                        <rect fill={INK} height={24} rx={6} width={PILL_WIDTH} />
-                        <text
-                            className="dash-figure text-app-caption font-semibold"
-                            fill={GROUND}
-                            style={{ textAnchor: "middle" }}
-                            x={PILL_WIDTH / 2}
-                            y={16.5}
-                        >
-                            {whole(spent)}
-                        </text>
-                    </g>
-                </svg>
-            ) : null}
-        </figure>
-    );
-}
-
-export const Diamond = () => <i aria-hidden className="bg-app-ink block size-1.75 rotate-45 rounded-xs" />;
-
 const CHART_LEFT = 44;
 const LAST_TICKS = 4;
 
@@ -450,22 +363,6 @@ export function PaceChart({
                 </svg>
             ) : null}
         </figure>
-    );
-}
-
-export function ChartLegend() {
-    const { pace } = useIntlayer("dashboard-budgets");
-    return (
-        <span className="text-muted-foreground text-app-label flex items-center gap-3.5">
-            <span className="flex items-center gap-1.5">
-                <i aria-hidden className="bg-app-tint block h-0.5 w-3.5" />
-                {pace.spent}
-            </span>
-            <span className="flex items-center gap-1.5">
-                <i aria-hidden className="border-muted-foreground block w-3.5 border-t-2 border-dashed" />
-                {pace.even}
-            </span>
-        </span>
     );
 }
 

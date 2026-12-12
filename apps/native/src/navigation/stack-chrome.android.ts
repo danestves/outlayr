@@ -20,7 +20,7 @@ function closeIconOn(surface: string) {
     };
 }
 
-export function stackChrome(m3: MaterialRoleColors): StackChrome {
+function stackChrome(m3: MaterialRoleColors): StackChrome {
     const appBar = appBarOptions(m3);
     const sheet = {
         contentStyle: { backgroundColor: m3.surfaceContainerLow },

@@ -5,7 +5,6 @@ import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { Sampled, useSample } from "@/components/dashboard/shell/sampled";
-import { DashboardShell } from "@/components/dashboard/shell/shell";
 
 import { AboutSettings } from "./about/screen";
 import { Account } from "./account";
@@ -86,15 +85,5 @@ export function SettingsPending() {
                 )}
             </SettingsLayout>
         </QueryClientProvider>
-    );
-}
-
-export function SettingsFirstVisit() {
-    return (
-        <Toast.Provider position="bottom-right">
-            <DashboardShell>
-                <SettingsPending />
-            </DashboardShell>
-        </Toast.Provider>
     );
 }

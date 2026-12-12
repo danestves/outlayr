@@ -2,7 +2,6 @@ import { useLocation } from "@tanstack/react-router";
 import { useIntlayer } from "react-intlayer";
 
 import { Sampled, useSample } from "@/components/dashboard/shell/sampled";
-import { DashboardShell } from "@/components/dashboard/shell/shell";
 
 import { GoalDetail } from "./goal-detail";
 import { GoalsScreen } from "./goals-screen";
@@ -22,13 +21,5 @@ export function GoalsPending() {
                 <GoalsScreen search={{}} setSearch={() => undefined} />
             )}
         </Sampled>
-    );
-}
-
-export function GoalsFirstVisit() {
-    return (
-        <DashboardShell>
-            <GoalsPending />
-        </DashboardShell>
     );
 }

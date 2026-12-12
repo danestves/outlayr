@@ -193,7 +193,7 @@ oracleProperty<Quotient, Outcome>({
     id: "computeAmountUSD exact quotient",
     law: {
         authority:
-            "rates.ts:90 'Unrounded, at micro-dollar precision. A finite pair can still overflow the division, which is rejected, not stored.'; fixtures.ts:63 'repeating quotient rounds half-even at scale 6'; scaled-int.ts:36 'one exact rational rounded once'",
+            "rates.ts:90 'Unrounded, at micro-dollar precision. A finite pair can still overflow the division, which is rejected, not stored.'; scaled-int.ts:36 'one exact rational rounded once'",
         limits: "Positive finite rates and finite amounts only; bad rates and amounts are the refusal law's. Magnitudes past 2^53 micro-dollars are not micro-exact.",
         statement:
             "For every finite amount and positive finite rate, computeAmountUSD returns the nearest double to the exact quotient of their shortest decimals rounded half to even at six places, or throws MoneyValidationError when that double is not finite.",
@@ -894,8 +894,7 @@ oracleProperty<Rounding, number>({
     },
     id: "roundMoney half to even",
     law: {
-        authority:
-            "round.ts:7 'Half-even on the exact decimal, not the binary double (2.675 -> 2.68)'; fixtures.ts ROUND_MONEY_VECTORS names",
+        authority: "round.ts:7 'Half-even on the exact decimal, not the binary double (2.675 -> 2.68)'",
         limits: "Judges the returned double against the nearest double to the exact rounded decimal; the decimals are 0 to 6.",
         statement:
             "For every finite value and number of decimals from 0 to 6, roundMoney returns the nearest double to the shortest decimal of the value rounded half to even at that many places.",

@@ -8,7 +8,6 @@ import PieChartIcon from "@hugeicons/core-free-icons/PieChartIcon";
 import Tag01Icon from "@hugeicons/core-free-icons/Tag01Icon";
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import Wallet01Icon from "@hugeicons/core-free-icons/Wallet01Icon";
-import { useOnMount } from "@outlayr/shared/lifecycle";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
@@ -28,6 +27,7 @@ import { Empty } from "@/components/dashboard/home/empty";
 import { useCategoryName, useDateFormat, useWholeMoney } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { PageBar } from "@/components/dashboard/shell/page-bar";
+import { useRowsEnter } from "@/components/dashboard/use-rows-enter";
 import { MenuContent } from "@/components/ui/menu-content";
 import { viewTransition } from "@/lib/motion";
 
@@ -106,15 +106,6 @@ function buildTabRows(model: BudgetsOverview): Record<BudgetTab, readonly Budget
             (row) => row.line.status === "over"
         ),
     };
-}
-
-/** The rows already on the first paint must not animate; only rows that arrive later do. */
-function useRowsEnter() {
-    const [entered, setEntered] = useState(false);
-    useOnMount(() => {
-        setEntered(true);
-    });
-    return entered ? { "data-rows-enter": "" } : {};
 }
 
 function NewBudgetMenu() {

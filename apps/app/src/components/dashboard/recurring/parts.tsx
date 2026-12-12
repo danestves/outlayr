@@ -3,6 +3,7 @@ import { wallNoon } from "@outlayr/money/ledger-zone";
 import { RECURRING_TYPE } from "@outlayr/money/recurrence";
 import { LANGUAGES } from "@outlayr/shared/i18n";
 import { Badge } from "panelui-web/badge";
+import type { ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
@@ -17,7 +18,6 @@ import { useCategoryName } from "../home/format";
 
 export const CELL = "h-14 px-3 py-0 align-middle first:ps-4 last:pe-3";
 export const HEAD = "text-app-caption! h-8 px-3 font-medium whitespace-nowrap first:ps-4 last:pe-3";
-export const GROUP = "text-muted-foreground text-app-caption! h-8 px-4 font-medium first:ps-4";
 export const FIGURE = "dash-figure whitespace-nowrap";
 export const MUTED = "text-muted-foreground whitespace-nowrap";
 
@@ -37,15 +37,6 @@ export function ScheduleTile({ name, seed, size = "lg" }: { name: string; seed: 
         return <LookTile look={look} plain size={size} />;
     }
     return <MerchantTile imageUrl={photoSrc(look.imageKey)} name={name || "?"} size={size} />;
-}
-
-export function NameCell({ name, seed }: { name: string; seed: TileSeed }) {
-    return (
-        <span className="flex min-w-0 items-center gap-3">
-            <ScheduleTile name={name} seed={seed} />
-            <span className="text-app-body truncate font-medium">{name}</span>
-        </span>
-    );
 }
 
 export function CandidateTile({ candidate, size = "lg" }: { candidate: Candidate; size?: "lg" | "md" | "xl" }) {
@@ -251,5 +242,28 @@ export function PriceChip({
         >
             {money(change.change, change.currency, "always")}
         </span>
+    );
+}
+
+export function Row({ children, label }: { children: ReactNode; label: ReactNode }) {
+    return (
+        <div className="text-app-label flex min-h-9.5 items-center gap-3 border-b">
+            <span className="text-muted-foreground">{label}</span>
+            <span className="ml-auto flex min-w-0 items-center gap-2 text-right">{children}</span>
+        </div>
+    );
+}
+
+export function Section({ children, right, title }: { children: ReactNode; right?: ReactNode; title: ReactNode }) {
+    return (
+        <section className="mt-4">
+            <div className="mb-1.5 flex items-baseline gap-2">
+                <h3 className="text-muted-foreground text-app-caption">{title}</h3>
+                {right ? (
+                    <span className="dash-figure text-muted-foreground text-app-caption ms-auto">{right}</span>
+                ) : null}
+            </div>
+            {children}
+        </section>
     );
 }

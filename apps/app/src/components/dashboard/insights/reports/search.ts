@@ -2,13 +2,11 @@ import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
+import { Param } from "@/components/dashboard/search-params";
+
 import { shiftPeriodKey } from "../../../../lib/dashboard-series-period";
 import type { Definition, ReportRange } from "./model";
 import { DIMENSIONS, GROUPINGS, MAX_ROLLING_MONTHS, MEASURES } from "./options";
-
-const Param = Schema.UndefinedOr(Schema.String).pipe(
-    Schema.catchDecoding(() => Effect.succeed(Option.some(undefined)))
-);
 
 const Count = Schema.UndefinedOr(Schema.Number).pipe(
     Schema.catchDecoding(() => Effect.succeed(Option.some(undefined)))

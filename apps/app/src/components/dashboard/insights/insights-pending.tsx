@@ -2,7 +2,6 @@ import { useLocation } from "@tanstack/react-router";
 import { useIntlayer } from "react-intlayer";
 
 import { Sampled, useSample } from "@/components/dashboard/shell/sampled";
-import { DashboardShell } from "@/components/dashboard/shell/shell";
 
 import { HeldBar } from "./bar";
 import { BreakdownScreen } from "./breakdown/screen";
@@ -45,13 +44,5 @@ export function InsightsPending() {
                 </Sampled>
             </HeldBar>
         </main>
-    );
-}
-
-export function InsightsFirstVisit() {
-    return (
-        <DashboardShell>
-            <InsightsPending />
-        </DashboardShell>
     );
 }

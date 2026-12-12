@@ -201,8 +201,6 @@ export const LOCAL_GUIDES = {
     pt: ["/guides/split-expenses"],
 } as const satisfies Partial<Record<SiteLocale, readonly string[]>>;
 
-export type LocalGuidePath = (typeof LOCAL_GUIDES)[keyof typeof LOCAL_GUIDES][number];
-
 const LOCAL_PAGE_LOCALE: ReadonlyMap<string, SiteLocale> = new Map([
     ...(["de", "es", "fr", "pt"] as const).flatMap((locale) =>
         LOCAL_POSTS[locale].map((path) => [path, locale] as const)

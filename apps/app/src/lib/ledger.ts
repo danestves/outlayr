@@ -24,10 +24,6 @@ export function addDays(day: string, days: number) {
     return new Date(wallNoon(day) + days * DAY_MS).toISOString().slice(0, 10);
 }
 
-export function shortDay(day: string) {
-    return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(wallNoon(day));
-}
-
 const pad = (value: number) => String(value).padStart(2, "0");
 
 /** A minute of the day as the "HH:MM" a time input reads and writes. */

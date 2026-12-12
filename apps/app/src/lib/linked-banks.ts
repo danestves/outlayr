@@ -1,4 +1,4 @@
-import type { BankAccountView, BankOverview, InstitutionView } from "@outlayr/backend/confect/banking.spec";
+import type { BankAccountView, InstitutionView } from "@outlayr/backend/confect/banking.spec";
 import { BANK_ANALYTICS_AT_MS } from "@outlayr/backend/confect/legal";
 import { api } from "@outlayr/backend/convex/_generated/api";
 
@@ -7,7 +7,6 @@ import { track } from "./launch-analytics";
 import { openPlaidLink } from "./plaid-link";
 import { collectBankAccounts } from "./stripe-link";
 
-export type BankOverviewView = typeof BankOverview.Type;
 export type LinkedBankAccount = typeof BankAccountView.Type;
 export type BankInstitution = typeof InstitutionView.Type;
 
@@ -34,10 +33,6 @@ export function byInstitution(accounts: readonly LinkedBankAccount[]): Instituti
             linkedAt: Math.min(...rows.map((row) => row.linkedAt)),
         }))
         .sort((a, b) => a.linkedAt - b.linkedAt);
-}
-
-export function needsSignIn(group: InstitutionGroup): LinkedBankAccount | null {
-    return group.accounts.find((account) => account.status === "relink") ?? null;
 }
 
 export type BankLinkOutcome =

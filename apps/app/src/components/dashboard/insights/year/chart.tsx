@@ -1,6 +1,7 @@
+import { useBox } from "@outlayr/shared/use-box";
+
 import { trailingWidthOf } from "../heat";
 import type { HeatLayout } from "../heat";
-import { useBox } from "../use-box";
 import type { YearMonth } from "./model";
 
 const UNMEASURED = { height: 0, width: 1024 };

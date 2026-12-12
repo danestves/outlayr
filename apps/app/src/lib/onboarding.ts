@@ -6,7 +6,6 @@ import type { LedgerBooks } from "./ledger-books";
 import { browserProfileId, scopedStorageKey } from "./profile";
 
 export const ONBOARDING_STEPS = ["currency", "rhythm", "auto-log", "first-entry"] as const;
-export type OnboardingStep = (typeof ONBOARDING_STEPS)[number];
 
 const Screen = Schema.Literals(["welcome", "import", "money-manager", ...ONBOARDING_STEPS, "done"]);
 export type OnboardingScreen = typeof Screen.Type;

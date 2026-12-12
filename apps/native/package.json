@@ -114,7 +114,6 @@
         "@bacons/apple-targets": "5.0.0",
         "@hugeicons/core-free-icons": "^4.4.0",
         "@jridgewell/trace-mapping": "^0.3.31",
-        "@outlayr/config": "workspace:*",
         "@testing-library/react": "^16.3.3",
         "@types/better-sqlite3": "^9.6.0",
         "@types/react": "19.3.0",

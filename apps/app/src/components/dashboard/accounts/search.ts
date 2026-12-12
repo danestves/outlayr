@@ -2,13 +2,11 @@ import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
+import { Param } from "@/components/dashboard/search-params";
+
 const Tab = Schema.Literals(["all", "archived", "cards", "cash"]);
 
 export type AccountsTab = typeof Tab.Type;
-
-const Param = Schema.UndefinedOr(Schema.String).pipe(
-    Schema.catchDecoding(() => Effect.succeed(Option.some(undefined)))
-);
 
 const Search = Schema.Struct({
     account: Schema.optional(Param),

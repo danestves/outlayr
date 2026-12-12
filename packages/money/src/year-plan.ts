@@ -287,12 +287,6 @@ export function projectYear(input: YearPlanInput): YearProjection {
     };
 }
 
-/** One projected month outside the year view, such as January of next year from the month stepper. */
-export function projectMonthAt(input: YearPlanInput, key: MonthKey): MonthProjection {
-    const currentKey = monthKeyAt(input.now, input.firstDayOfMonth);
-    return projectMonth(input, key, currentKey, typicalByCategory(input, currentKey));
-}
-
 export const isShort = (month: MonthProjection): boolean => month.status !== "closed" && month.left < -0.5;
 
 export interface ShortRun {

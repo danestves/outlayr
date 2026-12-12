@@ -3,12 +3,10 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as SchemaGetter from "effect/SchemaGetter";
 
+import { Param } from "@/components/dashboard/search-params";
+
 import { isPeriodKey, periodKeyIn, periodKindOf } from "../../../lib/dashboard-series-period";
 import type { Calendar, RangeChoice } from "../../../lib/dashboard-series-period";
-
-const Param = Schema.UndefinedOr(Schema.String).pipe(
-    Schema.catchDecoding(() => Effect.succeed(Option.some(undefined)))
-);
 
 const RestoreParam = Schema.UndefinedOr(Schema.Literal("confirmed")).pipe(
     Schema.catchDecoding(() => Effect.succeed(Option.some(undefined)))

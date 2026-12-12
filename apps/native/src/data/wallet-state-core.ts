@@ -1,3 +1,5 @@
+import type { CardAccountCandidate } from "@outlayr/money/match-card-account";
+import { matchCardAccount } from "@outlayr/money/match-card-account";
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
@@ -5,8 +7,6 @@ import { Platform } from "react-native";
 
 import type { Database } from "@/db/client";
 import { transaction } from "@/db/transaction";
-import type { CardAccountCandidate } from "@/domain/match-card-account";
-import { matchCardAccount } from "@/domain/match-card-account";
 import type { NotificationText, RepricedSubscription, WalletCard } from "@/domain/meta-values";
 import { trackAutologSetup } from "@/lib/autolog-events";
 

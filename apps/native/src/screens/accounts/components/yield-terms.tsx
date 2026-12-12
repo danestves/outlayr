@@ -7,10 +7,10 @@ import { Text } from "@/components/text";
 import { useDisplaySettings } from "@/contexts/display-settings-context";
 import type { Account } from "@/data/accounts-core";
 import { formatFeeRate } from "@/domain/card-fee";
+import { formatTermsDate } from "@/domain/dates";
 import { daysBetween, localDayKey, startOfLocalDay } from "@/domain/local-day";
 import { formatAmount, maskedAmount, minorUnitsFor, numberLocale } from "@/domain/money";
 import { useLanguage, useTranslation } from "@/i18n/context";
-import type { Language } from "@/i18n/languages";
 
 /** Display only: maturity is a projection of the yield, never a posted entry. */
 export function YieldTerms({ account, balance, nowMs }: { account: Account; balance: number; nowMs: number }) {
@@ -28,7 +28,7 @@ export function YieldTerms({ account, balance, nowMs }: { account: Account; bala
         maturity === null
             ? null
             : t(matured ? "accounts.yield.matured" : "accounts.yield.matures", {
-                  date: termsDate(maturity, language),
+                  date: formatTermsDate(maturity, numberLocale(language).tag),
               }),
     ].filter((part) => part !== null);
     if (parts.length === 0) {
@@ -49,12 +49,4 @@ export function YieldTerms({ account, balance, nowMs }: { account: Account; bala
             ) : null}
         </View>
     );
-}
-
-function termsDate(date: Date, language: Language): string {
-    return new Intl.DateTimeFormat(numberLocale(language).tag, {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-    }).format(date);
 }

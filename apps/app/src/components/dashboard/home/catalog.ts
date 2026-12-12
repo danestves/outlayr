@@ -42,5 +42,3 @@ function buildCatalog(ledger: CatalogSource) {
         transfer: (id: string) => transfers.get(id),
     };
 }
-
-export type Catalog = ReturnType<typeof catalogOf>;

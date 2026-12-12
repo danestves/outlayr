@@ -27,8 +27,6 @@ export function planUsage({ accounts, budgets, savingsGoals }: UsageBooks) {
     };
 }
 
-export type PlanUsage = ReturnType<typeof planUsage>;
-
 /** The table's counts plus whether the visit was refused a capture, which only the limits answer knows. */
 export function planCounts(books: UsageBooks, limits: { captures: CaptureBucket; pro: boolean } | null | undefined) {
     const captures =

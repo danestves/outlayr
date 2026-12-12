@@ -1,10 +1,9 @@
 import { balanceCellValue, cellIsExact } from "@outlayr/money/account-balance";
 import type { CurrencyCell } from "@outlayr/money/currency-totals";
-import { utcDateString } from "@outlayr/money/dates";
 import type { RateTable } from "@outlayr/money/valuation";
 
 import type { PlottedCell } from "./goal-balance-series";
-import { localDayKey } from "./local-day";
+import { addDayKey, localDayKey } from "./local-day";
 
 const HISTORY_DAYS = 182;
 
@@ -18,13 +17,6 @@ export interface AccountBalanceSeriesPoint {
     date: string;
     exact: boolean;
     value: number;
-}
-
-/** Through UTC, so every day is 24 hours long. */
-function addDays(dateKey: string, days: number): string {
-    const date = new Date(`${dateKey}T00:00:00.000Z`);
-    date.setUTCDate(date.getUTCDate() + days);
-    return utcDateString(date.getTime());
 }
 
 function applyCell(
@@ -49,7 +41,7 @@ export function accountBalanceSeries(
 ): AccountBalanceSeriesPoint[] {
     const { currency, initialBalance: opening } = account;
     const nowKey = localDayKey(now.getTime());
-    const windowStart = addDays(nowKey, -(HISTORY_DAYS - 1));
+    const windowStart = addDayKey(nowKey, -(HISTORY_DAYS - 1));
     const stampedOpening = localDayKey(account.initialBalanceDate.getTime());
     const openingDate = stampedOpening > nowKey ? nowKey : stampedOpening;
     const cellsByDate = new Map<string, CurrencyCell[]>();
@@ -78,14 +70,14 @@ export function accountBalanceSeries(
 
     const firstDay = opening === 0 ? firstEntry : openingDate;
     const startDate = firstDay > windowStart ? firstDay : windowStart;
-    for (let date = windowStart; date < startDate; date = addDays(date, 1)) {
+    for (let date = windowStart; date < startDate; date = addDayKey(date, 1)) {
         for (const cell of cellsByDate.get(date) ?? []) {
             applyCell(state, cell, currency, rates);
         }
     }
 
     const series: AccountBalanceSeriesPoint[] = [];
-    for (let date = startDate; date <= nowKey; date = addDays(date, 1)) {
+    for (let date = startDate; date <= nowKey; date = addDayKey(date, 1)) {
         if (date === openingDate) {
             state.value += opening;
         }

@@ -32,13 +32,11 @@
         "effect": "catalog:",
         "jose": "^6.2.13",
         "posthog-node": "6.0.4",
-        "unpdf": "1.9.1",
-        "zod": "catalog:"
+        "unpdf": "1.9.1"
     },
     "devDependencies": {
         "@confect/cli": "catalog:",
         "@edge-runtime/vm": "^5.0.0",
-        "@outlayr/config": "workspace:*",
         "@types/node": "^26.6.5",
         "convex-test": "^0.0.71",
         "react": "19.3.1",

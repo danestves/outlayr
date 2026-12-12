@@ -1,7 +1,7 @@
+import { useBox } from "@outlayr/shared/use-box";
 import { useState } from "react";
 
 import { FIGURE } from "../parts";
-import { useBox } from "../use-box";
 import { axisFor } from "./model";
 import type { Weekly } from "./model";
 

@@ -16,6 +16,7 @@ import {
 } from "@outlayr/money/year-plan";
 import type { EditorMonth, MonthKey, MonthProjection } from "@outlayr/money/year-plan";
 import { useTimers } from "@outlayr/shared/lifecycle";
+import { useBox } from "@outlayr/shared/use-box";
 import { Button } from "panelui-web/button";
 import { Dialog } from "panelui-web/dialog";
 import { Field } from "panelui-web/field";
@@ -27,7 +28,6 @@ import { useIntlayer } from "react-intlayer";
 import { FlowDialog } from "@/components/dashboard/accounts/fields";
 import { useLedgerDb } from "@/components/dashboard/accounts/flows";
 import { FOOTER_PILL, LABEL } from "@/components/dashboard/debts/fields";
-import { useBox } from "@/components/dashboard/insights/use-box";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import { focusAmount } from "@/components/dashboard/transactions/entry-form";

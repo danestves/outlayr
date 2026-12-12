@@ -27,18 +27,12 @@ import { useAuthSession } from "@/lib/auth-session";
 import { useOnMount, useOnUnmount } from "@/lib/lifecycle";
 import { paywallPlansAtom } from "@/lib/paywall-plans";
 import { posthog } from "@/lib/posthog";
+import { changeTone } from "@/screens/recap/change-tone";
 import { SILENT } from "@/state/atom-command";
 import { setNumberSettingCommand } from "@/state/settings-commands";
 import { useAtomAction } from "@/state/use-atom-action";
 
 const NARROW_FIGURE = 40;
-
-function changeTone(change: number | null): string {
-    if (change === null || change === 0) {
-        return "text-foreground";
-    }
-    return change > 0 ? "text-danger" : "text-income";
-}
 
 export function RecapOffer({ month: monthKey }: { month: string | undefined }) {
     const db = useDatabase();

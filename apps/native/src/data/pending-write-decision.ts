@@ -1,10 +1,10 @@
+import { matchCardAccount } from "@outlayr/money/match-card-account";
 import { isMatchableKey, merchantKey } from "@outlayr/money/merchant-key";
 import { anchorDayOf, nextDate, RECURRING_TYPE } from "@outlayr/money/recurrence";
 
 import { printedCurrency } from "@/domain/autolog-backlog";
 import { holdsAutolog } from "@/domain/autolog-cap";
 import { detectCurrency } from "@/domain/detect-currency";
-import { matchCardAccount } from "@/domain/match-card-account";
 import type {
     AutologAccess,
     AutologUsage,

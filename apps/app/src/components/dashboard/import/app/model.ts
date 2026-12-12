@@ -12,7 +12,6 @@ import type {
     ImportSnapshot,
     OutlayrLedgerState,
 } from "@outlayr/importer/types";
-import { capitalizeCategoryName } from "@outlayr/money/category-rules";
 
 /** Rial is not offered on web, so only these reach the wizard. */
 export type WebImportApp = Extract<ImportApp, "moneyManager" | "tuCaja" | "bluecoins" | "moneyPro">;
@@ -106,8 +105,6 @@ export function parentName(draft: Draft, parent: Extract<CategoryTarget, { kind:
     const owner = draft.analysis.categories.find((category) => category.uid === parent.mmUid);
     return owner === undefined ? "" : targetName(draft, owner, draft.choices.categories[parent.mmUid]) || owner.title;
 }
-
-export const sameName = (left: string, right: string) => capitalizeCategoryName(left) === capitalizeCategoryName(right);
 
 /** An expense in the month `today` falls in, per source category, in the backup's currency. */
 export function spentThisMonth(draft: Draft, today: string) {

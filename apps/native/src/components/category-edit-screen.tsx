@@ -2,28 +2,17 @@ import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 
 import CategoryEditor from "@/components/category-editor";
+import { categoryKindKey } from "@/components/category-editor/identity-seed";
 import { CloseToolbar } from "@/components/close-toolbar";
 import { toolbarIcon } from "@/components/toolbar-icons";
 import { useDatabase } from "@/contexts/local-data-context";
 import { getCategoryById } from "@/data/categories-core";
-import type { Category } from "@/data/categories-core";
 import { useDeferredDelete } from "@/data/use-deferred-delete";
-import type { TranslatableKey } from "@/i18n/catalog";
 import { useTranslation } from "@/i18n/context";
 import { useHaptics } from "@/lib/use-haptics";
 import { countCategoryChildrenCommand } from "@/state/categories-commands";
 import { useAtomAction } from "@/state/use-atom-action";
 import { useColors } from "@/theme/use-colors";
-
-function categoryKindKey(edited: Category | null): TranslatableKey {
-    if (edited == null) {
-        return "categories.kind.category";
-    }
-    if (edited.parentId != null) {
-        return "categories.kind.subcategory";
-    }
-    return edited.income ? "categories.kind.income" : "categories.kind.expense";
-}
 
 export function CategoryEditScreen({ id }: { id: string }) {
     const router = useRouter();

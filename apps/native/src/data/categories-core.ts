@@ -443,12 +443,6 @@ export function presetsNotAdded(
     return suggestionsNotAdded(income, existing, (name) => presetLabel(name, translate));
 }
 
-export const suggestedCategoriesNotAdded = Effect.fn("Categories.suggestedCategoriesNotAdded")(
-    function* suggestedCategoriesNotAdded(db: Database, income: boolean) {
-        return presetsNotAdded(income, yield* namespaceSiblings("suggest", db, income));
-    }
-);
-
 export const categoriesRepo = {
     /** A preset that would collide is skipped silently, returning null. */
     addSuggested: Effect.fn("Categories.addSuggested")(function* addSuggested(

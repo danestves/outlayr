@@ -12,8 +12,6 @@ export const ACCENT_PALETTE = [
 
 export type AccentColors = (typeof ACCENT_PALETTE)[number];
 
-export type AccentKey = AccentColors["key"];
-
 export const [DEFAULT_ACCENT_COLORS] = ACCENT_PALETTE;
 
 /**

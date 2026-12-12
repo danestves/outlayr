@@ -17,7 +17,6 @@
         "files-sdk": "3.2.0"
     },
     "devDependencies": {
-        "@outlayr/config": "workspace:*",
         "typescript": "catalog:",
         "vite": "catalog:"
     }
