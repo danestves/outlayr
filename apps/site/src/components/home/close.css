@@ -452,6 +452,8 @@
 }
 
 .ld-wordmark {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 1em;
     margin: 56px 0 0;
     padding-bottom: 0.16em;
     color: color-mix(in oklab, var(--color-foreground) 7%, transparent);

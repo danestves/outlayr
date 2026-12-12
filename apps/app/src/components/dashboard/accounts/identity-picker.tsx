@@ -138,7 +138,14 @@ export function useUploadSquare() {
 function IdentityFace({ identity, initials }: { identity: Identity; initials: ReactNode }) {
     const glyph = identity.icon ? CATEGORY_ICONS.get(identity.icon) : undefined;
     if (identity.preview) {
-        return <img alt="" className="rounded-app-xl size-full bg-white object-cover" src={identity.preview} />;
+        return (
+            <img
+                alt=""
+                className="rounded-app-xl size-full bg-white object-cover"
+                loading="lazy"
+                src={identity.preview}
+            />
+        );
     }
     return (
         <span
@@ -270,6 +277,7 @@ export function IdentityPicker({
                                         <img
                                             alt=""
                                             className="rounded-app-sm size-6.5 flex-none border bg-white"
+                                            loading="lazy"
                                             src={logoUrl(domain)}
                                         />
                                         <span className="truncate">{name}</span>

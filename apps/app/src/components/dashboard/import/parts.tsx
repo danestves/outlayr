@@ -16,11 +16,16 @@ import { useRef, useState } from "react";
 import type { DragEvent, ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
-import bluecoinsLogo from "@/assets/import-sources/bluecoins.jpg";
-import moneyManagerLogo from "@/assets/import-sources/money-manager.jpg";
-import moneyProLogo from "@/assets/import-sources/money-pro.jpg";
-import notionLogo from "@/assets/import-sources/notion.jpg";
-import tuCajaLogo from "@/assets/import-sources/tu-caja.jpg";
+import bluecoinsLogo from "@/assets/import-sources/bluecoins-72.webp?no-inline";
+import bluecoinsLogoLarge from "@/assets/import-sources/bluecoins-144.webp?no-inline";
+import moneyManagerLogo from "@/assets/import-sources/money-manager-72.webp?no-inline";
+import moneyManagerLogoLarge from "@/assets/import-sources/money-manager-144.webp?no-inline";
+import moneyProLogo from "@/assets/import-sources/money-pro-72.webp?no-inline";
+import moneyProLogoLarge from "@/assets/import-sources/money-pro-144.webp?no-inline";
+import notionLogo from "@/assets/import-sources/notion-72.webp?no-inline";
+import notionLogoLarge from "@/assets/import-sources/notion-144.webp?no-inline";
+import tuCajaLogo from "@/assets/import-sources/tu-caja-72.webp?no-inline";
+import tuCajaLogoLarge from "@/assets/import-sources/tu-caja-144.webp?no-inline";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { StatusBars } from "@/components/dashboard/shell/status-bars";
 
@@ -185,12 +190,12 @@ export const SOURCE_ICON: Record<ImportSource, IconSvgElement> = {
     tuCaja: PackageIcon,
 };
 
-const SOURCE_LOGO: Partial<Record<ImportSource, string>> = {
-    bluecoins: bluecoinsLogo,
-    moneyManager: moneyManagerLogo,
-    moneyPro: moneyProLogo,
-    notion: notionLogo,
-    tuCaja: tuCajaLogo,
+const SOURCE_LOGO: Partial<Record<ImportSource, [string, string]>> = {
+    bluecoins: [bluecoinsLogo, bluecoinsLogoLarge],
+    moneyManager: [moneyManagerLogo, moneyManagerLogoLarge],
+    moneyPro: [moneyProLogo, moneyProLogoLarge],
+    notion: [notionLogo, notionLogoLarge],
+    tuCaja: [tuCajaLogo, tuCajaLogoLarge],
 };
 
 const TILE = {
@@ -210,7 +215,10 @@ export function SourceTile({ size = "md", source }: { size?: keyof typeof TILE; 
                 alt=""
                 className={`${TILE[size]} flex-none object-cover`}
                 height={PIXEL[size]}
-                src={logo}
+                loading="lazy"
+                sizes={`${PIXEL[size]}px`}
+                src={logo[0]}
+                srcSet={`${logo[0]} 72w, ${logo[1]} 144w`}
                 width={PIXEL[size]}
             />
         );

@@ -3,7 +3,7 @@ import type { ComponentProps } from "react";
 
 const FILES = import.meta.glob<ImageMetadata>("../assets/screens/**/*.webp", { eager: true, import: "default" });
 const SPANISH = new Set(["04", "05", "06", "10", "log-an-expense"]);
-const WIDTHS = [440, 880];
+const FALLBACK_WIDTH = 440;
 
 export type ScreenImage = Required<Pick<ComponentProps<"img">, "sizes" | "src" | "srcSet">>;
 export interface Screens<Image> {
@@ -30,16 +30,18 @@ export function screenUrls(name: string, locale: string): Screens<string> {
     return { dark: `/screens/${paths.dark}.webp`, light: `/screens/${paths.light}.webp` };
 }
 
-async function resized(src: ImageMetadata, sizes: string): Promise<ScreenImage> {
-    const image = await getImage({ format: "webp", src, widths: WIDTHS });
-    return { sizes, src: image.src, srcSet: image.srcSet.attribute };
+// The /screens download already serves the original, so only encode the smaller candidate.
+async function resized(src: ImageMetadata, original: string, sizes: string): Promise<ScreenImage> {
+    const image = await getImage({ format: "webp", src, width: FALLBACK_WIDTH });
+    return { sizes, src: image.src, srcSet: `${image.src} ${FALLBACK_WIDTH}w, ${original} ${src.width}w` };
 }
 
 export async function screenImages(name: string, locale: string, sizes: string): Promise<Screens<ScreenImage>> {
     const paths = screenPaths(name, locale);
+    const urls = screenUrls(name, locale);
     const [dark, light] = await Promise.all([
-        resized(screenFile(paths.dark), sizes),
-        resized(screenFile(paths.light), sizes),
+        resized(screenFile(paths.dark), urls.dark, sizes),
+        resized(screenFile(paths.light), urls.light, sizes),
     ]);
     return { dark, light };
 }
