@@ -74,7 +74,8 @@ export function ProofBlock({ title, detail, label }: { detail: string; label?: s
 const NO_ACCOUNT = "";
 const UNPICKED = "unpicked";
 
-export function CardsSection({ db }: { db: Database }) {
+/** Without `showEmpty`, nothing renders until a card has been seen. */
+export function CardsSection({ db, showEmpty }: { db: Database; showEmpty: boolean }) {
     const t = useTranslation();
     const pickCardAccount = useAtomAction(
         pickCardAccountCommand,
@@ -88,6 +89,9 @@ export function CardsSection({ db }: { db: Database }) {
         ...accounts.map((account) => ({ label: account.name, value: account.id })),
         { label: t("settings.wallet.unattached"), value: NO_ACCOUNT },
     ];
+    if (cards.length === 0 && !showEmpty) {
+        return null;
+    }
 
     return (
         <SettingsSection footer={t("settings.wallet.cardsFooter")} title={t("settings.wallet.cardsSection")}>

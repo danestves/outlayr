@@ -632,6 +632,18 @@ export const features = {
         says: ["my Pro purchase is not confirmed", "Pro features are paused", "confirm my Pro purchase"],
         steps: [{ see: "Not confirmed" }, { see: "Try again" }],
     },
+    "integrations-hub": {
+        link: "/settings/integrations",
+        proves: "The hub groups integrations, and an assistant opens a sheet with its setup steps for each app.",
+        says: ["integrations hub", "connect claude", "connect an ai assistant"],
+        steps: [
+            { see: "Connect an assistant" },
+            { press: 'label="Claude"' },
+            { see: "Open Claude" },
+            { press: 'label="Claude Code"' },
+            { see: "Copy setup prompt" },
+        ],
+    },
     webhooks: {
         link: "/settings/integrations/webhooks",
         proves: "A Pro account with sync on and no inbound token yet creates one and sees it once.",

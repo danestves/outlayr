@@ -6,6 +6,7 @@ import type { StackChrome } from "@/navigation/stack-chrome";
 
 import {
     ACCOUNT_DETENT,
+    ASSISTANT_DETENT,
     BANK_SEARCH_DETENT,
     CATEGORY_DETENT,
     INSTALLMENT_PAY_DETENT,
@@ -117,6 +118,12 @@ export const ROOT_STACK: readonly { group: RootStackGroup; screens: readonly Roo
             { chrome: "titled", name: "settings/erase", titleKey: "nav.settings.erase" },
             { chrome: "titled", name: "settings/export", titleKey: "nav.settings.export" },
             { chrome: "titled", name: "settings/feature-lab", titleKey: "nav.settings.featureLab" },
+            {
+                chrome: "sheet",
+                detent: ASSISTANT_DETENT,
+                name: "settings/integrations/assistant/[id]",
+                titleKey: "settings.assistants.title",
+            },
             { chrome: "titled", name: "settings/integrations/bank", titleKey: "settings.wallet.bankSection" },
             { chrome: "titled", name: "settings/integrations/banks/index", titleKey: "nav.settings.banks" },
             {
