@@ -37,7 +37,13 @@ const PLAN_DATE = font({ design: "rounded", textStyle: "footnote" });
 const ADD_GLYPH = font({ design: "rounded", textStyle: "body", weight: "semibold" });
 const TILE_RADIUS = 10;
 
-export function InstallmentSection({ debts }: { debts: DebtsScreenOverview }) {
+export function InstallmentSection({
+    debts,
+    showWhenEmpty = false,
+}: {
+    debts: DebtsScreenOverview;
+    showWhenEmpty?: boolean;
+}) {
     const router = useRouter();
     const t = useTranslation();
     const colors = useColors();
@@ -45,7 +51,8 @@ export function InstallmentSection({ debts }: { debts: DebtsScreenOverview }) {
     const { showCents } = useDisplaySettings().state;
     const nowMs = useNow();
     const entries = installmentRows(debts);
-    if (entries.length === 0) {
+    // The installments destination has nothing else to stand on, so its add entry survives empty data.
+    if (entries.length === 0 && !showWhenEmpty) {
         return null;
     }
 

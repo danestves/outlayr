@@ -34,7 +34,7 @@ export const SETS: IconSet[] = [
             { icon: "TransactionHistoryIcon", slug: "log", withSelected: true },
             { icon: "Analytics01Icon", slug: "insights", withSelected: true },
             { icon: "ProgressIcon", slug: "budgets", withSelected: true },
-            { icon: "Settings01Icon", slug: "settings", withSelected: true },
+            { icon: "GridViewIcon", slug: "explore", withSelected: true },
         ],
     },
     {

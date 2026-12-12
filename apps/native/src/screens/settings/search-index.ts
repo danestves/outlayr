@@ -2,7 +2,9 @@ import type { Href } from "expo-router";
 
 import type { SettingsIconName } from "@/components/settings/settings-icons";
 import { paywallHref } from "@/domain/paywall-trigger";
+import { matchSettings } from "@/domain/settings-search";
 import type { TranslationKey } from "@/i18n/catalog";
+import type { TranslateFn } from "@/i18n/context";
 import { alternateIconsSupported } from "@/lib/app-icon";
 import { hasSystemLanguageSettings } from "@/lib/language-settings";
 
@@ -497,4 +499,25 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = SETTINGS_
 
 export function settingsSearchEntry(id: string): SettingsSearchEntry | undefined {
     return SETTINGS_SEARCH_ENTRIES.find((entry) => entry.id === id);
+}
+
+export function matchingSettings(t: TranslateFn, query: string): SettingsSearchEntry[] {
+    if (!query.trim()) {
+        return [];
+    }
+    const searchable = SETTINGS_SEARCH_ENTRIES.filter((entry) => entry.available !== false).map((entry) => ({
+        context: [
+            ...(entry.trail ?? []).map((key) => t(key)),
+            t(entry.section),
+            entry.keywords === undefined ? "" : t(entry.keywords),
+        ]
+            .filter((part) => part.length > 0)
+            .join(" "),
+        id: entry.id,
+        title: t(entry.title),
+    }));
+    return matchSettings(searchable, query).flatMap((id) => {
+        const entry = settingsSearchEntry(id);
+        return entry === undefined ? [] : [entry];
+    });
 }
