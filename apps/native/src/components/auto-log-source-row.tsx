@@ -23,7 +23,12 @@ export function AutoLogSourceRow({ source }: { source: AutoLogSource }) {
     }
 
     return (
-        <Pressable accessibilityRole="button" className="active:opacity-60" onPress={onSetUp}>
+        <Pressable
+            accessibilityRole="button"
+            className="active:opacity-60"
+            onPress={onSetUp}
+            testID={`auto-log-${source.id}`}
+        >
             {row}
         </Pressable>
     );

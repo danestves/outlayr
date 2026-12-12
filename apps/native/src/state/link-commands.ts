@@ -10,6 +10,11 @@ export const openBankShortcutCommand = createCommand({
     label: "links:open-bank-shortcut",
 });
 
+export const openShortcutEditorCommand = createCommand({
+    execute: (name: string) => openUrl(`shortcuts://open-shortcut?name=${encodeURIComponent(name)}`),
+    label: "links:open-shortcut-editor",
+});
+
 export const emailSupportCommand = createCommand({
     execute: (mailto: string) => openUrl(mailto),
     label: "links:email-support",

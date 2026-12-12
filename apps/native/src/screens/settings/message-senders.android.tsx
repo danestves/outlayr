@@ -1,4 +1,6 @@
-import { SettingsSection } from "@/components/list/list-row";
+import { useRouter } from "expo-router";
+
+import { LinkRow, SettingsSection } from "@/components/list/list-row";
 import { SettingsScreen } from "@/components/settings/settings-screen";
 import { useTranslation } from "@/i18n/context";
 import { posthog } from "@/lib/posthog";
@@ -8,6 +10,7 @@ import { usePurchaseListener } from "@/lib/use-purchase-listener";
 import { SourceRow } from "./source-row";
 
 export function MessageSenders() {
+    const router = useRouter();
     const t = useTranslation();
     const [listener, refreshListener] = usePurchaseListener();
     const texts = listener.senders.flatMap((sender) =>
@@ -34,6 +37,16 @@ export function MessageSenders() {
                     />
                 ))}
             </SettingsSection>
+            {listener.messagesApp === null ? null : (
+                <SettingsSection>
+                    <LinkRow
+                        onPress={() =>
+                            router.push({ params: { path: "texts" }, pathname: "/settings/integrations/guide" })
+                        }
+                        title={t("settings.wallet.guide.row")}
+                    />
+                </SettingsSection>
+            )}
         </SettingsScreen>
     );
 }

@@ -10,6 +10,7 @@ import { useBankTexts } from "@/hooks/use-bank-texts";
 import { useRegionCode } from "@/hooks/use-region-code";
 import { useTranslation } from "@/i18n/context";
 import { setupStarted, trackAutologSetup } from "@/lib/autolog-events";
+import { HAS_SHARED_SHORTCUT, resolveWalletGuidePath } from "@/screens/settings/wallet-guide";
 
 import { OnboardingBankTexts } from "./bank-texts";
 import { STEP_PROGRESS } from "./progress";
@@ -30,7 +31,12 @@ function AutoLogSources() {
     const db = useDatabase();
     const router = useRouter();
     const t = useTranslation();
-    const sources = useAutoLogSources(db);
+    const sources = useAutoLogSources(db, (guide) => {
+        router.push({
+            params: { path: guide === "wallet" ? resolveWalletGuidePath(HAS_SHARED_SHORTCUT) : guide },
+            pathname: "/onboarding/auto-log-guide",
+        });
+    });
     const skipUnset = () => {
         for (const source of sources) {
             if (source.trigger !== undefined && !source.on && !setupStarted(source.trigger)) {

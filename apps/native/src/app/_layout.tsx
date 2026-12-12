@@ -56,7 +56,7 @@ import { useAnalyticsConsent } from "@/lib/posthog-consent";
 import { usePostHogIdentity } from "@/lib/posthog-identity";
 import { GROUP_ENTRY, ROOT_STACK, SUGGEST_SCREEN } from "@/lib/root-stack";
 import type { RootScreen } from "@/lib/root-stack";
-import { identityPickerDetent, LARGE_ONLY } from "@/lib/sheet-detents";
+import { heightDetent, identityPickerDetent, LARGE_ONLY } from "@/lib/sheet-detents";
 import { useAccountOffer } from "@/lib/use-account-offer";
 import { useSubscriptionReminderTaps } from "@/lib/use-subscription-reminder-taps";
 import { useWalletPushTaps } from "@/lib/use-wallet-push-taps";
@@ -306,7 +306,10 @@ function RootStack() {
                 return chrome[screen.chrome](t(screen.titleKey));
             }
             case "sheet": {
-                return chrome.sheet({ detent: screen.detent, title: t(screen.titleKey) });
+                // Leave room for the native header and both action rows on short phones.
+                const detent =
+                    screen.detent === "guide" ? Math.min(0.94, heightDetent(632, windowHeight, insets)) : screen.detent;
+                return chrome.sheet({ detent, title: t(screen.titleKey) });
             }
             case "pickerSheet":
             case "identityPicker": {
