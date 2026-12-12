@@ -1,5 +1,7 @@
+import { merchantLogoUrl } from "@outlayr/backend/confect/lib/photoKeys";
+import { DOMAIN_PATTERN } from "@outlayr/backend/confect/lib/sanitizeLimits";
 import { ConvexError } from "convex/values";
-import { and, eq, isNotNull, isNull } from "drizzle-orm";
+import { and, eq, isNotNull, isNull, like, or } from "drizzle-orm";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
@@ -7,7 +9,17 @@ import * as Schema from "effect/Schema";
 import { CloudError } from "@/lib/cloud-error";
 
 import type { SpendDb } from "./budget-spent";
-import { isMerchantKey, merchantKeyOfFile, PHOTO_TABLES, photoFileName, photoUriFor } from "./photo-store-core";
+import {
+    isMerchantKey,
+    MERCHANT_KEY_PREFIX,
+    MERCHANT_SYNC_LOGO_ID,
+    merchantLogoFileName,
+    merchantKeyOfFile,
+    PHOTO_DIRECTORY,
+    PHOTO_TABLES,
+    photoFileName,
+    photoUriFor,
+} from "./photo-store-core";
 import type { PhotoFiles } from "./photo-store-core";
 import type { PhotoTable } from "./sync-tables";
 
@@ -61,22 +73,32 @@ export interface PhotoSyncResult {
 }
 
 export function photoNameFromKey(key: string): string | null {
+    if (isMerchantKey(key) && merchantLogoUrl(key) === null) {
+        return null;
+    }
     const segments = key.split("/");
     const name = segments.at(-1);
     return segments.length >= 2 && name ? name : null;
 }
 
-// The key's last segment IS the device file name, so a retried upload lands on the same key instead of orphaning bytes.
-function keyMatchesPhoto(imageKey: string | null, imageUri: string): boolean {
-    return imageKey !== null && photoNameFromKey(imageKey) === photoFileName(imageUri);
+// Older pulls could change the key but leave the previous bare domain in the photo directory.
+// Picks have UUID names or image extensions, which also pass the domain pattern.
+const LOCAL_PHOTO = /^[a-f0-9-]{36}\.|\.(?:avif|bmp|gif|heic|heif|img|jpe?g|png|tiff?|webp)$/i;
+
+function isLegacyLogo(uri: string, name: string): boolean {
+    return uri.endsWith(`/${PHOTO_DIRECTORY}/${name}`) && !LOCAL_PHOTO.test(name) && DOMAIN_PATTERN.test(name);
 }
 
 // A key that already names these bytes, or a merchant logo whose key is set, has nothing left to send.
-function needsUpload(imageUri: string, imageKey: string | null): boolean {
-    if (keyMatchesPhoto(imageKey, imageUri)) {
+export function needsUpload(imageUri: string, imageKey: string | null): boolean {
+    const name = photoFileName(imageUri);
+    if (
+        imageKey !== null &&
+        (photoNameFromKey(imageKey) === name || (isMerchantKey(imageKey) && isLegacyLogo(imageUri, name)))
+    ) {
         return false;
     }
-    const merchantKey = merchantKeyOfFile(photoFileName(imageUri));
+    const merchantKey = merchantKeyOfFile(name);
     return merchantKey === null || imageKey !== merchantKey;
 }
 
@@ -92,6 +114,12 @@ interface PhotoRow {
     id: string;
     imageKey: string | null;
     imageUri: string | null;
+}
+
+interface DownloadTarget {
+    id: string;
+    imageUri: string | null;
+    photoTable: PhotoTable;
 }
 
 const photoRows = Effect.fn("PhotoSync.photoRows")(function* photoRows(
@@ -111,7 +139,11 @@ const photoRows = Effect.fn("PhotoSync.photoRows")(function* photoRows(
             .where(
                 live === "uploadable"
                     ? isNotNull(photoTable.imageUri)
-                    : and(isNotNull(photoTable.imageKey), isNull(photoTable.imageUri))
+                    : and(
+                          isNotNull(photoTable.imageKey),
+                          // A merchant row with a path may still hold the legacy bare-domain file this pass repairs.
+                          or(isNull(photoTable.imageUri), like(photoTable.imageKey, `${MERCHANT_KEY_PREFIX}%`))
+                      )
             )
     )) as PhotoRow[];
 });
@@ -222,61 +254,93 @@ export const downloadPhotos = Effect.fn("PhotoSync.downloadPhotos")(function* do
     photoFiles: PhotoFiles,
     transport: PhotoTransport
 ) {
-    const wanted = new Map<string, { photoTable: PhotoTable; id: string; name: string }[]>();
     const onDisk = new Set((yield* files("download", () => photoFiles.list())).map((photo) => photo.name));
-    let downloaded = 0;
-
-    const repoint = (photoTable: PhotoTable, id: string, name: string) =>
-        transfer("download", () =>
-            db
-                .update(photoTable.table)
-                // No `updatedAt` bump: the path is device-local and does not replicate.
-                .set({ imageUri: photoUriFor(photoFiles.directoryUri, name) })
-                .where(eq(photoTable.id, id))
-        );
-
-    // Each table is read and repointed on the one SQLite connection the pass is still walking, so issuing the tables
-    // together interleaves writes into the middle of a read.
+    const wanted = new Map<string, { name: string; targets: DownloadTarget[] }>();
     for (const photoTable of PHOTO_TABLES) {
-        for (const row of yield* photoRows(db, photoTable, "downloadable")) {
-            const key = row.imageKey;
-            const name = key === null ? null : photoNameFromKey(key);
-            if (key === null || name === null) {
+        for (const { id, imageKey, imageUri } of yield* photoRows(db, photoTable, "downloadable")) {
+            const name = imageKey === null ? null : photoNameFromKey(imageKey);
+            if (imageKey === null || name === null) {
                 continue;
             }
-            if (onDisk.has(name)) {
-                yield* repoint(photoTable, row.id, name);
-                continue;
+            // Only older sync downloads use the bare domain. Leave local picks and prepared logos alone.
+            if (imageUri !== null) {
+                const current = photoFileName(imageUri);
+                if (current !== name && !isLegacyLogo(imageUri, current)) {
+                    continue;
+                }
             }
-            const bucket = wanted.get(key) ?? [];
-            bucket.push({ id: row.id, name, photoTable });
-            wanted.set(key, bucket);
+            const group = wanted.get(imageKey) ?? { name, targets: new Array<DownloadTarget>() };
+            group.targets.push({ id, imageUri, photoTable });
+            wanted.set(imageKey, group);
         }
     }
 
-    const keys = [...wanted.keys()].slice(0, PHOTO_SYNC_BATCH);
-    if (keys.length === 0) {
-        return 0;
-    }
+    let downloaded = 0;
+    const repoint = Effect.fn("PhotoSync.repoint")(function* repoint(key: string, name: string) {
+        const uri = photoUriFor(photoFiles.directoryUri, name);
+        for (const { id, imageUri, photoTable } of wanted.get(key)?.targets ?? []) {
+            // A pick or a second pull can replace the image while the request is in flight.
+            const changed = yield* transfer("download", () =>
+                db
+                    .update(photoTable.table)
+                    .set({ imageUri: uri })
+                    .where(
+                        and(
+                            eq(photoTable.id, id),
+                            eq(photoTable.imageKey, key),
+                            imageUri === null ? isNull(photoTable.imageUri) : eq(photoTable.imageUri, imageUri)
+                        )
+                    )
+                    .returning({ id: photoTable.id })
+            );
+            downloaded += changed.length;
+        }
+    });
 
-    // `get` holds a whole photo's bytes in memory until they are written out, so fetching the batch together would
-    // hold PHOTO_SYNC_BATCH photos at once on a handset.
-    for (const { key, url } of yield* remote("download", transport.readUrls(keys))) {
-        const bytes = yield* remote("download", transport.get(url));
-        if (bytes === null) {
+    const store = (key: string, name: string, bytes: Uint8Array) =>
+        files("download", () => {
+            const file = isMerchantKey(key) ? photoFiles.prepareLogo(bytes, name) : { bytes, name };
+            photoFiles.write(file.name, file.bytes);
+            return file.name;
+        }).pipe(Effect.flatMap((saved) => repoint(key, saved)));
+
+    const keys: string[] = [];
+    for (const [key, { name }] of wanted) {
+        const merchant = isMerchantKey(key);
+        const candidates = merchant
+            ? [".jpg", ".img"].map((ext) => merchantLogoFileName(name, MERCHANT_SYNC_LOGO_ID, ext))
+            : [name];
+        const ready = candidates.find((path) => onDisk.has(path));
+        if (ready !== undefined) {
+            yield* repoint(key, ready);
             continue;
         }
-        // These updates share the one SQLite connection the loop keeps downloading against, so issuing them together
-        // interleaves the writes with the next photo's fetch.
-        for (const { photoTable, id, name } of wanted.get(key) ?? []) {
-            yield* files("download", () => {
-                photoFiles.write(name, bytes);
-            });
-            yield* repoint(photoTable, id, name);
-            downloaded += 1;
+        if (merchant && onDisk.has(name)) {
+            const bytes = yield* files("download", () => photoFiles.read(name));
+            if (bytes !== null) {
+                yield* store(key, name, bytes);
+                continue;
+            }
+        }
+        if (keys.length < PHOTO_SYNC_BATCH) {
+            keys.push(key);
         }
     }
 
+    if (keys.length === 0) {
+        return downloaded;
+    }
+    // Keep one image in memory at a time, even on a full restore.
+    for (const { key, url } of yield* remote("download", transport.readUrls(keys))) {
+        const name = wanted.get(key)?.name;
+        if (name === undefined) {
+            continue;
+        }
+        const bytes = yield* remote("download", transport.get(url));
+        if (bytes !== null) {
+            yield* store(key, name, bytes);
+        }
+    }
     return downloaded;
 });
 

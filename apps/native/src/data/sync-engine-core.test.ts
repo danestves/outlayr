@@ -675,6 +675,36 @@ describe("applyPulledRows", () => {
         expect(row.note).not.toBe("back");
     });
 
+    it("drops the downloaded image only when a peer replaces or removes its key", async () => {
+        const imageKey = "merchants/old.com";
+        const imageUri = "file:///photos/logo.old.com.123.jpg";
+        const picked = "file:///photos/picked.jpg";
+        for (const id of ["changed", "removed", "same", "picked"]) {
+            await addTransaction(db, id, { imageKey, imageUri: id === "picked" ? picked : imageUri });
+        }
+
+        const replacement = "merchants/new.com";
+        await Effect.runPromise(
+            applyPulledRows(db, {
+                cursor: 4,
+                rows: [
+                    txRow("changed", 1, 9000, { fields: { imageKey: replacement } }),
+                    txRow("removed", 2, 9000, { fields: { imageKey: null } }),
+                    txRow("same", 3, 9000, { fields: { imageKey, note: "Updated" } }),
+                    txRow("picked", 4, 9000, { fields: { imageKey: replacement } }),
+                ],
+            })
+        );
+
+        const rows = await db.select().from(transactions);
+        expect(Object.fromEntries(rows.map((row) => [row.id, row.imageUri]))).toStrictEqual({
+            changed: null,
+            picked,
+            removed: null,
+            same: imageUri,
+        });
+    });
+
     it("clears the local notice when a peer retires the schedule", async () => {
         await addTransaction(db, "t1", {
             onceRecurring: true,

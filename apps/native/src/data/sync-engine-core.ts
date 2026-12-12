@@ -40,6 +40,7 @@ import { chunkRows } from "@/lib/chunk";
 import type { CloudError } from "@/lib/cloud-error";
 
 import { Meta } from "./app-meta-core";
+import { needsUpload } from "./photo-sync-core";
 import { getOrCreateDeviceId, getSyncCursor, isSyncEnabled, setSyncCursor } from "./sync-outbox-core";
 import { SYNCED_SPECS, SYNCED_TABLES } from "./sync-tables";
 import type { SyncedTable, SyncedTableSpec } from "./sync-tables";
@@ -159,7 +160,7 @@ function toWireFields(spec: SyncedTableSpec, row: Row): WireFields {
 }
 
 const isWireEpoch = Schema.is(Schema.Finite);
-const isWireId = Schema.is(Schema.String);
+const isWireString = Schema.is(Schema.String);
 
 function toLocalDate(value: WireValue): Date | null {
     return isWireEpoch(value) ? new Date(value) : null;
@@ -582,7 +583,7 @@ const resolveBudgetCategory = Effect.fn("SyncCore.resolveBudgetCategory")(functi
     now: Date
 ) {
     const { categoryId } = row.fields;
-    if (row.deletedAt !== null || !isWireId(categoryId)) {
+    if (row.deletedAt !== null || !isWireString(categoryId)) {
         return false;
     }
 
@@ -618,7 +619,7 @@ const resolveTagLink = Effect.fn("SyncCore.resolveTagLink")(function* resolveTag
     now: Date
 ) {
     const { tagId, transactionId } = row.fields;
-    if (row.deletedAt !== null || !(isWireId(tagId) && isWireId(transactionId))) {
+    if (row.deletedAt !== null || !(isWireString(tagId) && isWireString(transactionId))) {
         return false;
     }
 
@@ -692,6 +693,16 @@ const writeRow = Effect.fn("SyncCore.writeRow")(function* writeRow(
     }
     if (lostCategory) {
         values.categoryId = null;
+    }
+    // Only detach the old key's file. A different file is a local replacement still waiting to upload.
+    if (
+        spec.photos?.dormant === false &&
+        isWireString(local?.imageUri) &&
+        isWireString(local.imageKey) &&
+        local.imageKey !== values.imageKey &&
+        !needsUpload(local.imageUri, local.imageKey)
+    ) {
+        values.imageUri = null;
     }
     if (row.table === "transactions" && retiresSchedule(values)) {
         // Device-local and absent from the wire, so the upsert would keep a reminder on a charge a peer settled.
