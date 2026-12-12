@@ -5,7 +5,7 @@ import IslandCopy from "@/components/island-copy.astro";
 import { Page } from "@/components/page";
 import Base from "@/layouts/base.astro";
 import { useCopy, useLocale } from "@/lib/copy";
-import { screenImages, screenUrls } from "@/lib/screens";
+import { screenImage, screenUrls } from "@/lib/screens";
 import { ldJson, pageMeta, webPage } from "@/lib/seo";
 import { localeParams } from "@/lib/static-paths";
 
@@ -16,8 +16,8 @@ const { download, facts, lead, meta, title } = useCopy("brand");
 const SHOT_SIZES = "(min-width: 1024px) 224px, (min-width: 768px) 33vw, 50vw";
 const shots = await Promise.all(
     SHOTS.map(async ({ id, name }) => {
-        const { light } = await screenImages(name, locale, SHOT_SIZES);
-        return { ...screenUrls(name, locale), id, preview: light };
+        const preview = await screenImage(name, locale, "light", SHOT_SIZES);
+        return { ...screenUrls(name, locale), id, preview };
     })
 );
 ---

@@ -1,7 +1,11 @@
 import { getImage } from "astro:assets";
 import type { ComponentProps } from "react";
 
-const FILES = import.meta.glob<ImageMetadata>("../assets/screens/**/*.webp", { eager: true, import: "default" });
+// Importing download-only dark shots here makes Astro emit an extra copy of each original.
+const FILES = import.meta.glob<ImageMetadata>(
+    ["../assets/screens/**/*.webp", "!../assets/screens/**/{05,06,log-an-expense}-dark.webp"],
+    { eager: true, import: "default" }
+);
 const SPANISH = new Set(["04", "05", "06", "10", "log-an-expense"]);
 const FALLBACK_WIDTH = 440;
 
@@ -31,17 +35,22 @@ export function screenUrls(name: string, locale: string): Screens<string> {
 }
 
 // The /screens download already serves the original, so only encode the smaller candidate.
-async function resized(src: ImageMetadata, original: string, sizes: string): Promise<ScreenImage> {
+export async function screenImage(
+    name: string,
+    locale: string,
+    theme: keyof Screens<string>,
+    sizes: string
+): Promise<ScreenImage> {
+    const path = screenPaths(name, locale)[theme];
+    const src = screenFile(path);
     const image = await getImage({ format: "webp", src, width: FALLBACK_WIDTH });
-    return { sizes, src: image.src, srcSet: `${image.src} ${FALLBACK_WIDTH}w, ${original} ${src.width}w` };
+    return { sizes, src: image.src, srcSet: `${image.src} ${FALLBACK_WIDTH}w, /screens/${path}.webp ${src.width}w` };
 }
 
 export async function screenImages(name: string, locale: string, sizes: string): Promise<Screens<ScreenImage>> {
-    const paths = screenPaths(name, locale);
-    const urls = screenUrls(name, locale);
     const [dark, light] = await Promise.all([
-        resized(screenFile(paths.dark), urls.dark, sizes),
-        resized(screenFile(paths.light), urls.light, sizes),
+        screenImage(name, locale, "dark", sizes),
+        screenImage(name, locale, "light", sizes),
     ]);
     return { dark, light };
 }

@@ -138,14 +138,7 @@ export function useUploadSquare() {
 function IdentityFace({ identity, initials }: { identity: Identity; initials: ReactNode }) {
     const glyph = identity.icon ? CATEGORY_ICONS.get(identity.icon) : undefined;
     if (identity.preview) {
-        return (
-            <img
-                alt=""
-                className="rounded-app-xl size-full bg-white object-cover"
-                loading="lazy"
-                src={identity.preview}
-            />
-        );
+        return <img alt="" className="rounded-app-xl size-full bg-white object-cover" src={identity.preview} />;
     }
     return (
         <span
