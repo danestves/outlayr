@@ -2,6 +2,7 @@ import { isUsdValued } from "@outlayr/money/currency";
 import { isoDay } from "@outlayr/money/ledger-zone";
 
 import { nearestPaletteColor, outlayrIconFor, suggestAccountKind } from "./matching";
+import { byPosition } from "./source-order";
 import type {
     SourceAccount,
     ImportAnalysis,
@@ -109,19 +110,6 @@ export function matchedEntryUids(
         }
     }
     return matched;
-}
-
-function byPosition(left: { position: number; title: string }, right: { position: number; title: string }): number {
-    if (left.position !== right.position) {
-        return left.position - right.position;
-    }
-    if (left.title < right.title) {
-        return -1;
-    }
-    if (left.title > right.title) {
-        return 1;
-    }
-    return 0;
 }
 
 function accountGroup(account: SourceAccount): "open" | "hidden" | "deleted" {

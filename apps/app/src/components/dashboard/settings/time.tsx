@@ -11,6 +11,7 @@ import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { SelectContent } from "@/components/ui/select-content";
 import { LedgerSettingsContext, useDisplayFormat } from "@/lib/ledger-settings";
 
+import { subscribeMinute } from "./minute";
 import { Choice, Row, SectionHead, SettingsCard, Tray, useSaveSettings } from "./parts";
 
 const SUNDAY = 1;
@@ -119,13 +120,6 @@ export function Time() {
 const nowClock = () => {
     const now = new Date();
     return `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-};
-
-const MINUTE_MS = 60_000;
-
-const subscribeMinute = (notify: () => void) => {
-    const timer = setInterval(notify, MINUTE_MS);
-    return () => clearInterval(timer);
 };
 
 const serverClock = () => null;

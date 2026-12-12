@@ -2,7 +2,6 @@ import { useLocation } from "@tanstack/react-router";
 import { useIntlayer } from "react-intlayer";
 
 import { Sampled, useSample } from "@/components/dashboard/shell/sampled";
-import { DashboardShell } from "@/components/dashboard/shell/shell";
 
 import { AccountDetail } from "./account-detail";
 import { AccountsScreen } from "./accounts-screen";
@@ -33,13 +32,5 @@ export function AccountsPending() {
         <Sampled label={loadingLabel.value} sample={sample}>
             {screenFor(path, first?.localId)}
         </Sampled>
-    );
-}
-
-export function AccountsFirstVisit() {
-    return (
-        <DashboardShell>
-            <AccountsPending />
-        </DashboardShell>
     );
 }

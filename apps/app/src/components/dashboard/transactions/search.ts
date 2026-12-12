@@ -1,15 +1,11 @@
 import { wallMidnight } from "@outlayr/money/ledger-zone";
-import * as Effect from "effect/Effect";
-import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
+
+import { Param, searchPatcher } from "@/components/dashboard/search-params";
 
 import type { LedgerQuery } from "./model";
 import { SORTS, SPANS, TABS } from "./options";
 import type { Range, Sort, Span, Tab } from "./options";
-
-const Param = Schema.UndefinedOr(Schema.String).pipe(
-    Schema.catchDecoding(() => Effect.succeed(Option.some(undefined)))
-);
 
 const Search = Schema.Struct({
     by: Schema.optional(Param),
@@ -93,10 +89,4 @@ export function pageQueryOf(search: PageSearch): PageQuery {
 export const merchantParam = (names: readonly string[]) =>
     names.length === 0 ? null : names.map(encodeURIComponent).join(",");
 
-/** Patches the page's params; `null` or an empty string drops one from the URL. */
-export const patched = <Search extends PageSearch>(search: Search, patch: SearchPatch) => ({
-    ...search,
-    ...Object.fromEntries(
-        Object.entries(patch).map(([key, value]) => [key, value === null || value === "" ? undefined : value])
-    ),
-});
+export const patched = searchPatcher<PageSearch, SearchPatch>();

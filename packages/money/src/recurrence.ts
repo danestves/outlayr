@@ -19,11 +19,6 @@ export const SELECTABLE_RECURRING_TYPES: readonly RecurringType[] = [
     RECURRING_TYPE.yearly,
 ];
 
-// Only fills `none`, so re-entering subscription mode keeps a cadence the user already chose.
-export function ensureRecurringType(type: number): number {
-    return type === RECURRING_TYPE.none ? RECURRING_TYPE.monthly : type;
-}
-
 export function addMonths(date: Date, n: number, anchorDay: number): Date {
     const d = new Date(date);
     d.setDate(1);

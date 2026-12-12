@@ -3,7 +3,7 @@ import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
 import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { placed } from "@outlayr/money/ledger-log";
-import { useEventListener, useOnMount } from "@outlayr/shared/lifecycle";
+import { useEventListener } from "@outlayr/shared/lifecycle";
 import { useMatch } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
 import { Chip } from "panelui-web/chip";
@@ -12,7 +12,9 @@ import type { ReactNode, RefObject } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
 import { useAccountFlows } from "@/components/dashboard/accounts/flows";
+import { download } from "@/components/dashboard/download";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
+import { useRowsEnter } from "@/components/dashboard/use-rows-enter";
 import { IconButton } from "@/components/ui/icon-button";
 import type { Ledger } from "@/lib/dashboard-series-ledger";
 import { useDisplayFormat } from "@/lib/ledger-settings";
@@ -78,15 +80,6 @@ const CLEARED: SearchPatch = {
     to: null,
     view: null,
 };
-
-function download(name: string, body: string) {
-    const url = URL.createObjectURL(new Blob([body], { type: "text/csv;charset=utf-8" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = name;
-    link.click();
-    URL.revokeObjectURL(url);
-}
 
 const daysIn = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS) + 1;
 const groupsByDay = (sort: Sort, transfers: boolean) => !transfers && (sort === "newest" || sort === "oldest");
@@ -343,15 +336,6 @@ function Figure({ children, label, tone = "" }: { children: ReactNode; label: Re
 interface TransactionsScreenProps {
     search: PageSearch;
     setSearch: (patch: SearchPatch, options?: { replace?: boolean }) => void;
-}
-
-/** The rows that were already on the first paint must not animate; only rows added later do. */
-function useRowsEnter() {
-    const [entered, setEntered] = useState(false);
-    useOnMount(() => {
-        setEntered(true);
-    });
-    return entered ? { "data-rows-enter": "" } : {};
 }
 
 /** The page's keys live here so the screen itself holds no hook after its rows. */

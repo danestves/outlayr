@@ -351,8 +351,6 @@ export const ruleFromSuggestion = (suggestion: Suggestion, id: string): Rule => 
     on: true,
 });
 
-export type RuleProblem = "action" | "category" | "name" | "tag" | "value";
-
 export function ruleProblems(rule: Rule) {
     const conditions = rule.conditions.map((condition) =>
         (condition.field === "amount" ? condition.value > 0 : condition.value.trim() !== "") ? null : ("value" as const)

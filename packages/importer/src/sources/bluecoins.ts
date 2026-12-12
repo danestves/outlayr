@@ -1,8 +1,9 @@
 import * as Option from "effect/Option";
-import * as Schema from "effect/Schema";
 
 import type { ImportSnapshot, SourceAccount, SourceCategory, SourceEntry, SourceTransfer } from "../types";
 import type { SqlAll } from "./money-manager/snapshot";
+import { code, decodeRow, numberOrNull, text } from "./sqlite-row";
+import type { SqliteCell } from "./sqlite-row";
 
 export { isSqliteFile } from "./sqlite-file";
 
@@ -35,13 +36,6 @@ const GROUP_INCOME = 2;
 const GROUP_EXPENSE = 3;
 const LIABILITY_GROUP = 2;
 
-const sqliteCell = Schema.Union([Schema.String, Schema.Number, Schema.BigInt, Schema.Null]);
-const decodeRow = Schema.decodeUnknownOption(Schema.Record(Schema.String, sqliteCell));
-const isNumber = Schema.is(Schema.Number);
-const isBigint = Schema.is(Schema.BigInt);
-const isString = Schema.is(Schema.String);
-
-type SqliteCell = string | number | bigint | null | undefined;
 type Row = Record<string, SqliteCell>;
 
 interface AccountInfo {
@@ -72,39 +66,6 @@ function optionalTable(all: SqlAll, sql: string): Row[] {
     } catch {
         return [];
     }
-}
-
-function text(value: SqliteCell): string {
-    if (value == null) {
-        return "";
-    }
-    if (isString(value)) {
-        return value;
-    }
-    return String(value);
-}
-
-function numberOrNull(value: SqliteCell): number | null {
-    if (value == null) {
-        return null;
-    }
-    if (isNumber(value)) {
-        return Number.isFinite(value) ? value : null;
-    }
-    if (isBigint(value)) {
-        return Number(value);
-    }
-    const trimmed = value.trim();
-    if (trimmed === "") {
-        return null;
-    }
-    const parsed = Number(trimmed);
-    return Number.isFinite(parsed) ? parsed : null;
-}
-
-function code(value: SqliteCell, fallback: string): string {
-    const trimmed = text(value).trim().toUpperCase();
-    return trimmed === "" ? fallback : trimmed;
 }
 
 function ids(rows: readonly Row[], column: string): Row[] {

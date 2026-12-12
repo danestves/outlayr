@@ -23,7 +23,6 @@ import SafeIcon from "@hugeicons/core-free-icons/SafeIcon";
 import Tag01Icon from "@hugeicons/core-free-icons/Tag01Icon";
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import Upload04Icon from "@hugeicons/core-free-icons/Upload04Icon";
-import { entryLook } from "@outlayr/money/ledger-log";
 import { isoDay } from "@outlayr/money/ledger-zone";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -51,7 +50,7 @@ import { EntrySheet } from "@/components/dashboard/transactions/entry-sheet";
 import type { EntryStart } from "@/components/dashboard/transactions/entry-sheet";
 import { rowOf } from "@/components/dashboard/transactions/model";
 import { deleteToasts, useDeleteEntries } from "@/components/dashboard/transactions/use-delete";
-import { AccountTile, LookTile, MerchantTile } from "@/components/ledger/tiles";
+import { AccountTile } from "@/components/ledger/tiles";
 import { MenuContent } from "@/components/ui/menu-content";
 import { bankOverviewQuery } from "@/lib/account-state";
 import { checkedAccount } from "@/lib/account-writes";
@@ -66,7 +65,8 @@ import { viewTransition } from "@/lib/motion";
 import { photoSrc } from "@/lib/photo-src";
 
 import { UpcomingCard } from "./accounts-screen";
-import { Card, Cell, DataTable, ICON_TILE, INCOME, MUTED, PERCENT, SPEND, rateText } from "./accounts-ui";
+import { Card, Cell, DataTable, INCOME, MUTED, PERCENT, SPEND, rateText } from "./accounts-ui";
+import { EntryTile } from "./entry-tile";
 import { useAccountFlows } from "./flows";
 import { Glyph } from "./glyph";
 import {
@@ -517,24 +517,6 @@ function HistoryCard({ row }: { row: AccountRow }) {
             </div>
         </Card>
     );
-}
-
-function EntryTile({ entry, imageUrl }: { entry: AccountEntry; imageUrl?: string }) {
-    const { ledger } = useDashboard();
-    if (entry.kind !== "entry") {
-        return (
-            <span className={ICON_TILE}>
-                <Glyph icon={entry.adjustment ? BalanceScaleIcon : ArrowDataTransferHorizontalIcon} size={14} />
-            </span>
-        );
-    }
-    const source = ledger.books.transactions.find((row) => row.localId === entry.rowId);
-    const category = ledger.books.categories.find((row) => row.localId === source?.categoryId);
-    const look = source ? entryLook(source, category) : null;
-    if (imageUrl || !(look?.icon || look?.emoji)) {
-        return <MerchantTile imageUrl={imageUrl} name={entry.title || "?"} size="lg" />;
-    }
-    return <LookTile look={look} plain size="lg" />;
 }
 
 function EntryMenu({

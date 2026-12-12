@@ -2,6 +2,7 @@ import Add01Icon from "@hugeicons/core-free-icons/Add01Icon";
 import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon";
 import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
+import type { StoredReceipt } from "@outlayr/money/receipt";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { useIntlayer } from "react-intlayer";
@@ -9,7 +10,6 @@ import { useIntlayer } from "react-intlayer";
 import { IconButton } from "@/components/ui/icon-button";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { isReceiptFile } from "@/lib/receipt-scan";
-import type { StoredReceipt } from "@/lib/receipt-scan";
 
 const CARD = "border-border rounded-app-md flex w-full items-center gap-3 border p-2.5 text-left";
 const RECEIPT_LINES = ["w-7", "w-5", "w-7", "w-4", "w-6"] as const;

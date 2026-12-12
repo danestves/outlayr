@@ -1,8 +1,7 @@
+import { useBox } from "@outlayr/shared/use-box";
 import { useState } from "react";
 
 import type { ChartData } from "@/lib/report/chart";
-
-import { useBox } from "./use-box";
 
 const HEIGHT = 330;
 const SMALL_HEIGHT = 240;

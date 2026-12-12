@@ -2,7 +2,7 @@ import Add01Icon from "@hugeicons/core-free-icons/Add01Icon";
 import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon";
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
 import { decimalsFor } from "@outlayr/money/currency";
-import { useOnChange, useOnMount } from "@outlayr/shared/lifecycle";
+import { useOnChange } from "@outlayr/shared/lifecycle";
 import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
 import { Frame } from "panelui-web/frame";
@@ -20,6 +20,7 @@ import { Empty } from "@/components/dashboard/home/empty";
 import { useMonthYear } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { PageBar } from "@/components/dashboard/shell/page-bar";
+import { useRowsEnter } from "@/components/dashboard/use-rows-enter";
 
 import { useMonthNames } from "../budgets/parts";
 import { useDocked } from "../insights/use-wide";
@@ -81,15 +82,6 @@ function useGoalsModel() {
         reached: summary.reached,
         summary,
     };
-}
-
-/** The rows already on the first paint must not animate; only rows that arrive later do. */
-function useRowsEnter() {
-    const [entered, setEntered] = useState(false);
-    useOnMount(() => {
-        setEntered(true);
-    });
-    return entered ? { "data-rows-enter": "" } : {};
 }
 
 const quiet = (children: ReactNode) => (

@@ -3,9 +3,8 @@ import type { ReceiptDraft, ScanStatus } from "@outlayr/backend/confect/receiptS
 import { api } from "@outlayr/backend/convex/_generated/api";
 import { AI_CONSENT_VERSION } from "@outlayr/money/contract";
 import { decimalsFor } from "@outlayr/money/currency";
+import type { StoredReceipt } from "@outlayr/money/receipt";
 import { roundMoney } from "@outlayr/money/round";
-import * as Option from "effect/Option";
-import * as Schema from "effect/Schema";
 
 import { categoryTree } from "@/components/dashboard/import/ai";
 
@@ -23,21 +22,6 @@ const PDF_TYPE = "application/pdf";
 const PDF_WIDTH = 1600;
 
 export type ScanFailure = Exclude<typeof ScanStatus.Type, "ok"> | "offline" | "tooBig" | "unreadable";
-
-const StoredReceipt = Schema.Struct({
-    items: Schema.NonEmptyArray(Schema.Struct({ name: Schema.String, price: Schema.Finite, quantity: Schema.Finite })),
-    subtotal: Schema.NullOr(Schema.Finite),
-    tax: Schema.NullOr(Schema.Finite),
-    tip: Schema.NullOr(Schema.Finite),
-});
-
-/** The lines an entry keeps from its receipt, in the phone's JSON shape. */
-export type StoredReceipt = typeof StoredReceipt.Type;
-
-const decodeStoredReceipt = Schema.decodeUnknownOption(Schema.fromJsonString(StoredReceipt));
-
-export const parseReceipt = (raw: string | null | undefined) =>
-    raw == null ? null : Option.getOrNull(decodeStoredReceipt(raw));
 
 export interface ScannedEntry {
     fileName: string;

@@ -5,7 +5,6 @@ import { useIntlayer } from "react-intlayer";
 
 import { DashboardContext } from "@/components/dashboard/shell/dashboard";
 import { useSample } from "@/components/dashboard/shell/sampled";
-import { DashboardShell } from "@/components/dashboard/shell/shell";
 
 import { CardFrame } from "./card-frame";
 
@@ -184,13 +183,5 @@ export function HomePending() {
                 </div>
             </main>
         </DashboardContext>
-    );
-}
-
-export function HomeFirstVisit() {
-    return (
-        <DashboardShell>
-            <HomePending />
-        </DashboardShell>
     );
 }

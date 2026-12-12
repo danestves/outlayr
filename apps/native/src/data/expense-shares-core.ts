@@ -28,10 +28,6 @@ export interface ExpenseShare {
     personId: string;
 }
 
-export interface SavedExpenseShare extends ExpenseShare {
-    transferId: string;
-}
-
 type ExpenseShareReason = "no-account" | "no-person" | "no-rate";
 
 export class ExpenseSharesError extends Schema.TaggedError<ExpenseSharesError>()("ExpenseSharesError", {

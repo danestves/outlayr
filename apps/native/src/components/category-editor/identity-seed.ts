@@ -2,6 +2,7 @@ import type { IdentitySelection } from "@/components/identity-picker-shared";
 import { EMPTY_DRAFT } from "@/contexts/identity-draft-context";
 import { CATEGORY_PALETTE } from "@/data/categories-core";
 import type { Category } from "@/data/categories-core";
+import type { TranslatableKey } from "@/i18n/catalog";
 
 export function categoryIdentitySeed(
     mode: "create" | "edit",
@@ -45,4 +46,14 @@ export function categoryIsSaveable(
         return true;
     }
     return mode === "edit" && stored != null && stored.icon == null && stored.emoji == null;
+}
+
+export function categoryKindKey(edited: Category | null): TranslatableKey {
+    if (edited == null) {
+        return "categories.kind.category";
+    }
+    if (edited.parentId != null) {
+        return "categories.kind.subcategory";
+    }
+    return edited.income ? "categories.kind.income" : "categories.kind.expense";
 }

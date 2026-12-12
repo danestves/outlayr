@@ -41,7 +41,3 @@ const [SYSTEM_OPTION] = THEME_OPTIONS;
 export function themePreferenceForValue(value: number): ThemePreference {
     return (THEME_OPTIONS.find((option) => option.value === value) ?? SYSTEM_OPTION).preference;
 }
-
-export function valueForThemePreference(preference: ThemePreference): number {
-    return (THEME_OPTIONS.find((option) => option.preference === preference) ?? SYSTEM_OPTION).value;
-}

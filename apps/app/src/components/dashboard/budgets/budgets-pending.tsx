@@ -2,7 +2,6 @@ import { useLocation } from "@tanstack/react-router";
 import { useIntlayer } from "react-intlayer";
 
 import { Sampled, useSample } from "@/components/dashboard/shell/sampled";
-import { DashboardShell } from "@/components/dashboard/shell/shell";
 
 import { BudgetDetailScreen } from "./budget-detail";
 import { BudgetsScreen } from "./budgets-screen";
@@ -38,13 +37,5 @@ export function BudgetsPending() {
         <Sampled label={loadingLabel.value} sample={sample}>
             <Screen />
         </Sampled>
-    );
-}
-
-export function BudgetsFirstVisit() {
-    return (
-        <DashboardShell>
-            <BudgetsPending />
-        </DashboardShell>
     );
 }

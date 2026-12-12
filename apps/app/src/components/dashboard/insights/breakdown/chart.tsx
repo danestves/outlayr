@@ -1,7 +1,8 @@
+import { useBox } from "@outlayr/shared/use-box";
+
 import { trailingWidthOf } from "../heat";
 import type { HeatLayout } from "../heat";
 import { FIGURE } from "../parts";
-import { useBox } from "../use-box";
 
 const UNMEASURED = { height: 0, width: 1024 };
 const HEIGHT = 200;

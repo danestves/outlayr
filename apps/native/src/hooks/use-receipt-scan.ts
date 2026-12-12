@@ -115,10 +115,6 @@ export function photosFrom(result: ImagePickerResult): ScanPhoto[] {
     return result.canceled ? [] : result.assets.map(({ height, uri, width }) => ({ height, uri, width }));
 }
 
-export function photoFrom(result: ImagePickerResult): ScanPhoto | null {
-    return photosFrom(result)[0] ?? null;
-}
-
 export const libraryPick = (owner: PickOwner, selectionLimit = 1) =>
     launchPick(
         owner,

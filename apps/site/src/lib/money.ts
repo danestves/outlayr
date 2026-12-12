@@ -51,7 +51,3 @@ export function formatPercent(percent: number, tag: string, digits = 0): string 
 export function inputNumber(value: number, tag: string): string {
     return new Intl.NumberFormat(tag, { maximumFractionDigits: 2, useGrouping: false }).format(value);
 }
-
-export function decimalSeparator(tag: string): string {
-    return new Intl.NumberFormat(tag).formatToParts(1.5).find((part) => part.type === "decimal")?.value ?? ".";
-}

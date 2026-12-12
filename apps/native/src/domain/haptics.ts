@@ -1,4 +1,3 @@
-export const HAPTICS_OFF = 0;
 export const HAPTICS_SUBTLE = 1;
 export const HAPTICS_EXCESSIVE = 2;
 

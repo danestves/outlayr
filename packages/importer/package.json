@@ -32,7 +32,6 @@
         "@outlayr/config": "workspace:*",
         "@types/node": "^26.6.5",
         "fast-check": "^4.11.0",
-        "typescript": "^6",
-        "vite": "catalog:"
+        "typescript": "^6"
     }
 }

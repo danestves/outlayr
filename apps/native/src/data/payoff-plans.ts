@@ -103,13 +103,6 @@ const plansOn = Effect.fn("PayoffPlans.plansOn")(function* plansOn(db: Database,
         .map((goal) => ({ endedOn: payoffEndedOn(goal, account, cells, rates), goal }));
 });
 
-export interface OwedPlan {
-    account: Account;
-    goalId: string;
-    owed: number;
-    targetDate: Date;
-}
-
 export const owedPayoffPlans = Effect.fn("PayoffPlans.owedPayoffPlans")(function* owedPayoffPlans(
     db: Database,
     now: Date = new Date()

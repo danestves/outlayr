@@ -13,7 +13,8 @@
         "./theme": "./src/theme.ts",
         "./timeout": "./src/timeout.ts",
         "./tokens.css": "./src/tokens.css",
-        "./urls": "./src/urls.ts"
+        "./urls": "./src/urls.ts",
+        "./use-box": "./src/use-box.ts"
     },
     "scripts": {
         "check-types": "tsc --noEmit",
@@ -29,7 +30,6 @@
         "@outlayr/config": "workspace:*",
         "@types/node": "^26.6.5",
         "@types/react": "^19.2.18",
-        "typescript": "catalog:",
-        "vite": "catalog:"
+        "typescript": "catalog:"
     }
 }

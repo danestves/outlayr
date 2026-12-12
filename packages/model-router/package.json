@@ -17,7 +17,6 @@
     "devDependencies": {
         "@outlayr/config": "workspace:*",
         "@types/node": "^26.6.5",
-        "typescript": "catalog:",
-        "vite": "catalog:"
+        "typescript": "catalog:"
     }
 }

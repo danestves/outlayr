@@ -16,8 +16,7 @@ const LINE = "font-sans-medium text-[20px] leading-[32px]";
 // This face and the sentence's 26/38 both leave 12pt of leading, so the sentence's measured offset clears descenders.
 const RULE_BOTTOM = 7;
 
-// Leaves out the three days `REMINDER_LEAD_OPTIONS` carries; a lead outside the list is appended, so a subscription
-// restored from another device never renders with nothing selected.
+// Append an unlisted lead so a subscription restored from another device still has a selection.
 const LEAD_OPTIONS: readonly (number | null)[] = [null, 0, 1, 2, 7];
 
 const CUSTOM_OPTION = "custom";

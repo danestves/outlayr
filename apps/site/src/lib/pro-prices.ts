@@ -122,19 +122,6 @@ export function proPrices(country: string | null, language: SiteLocale) {
     };
 }
 
-export function formatPrice(amount: number, currency: string, language: SiteLocale, country: string | null) {
-    const local = country !== null && country !== "US" && CATALOG_COUNTRIES.includes(country);
-    const numberLocale = local ? localeTag(language, country) : LANGUAGES[language].lang;
-    const format = new Intl.NumberFormat(numberLocale, {
-        currency,
-        currencyDisplay: currencyDisplay(currency, local),
-        style: "currency",
-        trailingZeroDisplay: "stripIfInteger",
-    });
-    const parts = format.formatToParts(amount);
-    return joined(CODE_CURRENCIES.has(currency) ? codeFirst(parts, currency) : dollarSign(parts));
-}
-
 export function pricedRegion(country: string | null) {
     return country !== null && country !== "US" && CATALOG_COUNTRIES.includes(country) ? country : "US";
 }

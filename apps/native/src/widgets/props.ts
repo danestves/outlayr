@@ -672,8 +672,6 @@ const loadLedgerRows = Effect.fn("Widgets.loadLedgerRows")(function* loadLedgerR
     });
 });
 
-export type LedgerRow = Effect.Success<ReturnType<typeof loadLedgerRows>>[number];
-
 const buildWatchEntries = Effect.fn("Widgets.buildWatchEntries")(function* buildWatchEntries(
     db: SpendDb,
     now: Date,

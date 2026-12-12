@@ -159,96 +159,9 @@ const RECEIPT = {
     ],
 } as const satisfies Record<SiteLocale, readonly { left: string; mark: number | null; right: string }[]>;
 
-const CSV_FILE = {
-    en: "chase-activity.csv",
-    de: "sparkasse-umsaetze.csv",
-    es: "bbva-movimientos.csv",
-    fr: "boursorama-releve.csv",
-    it: "intesa-movimenti.csv",
-    ja: "rakuten-meisai.csv",
-    ko: "shinhan-card.csv",
-    nl: "ing-afschrift.csv",
-    pt: "nubank-extrato.csv",
-} as const satisfies Record<SiteLocale, string>;
-
-const CSV_ROWS = {
-    en: [
-        { amount: "-142.18", category: "Groceries", date: "09/18", label: "COSTCO WHOLESALE #482", matchedAt: 1 },
-        { amount: "-18.40", category: "Transport", date: "09/19", label: "LYFT *RIDE", matchedAt: 1 },
-        { amount: "-4.00", category: "Subscriptions", date: "09/20", label: "GITHUB", matchedAt: 1 },
-        { amount: "-6.25", category: "Coffee", date: "09/21", label: "SQ *BLUE BOTTLE COFFEE", matchedAt: 2 },
-        { amount: "-38.90", category: "Dining Out", date: "09/22", label: "TST* SUSHI WAY", matchedAt: 2 },
-    ],
-    de: [
-        { amount: "-142,18", category: "Shopping", date: "18.09.", label: "AMAZON.DE MKTP", matchedAt: 1 },
-        { amount: "-18,40", category: "Transport", date: "19.09.", label: "DB VERTRIEB GMBH", matchedAt: 1 },
-        { amount: "-4,00", category: "Subscriptions", date: "20.09.", label: "SPOTIFY", matchedAt: 1 },
-        { amount: "-6,25", category: "Coffee", date: "21.09.", label: "BALZAC COFFEE 0412", matchedAt: 2 },
-        { amount: "-38,90", category: "Dining Out", date: "22.09.", label: "LIEFERANDO*RESTAURANT", matchedAt: 2 },
-    ],
-    es: [
-        { amount: "-142.18", category: "Shopping", date: "18/09", label: "MERCADOLIBRE*COMPRA", matchedAt: 1 },
-        { amount: "-18.40", category: "Transport", date: "19/09", label: "DIDI *VIAJE", matchedAt: 1 },
-        { amount: "-4.00", category: "Subscriptions", date: "20/09", label: "SPOTIFY", matchedAt: 1 },
-        { amount: "-6.25", category: "Coffee", date: "21/09", label: "JUAN VALDEZ CAFE 0412", matchedAt: 2 },
-        { amount: "-38.90", category: "Dining Out", date: "22/09", label: "RAPPI*RESTAURANTE", matchedAt: 2 },
-    ],
-    fr: [
-        { amount: "-142,18", category: "Shopping", date: "18/09", label: "AMAZON MKTP FR", matchedAt: 1 },
-        { amount: "-18,40", category: "Transport", date: "19/09", label: "SNCF INTERNET", matchedAt: 1 },
-        { amount: "-4,00", category: "Subscriptions", date: "20/09", label: "SPOTIFY", matchedAt: 1 },
-        { amount: "-6,25", category: "Coffee", date: "21/09", label: "COLUMBUS CAFE 0412", matchedAt: 2 },
-        { amount: "-38,90", category: "Dining Out", date: "22/09", label: "DELIVEROO*RESTAURANT", matchedAt: 2 },
-    ],
-    it: [
-        { amount: "-142,18", category: "Shopping", date: "18/09", label: "AMAZON.IT*MKTP", matchedAt: 1 },
-        { amount: "-18,40", category: "Transport", date: "19/09", label: "TRENITALIA SPA", matchedAt: 1 },
-        { amount: "-4,00", category: "Subscriptions", date: "20/09", label: "SPOTIFY", matchedAt: 1 },
-        { amount: "-4,50", category: "Coffee", date: "21/09", label: "ILLYCAFFE 0412", matchedAt: 2 },
-        { amount: "-38,90", category: "Dining Out", date: "22/09", label: "JUST EAT*RISTORANTE", matchedAt: 2 },
-    ],
-    ja: [
-        { amount: "-3,980", category: "Shopping", date: "09/18", label: "AMAZON.CO.JP", matchedAt: 1 },
-        { amount: "-1,460", category: "Transport", date: "09/19", label: "ﾓﾊﾞｲﾙSUICA", matchedAt: 1 },
-        { amount: "-980", category: "Subscriptions", date: "09/20", label: "SPOTIFY", matchedAt: 1 },
-        { amount: "-820", category: "Coffee", date: "09/21", label: "ﾄﾞﾄｰﾙ 0412", matchedAt: 2 },
-        { amount: "-2,980", category: "Dining Out", date: "09/22", label: "ｳｰﾊﾞｰｲｰﾂ", matchedAt: 2 },
-    ],
-    ko: [
-        { amount: "-38,900", category: "Shopping", date: "09.18", label: "쿠팡(주)", matchedAt: 1 },
-        { amount: "-1,550", category: "Transport", date: "09.19", label: "티머니", matchedAt: 1 },
-        { amount: "-10,900", category: "Subscriptions", date: "09.20", label: "SPOTIFY", matchedAt: 1 },
-        { amount: "-4,500", category: "Coffee", date: "09.21", label: "스타벅스 강남R점", matchedAt: 2 },
-        { amount: "-23,900", category: "Dining Out", date: "09.22", label: "배달의민족", matchedAt: 2 },
-    ],
-    nl: [
-        { amount: "-142,18", category: "Shopping", date: "18-09", label: "BOL.COM*BESTELLING", matchedAt: 1 },
-        { amount: "-18,40", category: "Transport", date: "19-09", label: "NS GROEP IZ NS REIZIGERS", matchedAt: 1 },
-        { amount: "-4,00", category: "Subscriptions", date: "20-09", label: "SPOTIFY", matchedAt: 1 },
-        { amount: "-6,50", category: "Coffee", date: "21-09", label: "COFFEE COMPANY 0412", matchedAt: 2 },
-        { amount: "-38,90", category: "Dining Out", date: "22-09", label: "THUISBEZORGD.NL*RESTAURANT", matchedAt: 2 },
-    ],
-    pt: [
-        { amount: "-142,18", category: "Shopping", date: "18/09", label: "MERCADOLIVRE*COMPRA", matchedAt: 1 },
-        { amount: "-18,40", category: "Transport", date: "19/09", label: "UBER *TRIP", matchedAt: 1 },
-        { amount: "-4,00", category: "Subscriptions", date: "20/09", label: "SPOTIFY", matchedAt: 1 },
-        { amount: "-6,25", category: "Coffee", date: "21/09", label: "STARBUCKS 0412", matchedAt: 2 },
-        { amount: "-38,90", category: "Dining Out", date: "22/09", label: "IFOOD *RESTAURANTE", matchedAt: 2 },
-    ],
-} as const satisfies Record<
-    SiteLocale,
-    readonly { amount: string; category: string; date: string; label: string; matchedAt: number }[]
->;
-
 interface PanelProps {
     frame: number;
 }
-
-export const CAPTURE_MODES = [
-    { Panel: SayPanel, durations: [1400, 1100, 2400, 1300, 1000, 2400, 2800], id: "say" },
-    { Panel: ScanPanel, durations: [1400, 900, 900, 900, 1200, 2800], id: "scan" },
-    { Panel: ImportPanel, durations: [1500, 1600, 1800, 3000], id: "import" },
-] as const;
 
 function Frame({ children, status, tag }: { children: ReactNode; status: ReactNode; tag?: string }) {
     return (
@@ -423,40 +336,6 @@ export function ScanPanel({ frame }: PanelProps) {
                 </dl>
             </div>
             {frame >= 5 ? <Logged amount={AMOUNTS[locale].total} category="Shopping" merchant={STORE[locale]} /> : null}
-        </Frame>
-    );
-}
-
-function ImportPanel({ frame }: PanelProps) {
-    const { importFootnote, importStatus } = useCopy("demo");
-    const { locale } = useLocale();
-    const nameOf = useNames();
-    return (
-        <Frame status={importStatus[frame] ?? importStatus[0]} tag={frame === 2 ? "Pro" : undefined}>
-            <p className="text-muted border-border border-b pb-2 font-mono text-xs tracking-widest uppercase">
-                {CSV_FILE[locale]}
-            </p>
-            <ol>
-                {CSV_ROWS[locale].map((row) => (
-                    <li
-                        className="border-border grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 border-b py-2"
-                        key={row.label}
-                    >
-                        <p className="truncate font-mono text-xs leading-5">
-                            <span className="text-muted">{row.date}</span> {row.label}
-                        </p>
-                        <p className="text-right font-mono text-xs leading-5 tabular-nums">{row.amount}</p>
-                        <p className="col-span-2 text-sm">
-                            {frame >= row.matchedAt ? (
-                                <span className={`inline-block ${FADE_IN}`}>{nameOf(row.category)}</span>
-                            ) : (
-                                <Blank />
-                            )}
-                        </p>
-                    </li>
-                ))}
-            </ol>
-            <p className="text-muted mt-auto text-xs">{importFootnote}</p>
         </Frame>
     );
 }

@@ -1,4 +1,5 @@
 import { addLocalDays } from "@outlayr/money/calendar";
+import { utcDateString } from "@outlayr/money/dates";
 
 export { addLocalDays, addLocalMonths, startOfLocalDay } from "@outlayr/money/calendar";
 
@@ -52,4 +53,11 @@ export function onUtcPickerDay(picked: Date, date: Date): Date {
     const next = new Date(date);
     next.setFullYear(picked.getUTCFullYear(), picked.getUTCMonth(), picked.getUTCDate());
     return next;
+}
+
+/** Through UTC, so every day is 24 hours long. */
+export function addDayKey(dateKey: string, days: number): string {
+    const date = new Date(`${dateKey}T00:00:00.000Z`);
+    date.setUTCDate(date.getUTCDate() + days);
+    return utcDateString(date.getTime());
 }

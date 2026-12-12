@@ -1,7 +1,10 @@
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
+import { byPosition } from "../../source-order";
 import type { SourceAccount, SourceCategory, SourceEntry, ImportSnapshot, SourceTransfer } from "../../types";
+import { code, decodeRow, isNumber, isString, numberOrNull, text } from "../sqlite-row";
+import type { SqliteCell } from "../sqlite-row";
 
 /** Driver rows. Fields are decoded before they are read, so a caller can pass plain objects. */
 export type SqlAll = (sql: string) => readonly object[];
@@ -32,13 +35,6 @@ const REQUIRED = {
         FROM transfer`,
 } as const;
 
-const sqliteCell = Schema.Union([Schema.String, Schema.Number, Schema.BigInt, Schema.Null]);
-const decodeRow = Schema.decodeUnknownOption(Schema.Record(Schema.String, sqliteCell));
-const isNumber = Schema.is(Schema.Number);
-const isBigint = Schema.is(Schema.BigInt);
-const isString = Schema.is(Schema.String);
-
-type SqliteCell = string | number | bigint | null | undefined;
 type SqliteRows = ReturnType<typeof readTable>;
 
 function readTable(all: SqlAll, table: string, sql: string) {
@@ -59,33 +55,6 @@ function readTable(all: SqlAll, table: string, sql: string) {
     } catch (cause) {
         throw new MoneyManagerSnapshotError({ cause, operation: "read", table });
     }
-}
-
-function text(value: SqliteCell): string {
-    if (value == null) {
-        return "";
-    }
-    if (isString(value)) {
-        return value;
-    }
-    return String(value);
-}
-
-function numberOrNull(value: SqliteCell): number | null {
-    if (value == null) {
-        return null;
-    }
-    if (isNumber(value)) {
-        return Number.isFinite(value) ? value : null;
-    }
-    if (isBigint(value)) {
-        return Number(value);
-    }
-    if (value.trim() === "") {
-        return null;
-    }
-    const parsed = Number(value);
-    return Number.isFinite(parsed) ? parsed : null;
 }
 
 function removed(value: SqliteCell): boolean {
@@ -144,24 +113,6 @@ function argbToHex(value: SqliteCell): string | null {
     const green = Math.floor(rgb / 256) % 256;
     const blue = rgb % 256;
     return `#${[red, green, blue].map((channel) => channel.toString(16).padStart(2, "0")).join("")}`.toUpperCase();
-}
-
-function code(value: SqliteCell, fallback: string): string {
-    const trimmed = text(value).trim().toUpperCase();
-    return trimmed === "" ? fallback : trimmed;
-}
-
-function byPosition(left: { position: number; title: string }, right: { position: number; title: string }): number {
-    if (left.position !== right.position) {
-        return left.position - right.position;
-    }
-    if (left.title < right.title) {
-        return -1;
-    }
-    if (left.title > right.title) {
-        return 1;
-    }
-    return 0;
 }
 
 function iconName(value: SqliteCell): string | null {

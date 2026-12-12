@@ -1,12 +1,8 @@
-import * as Effect from "effect/Effect";
-import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
-import type { BudgetLine, OpenLine } from "./model";
+import { Param, searchPatcher } from "@/components/dashboard/search-params";
 
-const Param = Schema.UndefinedOr(Schema.String).pipe(
-    Schema.catchDecoding(() => Effect.succeed(Option.some(undefined)))
-);
+import type { BudgetLine, OpenLine } from "./model";
 
 const Search = Schema.Struct({
     budget: Schema.optional(Param),
@@ -56,9 +52,4 @@ export const openRowOf = (line: OpenLine): BudgetRow => ({ id: openId(line.categ
 /** An id this month no longer holds opens nothing. */
 export const rowFor = (rows: readonly BudgetRow[], id: string | undefined) => rows.find((row) => row.id === id) ?? null;
 
-export const patched = <Current extends BudgetsSearch>(search: Current, patch: BudgetsPatch) => ({
-    ...search,
-    ...Object.fromEntries(
-        Object.entries(patch).map(([key, value]) => [key, value === null || value === "" ? undefined : value])
-    ),
-});
+export const patched = searchPatcher<BudgetsSearch, BudgetsPatch>();

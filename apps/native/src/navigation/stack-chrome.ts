@@ -2,7 +2,6 @@ import type { NativeStackNavigationOptions } from "expo-router";
 
 import { isPad } from "@/lib/is-pad";
 import { LARGE_ONLY } from "@/lib/sheet-detents";
-import type { MaterialRoleColors } from "@/theme/material-roles";
 
 type Options = NativeStackNavigationOptions;
 
@@ -81,10 +80,6 @@ const CHROME: StackChrome = {
     }),
     titled: (title) => ({ ...TRANSPARENT_HEADER, ...MINIMAL_BACK, title }),
 };
-
-export function stackChrome(_m3: MaterialRoleColors): StackChrome {
-    return CHROME;
-}
 
 export function useStackChrome(): StackChrome {
     return CHROME;

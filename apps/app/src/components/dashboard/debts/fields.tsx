@@ -1,5 +1,4 @@
 import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon";
-import { decimalsFor } from "@outlayr/money/currency";
 import { Button } from "panelui-web/button";
 import { Chip } from "panelui-web/chip";
 import { Input } from "panelui-web/input";
@@ -18,13 +17,6 @@ import { SelectContent } from "@/components/ui/select-content";
 export const FOOTER_PILL = "min-w-max! px-3.5";
 export const LABEL = "data-invalid:text-foreground has-[[aria-invalid=true]]:text-foreground";
 const NONE = "none";
-
-export const plainAmount = (amount: number, currency: string) => {
-    const decimals = decimalsFor(currency);
-    return new Intl.NumberFormat("en-US", { maximumFractionDigits: decimals, minimumFractionDigits: decimals }).format(
-        amount
-    );
-};
 
 export function DayField({
     day,

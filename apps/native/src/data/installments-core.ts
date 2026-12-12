@@ -37,8 +37,6 @@ import type { TransactionInput } from "./transactions-core";
 import { stageTransfer } from "./transfers-core";
 
 const toMinorUnits = (amount: number, currency: string) => Math.round(amount * 10 ** decimalsFor(currency));
-export type InstallmentPlan = typeof installmentPlans.$inferSelect;
-export type Installment = typeof installments.$inferSelect;
 
 // `amount` is what ARRIVES on the liability, in its currency; `fromAmount` is what left the source, in its own.
 export interface PaymentSource {

@@ -1,8 +1,8 @@
+import { useBox } from "@outlayr/shared/use-box";
 import { useState } from "react";
 
 import { axisOf } from "../overview/model";
 import { Swatch } from "../parts";
-import { useBox } from "../use-box";
 import type { Report } from "./model";
 import type { Dimension, Grouping } from "./options";
 import type { Reading } from "./reading";

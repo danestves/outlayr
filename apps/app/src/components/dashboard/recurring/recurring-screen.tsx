@@ -15,6 +15,7 @@ import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
+import { download } from "@/components/dashboard/download";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { PageBar } from "@/components/dashboard/shell/page-bar";
 import { useDisplayFormat } from "@/lib/ledger-settings";
@@ -70,15 +71,6 @@ const MIN_CHANGE = 0.05;
 // The band answers to the column, since the dock narrows it without the window changing.
 const KPI_BAND =
     "rounded-app-3xl @max-[44rem]:grid @max-[44rem]:grid-cols-2 @max-[44rem]:gap-y-5 @max-[44rem]:divide-x-0 @max-[44rem]:*:odd:border-e @max-[44rem]:*:odd:ps-0 @max-[44rem]:*:odd:pe-3 @max-[44rem]:*:even:ps-3 @max-[44rem]:*:even:pe-0 @min-[44rem]:grid @min-[44rem]:auto-cols-fr @min-[44rem]:grid-flow-col @min-[44rem]:divide-x-0 @min-[44rem]:*:not-first:border-s @min-[44rem]:*:not-first:border-border @min-[44rem]:*:not-first:ps-4!";
-
-function download(name: string, body: string) {
-    const url = URL.createObjectURL(new Blob([body], { type: "text/csv;charset=utf-8" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = name;
-    link.click();
-    URL.revokeObjectURL(url);
-}
 
 function Figure({
     children,

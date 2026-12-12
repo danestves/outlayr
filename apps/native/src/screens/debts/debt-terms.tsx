@@ -9,9 +9,9 @@ import type { Account } from "@/data/accounts-core";
 import { takesPayoffPlan } from "@/data/payoff-plans";
 import type { PayoffLine } from "@/data/payoff-plans";
 import { formatFeeRate } from "@/domain/card-fee";
+import { formatTermsDate } from "@/domain/dates";
 import { formatAmount, maskedAmount, minorUnitsFor, numberLocale } from "@/domain/money";
 import { useLanguage, useTranslation } from "@/i18n/context";
-import type { Language } from "@/i18n/languages";
 
 /** Display only: neither figure moves the balance. */
 export function DebtTerms({
@@ -31,7 +31,7 @@ export function DebtTerms({
     const hidden = use(AmountsHiddenContext);
     const rate = account.interestRate;
     const live = line === null || line.endedOn !== null ? null : line;
-    const date = live === null ? null : termsDate(live.targetDate, language);
+    const date = live === null ? null : formatTermsDate(live.targetDate, numberLocale(language).tag);
     const parts = [
         rate === null || rate <= 0 ? null : t("debts.interest.perYear", { rate: formatFeeRate(rate, language) }),
         date === null ? null : t("debts.interest.payBackBy", { date }),
@@ -66,12 +66,4 @@ function Stat({ label, value }: { label: string; value: string }) {
             </Text>
         </View>
     );
-}
-
-function termsDate(date: Date, language: Language): string {
-    return new Intl.DateTimeFormat(numberLocale(language).tag, {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-    }).format(date);
 }

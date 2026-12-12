@@ -10,7 +10,6 @@ import { useNavigate } from "@tanstack/react-router";
 import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
 import { Menu } from "panelui-web/menu";
-import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { Glyph } from "@/components/dashboard/accounts/glyph";
@@ -89,36 +88,6 @@ export function OnTrackBadge() {
             {kpi.onTrack}
         </Badge>
     );
-}
-
-/** What the plan column says: the ask while a plan runs, the day it closed once settled. */
-export function usePlanText() {
-    const { plan } = useIntlayer("dashboard-debts");
-    const { money } = useDisplayFormat();
-    const date = useDateFormat();
-    return (row: DebtRow): ReactNode => {
-        const { currency } = row.account;
-        const line = liveLine(row);
-        if (line) {
-            const day = date.day(line.targetDay);
-            if (line.pace && line.pace.monthsLeft > 0) {
-                return plan.perMonth({ amount: money(line.pace.perMonth, currency), date: day });
-            }
-            if (row.card) {
-                return plan.payOff({ date: day });
-            }
-            if (row.standing === "youOwe") {
-                return plan.illPay({ date: date.weekday(line.targetDay) });
-            }
-            return plan.by({ amount: money(line.pace?.perMonth ?? row.amount, currency), date: day });
-        }
-        const settled = row.card ? row.amount <= 0 : row.standing === "settled";
-        const ended = row.line?.endedOn ?? (row.card ? null : row.facts.since);
-        if (settled && ended) {
-            return (row.card ? plan.paidOff : plan.paidBack)({ date: date.day(ended) });
-        }
-        return plan.none;
-    };
 }
 
 export function useRemovePlan() {

@@ -65,15 +65,6 @@ export function freePayments(
         .sort((a, b) => a.date.getTime() - b.date.getTime() || compareIds(a.transferId, b.transferId));
 }
 
-export function freePaymentsQuery(db: Database, accountId: string): FreePayment[] {
-    return freePayments(
-        accountId,
-        livePlansQuery(db).all(),
-        freePaymentTransfersQuery(db, accountId).all(),
-        liveInstallmentAllocationsQuery(db).all()
-    );
-}
-
 export function useFreePayments(db: Database, accountId: string): FreePayment[] {
     const plans = useLiveQuery(installmentPlans, () => livePlansQuery(db));
     const freeTransferRows = useLiveQuery(transferTable, () => freePaymentTransfersQuery(db, accountId), [accountId]);

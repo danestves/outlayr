@@ -1,5 +1,5 @@
 import { Popover } from "@base-ui/react/popover";
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -45,25 +45,4 @@ export function PopoverContent({
             </Popover.Positioner>
         </Popover.Portal>
     );
-}
-
-export function PopoverHeader({ title, meta }: { title: ReactNode; meta?: ReactNode }) {
-    return (
-        <Popover.Title className="text-app-label flex h-10 items-center px-3.5 font-semibold">
-            <span className="min-w-0 truncate">{title}</span>
-            {meta ? (
-                <span className="text-app-caption text-app-muted ms-auto font-mono font-normal tabular-nums">
-                    {meta}
-                </span>
-            ) : null}
-        </Popover.Title>
-    );
-}
-
-export function PopoverBody({ className, children }: { className?: string; children: ReactNode }) {
-    return <div className={cn("flex flex-col gap-2.5 px-3.5 pb-3.5", className)}>{children}</div>;
-}
-
-export function PopoverFooter({ children }: { children: ReactNode }) {
-    return <div className="border-app-rule flex justify-end gap-2 border-t px-3.5 py-2.5">{children}</div>;
 }

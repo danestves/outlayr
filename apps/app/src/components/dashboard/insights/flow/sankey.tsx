@@ -1,11 +1,11 @@
 import ArrowRight02Icon from "@hugeicons/core-free-icons/ArrowRight02Icon";
+import { useBox } from "@outlayr/shared/use-box";
 import { useId, useState } from "react";
 import type { KeyboardEvent } from "react";
 
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { cn } from "@/lib/utils";
 
-import { useBox } from "../use-box";
 import { NODE_WIDTH, ribbon, sankeyLayout } from "./layout";
 import type { Placed, SankeyMode } from "./layout";
 

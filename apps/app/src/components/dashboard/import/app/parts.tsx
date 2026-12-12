@@ -1,12 +1,10 @@
 import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
 import { Button } from "panelui-web/button";
-import { Kpi } from "panelui-web/kpi";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { Glyph } from "@/components/dashboard/accounts/glyph";
-import { KpiBand } from "@/components/dashboard/accounts/parts";
 import { Radio, RadioGroup } from "@/components/ui/radio";
 
 import { ContextStrip, ImportBar, SOURCE_ICON } from "../parts";
@@ -61,23 +59,6 @@ export function AppContextStrip({
                 <span className="text-muted-foreground">{note ?? upload.readOnDevice}</span>
             </span>
         </ContextStrip>
-    );
-}
-
-export function Tile({ icon }: { icon: Parameters<typeof Glyph>[0]["icon"] }) {
-    return (
-        <span className="bg-app-fill text-muted-foreground rounded-app-sm flex size-9 flex-none items-center justify-center">
-            <Glyph icon={icon} size={18} />
-        </span>
-    );
-}
-
-export function ValueRow({ label, value }: { label: ReactNode; value: ReactNode }) {
-    return (
-        <div className="text-app-caption flex items-center justify-between gap-3 px-4 py-2.5 leading-4">
-            <span className="text-muted-foreground">{label}</span>
-            <span className="dash-figure">{value}</span>
-        </div>
     );
 }
 
@@ -146,24 +127,5 @@ export function RadioLine({ children, hint, value }: { children: ReactNode; hint
                 {hint ? <small className="text-muted-foreground text-app-caption block leading-4">{hint}</small> : null}
             </span>
         </label>
-    );
-}
-
-export function Figures({ items }: { items: readonly { label: ReactNode; value: number }[] }) {
-    return (
-        <div className="mb-4">
-            <KpiBand>
-                {items.map(({ label, value }, index) => (
-                    <Kpi className="gap-0" key={index}>
-                        <Kpi.Header>
-                            <Kpi.Title>{label}</Kpi.Title>
-                        </Kpi.Header>
-                        <Kpi.Value className="dash-figure mt-2 mb-0.5 truncate leading-7 font-semibold">
-                            {value.toLocaleString()}
-                        </Kpi.Value>
-                    </Kpi>
-                ))}
-            </KpiBand>
-        </div>
     );
 }

@@ -24,34 +24,21 @@ import { HeldBadge, nextDayOf } from "./all";
 import { PanelAside, PanelBar, useDockOpening, useDockedKeys } from "./dock";
 import type { ScheduleActions } from "./menu";
 import { ScheduleMenu } from "./menu";
-import { CategoryBadge, PriceChip, ScheduleTile, useAccountName, useChargeMoney, useDay, useRepeatText } from "./parts";
+import {
+    CategoryBadge,
+    PriceChip,
+    ScheduleTile,
+    useAccountName,
+    useChargeMoney,
+    useDay,
+    useRepeatText,
+    Row,
+    Section,
+} from "./parts";
 import { heldSince } from "./paused";
 
 const HISTORY_BARS = 12;
 const NEXT_SHOWN = 4;
-
-function Row({ children, label }: { children: ReactNode; label: ReactNode }) {
-    return (
-        <div className="text-app-label flex min-h-9.5 items-center gap-3 border-b">
-            <span className="text-muted-foreground">{label}</span>
-            <span className="ml-auto flex min-w-0 items-center gap-2 text-right">{children}</span>
-        </div>
-    );
-}
-
-function Section({ children, right, title }: { children: ReactNode; right?: ReactNode; title: ReactNode }) {
-    return (
-        <section className="mt-4">
-            <div className="mb-1.5 flex items-baseline gap-2">
-                <h3 className="text-muted-foreground text-app-caption">{title}</h3>
-                {right ? (
-                    <span className="dash-figure text-muted-foreground text-app-caption ms-auto">{right}</span>
-                ) : null}
-            </div>
-            {children}
-        </section>
-    );
-}
 
 function PastCharges({ entries }: { entries: readonly HistoryEntry[] }) {
     const copy = useIntlayer("dashboard-recurring");

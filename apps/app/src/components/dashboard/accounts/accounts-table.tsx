@@ -7,7 +7,6 @@ import InboxUploadIcon from "@hugeicons/core-free-icons/InboxUploadIcon";
 import MoreVerticalIcon from "@hugeicons/core-free-icons/MoreVerticalIcon";
 import TransactionHistoryIcon from "@hugeicons/core-free-icons/TransactionHistoryIcon";
 import { isoDay } from "@outlayr/money/ledger-zone";
-import { useOnMount } from "@outlayr/shared/lifecycle";
 import { useNavigate } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
 import { Frame } from "panelui-web/frame";
@@ -23,6 +22,7 @@ import { Empty } from "@/components/dashboard/home/empty";
 import { useDateFormat, titled, useWholeMoney } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
+import { useRowsEnter } from "@/components/dashboard/use-rows-enter";
 import { AccountTile } from "@/components/ledger/tiles";
 import { MenuContent } from "@/components/ui/menu-content";
 import { archivedAccount } from "@/lib/account-writes";
@@ -54,15 +54,6 @@ const OPEN = "before:absolute before:inset-y-0 before:start-0 before:w-0.5 befor
 const TABS: readonly AccountsTab[] = ["all", "cash", "cards", "archived"];
 const STRIP_ROWS = 3;
 const UPCOMING_DAYS = 30;
-
-/** The rows that were already on the first paint must not animate; only rows added later do. */
-function useRowsEnter() {
-    const [entered, setEntered] = useState(false);
-    useOnMount(() => {
-        setEntered(true);
-    });
-    return entered ? { "data-rows-enter": "" } : {};
-}
 
 /** A selected row on the first paint keeps a still bar; only a later selection grows one. */
 function useBar(selected: string | null) {

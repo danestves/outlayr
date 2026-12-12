@@ -259,14 +259,6 @@ export function FlDayHeader({ label, total }: { label: string; total: string }) 
     );
 }
 
-export function FlCard({ children, style }: { children: ReactNode; style?: CSSProperties }) {
-    return (
-        <div className="ld-fl-card" style={style}>
-            {children}
-        </div>
-    );
-}
-
 export function FlCheck({ size = 26 }: { size?: number }) {
     return (
         <svg className="ld-fl-check" height={size} viewBox="0 0 24 24" width={size}>
@@ -305,17 +297,5 @@ export function FlGoalRing({ percent, size = 176 }: { percent: number; size?: nu
                 transform={`rotate(-90 ${size / 2} ${size / 2})`}
             />
         </svg>
-    );
-}
-
-export function FlSeg({ options }: { options: readonly { active: boolean; label: string }[] }) {
-    return (
-        <div className="ld-fl-seg" style={{ marginTop: 0 }}>
-            {options.map((option) => (
-                <span data-on={option.active ? "" : undefined} key={option.label}>
-                    {option.label}
-                </span>
-            ))}
-        </div>
     );
 }

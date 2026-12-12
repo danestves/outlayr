@@ -6,7 +6,3 @@ const SITE_URL = "https://tryoutlayr.com";
 export function profileInviteLink(code: string): string {
     return `${SITE_URL}/join/${code.toLowerCase()}`;
 }
-
-export function profileInviteDeepLink(code: string): string {
-    return `outlayr://join/${code.toLowerCase()}`;
-}

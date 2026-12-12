@@ -14,7 +14,7 @@ import { useId, useRef, useState } from "react";
 import type { ReactNode, RefObject } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
-import { CurrencyField, Fact, FlowDialog } from "@/components/dashboard/accounts/fields";
+import { CurrencyField, Fact, FlowDialog, plainAmount } from "@/components/dashboard/accounts/fields";
 import { useLedgerDb } from "@/components/dashboard/accounts/flows";
 import type { AccountRow } from "@/components/dashboard/accounts/model";
 import { useDateFormat } from "@/components/dashboard/home/format";
@@ -38,17 +38,7 @@ import { openPaywall } from "@/lib/paywall-trigger";
 import { createdTransfer, marketRate } from "@/lib/transfer-create";
 
 import { targetInstant } from "../goals/model";
-import {
-    AccountPick,
-    Chips,
-    DayField,
-    FOOTER_PILL,
-    LABEL,
-    PersonField,
-    Pick,
-    matchPerson,
-    plainAmount,
-} from "./fields";
+import { AccountPick, Chips, DayField, FOOTER_PILL, LABEL, PersonField, Pick, matchPerson } from "./fields";
 import type { DebtFlow, NewVerb } from "./flow-context";
 import { planAsk, plansOf, standingOf, takesPayoffPlan } from "./model";
 import type { DebtRow } from "./model";

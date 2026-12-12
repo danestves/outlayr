@@ -90,8 +90,6 @@ export type Finding =
     | SteadyFinding
     | KeptFinding;
 
-export type FindingKind = Finding["kind"];
-
 export interface PaceBand {
     spent: number;
     usual: number;

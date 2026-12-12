@@ -21,17 +21,11 @@ import { recapWeek } from "@/domain/recap-week";
 import { useChartDraw } from "@/hooks/use-chart-draw";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import { InsightsMovers } from "@/screens/insights/components/insights-movers";
+import { changeTone } from "@/screens/recap/change-tone";
 import { entryHref } from "@/state/entry-params";
 
 const BAR_HEIGHT = 88;
 const EMPTY_BAR = 4;
-
-function changeTone(change: number | null): string {
-    if (change === null || change === 0) {
-        return "text-foreground";
-    }
-    return change > 0 ? "text-danger" : "text-income";
-}
 
 function DayBar({ animated, height, logged }: { animated: boolean; height: number; logged: boolean }) {
     const drawn = useChartDraw(animated, height);

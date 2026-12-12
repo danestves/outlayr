@@ -20,15 +20,9 @@ import { recapMonth, recapMonthKey } from "@/domain/recap-month";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import { ScreenPane, useScreenSize, useWideScreen } from "@/navigation/screen-frame";
 import { InsightsMovers } from "@/screens/insights/components/insights-movers";
+import { changeTone } from "@/screens/recap/change-tone";
 
 import { SavingsBlock } from "./savings-block";
-
-function changeTone(change: number | null): string {
-    if (change === null || change === 0) {
-        return "text-foreground";
-    }
-    return change > 0 ? "text-danger" : "text-income";
-}
 
 const GRID_COLUMNS = 16;
 const GRID_GAP = 4;
