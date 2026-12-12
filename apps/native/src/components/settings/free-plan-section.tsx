@@ -27,7 +27,7 @@ import { useLanguage, useTranslation } from "@/i18n/context";
 import { useAuthSession } from "@/lib/auth-session";
 import { useColors } from "@/theme/use-colors";
 
-function LimitRow({
+export function LimitRow({
     detail,
     label,
     limit,

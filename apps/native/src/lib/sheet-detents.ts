@@ -11,6 +11,7 @@ export const INSTALLMENT_PAY_DETENT = 0.62;
 export const SUBSCRIPTION_SUGGESTIONS_DETENT = 0.62;
 export const JOIN_DETENT = 0.62;
 export const BANK_SEARCH_DETENT = 0.62;
+export const ASSISTANT_DETENT = 0.72;
 
 /** Mirrors Swift `IdentityHero.pickerHeight`. */
 const PICKER_HEIGHT = 430;

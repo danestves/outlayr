@@ -11,6 +11,7 @@ export const INSTALLMENT_PAY_DETENT = 0.62;
 export const SUBSCRIPTION_SUGGESTIONS_DETENT = 0.62;
 export const JOIN_DETENT = 0.62;
 export const BANK_SEARCH_DETENT = 0.62;
+export const ASSISTANT_DETENT = 0.72;
 
 /** Taller than iOS's 430: header, segmented buttons, search and swatch rail take ~270dp before four glyph rows. */
 const PICKER_HEIGHT = 560;

@@ -64,7 +64,17 @@ export function SettingsSection({
     );
 }
 
-function Trailing({ external, interactive, value }: { external?: boolean; interactive: boolean; value?: string }) {
+function Trailing({
+    external,
+    interactive,
+    tone,
+    value,
+}: {
+    external?: boolean;
+    interactive: boolean;
+    tone?: "positive";
+    value?: string;
+}) {
     const m3 = useMaterialColors();
     if (!interactive && !value) {
         return null;
@@ -72,7 +82,10 @@ function Trailing({ external, interactive, value }: { external?: boolean; intera
     return (
         <View className="flex-row items-center gap-1">
             {value ? (
-                <Text className="text-body text-m3-on-surface-variant" numberOfLines={1}>
+                <Text
+                    className={tone === "positive" ? "text-body text-income" : "text-body text-m3-on-surface-variant"}
+                    numberOfLines={1}
+                >
                     {value}
                 </Text>
             ) : null}
@@ -95,18 +108,28 @@ export function LinkRow({
     detail,
     destructive,
     external,
+    leading,
     noChevron,
     onPress,
+    valueTone,
 }: ComponentProps<typeof IosLinkRow>) {
     return (
         <MaterialListItem
             accessibilityRole="button"
             destructive={destructive}
-            icon={icon}
+            icon={leading === undefined ? icon : undefined}
+            leading={leading}
             onPress={onPress}
             supporting={[detail]}
             title={title}
-            trailing={<Trailing external={external} interactive={onPress != null && !noChevron} value={value} />}
+            trailing={
+                <Trailing
+                    external={external}
+                    interactive={onPress != null && !noChevron}
+                    tone={valueTone}
+                    value={value}
+                />
+            }
         />
     );
 }
