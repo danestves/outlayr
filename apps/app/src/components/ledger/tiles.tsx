@@ -50,6 +50,7 @@ function Tile({ children, color, imageUrl, ink, size }: TileProps) {
             <img
                 alt=""
                 className={cn(SIZES[size].box, "shrink-0 bg-white object-cover")}
+                loading="lazy"
                 onError={() => setFailedUrl(imageUrl)}
                 src={imageUrl}
             />

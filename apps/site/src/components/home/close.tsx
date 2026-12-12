@@ -15,7 +15,7 @@ function Icon({ className, reading, size }: { className: string; reading: Readin
     return (
         <span aria-hidden="true" className={className} data-size={size} data-try="icon">
             {reading.logo ? (
-                <img alt="" height={size} src={`/media/logos/${reading.logo}.webp`} width={size} />
+                <img alt="" height={size} loading="lazy" src={`/media/logos/${reading.logo}.webp`} width={size} />
             ) : (
                 reading.glyph
             )}

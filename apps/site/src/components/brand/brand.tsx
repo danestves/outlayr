@@ -32,13 +32,7 @@ export const SHOTS = [
     { id: "subscriptions", name: "10" },
 ] as const;
 const MODES = ["light", "dark"] as const;
-// The clips open on an empty frame, so each preview seeks to a second where the app is on screen.
-const FILMS = [
-    { name: "chaos", poster: 3 },
-    { name: "capture", poster: 5 },
-    { name: "sorted", poster: 3 },
-    { name: "month", poster: 5 },
-] as const;
+const FILMS = ["chaos", "capture", "sorted", "month"] as const;
 
 export function Pitch() {
     const { pitch } = useCopy("brand");
@@ -126,10 +120,11 @@ export function Logos() {
                         <img
                             alt=""
                             className="mx-auto my-2 size-28 rounded-[22%]"
-                            height={1024}
+                            height={112}
                             loading="lazy"
-                            src="/brand-kit/outlayr-app-icon.png"
-                            width={1024}
+                            src="/previews/app-icon-112.webp"
+                            srcSet="/previews/app-icon-224.webp 2x, /previews/app-icon-336.webp 3x"
+                            width={112}
                         />
                         <FileLabel detail="PNG 1024 × 1024" label={files.appIcon} />
                     </a>
@@ -209,9 +204,18 @@ export function Broll() {
         <section className={SECTION}>
             <SectionHead lead={files.brollLead} title={files.broll} />
             <ul className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {FILMS.map(({ name, poster }) => (
+                {FILMS.map((name) => (
                     <li className="bg-surface flex flex-col gap-4 rounded-3xl p-4 md:p-6" data-reveal key={name}>
-                        <Preview src={`/brand-kit/broll/${name}-light.mp4#t=${poster}`} />
+                        <img
+                            alt=""
+                            className="bg-background aspect-square w-full rounded-2xl"
+                            height={1080}
+                            loading="lazy"
+                            sizes="auto, (min-width: 64rem) 236px, (min-width: 40rem) 50vw, 100vw"
+                            src={`/previews/${name}-640.avif`}
+                            srcSet={`/previews/${name}-320.avif 320w, /previews/${name}-640.avif 640w, /previews/${name}-1080.avif 1080w`}
+                            width={1080}
+                        />
                         <span className="text-sm font-semibold">{files.clips[name]}</span>
                         <div className="flex gap-2">
                             {MODES.map((mode) => (
@@ -269,19 +273,6 @@ function SectionHead({ lead, title }: { lead: ReactNode; title: ReactNode }) {
                 {lead}
             </p>
         </>
-    );
-}
-
-function Preview({ src }: { src: string }) {
-    return (
-        <video
-            aria-hidden="true"
-            className="bg-background aspect-square w-full rounded-2xl"
-            muted
-            playsInline
-            preload="metadata"
-            src={src}
-        />
     );
 }
 

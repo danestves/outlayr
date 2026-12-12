@@ -99,7 +99,7 @@ export function Facts() {
     };
     return (
         <section className="py-24">
-            <div className="flex items-baseline justify-between gap-6" data-reveal>
+            <div className="flex items-baseline justify-between gap-6" data-reveal="now">
                 <h2 className={HEADING}>{facts.title}</h2>
                 <button
                     aria-live="polite"
@@ -110,7 +110,7 @@ export function Facts() {
                     {copied ? facts.copied : facts.copy}
                 </button>
             </div>
-            <dl className="border-foreground mt-16 border-t" data-reveal ref={sheet}>
+            <dl className="border-foreground mt-16 border-t" data-reveal="now" ref={sheet}>
                 {rows.map((row) => (
                     <div
                         className="border-border grid gap-1 border-b py-4 md:grid-cols-[12rem_1fr] md:gap-6"

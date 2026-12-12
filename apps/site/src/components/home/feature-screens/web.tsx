@@ -13,7 +13,9 @@ const SEP_12 = new Date(Date.UTC(2026, 8, 12));
 const SEP_11 = new Date(Date.UTC(2026, 8, 11));
 
 function Logo({ logo }: { logo: string }) {
-    return <img alt="" className="ld-fs-logo" height={16} src={`/media/logos/${logo}.webp`} width={16} />;
+    return (
+        <img alt="" className="ld-fs-logo" height={16} loading="lazy" src={`/media/logos/${logo}.webp`} width={16} />
+    );
 }
 
 function WebWindow({ children }: { children: ReactNode }) {

@@ -85,8 +85,8 @@ for (const tag of all) {
                 : null
         }
         {found ? <link href={pageUrl(path, fallbackLocale(path))} hreflang="x-default" rel="alternate" /> : null}
+        <link as="font" crossorigin="anonymous" fetchpriority="high" href={geist} rel="preload" type="font/woff2" />
         {links.map((link) => <link {...link} />)}
-        <link as="font" crossorigin="anonymous" href={geist} rel="preload" type="font/woff2" />
         <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
         <link
             href="/favicon-light.png"

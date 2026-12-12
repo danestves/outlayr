@@ -270,6 +270,7 @@ export function IdentityPicker({
                                         <img
                                             alt=""
                                             className="rounded-app-sm size-6.5 flex-none border bg-white"
+                                            loading="lazy"
                                             src={logoUrl(domain)}
                                         />
                                         <span className="truncate">{name}</span>

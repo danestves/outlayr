@@ -38,6 +38,7 @@ export function Welcome({ onContinue, onImport }: { onContinue: () => void; onIm
                     <img
                         alt=""
                         className="size-5 shrink-0 rounded-sm object-contain"
+                        loading="lazy"
                         key={app.domain}
                         src={photoSrc(`merchants/${app.domain}`)}
                     />

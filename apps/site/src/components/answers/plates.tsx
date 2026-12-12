@@ -73,8 +73,9 @@ function ScreenPlate({ alt, screens }: { alt: string; screens: Screens<ScreenIma
                     alt={alt}
                     className="light-only size-full object-cover object-top lg:h-auto"
                     decoding="async"
-                    fetchPriority="low"
+                    fetchPriority="high"
                     height={1912}
+                    loading="lazy"
                     width={880}
                 />
                 <img
@@ -82,8 +83,9 @@ function ScreenPlate({ alt, screens }: { alt: string; screens: Screens<ScreenIma
                     alt={alt}
                     className="dark-only size-full object-cover object-top lg:h-auto"
                     decoding="async"
-                    fetchPriority="low"
+                    fetchPriority="high"
                     height={1912}
+                    loading="lazy"
                     width={880}
                 />
             </div>

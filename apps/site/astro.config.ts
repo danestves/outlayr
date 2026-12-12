@@ -13,6 +13,7 @@ import { defineConfig } from "astro/config";
 import type { Plugin } from "vite";
 
 import { buildOutput } from "./scripts/build-output";
+import { PRELOAD_SCREEN } from "./src/lib/preload-screen";
 
 const ANALYTICS_ORIGIN = "https://relay.tryoutlayr.com";
 const AFFILIATE_ORIGIN = "https://go.klibon.com";
@@ -118,7 +119,9 @@ export default defineConfig({
                 "object-src 'none'",
             ],
             scriptDirective: {
-                hashes: [`sha256-${createHash("sha256").update(THEME_SCRIPT).digest("base64")}`],
+                hashes: [THEME_SCRIPT, PRELOAD_SCREEN].map(
+                    (script) => `sha256-${createHash("sha256").update(script).digest("base64")}` as const
+                ),
                 resources: ["'self'", ANALYTICS_ORIGIN, AFFILIATE_ORIGIN],
             },
             styleDirective: { resources: ["'self'", { kind: "attribute", resource: "'unsafe-inline'" }] },

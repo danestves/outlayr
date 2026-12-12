@@ -351,7 +351,12 @@ function LinkBody({
                                         label={label}
                                         start={
                                             row.logo ? (
-                                                <img alt="" className="rounded-app-sm size-6.5" src={row.logo} />
+                                                <img
+                                                    alt=""
+                                                    className="rounded-app-sm size-6.5"
+                                                    loading="lazy"
+                                                    src={row.logo}
+                                                />
                                             ) : (
                                                 <span className="bg-app-fill text-muted-foreground rounded-app-sm grid size-6.5 place-items-center">
                                                     <HugeiconsIcon icon={BankIcon} size={15} />

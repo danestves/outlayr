@@ -116,7 +116,12 @@ function LogoStatus({ domain }: { domain: string | null }) {
     }
     return (
         <div className="border-border rounded-app-md flex items-center gap-3 border p-3">
-            <img alt="" className="rounded-app-sm size-8 shrink-0 bg-white object-cover" src={logoUrl(domain)} />
+            <img
+                alt=""
+                className="rounded-app-sm size-8 shrink-0 bg-white object-cover"
+                loading="lazy"
+                src={logoUrl(domain)}
+            />
             <span className="text-app-body min-w-0 font-medium">{copy.found({ domain })}</span>
         </div>
     );

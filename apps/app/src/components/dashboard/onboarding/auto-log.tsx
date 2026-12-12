@@ -28,6 +28,7 @@ function BankLogo({ domain }: { domain: string }) {
         <img
             alt=""
             className="size-5 shrink-0 rounded-sm object-contain"
+            loading="lazy"
             onError={() => setFailed(true)}
             src={photoSrc(`merchants/${domain}`)}
         />

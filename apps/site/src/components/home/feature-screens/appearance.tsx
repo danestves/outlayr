@@ -35,7 +35,7 @@ export function AppearanceScreen({ locale, theme }: ScreenProps) {
                         {icons.map((icon, index) => (
                             <div className="ld-fy-spring__item" data-on={index === 0 ? "on" : "off"} key={icon.label}>
                                 <span className="ld-fy-spring__icon">
-                                    <img alt="" height={76} src={icon.src} width={76} />
+                                    <img alt="" height={76} loading="lazy" src={icon.src} width={76} />
                                     <span className="ld-fy-spring__badge">
                                         <HugeiconsIcon icon={CheckmarkCircle02Icon} size={18} strokeWidth={2.4} />
                                     </span>

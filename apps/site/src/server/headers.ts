@@ -22,6 +22,7 @@ const FILE_CACHE: readonly (readonly [prefix: string, cacheControl: string])[] =
     ["/brand-kit/", A_DAY],
     ["/favicon", A_DAY],
     ["/og/", A_DAY],
+    ["/previews/", A_DAY],
     ["/templates/", A_DAY],
     ["/robots.txt", AN_HOUR],
     ["/screens/", A_DAY],

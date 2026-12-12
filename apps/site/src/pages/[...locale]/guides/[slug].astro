@@ -12,13 +12,14 @@ import Answer from "@/layouts/answer.astro";
 import { answerPage, answerPages, answerParams, guideDocs, pageLinks } from "@/lib/answers";
 import { hasKey } from "@/lib/has-key";
 import { useLocale } from "@/lib/copy";
+import { PRELOAD_SCREEN } from "@/lib/preload-screen";
 import { screenImages } from "@/lib/screens";
 import { answerTrail, article, branded, faqPage, itemList, ldJson, pageMeta, webPage } from "@/lib/seo";
 import { GUIDES_PUBLISHED, guideUpdated, revised } from "@/lib/site";
 
 export const getStaticPaths = () => answerParams("guides");
 
-const PLATE_SIZES = "(min-width: 64rem) 304px, min(100vw - 3.5rem, 368px)";
+const PLATE_SIZES = "(min-width: 64rem) 304px, min(100vw - 4rem, 368px)";
 
 const { locale } = useLocale();
 const { slug } = Astro.params;
@@ -43,18 +44,6 @@ const published = hasKey(GUIDES_PUBLISHED, slug) ? GUIDES_PUBLISHED[slug] : upda
 ---
 
 <Answer
-    links={screens
-        ? (["light", "dark"] as const).map((theme) => ({
-              as: "image",
-              fetchPriority: "high" as const,
-              href: screens[theme].src,
-              imageSizes: screens[theme].sizes,
-              imageSrcSet: screens[theme].srcSet,
-              media: `(prefers-color-scheme: ${theme})`,
-              rel: "preload",
-              type: "image/webp",
-          }))
-        : []}
     meta={pageMeta(page.metaTitle ?? branded(page.title), page.description, { kind: "guide", locale })}
     scripts={[
         ldJson(
@@ -85,6 +74,19 @@ const published = hasKey(GUIDES_PUBLISHED, slug) ? GUIDES_PUBLISHED[slug] : upda
             : []),
     ]}
 >
+    {
+        screens ? (
+            <Fragment slot="head">
+                <script
+                    data-dark={screens.dark.srcSet}
+                    data-light={screens.light.srcSet}
+                    data-sizes={PLATE_SIZES}
+                    is:inline
+                    set:html={PRELOAD_SCREEN}
+                />
+            </Fragment>
+        ) : null
+    }
     {
         doc && Content ? (
             <DocGuide cards={await pageLinks(page.related, locale)} doc={doc.entry.data} updated={updated}>
