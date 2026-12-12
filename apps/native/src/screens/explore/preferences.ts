@@ -1,3 +1,4 @@
+import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 import * as Semaphore from "effect/Semaphore";
 
@@ -26,7 +27,7 @@ export const recordVisit = createCommand({
     execute: Effect.fn("Explore.recordVisit")(function* recordVisit({ db, id }: { db: Database; id: ToolId }) {
         const visits = yield* Meta.get(db, "exploreVisits");
         if (visits !== null) {
-            yield* Meta.set(db, "exploreVisits", { ...visits, [id]: Date.now() });
+            yield* Meta.set(db, "exploreVisits", { ...visits, [id]: yield* Clock.currentTimeMillis });
         }
     }, personalWrites),
 });
