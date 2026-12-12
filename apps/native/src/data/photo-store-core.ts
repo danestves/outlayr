@@ -39,12 +39,19 @@ interface StoredPhoto {
     name: string;
 }
 
+export interface PreparedLogo {
+    bytes: Uint8Array;
+    name: string;
+}
+
 // Injected so reconciliation stays free of `expo-file-system`, which can't load under the node test runner.
 export interface PhotoFiles {
     /** False when the source is gone: the picker's cache is reclaimable at any time, hence the copy. */
     adopt: (sourceUri: string, name: string) => boolean;
     readonly directoryUri: string;
     list: () => StoredPhoto[];
+    /** The same plating and re-encoding a picked logo gets, ready for `write` under `name`. */
+    prepareLogo: (bytes: Uint8Array, domain: string) => PreparedLogo;
     read: (name: string) => Uint8Array | null;
     remove: (name: string) => void;
     write: (name: string, bytes: Uint8Array) => void;
@@ -52,8 +59,11 @@ export interface PhotoFiles {
 
 const TRAILING_SLASHES = /\/+$/;
 
-const MERCHANT_KEY_PREFIX = "merchants/";
+export const MERCHANT_KEY_PREFIX = "merchants/";
 const MERCHANT_FILE = /^logo\.(.+)\.[^.]+\.[^.]+$/;
+
+/** A stable id keeps repeated sync passes on one file name, while `newId()` is for freshly picked logos. */
+export const MERCHANT_SYNC_LOGO_ID = "sync";
 
 export function merchantLogoFileName(domain: string, id: string, extension: string): string {
     return `logo.${domain}.${id}${extension}`;

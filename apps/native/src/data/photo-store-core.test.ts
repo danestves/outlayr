@@ -157,6 +157,10 @@ class FakeFiles implements PhotoFiles {
         return [...this.files].map(([name, modifiedAt]) => ({ modifiedAt, name }));
     }
 
+    prepareLogo(bytes: Uint8Array) {
+        return { bytes, name: "prepared-logo.jpg" };
+    }
+
     remove(name: string) {
         this.files.delete(name);
         this.removed.push(name);

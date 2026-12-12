@@ -9,6 +9,7 @@ import { testSpendDb } from "@/db/test-database";
 import { asCloudCall } from "@/lib/fake-cloud";
 
 import type { SpendDb } from "./budget-spent";
+import { MERCHANT_SYNC_LOGO_ID, merchantLogoFileName } from "./photo-store-core";
 import type { PhotoFiles } from "./photo-store-core";
 import {
     downloadEveryPhoto,
@@ -193,6 +194,13 @@ class FakeFiles implements PhotoFiles {
 
     list() {
         return [...this.bytes.keys()].map((name) => ({ modifiedAt: 0, name }));
+    }
+
+    prepareLogo(bytes: Uint8Array, domain: string) {
+        return {
+            bytes: new TextEncoder().encode(`PREPARED:${new TextDecoder().decode(bytes)}`),
+            name: merchantLogoFileName(domain, MERCHANT_SYNC_LOGO_ID, ".jpg"),
+        };
     }
 
     remove(name: string) {
@@ -508,6 +516,120 @@ describe("downloadPhotos", () => {
         expect((await readRow(db, "t1")).imageUri).toBe(`${PEER_DIRECTORY}/a.jpg`);
     });
 
+    it("shares a prepared logo across rows and reuses it offline without reuploading it", async () => {
+        const db = makeDb();
+        const peer = new FakeFiles(PEER_DIRECTORY);
+        const { bucket, transport } = fakeTransport();
+        const key = "merchants/netflix.com";
+        bucket.objects.set(key, new TextEncoder().encode("LOGO"));
+        await insert(db, "t1", { imageKey: key });
+        await insert(db, "t2", { imageKey: key });
+
+        await expect(Effect.runPromise(downloadPhotos(db, peer, transport))).resolves.toBe(2);
+        const name = merchantLogoFileName("netflix.com", MERCHANT_SYNC_LOGO_ID, ".jpg");
+        expect(peer.read(name)).toStrictEqual(new TextEncoder().encode("PREPARED:LOGO"));
+        const row = await readRow(db, "t1");
+        expect(row.imageUri).toBe(`${PEER_DIRECTORY}/${name}`);
+        expect(row.imageKey).toBe(key);
+        expect(row.updatedAt.getTime()).toBe(EARLIER.getTime());
+        expect((await readRow(db, "t2")).imageUri).toBe(row.imageUri);
+
+        bucket.objects.clear();
+        await insert(db, "t3", { imageKey: key });
+        await expect(Effect.runPromise(runPhotoSync(db, peer, transport))).resolves.toStrictEqual({
+            downloaded: 1,
+            released: 0,
+            uploaded: 0,
+        });
+        expect((await readRow(db, "t3")).imageUri).toBe(row.imageUri);
+        await expect(Effect.runPromise(downloadPhotos(db, peer, transport))).resolves.toBe(0);
+    });
+
+    it("repairs a legacy raw merchant file on disk without fetching it again", async () => {
+        const db = makeDb();
+        const peer = new FakeFiles(PEER_DIRECTORY, [["netflix.com", "RAW"]]);
+        const { transport } = fakeTransport();
+        const key = "merchants/netflix.com";
+        await insert(db, "t1", { imageKey: key, imageUri: `${PEER_DIRECTORY}/netflix.com` });
+        await insert(db, "t2", { imageKey: key });
+
+        await expect(Effect.runPromise(downloadPhotos(db, peer, transport))).resolves.toBe(2);
+
+        const name = merchantLogoFileName("netflix.com", MERCHANT_SYNC_LOGO_ID, ".jpg");
+        expect(peer.read(name)).toStrictEqual(new TextEncoder().encode("PREPARED:RAW"));
+        const legacy = await readRow(db, "t1");
+        expect(legacy.imageUri).toBe(`${PEER_DIRECTORY}/${name}`);
+        expect(legacy.imageKey).toBe(key);
+        expect(legacy.updatedAt.getTime()).toBe(EARLIER.getTime());
+        expect((await readRow(db, "t2")).imageUri).toBe(legacy.imageUri);
+    });
+
+    it("never uploads a stale bare-domain download over a newer merchant key after upgrading", async () => {
+        const db = makeDb();
+        const peer = new FakeFiles(PEER_DIRECTORY, [["old.com", "OLD"]]);
+        const { bucket, transport } = fakeTransport();
+        const key = "merchants/netflix.com";
+        bucket.objects.set(key, new TextEncoder().encode("LOGO"));
+        await insert(db, "t1", { imageKey: key, imageUri: `${PEER_DIRECTORY}/old.com` });
+
+        await expect(Effect.runPromise(runPhotoSync(db, peer, transport))).resolves.toStrictEqual({
+            downloaded: 1,
+            released: 0,
+            uploaded: 0,
+        });
+
+        const name = merchantLogoFileName("netflix.com", MERCHANT_SYNC_LOGO_ID, ".jpg");
+        expect(peer.read(name)).toStrictEqual(new TextEncoder().encode("PREPARED:LOGO"));
+        const row = await readRow(db, "t1");
+        expect(row.imageKey).toBe(key);
+        expect(row.imageUri).toBe(`${PEER_DIRECTORY}/${name}`);
+    });
+
+    it("does not replace a local photo still waiting to upload", async () => {
+        const db = makeDb();
+        const picked = `${PEER_DIRECTORY}/picked.jpg`;
+        const peer = new FakeFiles(PEER_DIRECTORY, [
+            ["picked.jpg", "MINE"],
+            ["logo.netflix.com.sync.jpg", "OLDER"],
+            ["logo.netflix.com.updated.jpg", "NEWER"],
+        ]);
+        const { bucket, transport } = fakeTransport();
+        const key = "merchants/netflix.com";
+        bucket.objects.set(key, new TextEncoder().encode("SERVER"));
+        await insert(db, "t1", { imageKey: key, imageUri: picked });
+        const refreshed = `${PEER_DIRECTORY}/logo.netflix.com.updated.jpg`;
+        await insert(db, "t2", { imageKey: key, imageUri: refreshed });
+
+        await expect(Effect.runPromise(downloadPhotos(db, peer, transport))).resolves.toBe(0);
+
+        expect((await readRow(db, "t2")).imageUri).toBe(refreshed);
+        expect(peer.read("picked.jpg")).toStrictEqual(new TextEncoder().encode("MINE"));
+        const row = await readRow(db, "t1");
+        expect(row.imageUri).toBe(picked);
+        expect(row.imageKey).toBe(key);
+        expect(row.updatedAt.getTime()).toBe(EARLIER.getTime());
+    });
+
+    it("keeps a photo picked while the download was in flight", async () => {
+        const db = makeDb();
+        const peer = new FakeFiles(PEER_DIRECTORY);
+        const picked = `${PEER_DIRECTORY}/picked.jpg`;
+        const key = "merchants/netflix.com";
+        const { transport } = fakeTransport(undefined, {
+            async get() {
+                await db.update(transactions).set({ imageUri: picked }).where(eq(transactions.id, "t1"));
+                return new TextEncoder().encode("PHOTO");
+            },
+        });
+        await insert(db, "t1", { imageKey: key });
+
+        await expect(Effect.runPromise(downloadPhotos(db, peer, transport))).resolves.toBe(0);
+
+        const row = await readRow(db, "t1");
+        expect(row.imageKey).toBe(key);
+        expect(row.imageUri).toBe(picked);
+    });
+
     it("leaves the row renderable through the existing fallback until the bytes land", async () => {
         const db = makeDb();
         const peer = new FakeFiles(PEER_DIRECTORY);
@@ -532,7 +654,7 @@ describe("downloadPhotos", () => {
         });
         await insert(db, "t1", { imageKey: `transaction-photos/${USER}/a.jpg` });
 
-        await Effect.runPromise(downloadPhotos(db, files, transport));
+        await expect(Effect.runPromise(downloadPhotos(db, files, transport))).resolves.toBe(1);
 
         expect(fetched).toBe(0);
         expect((await readRow(db, "t1")).imageUri).toBe(`${DIRECTORY}/a.jpg`);

@@ -1,12 +1,18 @@
 import { FilterMode, ImageFormat, MipmapMode, Skia } from "@shopify/react-native-skia";
-import type { SkData } from "@shopify/react-native-skia";
+import type { SkImage } from "@shopify/react-native-skia";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import { Directory, File, Paths } from "expo-file-system";
 
 import { MAX_ATTACHMENT_BYTES } from "@/data/attachments-core";
-import { merchantLogoFileName, PHOTO_DIRECTORY, photoExtension, photoFileName } from "@/data/photo-store-core";
-import type { PhotoFiles } from "@/data/photo-store-core";
+import {
+    MERCHANT_SYNC_LOGO_ID,
+    merchantLogoFileName,
+    PHOTO_DIRECTORY,
+    photoExtension,
+    photoFileName,
+} from "@/data/photo-store-core";
+import type { PhotoFiles, PreparedLogo } from "@/data/photo-store-core";
 import { newId } from "@/domain/ids";
 import { decodeImage, drawOnPlate } from "@/lib/logo-plating";
 import { prepareReceiptImage } from "@/lib/receipt-image";
@@ -53,6 +59,8 @@ export const photoFiles: PhotoFiles = {
             .map((file) => ({ modifiedAt: file.lastModified ?? 0, name: file.name }));
     },
 
+    prepareLogo: (bytes, domain) => logoForWrite(bytes, domain, MERCHANT_SYNC_LOGO_ID),
+
     read(name) {
         const file = new File(photoDirectory(), name);
         return file.exists ? file.bytesSync() : null;
@@ -72,8 +80,7 @@ export const photoFiles: PhotoFiles = {
     },
 };
 
-function encodeDownscaled(data: SkData): Uint8Array | null {
-    const image = Skia.Image.MakeImageFromEncoded(data);
+function encodeDownscaled(image: SkImage | null, background?: string): Uint8Array | null {
     if (image == null) {
         return null;
     }
@@ -88,15 +95,17 @@ function encodeDownscaled(data: SkData): Uint8Array | null {
     if (surface == null) {
         return null;
     }
-    surface
-        .getCanvas()
-        .drawImageRectOptions(
-            image,
-            Skia.XYWHRect(0, 0, width, height),
-            Skia.XYWHRect(0, 0, targetWidth, targetHeight),
-            FilterMode.Linear,
-            MipmapMode.Linear
-        );
+    const canvas = surface.getCanvas();
+    if (background !== undefined) {
+        canvas.clear(Skia.Color(background));
+    }
+    canvas.drawImageRectOptions(
+        image,
+        Skia.XYWHRect(0, 0, width, height),
+        Skia.XYWHRect(0, 0, targetWidth, targetHeight),
+        FilterMode.Linear,
+        MipmapMode.Linear
+    );
     surface.flush();
     const encoded = surface.makeImageSnapshot().encodeToBytes(ImageFormat.JPEG, JPEG_QUALITY);
     return encoded.length > 0 ? encoded : null;
@@ -105,14 +114,13 @@ function encodeDownscaled(data: SkData): Uint8Array | null {
 /** Null on any Skia failure, so a photo the decoder cannot handle is stored at full size instead of lost. */
 const downscaleToJpeg = (sourceUri: string) =>
     Effect.tryPromise(() => Skia.Data.fromURI(sourceUri)).pipe(
-        Effect.flatMap((data) => Effect.try(() => encodeDownscaled(data))),
+        Effect.flatMap((data) => Effect.try(() => encodeDownscaled(Skia.Image.MakeImageFromEncoded(data)))),
         Effect.orElseSucceed(() => null)
     );
 
 /** The picker's path is in a cache the system may reclaim, so only the returned uri is safe to write to a row. */
 export const persistPickedPhoto = Effect.fn("PhotoStorage.persistPickedPhoto")(function* persistPickedPhoto(
-    sourceUri: string,
-    fileName: (extension: string) => string = (extension) => `${newId()}${extension}`
+    sourceUri: string
 ) {
     const directory = yield* Effect.try({ catch: failedPhoto, try: photoDirectory });
     const encoded = yield* downscaleToJpeg(sourceUri);
@@ -121,7 +129,7 @@ export const persistPickedPhoto = Effect.fn("PhotoStorage.persistPickedPhoto")(f
         return yield* Effect.try({
             catch: failedPhoto,
             try: () => {
-                const target = new File(directory, fileName(".jpg"));
+                const target = new File(directory, `${newId()}.jpg`);
                 target.create({ overwrite: true });
                 target.writeSync(encoded);
                 return target.uri;
@@ -132,60 +140,54 @@ export const persistPickedPhoto = Effect.fn("PhotoStorage.persistPickedPhoto")(f
     return yield* Effect.try({
         catch: failedPhoto,
         try: () => {
-            const target = new File(directory, fileName(photoExtension(photoFileName(sourceUri))));
+            const target = new File(directory, `${newId()}${photoExtension(photoFileName(sourceUri))}`);
             new File(sourceUri).copySync(target, { overwrite: true });
             return target.uri;
         },
     });
 });
 
-function platedLogoJpeg(bytes: Uint8Array): Uint8Array | null {
+function logoJpeg(bytes: Uint8Array): Uint8Array | null {
     try {
         const image = decodeImage(bytes);
-        const tile = image == null ? null : drawOnPlate(image, MAX_DIMENSION);
-        const encoded = tile?.encodeToBytes(ImageFormat.JPEG, JPEG_QUALITY);
-        return encoded != null && encoded.length > 0 ? encoded : null;
+        if (image === null) {
+            return null;
+        }
+        const tile = drawOnPlate(image, MAX_DIMENSION);
+        // Even when the plate sampler misses transparency, JPEG must not fill those pixels with black.
+        if (tile === null) {
+            return encodeDownscaled(image, "white");
+        }
+        const encoded = tile.encodeToBytes(ImageFormat.JPEG, JPEG_QUALITY);
+        return encoded.length > 0 ? encoded : null;
     } catch {
         return null;
     }
 }
 
-/**
- * A transparent or edge-tight logo is plated first, since JPEG would turn its see-through pixels black. Either
- * re-encode also neutralises anything hiding behind a valid image header.
- */
+function logoForWrite(bytes: Uint8Array, domain: string | undefined, id: string): PreparedLogo {
+    const encoded = logoJpeg(bytes);
+    const extension = encoded === null ? ".img" : ".jpg";
+    return {
+        bytes: encoded ?? bytes,
+        name: domain === undefined ? `${id}${extension}` : merchantLogoFileName(domain, id, extension),
+    };
+}
+
 export const persistLogoBytes = Effect.fn("PhotoStorage.persistLogoBytes")(function* persistLogoBytes(
     bytes: Uint8Array,
     domain?: string
 ) {
-    const fileName = (extension: string) =>
-        domain === undefined ? `${newId()}${extension}` : merchantLogoFileName(domain, newId(), extension);
-    const plated = platedLogoJpeg(bytes);
-    if (plated != null) {
-        return yield* Effect.try({
-            catch: failedLogo,
-            try: () => {
-                const target = new File(photoDirectory(), fileName(".jpg"));
-                target.create({ overwrite: true });
-                target.writeSync(plated);
-                return target.uri;
-            },
-        });
-    }
-
-    return yield* Effect.acquireUseRelease(
-        Effect.try({
-            catch: failedLogo,
-            try: () => {
-                const temp = new File(Paths.cache, `${newId()}.img`);
-                temp.create({ overwrite: true });
-                temp.writeSync(bytes);
-                return temp;
-            },
-        }),
-        (temp) => persistPickedPhoto(temp.uri, fileName),
-        (temp) => Effect.try({ catch: failedLogo, try: () => temp.delete() }).pipe(Effect.orDie)
-    );
+    return yield* Effect.try({
+        catch: failedLogo,
+        try: () => {
+            const prepared = logoForWrite(bytes, domain, newId());
+            const target = new File(photoDirectory(), prepared.name);
+            target.create({ overwrite: true });
+            target.writeSync(prepared.bytes);
+            return target.uri;
+        },
+    });
 });
 
 export type AttachmentIntake = { imageUri: string; name: string | null } | { failure: "tooLarge" | "unreadable" };
