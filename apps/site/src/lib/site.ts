@@ -179,7 +179,7 @@ export const CALCULATORS_UPDATED = new Date(Date.UTC(2026, 11, 3));
 
 export const LEGAL_DAYS = {
     "delete-account": new Date(Date.UTC(2026, 11, 11)),
-    privacy: new Date(Date.UTC(2026, 11, 11)),
+    privacy: new Date(Date.UTC(2026, 11, 12)),
     terms: new Date(Date.UTC(2026, 11, 11)),
 } as const;
 

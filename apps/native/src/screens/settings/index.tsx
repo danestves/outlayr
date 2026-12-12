@@ -1,6 +1,6 @@
 import * as Cause from "effect/Cause";
 import type { Href } from "expo-router";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import type { ComponentType, ReactNode } from "react";
 import { useRef, useState } from "react";
 import { Platform, View } from "react-native";
@@ -42,7 +42,6 @@ import { BALANCES_ACCOUNTS } from "@/domain/balances";
 import { offeredAccentValue } from "@/domain/material-accent";
 import { formatAmount, minorUnitsFor } from "@/domain/money";
 import type { MoneyGoal } from "@/domain/money-goal";
-import { matchSettings } from "@/domain/settings-search";
 import { coverageNote } from "@/domain/valuation-coverage";
 import type { TranslationKey } from "@/i18n/catalog";
 import { useLanguage, useTranslation } from "@/i18n/context";
@@ -55,7 +54,7 @@ import { APP_BUILD, APP_VERSION } from "@/lib/app-version";
 import { hasSystemLanguageSettings } from "@/lib/language-settings";
 import { legalUrl } from "@/lib/legal-url";
 import type { Cleanup } from "@/lib/lifecycle";
-import { useLatest, useTimers } from "@/lib/lifecycle";
+import { useLatest, useOnMount, useTimers } from "@/lib/lifecycle";
 import { notifyFailure } from "@/lib/notify";
 import { emailSupport } from "@/lib/support-link";
 import { ListDetail } from "@/navigation/list-detail";
@@ -88,7 +87,7 @@ import { useTourTarget } from "@/tour/use-tour-target";
 
 import { useIntegrationsOn } from "./integrations-on";
 import type { SettingsSearchEntry } from "./search-index";
-import { SETTINGS_SEARCH_ENTRIES, settingsSearchEntry } from "./search-index";
+import { matchingSettings, SETTINGS_SEARCH_ENTRIES } from "./search-index";
 
 const SAMPLE_AMOUNT = 1284.5;
 // Matches the 1284 the `settings.numberEntry.type1Note` copy says to type.
@@ -278,6 +277,13 @@ export function Settings() {
         });
     };
 
+    const { focus } = useLocalSearchParams<{ focus?: string }>();
+    useOnMount(() => {
+        if (focus) {
+            focusRow(focus);
+        }
+    });
+
     const isSettingsPage = (href: Href): href is SettingsPage => EMBEDDED_PAGES.some((embedded) => embedded === href);
 
     const openResult = (entry: SettingsSearchEntry) => {
@@ -295,23 +301,7 @@ export function Settings() {
 
     const trimmedQuery = query.trim();
     const searching = trimmedQuery.length > 0;
-    const searchable = SETTINGS_SEARCH_ENTRIES.filter((entry) => entry.available !== false).map((entry) => ({
-        context: [
-            ...(entry.trail ?? []).map((key) => t(key)),
-            t(entry.section),
-            entry.keywords === undefined ? "" : t(entry.keywords),
-        ]
-            .filter((part) => part.length > 0)
-            .join(" "),
-        id: entry.id,
-        title: t(entry.title),
-    }));
-    const matchedEntries = searching
-        ? matchSettings(searchable, query).flatMap((id) => {
-              const entry = settingsSearchEntry(id);
-              return entry === undefined ? [] : [entry];
-          })
-        : [];
+    const matchedEntries = matchingSettings(t, trimmedQuery);
     const sectionOrder = new Map<TranslationKey, number>();
     for (const [index, entry] of SETTINGS_SEARCH_ENTRIES.entries()) {
         if (!sectionOrder.has(entry.section)) {

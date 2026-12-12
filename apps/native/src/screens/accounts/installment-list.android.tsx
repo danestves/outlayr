@@ -20,7 +20,13 @@ const PRESSED_ALPHA = 0.1;
 const TILE_RADIUS = 10;
 const ADD_GLYPH = 18;
 
-export function InstallmentSection({ debts }: { debts: DebtsScreenOverview }) {
+export function InstallmentSection({
+    debts,
+    showWhenEmpty = false,
+}: {
+    debts: DebtsScreenOverview;
+    showWhenEmpty?: boolean;
+}) {
     const router = useRouter();
     const t = useTranslation();
     const colors = useColors();
@@ -29,7 +35,8 @@ export function InstallmentSection({ debts }: { debts: DebtsScreenOverview }) {
     const { showCents } = useDisplaySettings().state;
     const nowMs = useNow();
     const entries = installmentRows(debts);
-    if (entries.length === 0) {
+    // The installments destination has nothing else to stand on, so its add entry survives empty data.
+    if (entries.length === 0 && !showWhenEmpty) {
         return null;
     }
 

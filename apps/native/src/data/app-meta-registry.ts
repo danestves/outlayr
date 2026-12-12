@@ -1,6 +1,7 @@
 import * as Schema from "effect/Schema";
 
 import { analyticsOnByDefault } from "@/domain/analytics-consent";
+import { Selection, ToolId } from "@/domain/explore";
 import { INSTALLMENT_REMINDERS_DEFAULT } from "@/domain/installment-reminder";
 import {
     AutologAccess,
@@ -115,6 +116,14 @@ const SETTINGS = defineMeta({
 });
 
 const BOOKKEEPING = defineMeta({
+    exploreDismissed: { elements: ToolId, scope: "device" },
+    explorePins: { default: null, schema: Schema.fromJsonString(Schema.Array(ToolId)), scope: "device" },
+    exploreSelection: { default: null, schema: Schema.fromJsonString(Selection), scope: "device" },
+    exploreVisits: {
+        default: null,
+        schema: Schema.fromJsonString(Schema.Record(Schema.String, Schema.Number)),
+        scope: "device",
+    },
     accountDeferred: { default: false, schema: BoolText, scope: "device" },
     accountOfferHeld: { default: false, schema: BoolText, scope: "device" },
     // A fresh install holds the free cap until the store answers; a stored answer outlives going offline.
